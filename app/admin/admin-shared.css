@@ -69,3 +69,18 @@
   }
   .admin-page table { font-size: 13px; }
 }
+
+/* Pintu modul admin: grid rapi 2 kolom di HP, melebar di layar besar.
+   Aturan ini harus menang dari pemaksaan satu kolom di atas. */
+.admin-page .pintu-modul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+@media (min-width: 640px) {
+  .admin-page .pintu-modul { grid-template-columns: repeat(3, 1fr) !important; }
+}
+@media (min-width: 1024px) {
+  .admin-page .pintu-modul { grid-template-columns: repeat(4, 1fr) !important; }
+}

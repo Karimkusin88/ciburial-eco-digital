@@ -14,6 +14,7 @@ interface Item {
 
 export default function BottomNav() {
   const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
   const search = useSearchParams();
   const router = useRouter();
   const activeTab = search?.get("tab");

@@ -459,7 +459,7 @@ export default function AdminPage() {
 
 
         {/* ── PINTU MODUL ── */}
-        <nav aria-label="Modul admin" style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))", gap:10, marginBottom:28 }}>
+        <nav aria-label="Modul admin" className="pintu-modul">
           {[
             {href:"/admin/warga",i:"👥",l:"Warga",d:"Data KK & anggota"},
             {href:"/admin/posyandu",i:"👶",l:"Posyandu",d:"Anak & imunisasi"},
