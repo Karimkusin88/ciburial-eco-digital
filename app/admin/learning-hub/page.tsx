@@ -106,7 +106,7 @@ export default function AdminLearningHub() {
   }
 
   async function handleDelete(id:string) {
-    if(!confirm("Yakin hapus data ini?")) return;
+    if(!confirm("Hapus data ini? Data yang terhapus tidak bisa dikembalikan.")) return;
     const tblMap:Record<Tab,string> = {buku:"buku_perpustakaan",video:"video_pembelajaran",dokumen:"dokumen_hub",galeri:"galeri_hub",lab:"lab_komputer"};
     const {error} = await supabase.from(tblMap[tab]).delete().eq("id",id);
     if(error) showToast(<div style={{display:"flex",alignItems:"center",gap:6}}><XCircle size={14}/> {error.message}</div>);
@@ -153,7 +153,7 @@ export default function AdminLearningHub() {
           <a href="/admin" style={{color:"#6b7c6d",textDecoration:"none",fontSize:13,fontWeight:600}}>← Admin</a>
           <span style={{color:"#c8bfaa"}}>|</span>
           <div>
-            <div style={{fontWeight:800,fontSize:15,color:"#1a2e1f",display:"flex",alignItems:"center",gap:8}}><Book size={18} /> Learning Hub</div>
+            <div style={{fontWeight:800,fontSize:15,color:"#1a2e1f",display:"flex",alignItems:"center",gap:8}}><Book size={18} /> Ruang Belajar</div>
             <div style={{fontSize:10,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.08em"}}>Kelola Konten Edukasi</div>
           </div>
         </div>

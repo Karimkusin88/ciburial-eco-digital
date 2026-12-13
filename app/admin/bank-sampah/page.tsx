@@ -17,9 +17,10 @@ export default function AdminBankSampahPage() {
   const [saldoList, setSaldoList] = useState<Saldo[]>([]);
   const [penukaran, setPenukaran] = useState<Penukaran[]>([]);
   const [form, setForm] = useState(emptySetor);
-  const [tab, setTab] = useState<"setor" | "saldo" | "tukar" | "leaderboard">("setor");
+  const [tab, setTab] = useState<"setor" | "saldo" | "tukar" | "peringkat">("setor");
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState("");
+  const [cari, setCari] = useState("");
 
   function showToast(msg: string) { setToast(msg); setTimeout(() => setToast(""), 3000); }
 
@@ -79,6 +80,9 @@ export default function AdminBankSampahPage() {
     fetchAll();
   }
 
+  const q = cari.trim().toLowerCase();
+  const saldoTampil = q ? saldoList.filter(s => (s.keluarga?.kepala_keluarga || "").toLowerCase().includes(q)) : saldoList;
+  const penukaranTampil = q ? penukaran.filter(p => ((p.keluarga?.kepala_keluarga || "") + " " + (p.katalog_hadiah?.nama || "")).toLowerCase().includes(q)) : penukaran;
   const jenisByKat: Record<string, JenisSampah[]> = {};
   jenisList.forEach(j => { if (!jenisByKat[j.kategori]) jenisByKat[j.kategori] = []; jenisByKat[j.kategori].push(j); });
   const MEDAL = ["🥇", "🥈", "🥉"];
@@ -98,9 +102,9 @@ export default function AdminBankSampahPage() {
           </div>
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {(["setor", "saldo", "tukar", "leaderboard"] as const).map(t => (
+          {(["setor", "saldo", "tukar", "peringkat"] as const).map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: "6px 12px", borderRadius: 20, fontSize: 11, fontWeight: 600, border: "1.5px solid rgba(45,90,64,0.2)", cursor: "pointer", background: tab === t ? "#2d5a40" : "transparent", color: tab === t ? "white" : "#6b7c6d" }}>
-              {{ setor: "📥 Setor", saldo: "💳 Saldo", tukar: `🎁 Tukar${penukaran.length > 0 ? ` (${penukaran.length})` : ""}`, leaderboard: "🏆 Top" }[t]}
+              {{ setor: "📥 Setor", saldo: "💳 Saldo", tukar: `🎁 Tukar${penukaran.length > 0 ? ` (${penukaran.length})` : ""}`, peringkat: "🏆 Top" }[t]}
             </button>
           ))}
         </div>
@@ -170,13 +174,19 @@ export default function AdminBankSampahPage() {
           </div>
         )}
 
+        {(tab === "saldo" || tab === "tukar") && (
+          <input type="search" value={cari} onChange={e => setCari(e.target.value)}
+            placeholder="Cari nama kepala keluarga atau hadiah…" aria-label="Cari di bank sampah"
+            style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", marginBottom: 14, boxSizing: "border-box" }} />
+        )}
+
         {/* SALDO */}
         {tab === "saldo" && (
           <div className="card-heroic">
-            {saldoList.length === 0 ? (
-              <div style={{ padding: 40, textAlign: "center", color: "#a8b5a9" }}>Belum ada setoran</div>
-            ) : saldoList.map((s, i) => (
-              <div key={s.kk_id} style={{ padding: "14px 18px", borderBottom: i < saldoList.length - 1 ? "1px solid rgba(45,90,64,0.07)" : "none", display: "flex", alignItems: "center", gap: 12 }}>
+            {saldoTampil.length === 0 ? (
+              <div style={{ padding: 40, textAlign: "center", color: "#a8b5a9" }}>{saldoList.length === 0 ? "Belum ada setoran" : "Tidak ada nama yang cocok."}</div>
+            ) : saldoTampil.map((s, i) => (
+              <div key={s.kk_id} style={{ padding: "14px 18px", borderBottom: i < saldoTampil.length - 1 ? "1px solid rgba(45,90,64,0.07)" : "none", display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ fontWeight: 800, fontSize: 18, color: "#2d5a40", width: 28 }}>#{i + 1}</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, color: "#1a2e1f" }}>{s.keluarga?.kepala_keluarga}</div>
@@ -194,11 +204,11 @@ export default function AdminBankSampahPage() {
         {/* TUKAR */}
         {tab === "tukar" && (
           <div>
-            {penukaran.length === 0 ? (
+            {penukaranTampil.length === 0 ? (
               <div className="card-heroic">
-                Tidak ada permintaan penukaran pending
+                Tidak ada permintaan penukaran yang menunggu
               </div>
-            ) : penukaran.map(p => (
+            ) : penukaranTampil.map(p => (
               <div key={p.id} style={{ background: "white", borderRadius: 14, padding: "16px 18px", marginBottom: 10, border: "1px solid rgba(45,90,64,0.1)", boxShadow: "0 1px 6px rgba(0,0,0,0.04)", display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, color: "#1a2e1f" }}>{p.keluarga?.kepala_keluarga}</div>
@@ -215,7 +225,7 @@ export default function AdminBankSampahPage() {
         )}
 
         {/* LEADERBOARD */}
-        {tab === "leaderboard" && (
+        {tab === "peringkat" && (
           <div>
             <div className="card-heroic">
               <h3 style={{ margin: "0 0 4px", color: "#1a2e1f", fontSize: 16, fontWeight: 800 }}>🏆 Top Penabung Sampah</h3>

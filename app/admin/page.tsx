@@ -81,6 +81,21 @@ Sistem Ciburial Eco-Digital Village`);
 export default function AdminPage() {
   const [auth] = useState(true); // sesi diverifikasi layout server
   const [activeTab,  setActiveTab]  = useState<AdminTab>("dashboard");
+  // Tab mengikuti URL ?tab= agar tombol Back dan refresh tidak mengacak posisi.
+  useEffect(() => {
+    const dariUrl = () => {
+      const t = new URLSearchParams(window.location.search).get("tab");
+      const valid: AdminTab[] = ["dashboard","kegiatan","produk","transaksi","testimoni","iklan","pengurus"];
+      setActiveTab(valid.includes(t as AdminTab) ? (t as AdminTab) : "dashboard");
+    };
+    dariUrl();
+    window.addEventListener("popstate", dariUrl);
+    return () => window.removeEventListener("popstate", dariUrl);
+  }, []);
+  const pilihTab = (key: AdminTab) => {
+    setActiveTab(key);
+    window.history.pushState(null, "", key === "dashboard" ? "/admin" : `/admin?tab=${key}`);
+  };
   // Dashboard state
   const [dashData,   setDashData]   = useState<any>({});
   const [aktivitas,  setAktivitas]  = useState<any[]>([]);
@@ -148,13 +163,14 @@ export default function AdminPage() {
 
     // Fetch dashboard data
     if (isSupabaseReady()) {
-      const [kk, ang, sp, anak, imun, rp] = await Promise.all([
+      const [kk, ang, sp, anak, imun, rp, pgd] = await Promise.all([
         supabase.from("keluarga").select("id,rt,golongan_zakat"),
         supabase.from("anggota_kk").select("id,nama,tgl_lahir,hubungan,saldo_poin,jenis_kelamin"),
         supabase.from("saldo_poin").select("total_poin,total_setor_kg"),
         supabase.from("anak_posyandu").select("id", {count:"exact",head:true}),
         supabase.from("imunisasi").select("status"),
         supabase.from("riwayat_poin").select("*,anggota_kk(nama)").order("created_at",{ascending:false}).limit(8),
+        supabase.from("pengaduan").select("status"),
       ]);
       const allAng = ang.data || [];
       const totalJiwa = allAng.length;
@@ -180,6 +196,9 @@ export default function AdminPage() {
         anakPosyandu: anak.count||0,
         muzakki: kkData.filter((k:any)=>k.golongan_zakat==="muzakki").length,
         mustahiq: kkData.filter((k:any)=>k.golongan_zakat==="mustahiq").length,
+        pengaduanMasuk: (pgd.data||[]).filter((x:any)=>x.status==="masuk").length,
+        pengaduanDiproses: (pgd.data||[]).filter((x:any)=>x.status==="diproses").length,
+        pengaduanSelesai: (pgd.data||[]).filter((x:any)=>x.status==="selesai").length,
       });
       if (rp.data) setAktivitas(rp.data);
 
@@ -276,7 +295,7 @@ export default function AdminPage() {
   };
 
   const deleteKegiatan = async (id: string, foto?: string) => {
-    if (!confirm("Hapus kegiatan ini?")) return;
+    if (!confirm("Hapus kegiatan ini? Kegiatan yang terhapus tidak bisa dikembalikan.")) return;
     hapusDariSupabase(foto);
     await supabase.from("kegiatan").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Kegiatan dihapus");
@@ -330,7 +349,7 @@ export default function AdminPage() {
   };
 
   const deleteProduk = async (id: string, foto?: string) => {
-    if (!confirm("Hapus produk ini?")) return;
+    if (!confirm("Hapus produk ini? Produk yang terhapus tidak bisa dikembalikan.")) return;
     if (foto) hapusDariSupabase(foto);
     await supabase.from("produk").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Produk dihapus");
@@ -349,7 +368,7 @@ export default function AdminPage() {
   };
 
   const deleteTransaksi = async (id: string) => {
-    if (!confirm("Hapus transaksi ini?")) return;
+    if (!confirm("Hapus transaksi ini? Transaksi yang terhapus tidak bisa dikembalikan.")) return;
     await supabase.from("transaksi").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Transaksi dihapus");
   };
@@ -371,7 +390,7 @@ export default function AdminPage() {
   };
 
   const deleteTestimoni = async (id: string, foto?: string) => {
-    if (!confirm("Hapus testimoni ini?")) return;
+    if (!confirm("Hapus tulisan ini? Tulisan yang terhapus tidak bisa dikembalikan.")) return;
     hapusDariSupabase(foto);
     await supabase.from("testimoni").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Testimoni dihapus");
@@ -395,7 +414,7 @@ export default function AdminPage() {
   };
 
   const deleteIklan = async (id: string, mediaUrl?: string) => {
-    if (!confirm("Hapus iklan ini?")) return;
+    if (!confirm("Hapus iklan ini? Iklan yang terhapus tidak bisa dikembalikan.")) return;
     hapusDariSupabase(mediaUrl);
     await supabase.from("iklan").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Iklan dihapus");
@@ -418,7 +437,7 @@ export default function AdminPage() {
   };
 
   const deletePengurus = async (id: string, foto?: string) => {
-    if (!confirm("Hapus kepengurusan ini?")) return;
+    if (!confirm("Hapus pengurus ini? Data yang terhapus tidak bisa dikembalikan.")) return;
     hapusDariSupabase(foto);
     await supabase.from("pengurus_desa").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Pengurus dihapus");
@@ -434,78 +453,41 @@ export default function AdminPage() {
     <div className="admin-page heroic-bg" style={{ minHeight:"100vh" }}>
       {toast && <div className="admin-toast pulse-glow-heroic">{toast}</div>}
 
-      {/* ── HEADER HEROIC ── */}
-      <header style={{ 
-        background: "rgba(28, 58, 43, 0.95)", 
-        backdropFilter: "blur(12px)",
-        padding: "0 clamp(16px, 4vw, 32px)", 
-        height: 72, 
-        display: "flex", 
-        alignItems: "center", 
-        justifyContent: "space-between", 
-        position: "sticky", 
-        top: 0, 
-        zIndex: 100,
-        borderBottom: "1px solid rgba(79, 191, 126, 0.2)",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div className="pulse-glow-heroic" style={{ width: 40, height: 40, borderRadius: "50%", background: "linear-gradient(135deg, #2F8F4E, #4FBF7E)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, color: "white" }}><Sparkles size={20} /></div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: "#FAF8F3", letterSpacing: "-0.01em", lineHeight: 1 }}>CIBURIAL</div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#4FBF7E", letterSpacing: "0.15em", textTransform: "uppercase", marginTop: 4 }}>DASHBOARD UTAMA</div>
-          </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          {!isSupabaseReady() && (
-            <div className="badge-heroic" style={{ background: "rgba(139, 32, 32, 0.15)", color: "#FF8A8A", borderColor: "rgba(139, 32, 32, 0.3)", display:"flex", alignItems:"center", gap:6 }}><AlertTriangle size={12}/> OFFLINE MODE</div>
-          )}
-          <a href="/" target="_blank" className="badge-heroic" style={{ textDecoration: "none", display:"flex", alignItems:"center", gap:6 }}>LIHAT WEB <ExternalLink size={12}/></a>
-          <button onClick={async () => { await fetch("/api/admin/logout",{method:"POST"}); window.location.href="/admin/login"; }} style={{ 
-            padding: "8px 20px", 
-            borderRadius: 8, 
-            background: "rgba(255,255,255,0.05)", 
-            border: "1px solid rgba(255,255,255,0.1)", 
-            color: "rgba(250,248,243,0.7)", 
-            fontSize: 11, 
-            fontWeight: 700, 
-            cursor: "pointer",
-            transition: "all 0.3s",
-            display: "flex",
-            alignItems: "center",
-            gap: 8
-          }} 
-          onMouseOver={e => e.currentTarget.style.background = "rgba(139, 32, 32, 0.2)"}
-          onMouseOut={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}
-          ><LogOut size={14} /> KELUAR</button>
-        </div>
-      </header>
 
       <main style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(24px, 4vw, 40px) clamp(16px, 4vw, 32px) 100px" }}>
 
-        {/* ── Supabase warning ── */}
-        {!isSupabaseReady() && (
-          <div className="card-heroic" style={{ padding:"24px", marginBottom:32, borderLeft: "4px solid #8B2020", background: "rgba(139, 32, 32, 0.05)" }}>
-            <div style={{ display:"flex", gap:20, alignItems:"center" }}>
-              <span className="float-heroic" style={{ fontSize:32 }}>⚠️</span>
-              <div>
-                <div style={{ fontSize:16, fontWeight:800, color:"#8B2020", marginBottom:4 }}>Supabase Belum Dikonfigurasi</div>
-                <div style={{ fontSize:13, lineHeight:1.7, color:"#5A4A40" }}>
-                  Data tidak akan tersimpan secara permanen. Tambahkan variabel environment Supabase ke file <code style={{ background:"rgba(0,0,0,.06)", padding:"2px 6px", borderRadius:4 }}>.env.local</code> Anda untuk mengaktifkan database real-time.
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* ── SUMMARY STATS HEROIC ── */}
+
+        {/* ── PINTU MODUL ── */}
+        <nav aria-label="Modul admin" style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))", gap:10, marginBottom:28 }}>
+          {[
+            {href:"/admin/warga",i:"👥",l:"Warga",d:"Data KK & anggota"},
+            {href:"/admin/posyandu",i:"👶",l:"Posyandu",d:"Anak & imunisasi"},
+            {href:"/admin/bank-sampah",i:"♻️",l:"Bank Sampah",d:"Setoran & poin"},
+            {href:"/admin/ronda",i:"🔦",l:"Ronda",d:"Jadwal & absensi"},
+            {href:"/admin/zakat",i:"🕌",l:"Zakat",d:"Fitrah & santunan"},
+            {href:"/admin/voting",i:"🗳️",l:"Pemungutan Suara",d:"Pilihan warga"},
+            {href:"/admin/kalender",i:"📅",l:"Kalender",d:"Agenda kampung"},
+            {href:"/admin/pengaduan",i:"📢",l:"Pengaduan",d:"Laporan warga"},
+            {href:"/admin/orders",i:"📦",l:"Pesanan",d:"Pesanan masuk"},
+            {href:"/admin/toko",i:"🛒",l:"Toko",d:"Penjual warga"},
+            {href:"/admin/learning-hub",i:"📚",l:"Ruang Belajar",d:"Buku, video, lab"},
+          ].map(m=>(
+            <a key={m.href} href={m.href} style={{ display:"flex", flexDirection:"column", gap:2, padding:"14px 16px", minHeight:64, borderRadius:14, background:"rgba(255,254,249,0.85)", border:"1.5px solid rgba(47,143,78,0.18)", textDecoration:"none" }}>
+              <span style={{ fontSize:15, fontWeight:800, color:"#1C3A2B" }}>{m.i} {m.l}</span>
+              <span style={{ fontSize:12, color:"#7a8a7d" }}>{m.d}</span>
+            </a>
+          ))}
+        </nav>
+
+        {/* ── RINGKASAN ANGKA ── */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:20, marginBottom:40 }}>
           {[
             { label:"Total Kegiatan", value: kegiatanList.length, unit: "Acara", icon:<Calendar size={18} />, desc: "Agenda kampung aktif" },
             { label:"Produk Desa",   value: produkList.length, unit: "Item", icon:<ShoppingCart size={18} />, desc: "Karya UMKM lokal" },
             { label:"Total Masuk",    value: formatRp(totalMasuk), unit: "", icon:<ArrowUpCircle size={18} />, desc: "Pemasukan dana", color: "#2F8F4E" },
             { label:"Total Keluar",   value: formatRp(totalKeluar), unit: "", icon:<ArrowDownCircle size={18} />, desc: "Alokasi dana", color: "#8B2020" },
-            { label:"Saldo Aktual",   value: formatRp(saldo), unit: "", icon:<Wallet size={18} />, desc: "Dana tersedia", color: "#1C3A2B" },
+            { label:"Saldo Kas",   value: formatRp(saldo), unit: "", icon:<Wallet size={18} />, desc: "Dari semua transaksi tercatat", color: "#1C3A2B" },
           ].map((card, i) => (
             <div key={i} className="stat-box-heroic">
               <div className="stat-label-heroic">{card.label}</div>
@@ -539,7 +521,7 @@ export default function AdminPage() {
             ["testimoni", <><MessageSquare size={16}/> Tokoh & Berita</>],
             ["iklan", <><Video size={16}/> Iklan Promo</>]
           ] as const).map(([key, label]) => (
-            <button key={key} onClick={() => setActiveTab(key)} style={{
+            <button key={key} onClick={() => pilihTab(key)} style={{
               padding:"10px 24px", 
               borderRadius:12, 
               fontSize:12, 
@@ -691,7 +673,19 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Aktivitas & Quick Links Heroic */}
+
+              {/* Pengaduan warga */}
+              <div className="card-heroic" style={{ marginBottom:24, display:"flex", flexWrap:"wrap", gap:16, alignItems:"center", justifyContent:"space-between" }}>
+                <div>
+                  <div className="badge-heroic" style={{marginBottom:8}}>📢 PENGADUAN WARGA</div>
+                  <div style={{ fontSize:14, color:"#33503d", fontWeight:600 }}>
+                    {dashData.pengaduanMasuk||0} baru masuk · {dashData.pengaduanDiproses||0} sedang diproses · {dashData.pengaduanSelesai||0} selesai
+                  </div>
+                </div>
+                <a href="/admin/pengaduan" className="btn-heroic" style={{ textDecoration:"none", display:"inline-flex", alignItems:"center", minHeight:44 }}><span>Kelola Pengaduan</span></a>
+              </div>
+
+              {/* Aktivitas warga */}
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 400px), 1fr))",gap:24}}>
                 {/* Aktivitas realtime */}
                 <div className="card-heroic">
@@ -716,33 +710,7 @@ export default function AdminPage() {
 
                 {/* Right col: Quick Links & Ultah */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-                   {/* Quick links card */}
-                   <div className="card-heroic" style={{ background: "linear-gradient(135deg, rgba(28, 58, 43, 0.95), rgba(47, 143, 78, 0.95))", color: "white" }}>
-                    <div className="stat-label-heroic" style={{ color: "rgba(255,255,255,0.7)", marginBottom: 20 }}>AKSES CEPAT MODUL</div>
-                    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-                      {[
-                        {href:"/admin/warga",i:<Users size={16}/>,l:"DATA WARGA"},
-                        {href:"/admin/posyandu",i:<Baby size={16}/>,l:"POSYANDU"},
-                        {href:"/admin/bank-sampah",i:<Recycle size={16}/>,l:"BANK SAMPAH"},
-                        {href:"/admin/ronda",i:<ShieldCheck size={16}/>,l:"RONDA NFC"},
-                        {href:"/admin/zakat",i:<Landmark size={16}/>,l:"ZAKAT"},
-                        {href:"/admin/dashboard",i:<LayoutDashboard size={16}/>,l:"ANALYTICS"},
-                        {href:"/admin/orders",i:<Package size={16}/>,l:"PESANAN"},
-                        {href:"/admin/kalender",i:<Calendar size={16}/>,l:"KALENDER"},
-                        {href:"/admin/voting",i:<Coins size={16}/>,l:"VOTING"},
-                        {href:"/admin/learning-hub",i:<Book size={16}/>,l:"LEARNING HUB"},
-                        {href:"/admin/toko",i:<ShoppingCart size={16}/>,l:"TOKO & PENJUAL"},
-                      ].map(l=>(
-                        <a key={l.href} href={l.href} style={{display:"flex",alignItems:"center",gap:10,padding:"14px",borderRadius:12,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.1)",textDecoration:"none",color:"white",fontSize:12,fontWeight:800, transition: "all 0.3s"}} 
-                        onMouseOver={e => {e.currentTarget.style.background = "rgba(255,255,255,0.2)"; e.currentTarget.style.transform = "translateX(4px)"}}
-                        onMouseOut={e => {e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.transform = "none"}}>
-                          <span>{l.i}</span><span>{l.l}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Upcoming birthdays */}
+                  {/* Ulang tahun terdekat */}
                   {ultahMinggu.length > 0 && (
                     <div className="card-heroic">
                       <div className="badge-heroic" style={{marginBottom:20}}>📅 AKAN DATANG (7 HARI)</div>
@@ -793,7 +761,7 @@ export default function AdminPage() {
                   <input type="file" accept="image/*,video/mp4,video/webm" multiple onChange={e => {
                     const files = Array.from(e.target.files || []);
                     if (kFiles.length + files.length > 20) {
-                      alert("Maksimal 20 foto/video!");
+                      showToast("❌ Maksimal 20 foto/video");
                       return;
                     }
                     setKFiles([...kFiles, ...files]);

@@ -21,6 +21,7 @@ interface OpsiInput { id:number; teks:string; foto:string; }
 
 export default function AdminVotingPage() {
   const [list,       setList]       = useState<HasilVoting[]>([]);
+  const [cari,       setCari]       = useState("");
   const [form,       setForm]       = useState(emptyForm);
   const [tipe,       setTipe]       = useState<"PEMILU"|"MUSYAWARAH">("PEMILU");
   const [opsi,       setOpsi]       = useState<OpsiInput[]>([{id:1,teks:"",foto:""},{id:2,teks:"",foto:""}]);
@@ -112,7 +113,7 @@ export default function AdminVotingPage() {
       return;
     }
     
-    showToast("✅ Agenda E-Voting berhasil dideploy!");
+    showToast("✅ Agenda pemungutan suara berhasil dibuat!");
     setForm(emptyForm); 
     setOpsi([{id:1,teks:"",foto:""},{id:2,teks:"",foto:""}]); 
     setInklusiGolput(false); setInklusiNetral(false);
@@ -121,7 +122,7 @@ export default function AdminVotingPage() {
 
   async function ubahStatus(id:string, status:"aktif"|"tutup"|"draft") {
     await supabase.from("voting").update({status}).eq("id",id);
-    showToast(`Status Voting diubah menjadi ${STS[status].label}`, "success"); fetchAll();
+    showToast(`Status Pemungutan Suara diubah menjadi ${STS[status].label}`, "success"); fetchAll();
   }
 
   async function hapus(id:string) {
@@ -132,7 +133,7 @@ export default function AdminVotingPage() {
   }
 
   async function resetVote(id:string) {
-    if(!confirm("WARNING PENTING: Aksi ini akan mereset KOTAK SUARA (semua vote kandidat menjadi 0 dan riwayat pemilih dihapus). Lanjut?")) return;
+    if(!confirm("Perhatian: kotak suara akan dikosongkan. Semua suara kandidat menjadi 0 dan riwayat pemilih dihapus. Lanjutkan?")) return;
     const ids = list.find(v=>v.id===id)?.pilihan.map(p=>p.id)||[];
     await Promise.all(ids.map(pid=>supabase.from("pilihan_voting").update({jumlah_vote:0}).eq("id",pid)));
     await supabase.from("vote_record").delete().eq("voting_id",id);
@@ -165,7 +166,7 @@ export default function AdminVotingPage() {
         <div style={{display:"flex",alignItems:"center",gap:16}}>
           <a href="/admin" style={{color:"#64748B",textDecoration:"none",fontSize:13,fontWeight:700,background:"#F1F5F9",padding:"8px 16px",borderRadius:99}}>← Dashboard Admin</a>
           <div>
-            <div style={{fontWeight:900,fontSize:18,color:"#0F172A",letterSpacing:"-0.02em"}}>E-Voting Komite 🗳️</div>
+            <div style={{fontWeight:900,fontSize:18,color:"#0F172A",letterSpacing:"-0.02em"}}>Pemungutan Suara Komite 🗳️</div>
             <div style={{fontSize:11,color:"#64748B",textTransform:"uppercase",letterSpacing:"0.1em",fontWeight:800,marginTop:2}}>{totalAktif} Agenda Aktif • {fRp(totalVote)} Total Partisipan</div>
           </div>
         </div>
@@ -202,7 +203,7 @@ export default function AdminVotingPage() {
             </div>
 
             <div style={{background:"white",borderRadius:24,padding:"32px",border:"1px solid #E2E8F0",boxShadow:"0 10px 30px rgba(0,0,0,0.02)"}}>
-              <h3 style={{margin:"0 0 24px",color:"#0F172A",fontSize:18,fontWeight:900}}>Rincian Agenda Voting</h3>
+              <h3 style={{margin:"0 0 24px",color:"#0F172A",fontSize:18,fontWeight:900}}>Rincian Agenda Pemungutan Suara</h3>
               
               <div style={{display:"flex",flexDirection:"column",gap:20,marginBottom:32}}>
                 <div>
@@ -284,7 +285,7 @@ export default function AdminVotingPage() {
               </div>
 
               <button onClick={buatVoting} disabled={loading} style={{width:"100%",background:loading?"#94A3B8":"#1E293B",color:"white",border:"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:loading?"not-allowed":"pointer",transition:"all 0.2s",boxShadow:loading?"none":"0 8px 20px rgba(30,41,59,0.3)"}}>
-                {loading?"Memproses Agenda...":"🚀 Deploy Agenda Voting Sekarang!"}
+                {loading?"Menyimpan agenda...":"🚀 Buat Agenda Pemungutan Suara Sekarang!"}
               </button>
             </div>
           </div>
@@ -293,8 +294,11 @@ export default function AdminVotingPage() {
         {/* ===================== TAB DAFTAR AGENDA ===================== */}
         {tab==="daftar"&&(
           <div style={{display:"flex",flexDirection:"column",gap:24,animation:"fadeIn 0.3s ease-out"}}>
-            {list.length===0?<div style={{padding:"60px 20px",textAlign:"center",color:"#94A3B8",fontSize:15,fontWeight:600}}>Belum ada agenda voting dibuat.</div>
-            :list.map(v=>{
+            <input type="search" value={cari} onChange={e=>setCari(e.target.value)}
+              placeholder="Cari judul agenda…" aria-label="Cari agenda pemungutan suara"
+              style={{width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid #CBD5E1",boxSizing:"border-box"}}/>
+            {list.filter(v=>!cari.trim()||v.judul.toLowerCase().includes(cari.trim().toLowerCase())).length===0?<div style={{padding:"60px 20px",textAlign:"center",color:"#94A3B8",fontSize:15,fontWeight:600}}>Belum ada agenda pemungutan suara dibuat.</div>
+            :list.filter(v=>!cari.trim()||v.judul.toLowerCase().includes(cari.trim().toLowerCase())).map(v=>{
               const {tipe:t_tipe, text:t_teks} = parseJudul(v.judul);
               const totalV = v.total_vote;
               return(
@@ -341,8 +345,8 @@ export default function AdminVotingPage() {
 
                   <div style={{padding:"16px 28px",borderTop:"1px solid #F1F5F9",display:"flex",justifyContent:"space-between",background:"white",alignItems:"center",flexWrap:"wrap",gap:16}}>
                     <div style={{display:"flex",gap:8}}>
-                      {v.status!=="aktif"&&<button onClick={()=>ubahStatus(v.id,"aktif")} style={{padding:"8px 16px",borderRadius:8,fontSize:13,fontWeight:700,background:"#ECFDF5",color:"#059669",border:"none",cursor:"pointer"}}>▶ Buka Voting</button>}
-                      {v.status==="aktif"&&<button onClick={()=>ubahStatus(v.id,"tutup")} style={{padding:"8px 16px",borderRadius:8,fontSize:13,fontWeight:700,background:"#FEF2F2",color:"#DC2626",border:"none",cursor:"pointer"}}>⏹ Tutup Voting</button>}
+                      {v.status!=="aktif"&&<button onClick={()=>ubahStatus(v.id,"aktif")} style={{padding:"8px 16px",borderRadius:8,fontSize:13,fontWeight:700,background:"#ECFDF5",color:"#059669",border:"none",cursor:"pointer"}}>▶ Buka Pemungutan Suara</button>}
+                      {v.status==="aktif"&&<button onClick={()=>ubahStatus(v.id,"tutup")} style={{padding:"8px 16px",borderRadius:8,fontSize:13,fontWeight:700,background:"#FEF2F2",color:"#DC2626",border:"none",cursor:"pointer"}}>⏹ Tutup Pemungutan Suara</button>}
                     </div>
                     <div style={{display:"flex",gap:8}}>
                       <button onClick={()=>resetVote(v.id)} style={{padding:"8px 16px",borderRadius:8,fontSize:13,fontWeight:700,background:"white",color:"#64748B",border:"1px solid #E2E8F0",cursor:"pointer"}}>🔄 Reset Suara</button>

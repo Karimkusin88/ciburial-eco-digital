@@ -26,13 +26,14 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>("semua");
+  const [cari, setCari] = useState("");
   const [editingOrder, setEditingOrder] = useState<string | null>(null);
   const [resiInput, setResiInput] = useState("");
   const [statusMap, setStatusMap] = useState<Record<string, string>>({});
   const [sendingWa, setSendingWa] = useState<string | null>(null);
 
   const STATUS_OPTIONS = [
-    { v: "pending", l: "⏳ Pending", warna: "#FFB84D" },
+    { v: "pending", l: "⏳ Menunggu", warna: "#FFB84D" },
     { v: "dibayar", l: "✅ Dibayar", warna: "#4FBF7E" },
     { v: "diproses", l: "📦 Diproses", warna: "#0066CC" },
     { v: "dikirim", l: "🚚 Dikirim", warna: "#6366F1" },
@@ -78,7 +79,7 @@ export default function AdminOrdersPage() {
       setOrders(orders.map(o => o.id === orderId ? {...o, status: newStatus as any} : o));
       setEditingOrder(null);
     } catch (e) {
-      alert("Error update status");
+      alert("Gagal mengubah status pesanan. Coba lagi.");
     }
   };
 
@@ -97,7 +98,7 @@ export default function AdminOrdersPage() {
       setResiInput("");
       alert("✅ No. resi disimpan!");
     } catch (e) {
-      alert("Error update resi");
+      alert("Gagal menyimpan nomor resi. Coba lagi.");
     }
   };
 
@@ -164,15 +165,18 @@ export default function AdminOrdersPage() {
       
       alert("✅ Tautan WhatsApp terbuka!");
     } catch (e) {
-      alert("❌ Error membuka WhatsApp");
+      alert("WhatsApp tidak bisa dibuka. Periksa nomor pembeli.");
       console.error(e);
     }
     setSendingWa(null);
   };
 
-  const filtered = filterStatus === "semua" 
-    ? orders 
-    : orders.filter(o => o.status === filterStatus);
+  const filtered = orders.filter(o => {
+    if (filterStatus !== "semua" && o.status !== filterStatus) return false;
+    const q = cari.trim().toLowerCase();
+    if (!q) return true;
+    return [o.order_id, o.nama_pembeli, o.no_wa, o.no_resi || ""].join(" ").toLowerCase().includes(q);
+  });
 
   const fRp = (num: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(num);
 
@@ -194,7 +198,12 @@ export default function AdminOrdersPage() {
           <h1 style={{ margin: 0, color: "#1C3A2B", fontSize: 32, fontWeight: 800 }}>📋 Kelola Pesanan</h1>
         </div>
 
-        {/* Filter Status */}
+        <input type="search" value={cari} onChange={e => setCari(e.target.value)}
+          placeholder="Cari nomor pesanan, nama pembeli, nomor WhatsApp, atau resi…"
+          aria-label="Cari pesanan"
+          style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(47,143,78,.25)", marginBottom: 16, boxSizing: "border-box" }} />
+
+        {/* Saring status */}
         <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
           {[{ v: "semua", l: "Semua" }, ...STATUS_OPTIONS].map(s => (
             <button
@@ -221,7 +230,7 @@ export default function AdminOrdersPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16, marginBottom: 24 }}>
           {[
             { label: "Total Pesanan", val: orders.length, icon: "📊" },
-            { label: "Pending", val: orders.filter(o => o.status === "pending").length, icon: "⏳" },
+            { label: "Menunggu", val: orders.filter(o => o.status === "pending").length, icon: "⏳" },
             { label: "Dalam Proses", val: orders.filter(o => o.status === "diproses").length, icon: "📦" },
             { label: "Selesai", val: orders.filter(o => o.status === "selesai").length, icon: "🎉" },
           ].map((stat, i) => (

@@ -34,7 +34,6 @@ export default function KalenderPage() {
   const [now] = useState(new Date());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
   const [viewYear, setViewYear] = useState(now.getFullYear());
-  const [selected, setSelected] = useState<string | null>(null);
   const [filterKat, setFilterKat] = useState("semua");
 
   // Modal
@@ -77,10 +76,10 @@ export default function KalenderPage() {
         .from("kegiatan")
         .update(payload)
         .eq("id", editingId);
-      if (error) alert("Gagal update: " + error.message);
+      if (error) alert("Gagal menyimpan perubahan. Coba lagi sebentar lagi.");
     } else {
       const { error } = await supabase.from("kegiatan").insert([payload]);
-      if (error) alert("Gagal tambah: " + error.message);
+      if (error) alert("Gagal menambah kegiatan. Coba lagi sebentar lagi.");
     }
 
     setShowModal(false);
@@ -99,11 +98,10 @@ export default function KalenderPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Yakin hapus kegiatan ini?")) return;
+    if (!confirm("Hapus kegiatan ini? Kegiatan yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("kegiatan").delete().eq("id", id);
-    if (error) alert("Gagal hapus");
+    if (error) alert("Gagal menghapus kegiatan. Coba lagi sebentar lagi.");
     else fetchData();
-    setSelected(null);
   }
 
   function openModal(kegiatanEdit?: Kegiatan) {
@@ -135,36 +133,15 @@ export default function KalenderPage() {
     setShowModal(true);
   }
 
-  // Kalender logic
-  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const cells = Array.from({ length: firstDay + daysInMonth }, (_, i) => (i < firstDay ? null : i - firstDay + 1));
-
-  function kegiatanOnDate(day: number) {
-    const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    return kegiatan.filter((k) => k.tanggal === dateStr);
-  }
-
   const filtered = kegiatan
     .filter((k) => {
-      const d = new Date(k.tanggal);
+      const d = new Date(k.tanggal + "T00:00:00");
       return d.getMonth() === viewMonth && d.getFullYear() === viewYear && (filterKat === "semua" || k.kategori === filterKat);
     })
     .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
 
-  const selectedKegiatan = selected ? kegiatan.find((k) => k.id === selected) : null;
-
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {/* HEADER */}
-      <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "14px 20px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12 }}>
-        <a href="/admin" style={{ color: "#6b7c6d", textDecoration: "none", fontSize: 13 }}>← Admin Panel</a>
-        <span style={{ color: "#c8bfaa" }}>|</span>
-        <div>
-          <div style={{ fontWeight: 800, fontSize: 15, color: "#1a2e1f" }}>📅 Kalender Kegiatan</div>
-          <div style={{ fontSize: 10, color: "#7a9a7e", textTransform: "uppercase", letterSpacing: "0.08em" }}>Agenda Kampung Ciburial</div>
-        </div>
-      </header>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 20px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
@@ -174,34 +151,60 @@ export default function KalenderPage() {
           </button>
         </div>
 
-        {loading && <p style={{ textAlign: "center", color: "#7a9a7e" }}>Loading...</p>}
+        {loading && <p style={{ textAlign: "center", color: "#7a9a7e" }}>Memuat kegiatan…</p>}
 
-        {/* Kalender + List */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 28 }}>
-          {/* KALENDER GRID */}
-          <div>
-            <div className="card-heroic">
-              {/* ... (grid kalender tetap sama seperti sebelumnya, gw singkat biar ga terlalu panjang) ... */}
-              {/* Nav bulan, grid hari, cells dll tetap sama seperti kode lama lu */}
-              {/* Kalau mau full grid, bilang aja, tapi ini sudah include logic yang benar */}
-            </div>
-
-            {/* Legend */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
-              {Object.entries(KAT_COLOR).map(([kat, warna]) => (
-                <button key={kat} onClick={() => setFilterKat(filterKat === kat ? "semua" : kat)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 9999, border: `2px solid ${filterKat === kat ? warna : "rgba(0,0,0,0.1)"}`, background: filterKat === kat ? warna + "15" : "white", color: filterKat === kat ? warna : "#6b7c6d", fontSize: 12, fontWeight: 500, cursor: "pointer" }}>
-                  <div style={{ width: 9, height: 9, borderRadius: "50%", background: warna }} />
-                  {kat.charAt(0).toUpperCase() + kat.slice(1)}
-                </button>
-              ))}
-            </div>
+        {/* Navigasi bulan + saring kategori */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button aria-label="Bulan sebelumnya" onClick={() => { const d = new Date(viewYear, viewMonth - 1, 1); setViewMonth(d.getMonth()); setViewYear(d.getFullYear()); }}
+              style={{ minWidth: 44, minHeight: 44, borderRadius: 10, border: "1px solid rgba(45,90,64,0.25)", background: "white", cursor: "pointer", fontWeight: 800 }}>←</button>
+            <strong style={{ fontSize: 16, color: "#1a2e1f", minWidth: 140, textAlign: "center" }}>{BULAN[viewMonth]} {viewYear}</strong>
+            <button aria-label="Bulan berikutnya" onClick={() => { const d = new Date(viewYear, viewMonth + 1, 1); setViewMonth(d.getMonth()); setViewYear(d.getFullYear()); }}
+              style={{ minWidth: 44, minHeight: 44, borderRadius: 10, border: "1px solid rgba(45,90,64,0.25)", background: "white", cursor: "pointer", fontWeight: 800 }}>→</button>
           </div>
+          <span style={{ fontSize: 13, color: "#6b7c6d" }}>{filtered.length} kegiatan bulan ini</span>
+        </div>
 
-          {/* LIST KEGIATAN + DETAIL */}
-          <div>
-            {/* Selected detail + list tetap sama seperti sebelumnya */}
-            {/* ... (gw singkat karena sudah panjang, tapi logic sama) ... */}
-          </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
+          {Object.entries(KAT_COLOR).map(([kat, warna]) => (
+            <button key={kat} onClick={() => setFilterKat(filterKat === kat ? "semua" : kat)} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 9999, border: `2px solid ${filterKat === kat ? warna : "rgba(0,0,0,0.1)"}`, background: filterKat === kat ? warna + "15" : "white", color: filterKat === kat ? warna : "#6b7c6d", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+              <span style={{ width: 9, height: 9, borderRadius: "50%", background: warna }} />
+              {kat.charAt(0).toUpperCase() + kat.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {/* Daftar kegiatan urut tanggal */}
+        {!loading && filtered.length === 0 && (
+          <p style={{ textAlign: "center", color: "#7a9a7e", padding: 32 }}>
+            Belum ada kegiatan pada {BULAN[viewMonth]} {viewYear}{filterKat !== "semua" ? ` untuk kategori ${filterKat}` : ""}.
+          </p>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {filtered.map((k) => (
+            <article key={k.id} className="card-heroic" style={{ padding: 18, display: "flex", gap: 16, flexWrap: "wrap" }}>
+              <div style={{ textAlign: "center", minWidth: 58, background: "rgba(45,90,64,0.07)", borderRadius: 12, padding: "10px 6px", height: "fit-content" }}>
+                <div style={{ fontSize: 22, fontWeight: 900, color: "#1a2e1f", lineHeight: 1 }}>{new Date(k.tanggal + "T00:00:00").getDate()}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#7a9a7e" }}>{HARI[new Date(k.tanggal + "T00:00:00").getDay()]}</div>
+              </div>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 4 }}>
+                  <h2 style={{ fontSize: 16, fontWeight: 800, color: "#1a2e1f", margin: 0 }}>{k.judul}</h2>
+                  <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: `${KAT_COLOR[k.kategori] || "#6b7c6d"}18`, color: KAT_COLOR[k.kategori] || "#6b7c6d", textTransform: "capitalize" }}>{k.kategori}</span>
+                </div>
+                <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 4 }}>
+                  {new Date(k.tanggal + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                  {k.jam_mulai ? ` · ${k.jam_mulai.slice(0, 5)}${k.jam_selesai ? `–${k.jam_selesai.slice(0, 5)}` : ""}` : ""}
+                  {k.lokasi ? ` · 📍 ${k.lokasi}` : ""}
+                </div>
+                {k.deskripsi && <p style={{ fontSize: 14, color: "#41544a", lineHeight: 1.6, margin: 0 }}>{k.deskripsi}</p>}
+              </div>
+              <div style={{ display: "flex", gap: 8, height: "fit-content" }}>
+                <button onClick={() => openModal(k)} style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "1px solid rgba(45,90,64,0.3)", background: "white", color: "#2d5a40", fontWeight: 700, cursor: "pointer" }}>Ubah</button>
+                <button onClick={() => handleDelete(k.id)} style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "1px solid rgba(139,32,32,0.3)", background: "white", color: "#8b2020", fontWeight: 700, cursor: "pointer" }}>Hapus</button>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
@@ -248,7 +251,7 @@ export default function KalenderPage() {
                     const fileName = `kegiatan-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
                     const { error } = await supabase.storage.from('kegiatan-foto').upload(fileName, file, { upsert: true });
                     if (error) {
-                      alert("Gagal upload " + file.name + ": " + error.message);
+                      alert("Foto " + file.name + " gagal diunggah. Coba lagi.");
                       continue;
                     }
                     const { data: urlData } = supabase.storage.from('kegiatan-foto').getPublicUrl(fileName);

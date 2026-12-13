@@ -25,6 +25,7 @@ export default function AdminZakatV2Page(){
   const[loading,setLoading]=useState(false);
   const[toast,setToast]=useState({msg:"",ok:true});
   const[tahunFilter,setTahunFilter]=useState(TAHUN_INI);
+  const[cari,setCari]=useState("");
   const[jatahKgPerJiwa,setJatahKgPerJiwa]=useState(2.0);
   
   // State form HARUS ada di sini
@@ -80,7 +81,7 @@ export default function AdminZakatV2Page(){
   }
 
   async function hapusZakat(id:string){
-    if(!confirm("Hapus data setoran ini?")) return;
+    if(!confirm("Hapus data setoran ini? Data yang terhapus tidak bisa dikembalikan.")) return;
     const {error} = await supabase.from("zakat_fitrah").delete().eq("id", id);
     if(!error) { showToast("🗑️ Data dihapus"); fetchAll(); }
   }
@@ -147,13 +148,13 @@ export default function AdminZakatV2Page(){
           <a href="/admin" style={{color:"#6b7c6d",textDecoration:"none",fontSize:13}}>← Admin</a>
           <div>
             <div style={{fontWeight:800,fontSize:15,color:"#1a2e1f"}}>🕌 Zakat & Infaq Ciburial</div>
-            <div style={{fontSize:10,color:"#7a9a7e",textTransform:"uppercase"}}>Admin Control Panel</div>
+            <div style={{fontSize:10,color:"#7a9a7e",textTransform:"uppercase"}}>Panel Admin</div>
           </div>
         </div>
         <div style={{display:"flex",gap:6, flexWrap:"wrap"}}>
           {(["rekap","input","distribusi","infaq_khusus","pengambilan"] as const).map(t=>(
             <button key={t} onClick={()=>setTab(t)} style={{padding:"6px 12px",borderRadius:20,fontSize:11,fontWeight:700,border:"1.5px solid rgba(45,90,64,0.2)",cursor:"pointer",background:tab===t?"#2d5a40":"transparent",color:tab===t?"white":"#6b7c6d"}}>
-              {{rekap:"📊 Dash",input:"📥 Input",distribusi:"⚖️ Zakat",infaq_khusus:"🧡 Infaq",pengambilan:"✅ Ambil"}[t]}
+              {{rekap:"📊 Rekap",input:"📥 Input",distribusi:"⚖️ Zakat",infaq_khusus:"🧡 Infaq",pengambilan:"✅ Ambil"}[t]}
             </button>
           ))}
         </div>
@@ -180,8 +181,9 @@ export default function AdminZakatV2Page(){
              <div style={{background:"white",borderRadius:20,border:"1px solid rgba(0,0,0,0.05)",overflow:"hidden"}}>
                 <div style={{padding:"18px 24px",borderBottom:"1px solid #eee",display:"flex",justifyContent:"space-between"}}>
                    <h3 style={{fontSize:14,fontWeight:800}}>RIWAYAT SETORAN TERBARU</h3>
+                   <input type="search" value={cari} onChange={e=>setCari(e.target.value)} placeholder="Cari nama kepala keluarga…" aria-label="Cari setoran zakat" style={{padding:"10px 12px",borderRadius:10,border:"1px solid rgba(45,90,64,0.25)",minWidth:200}}/>
                 </div>
-                {zakatTahunIni.map((z,i)=>(
+                {zakatTahunIni.filter(z=>!cari.trim()||(z.keluarga?.kepala_keluarga||"").toLowerCase().includes(cari.trim().toLowerCase())).map((z,i)=>(
                     <div key={z.id} style={{padding:"14px 24px",borderBottom:"1px solid #f5f5f5",display:"flex",alignItems:"center",gap:16}}>
                         <div style={{width:36,height:36,borderRadius:10,background:"#f9f9f7",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>{z.jenis==="beras"?"🌾":"💰"}</div>
                         <div style={{flex:1}}>
