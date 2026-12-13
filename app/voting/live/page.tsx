@@ -46,12 +46,12 @@ export default function LiveVotingBroadcast() {
     try {
       const [vsRes, dptRes] = await Promise.all([
         supabase.from("voting").select("*").eq("status", "aktif").order("created_at"),
-        supabase.from("anggota_kk").select("*", { count: "exact", head: true }),
+        fetch("/api/voting/dpt").then(r => r.json()).catch(() => ({})),
       ]);
       const vs = vsRes.data || [];
       if (!vs.length) { setVotings([]); setLive(true); setLast(new Date().toLocaleTimeString("id-ID")); return; }
       setVotings(vs);
-      if (dptRes.count) setTotalDPT(dptRes.count);
+      if (dptRes.total_dpt) setTotalDPT(dptRes.total_dpt);
 
       const allPilihan: Record<string, Pilihan[]> = {};
       await Promise.all(vs.map(async (v: Voting) => {

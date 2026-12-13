@@ -4,12 +4,7 @@ import {
   HandHeart, Landmark, CheckCircle, AlertTriangle, Scan, 
   Power, X, Info, Coins, Wheat, History, ArrowRight, User
 } from "lucide-react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 
-const TAHUN_INI = 2026;
-const HARGA_BERAS = 15000;
-const JATAH_ZAKAT_PER_JIWA = 2.0; 
-const JATAH_SANTUNAN_PER_YATIM = 50000;
 
 // ─── COMPONENT: RADAR ANIMATION ──────────────────────────────────────────────
 function RadarPing({ active, color }: { active: boolean, color: string }) {
@@ -74,10 +69,8 @@ function LiveZakatChart({ terkumpul, disalurkan }: { terkumpul: number, disalurk
 }
 
 export default function ZakatKioskPage() {
-  const [kkList, setKkList] = useState<any[]>([]);
-  const [anggotaList, setAnggotaList] = useState<any[]>([]);
-  const [zakatList, setZakatList] = useState<any[]>([]);
-  const [pengambilan, setPengambilan] = useState<any[]>([]);
+  const [ringkasan, setRingkasan] = useState({ totalTerkumpulBeras: 0, totalDisalurkanBeras: 0, totalInfaq: 0 });
+  const [nfcId, setNfcId] = useState<string>("");
   const [scanning, setScanning] = useState(false);
   const [hasilScan, setHasilScan] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -96,51 +89,42 @@ export default function ZakatKioskPage() {
   }
 
   async function fetchAll() {
-    if (!isSupabaseReady()) return;
     try {
-        const [kk, ang, z, p] = await Promise.all([
-          supabase.from("keluarga").select("*"),
-          supabase.from("anggota_kk").select("*"),
-          supabase.from("zakat_fitrah").select("*").eq("tahun", TAHUN_INI),
-          supabase.from("pengambilan_zakat").select("*").eq("tahun", TAHUN_INI)
-        ]);
-        if (kk.data) setKkList(kk.data);
-        if (ang.data) setAnggotaList(ang.data);
-        if (z.data) setZakatList(z.data);
-        if (p.data) setPengambilan(p.data);
-    } catch (e) { console.error(e); }
+      const res = await fetch("/api/zakat/ringkasan");
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) setRingkasan(data);
+    } catch {}
   }
 
   useEffect(() => { fetchAll(); }, []);
 
-  async function prosesTap(nfcId: string) {
-    const ang = anggotaList.find(a => a.nfc_id === nfcId);
-    const kk = kkList.find(k => k.id === (ang?.kk_id || "") || k.nfc_id === nfcId);
-    if (!kk) return showToast("❌ Kartu Tidak Terdata!", false);
-
-    const jiwaKeluarga = anggotaList.filter(a => a.kk_id === kk.id).length || 1;
-    const yatimKeluarga = anggotaList.filter(a => a.kk_id === kk.id && a.is_yatim);
-    const dataSetor = zakatList.find(z => z.kk_id === kk.id);
-    const sudahAmbilBeras = pengambilan.find(p => p.kk_id === kk.id && p.tipe === 'zakat_beras');
-    const sudahAmbilUang = pengambilan.find(p => p.kk_id === kk.id && p.tipe === 'santunan_uang');
-
-    setHasilScan({
-      id: kk.id, kepala: kk.kepala_keluarga, rt: kk.rt, jiwa: jiwaKeluarga,
-      yatimCount: yatimKeluarga.length, isMustahiq: kk.golongan_zakat === "mustahiq",
-      statusBayar: dataSetor || null, sudahAmbilBeras, sudahAmbilUang,
-      totalJatahBeras: jiwaKeluarga * JATAH_ZAKAT_PER_JIWA,
-      totalSantunanUang: yatimKeluarga.length * JATAH_SANTUNAN_PER_YATIM
-    });
+  async function prosesTap(nfcIdRaw: string) {
+    try {
+      const res = await fetch("/api/zakat/verifikasi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcIdRaw }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Kartu Tidak Terdata!"}`, false);
+      setNfcId(nfcIdRaw);
+      setHasilScan(data);
+    } catch { showToast("❌ Koneksi ke server gagal", false); }
   }
 
-  async function konfirmasiAmil(tipe: 'zakat_beras' | 'santunan_uang', jumlah: number) {
+  async function konfirmasiAmil(tipe: 'zakat_beras' | 'santunan_uang') {
     if (!hasilScan) return;
     setLoading(true);
     try {
-        const { error } = await supabase.from("pengambilan_zakat").insert({ kk_id: hasilScan.id, tahun: TAHUN_INI, tipe, jumlah });
-        if (error) showToast("❌ Gagal: " + error.message, false);
-        else { showToast("✅ Berhasil Diserahkan!"); await fetchAll(); setHasilScan(null); }
-    } catch (e: any) { showToast("❌ Error: " + e.message, false); }
+      const res = await fetch("/api/zakat/ambil", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcId, tipe }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) showToast("❌ Gagal: " + (data.error || "coba lagi"), false);
+      else { showToast("✅ Berhasil Diserahkan!"); await fetchAll(); setHasilScan(null); setNfcId(""); }
+    } catch { showToast("❌ Koneksi ke server gagal", false); }
     setLoading(false);
   }
 
@@ -156,9 +140,7 @@ export default function ZakatKioskPage() {
     } catch { showToast("NFC Error", false); }
   }
 
-  const totalTerkumpulBeras = zakatList.filter(z=>z.jenis==='beras').reduce((s,z)=>s+Number(z.nominal_kg),0);
-  const totalDisalurkanBeras = pengambilan.filter(p=>p.tipe==='zakat_beras').reduce((s,p)=>s+Number(p.jumlah),0);
-  const totalInfaq = zakatList.reduce((s,z)=>s+Number(z.infaq_uang||0),0);
+  const { totalTerkumpulBeras, totalDisalurkanBeras, totalInfaq } = ringkasan;
 
   return (
     <div style={{ minHeight: "100vh", background: "#060A0D", color: "#FAF8F3", fontFamily: "sans-serif", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
@@ -248,7 +230,7 @@ export default function ZakatKioskPage() {
                {/* (Hasil Scan UI tetap lengkap seperti sebelumnya) */}
                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 32 }}>
                   <div><div style={{ fontSize: 11, fontWeight: 800, color: "#B8943F" }}>IDENTITAS WARGA</div><div style={{ fontSize: 32, fontWeight: 900, display: "flex", alignItems: "center", gap: 12 }}><User size={32} /> {hasilScan.kepala}</div><div style={{ fontSize: 14, opacity: 0.5 }}>RT {hasilScan.rt} · {hasilScan.jiwa} Jiwa</div></div>
-                  <button onClick={() => setHasilScan(null)} style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "white", width: 44, height: 44, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={20} /></button>
+                  <button onClick={() => { setHasilScan(null); setNfcId(""); }} style={{ background: "rgba(255,255,255,0.1)", border: "none", color: "white", width: 44, height: 44, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={20} /></button>
                </div>
                <div style={{ display: "grid", gridTemplateColumns: hasilScan.isMustahiq || hasilScan.yatimCount > 0 ? "1fr 1fr" : "1fr", gap: 24 }}>
                   <div style={{ background: "rgba(255,255,255,0.03)", padding: 24, borderRadius: 24, border: "1px solid rgba(255,255,255,0.05)" }}>
@@ -259,7 +241,7 @@ export default function ZakatKioskPage() {
                     <div style={{ background: "linear-gradient(135deg, rgba(184,148,63,0.15), rgba(184,148,63,0.03))", padding: 24, borderRadius: 24, border: "1.5px solid #B8943F50" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}><span style={{ fontSize: 11, fontWeight: 900, color: "#B8943F", display: "flex", alignItems: "center", gap: 6 }}><Landmark size={12}/> HAK TERIMA BERAS</span>{hasilScan.sudahAmbilBeras && <span style={{ color: "#4fbf7e", fontSize: 10, fontWeight: 900, display: "flex", alignItems: "center", gap: 4 }}><CheckCircle size={10}/> DIAMBIL</span>}</div>
                         <div style={{ fontSize: 32, fontWeight: 900, marginBottom: 20 }}>{hasilScan.totalJatahBeras.toFixed(1)} <span style={{ fontSize: 16, opacity: 0.5 }}>kg</span></div>
-                        {!hasilScan.sudahAmbilBeras && <button disabled={loading} onClick={() => konfirmasiAmil('zakat_beras', hasilScan.totalJatahBeras)} style={{ width: "100%", padding: "14px", borderRadius: 12, border: "none", background: "#2F8F4E", color: "white", fontSize: 13, fontWeight: 900, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><ArrowRight size={18}/> AMIL: KONFIRMASI SERAH</button>}
+                        {!hasilScan.sudahAmbilBeras && <button disabled={loading} onClick={() => konfirmasiAmil('zakat_beras')} style={{ width: "100%", padding: "14px", borderRadius: 12, border: "none", background: "#2F8F4E", color: "white", fontSize: 13, fontWeight: 900, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><ArrowRight size={18}/> AMIL: KONFIRMASI SERAH</button>}
                     </div>
                   )}
                </div>

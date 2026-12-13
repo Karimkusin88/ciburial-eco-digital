@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -51,6 +52,7 @@ PANDUAN_HEROIC_QUICK.md
 TEMPLATES_HEROIC.md
 IMPLEMENTATION_COMPLETE.md
 *.sql
+!supabase/tahap2-voting.sql
 .gemini/
 .antigravitycli/
 

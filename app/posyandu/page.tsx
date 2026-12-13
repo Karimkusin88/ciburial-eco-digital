@@ -6,20 +6,16 @@ import {
   LayoutDashboard, LogOut, ArrowLeft, PartyPopper, Smile, 
   Smartphone, CreditCard, Scale, X
 } from "lucide-react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 const POIN_POSYANDU = 15;
 
 // ─── HELPER FUNCTIONS ────────────────────────────────────────────────────────
-function hitungUmurBulan(tgl: string): number {
-  return Math.floor((new Date().getTime() - new Date(tgl).getTime()) / (1000 * 60 * 60 * 24 * 30));
-}
-function hitungUmurLabel(tgl: string): string {
-  const b = hitungUmurBulan(tgl);
+function hitungUmurLabel(umurBulan: number): string {
+  const b = umurBulan;
   return b < 24 ? `${b} bulan` : `${Math.floor(b / 12)} thn ${b % 12} bln`;
 }
-function statusGiziWHO(bb: number, tgl_lahir: string): { status: string; color: string; label: string } {
-  const b = hitungUmurBulan(tgl_lahir);
+function statusGiziWHO(bb: number, umurBulan: number): { status: string; color: string; label: string } {
+  const b = umurBulan;
   const ideal = b <= 12 ? b * 0.65 + 3 : 6 + (b - 12) * 0.22;
   const r = bb / ideal;
   if (r >= 1.1) return { status: "lebih", color: "#F59E0B", label: "Gizi Lebih" };
@@ -83,7 +79,7 @@ function CaraKerja() {
 
 export default function PosyanduKioskPage() {
   const [anakList, setAnakList] = useState<any[]>([]);
-  const [ibuList, setIbuList] = useState<any[]>([]);
+  const [nfcId, setNfcId] = useState<string>("");
   const [authenticatedIbu, setAuthenticatedIbu] = useState<any | null>(null);
   const [step, setStep] = useState<"scan" | "select" | "input" | "success">("scan");
   const [selectedAnak, setSelectedAnak] = useState<any>(null);
@@ -93,44 +89,29 @@ export default function PosyanduKioskPage() {
   const [resultGizi, setResultGizi] = useState<any>(null);
   const [scanning, setScanning] = useState(false);
   const nfcRef = useRef<any>(null);
-  const ibuListRef = useRef(ibuList);
-  useEffect(() => { ibuListRef.current = ibuList; }, [ibuList]);
 
   function showToast(msg: string, ok = true) {
     setToast({ msg, ok });
     setTimeout(() => setToast({ msg: "", ok: true }), 4000);
   }
 
-  async function fetchAll() {
-    if (!isSupabaseReady()) return;
-    const [a, ibu] = await Promise.all([
-      supabase.from("anak_posyandu").select("*").order("nama"),
-      supabase.from("anggota_kk").select("id,kk_id,nama,nfc_id,saldo_poin,no_wa").eq("hubungan", "istri"),
-    ]);
-    if (a.data) setAnakList(a.data);
-    if (ibu.data) setIbuList(ibu.data);
-  }
-
-  useEffect(() => { fetchAll(); }, []);
-
-  async function nfcAbsensi(nfcId: string) {
-    const id = nfcId.replace(/:/g, "").toUpperCase();
-    const currentIbuList = ibuListRef.current;
-    const ibu = currentIbuList.find(a => a.nfc_id === id);
-    if (!ibu) return showToast(`❌ Bunda belum terdaftar! (${id})`, false);
-
-    const anak = anakList.filter(a => a.kk_id === ibu.kk_id);
-    const hariIni = new Date().toISOString().split("T")[0];
-    const { data: cek } = await supabase.from("riwayat_poin").select("id").eq("anggota_id", ibu.id).eq("sumber", "posyandu_kunjungan").gte("created_at", `${hariIni}T00:00:00`).lte("created_at", `${hariIni}T23:59:59`).limit(1);
-
-    if (!cek || cek.length === 0) {
-      await supabase.from("riwayat_poin").insert({ anggota_id: ibu.id, kk_id: ibu.kk_id, jumlah: 5, jenis: "masuk", sumber: "posyandu_kunjungan", keterangan: `Kunjungan Kiosk Posyandu — ${hariIni}` });
-    }
-
-    setAuthenticatedIbu(ibu);
-    setStep("select");
-    showToast(`💖 Selamat datang ibu ${ibu.nama}! ✨`);
-    fetchAll();
+  // Data ibu & anak hanya dibuka server setelah kartu terverifikasi.
+  async function nfcAbsensi(nfcIdRaw: string) {
+    const id = nfcIdRaw.replace(/:/g, "").toUpperCase();
+    try {
+      const res = await fetch("/api/posyandu/verifikasi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Bunda belum terdaftar!"}`, false);
+      setNfcId(id);
+      setAuthenticatedIbu(data.ibu);
+      setAnakList(data.anak ?? []);
+      setStep("select");
+      showToast(`💖 Selamat datang ibu ${data.ibu.nama}! ✨`);
+    } catch { showToast("❌ Koneksi ke server gagal", false); }
   }
 
   async function startNFC() {
@@ -147,6 +128,8 @@ export default function PosyanduKioskPage() {
     try { nfcRef.current?.stop?.(); } catch { }
     setScanning(false);
     setAuthenticatedIbu(null);
+    setNfcId("");
+    setAnakList([]);
     setStep("scan");
     showToast("Sesi berakhir, data dikunci.");
   }
@@ -154,42 +137,38 @@ export default function PosyanduKioskPage() {
   async function simpanTK() {
     if (!selectedAnak || !formTK.bb_kg) return showToast("❌ Isi berat badan!", false);
     setLoading(true);
-    const gz = statusGiziWHO(Number(formTK.bb_kg), selectedAnak.tgl_lahir);
-    const { error } = await supabase.from("tumbuh_kembang").insert({
-      anak_id: selectedAnak.id,
-      tanggal: new Date().toISOString().split("T")[0],
-      bb_kg: Number(formTK.bb_kg),
-      tb_cm: formTK.tb_cm ? Number(formTK.tb_cm) : null,
-      lila_cm: formTK.lila_cm ? Number(formTK.lila_cm) : null,
-      lk_cm: formTK.lk_cm ? Number(formTK.lk_cm) : null,
-      status_gizi: gz.status,
-    });
-    if (error) { showToast(`❌ ${error.message}`, false); setLoading(false); return; }
-
-    // Reward poin timbangan
-    if (authenticatedIbu) {
-      const hariIni = new Date().toISOString().split("T")[0];
-      const { data: cek } = await supabase.from("riwayat_poin").select("id").eq("anggota_id", authenticatedIbu.id).eq("sumber", "posyandu_timbangan").gte("created_at", `${hariIni}T00:00:00`).lte("created_at", `${hariIni}T23:59:59`).limit(1);
-      if (!cek || cek.length === 0) {
-        await supabase.from("anggota_kk").update({ saldo_poin: (authenticatedIbu.saldo_poin || 0) + POIN_POSYANDU }).eq("id", authenticatedIbu.id);
-        await supabase.from("riwayat_poin").insert({ anggota_id: authenticatedIbu.id, kk_id: authenticatedIbu.kk_id, jumlah: POIN_POSYANDU, jenis: "masuk", sumber: "posyandu_timbangan", keterangan: `Timbangan Si Kecil — ${selectedAnak.nama}` });
-      }
-    }
-
-    setResultGizi(gz);
-    setStep("success");
+    try {
+      const res = await fetch("/api/posyandu/timbangan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nfc_id: nfcId,
+          anak_id: selectedAnak.id,
+          bb_kg: Number(formTK.bb_kg),
+          tb_cm: formTK.tb_cm ? Number(formTK.tb_cm) : null,
+          lila_cm: formTK.lila_cm ? Number(formTK.lila_cm) : null,
+          lk_cm: formTK.lk_cm ? Number(formTK.lk_cm) : null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) { showToast(`❌ ${data.error || "Gagal menyimpan"}`, false); setLoading(false); return; }
+      setResultGizi(data.status_gizi);
+      setStep("success");
+    } catch { showToast("❌ Koneksi ke server gagal", false); }
     setLoading(false);
   }
 
   function resetAll() {
     setAuthenticatedIbu(null);
+    setNfcId("");
+    setAnakList([]);
     setStep("scan");
     setSelectedAnak(null);
     setFormTK({ bb_kg: "", tb_cm: "", lila_cm: "", lk_cm: "" });
     setResultGizi(null);
   }
 
-  const myAnakList = authenticatedIbu ? anakList.filter(a => a.kk_id === authenticatedIbu.kk_id) : [];
+  const myAnakList = authenticatedIbu ? anakList : [];
   const IS = { width: "100%", padding: "16px 20px", borderRadius: 16, border: "2px solid #E5E7EB", fontSize: 16, background: "#F9FAFB", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "#374151", fontWeight: 700 };
 
   return (
@@ -300,7 +279,7 @@ export default function PosyanduKioskPage() {
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 900, fontSize: 18, color: "#111827" }}>{a.nama}</div>
-                      <div style={{ fontSize: 13, color: "#9CA3AF", fontWeight: 700 }}>{hitungUmurLabel(a.tgl_lahir)} • Jagoan Bunda</div>
+                      <div style={{ fontSize: 13, color: "#9CA3AF", fontWeight: 700 }}>{hitungUmurLabel(a.umur_bulan)} • Jagoan Bunda</div>
                     </div>
                     <div style={{ color: "#F43F5E" }}><ChevronRight size={24} /></div>
                   </button>
@@ -322,12 +301,12 @@ export default function PosyanduKioskPage() {
                 </div>
                 <div>
                   <div style={{ fontWeight: 900, fontSize: 20, color: "#111827" }}>{selectedAnak.nama}</div>
-                  <div style={{ fontSize: 12, color: "#9CA3AF", fontWeight: 700, letterSpacing: "0.05em" }}>TINGKAT: {hitungUmurLabel(selectedAnak.tgl_lahir).toUpperCase()}</div>
+                  <div style={{ fontSize: 12, color: "#9CA3AF", fontWeight: 700, letterSpacing: "0.05em" }}>TINGKAT: {hitungUmurLabel(selectedAnak.umur_bulan).toUpperCase()}</div>
                 </div>
               </div>
 
               {formTK.bb_kg && (() => {
-                const gz = statusGiziWHO(Number(formTK.bb_kg), selectedAnak.tgl_lahir);
+                const gz = statusGiziWHO(Number(formTK.bb_kg), selectedAnak.umur_bulan);
                 return (
                   <div style={{ padding: 16, background: gz.color + "1A", border: `2px solid ${gz.color}40`, borderRadius: 20, marginBottom: 24, fontSize: 15, color: gz.color, fontWeight: 800, textAlign: "center", animation: "pop 0.3s ease", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                     <Info size={18} /> Status Gizi: <b>{gz.label}</b>

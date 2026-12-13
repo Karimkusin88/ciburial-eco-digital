@@ -4,7 +4,6 @@ import {
   Shield, CreditCard, CheckCircle, Clock, Users, Calendar, 
   Scan, Power, X, Sparkles, Moon, Info, ChevronRight, Zap, Edit2, Coins
 } from "lucide-react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 const POIN_RONDA = 30;
 
@@ -34,8 +33,6 @@ function CaraKerja() {
 
 export default function RondaKioskPage() {
   const [jadwal, setJadwal] = useState<any[]>([]);
-  const [kkList, setKkList] = useState<any[]>([]);
-  const [anggotaList, setAnggotaList] = useState<any[]>([]);
   const [activeJadwal, setActiveJadwal] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [lastScan, setLastScan] = useState<{ nama: string; poin: number; waktu: string } | null>(null);
@@ -55,53 +52,43 @@ export default function RondaKioskPage() {
   }
 
   async function fetchAll() {
-    if (!isSupabaseReady()) return;
-    const hariIni = new Date().toISOString().split("T")[0];
-    const [j, kk, ang] = await Promise.all([
-      supabase.from("jadwal_ronda").select("*").gte("tanggal", hariIni).order("tanggal", { ascending: true }).limit(5),
-      supabase.from("keluarga").select("id,kepala_keluarga,rt,nfc_id").order("kepala_keluarga"),
-      supabase.from("anggota_kk").select("id,kk_id,nama,nfc_id,saldo_poin").eq("hubungan", "kepala"),
-    ]);
-    if (j.data) setJadwal(j.data);
-    if (kk.data) setKkList(kk.data);
-    if (ang.data) setAnggotaList(ang.data);
-    if (j.data && j.data.length > 0 && !activeJadwal) {
-      const todayJ = j.data.find((jd: any) => jd.tanggal === hariIni);
-      setActiveJadwal(todayJ ? todayJ.id : j.data[0].id);
-    }
+    try {
+      const res = await fetch("/api/ronda");
+      const data = await res.json().catch(() => ({}));
+      const list = data.jadwal ?? [];
+      setJadwal(list);
+      if (list.length > 0 && !activeJadwal) {
+        const hariIni = new Date().toISOString().split("T")[0];
+        const todayJ = list.find((jd: any) => jd.tanggal === hariIni);
+        setActiveJadwal(todayJ ? todayJ.id : list[0].id);
+      }
+    } catch {}
   }
 
   useEffect(() => { fetchAll(); }, []);
 
   useEffect(() => {
     if (!activeJadwal) return;
-    supabase.from("absensi_ronda").select("*").eq("jadwal_id", activeJadwal).order("waktu_tap", { ascending: false })
-      .then(({ data }) => { if (data) setHadir(data); });
+    fetch(`/api/ronda?jadwal_id=${activeJadwal}`)
+      .then(r => r.json())
+      .then(data => { if (data.hadir) setHadir(data.hadir); })
+      .catch(() => {});
   }, [activeJadwal, lastScan]);
 
-  async function catatAbsensi(kkId: string, metode: string) {
+  async function catatAbsensi(nfcId: string) {
     if (!activeJadwal) return showToast("Tidak ada jadwal aktif!", false);
-    const kk = kkList.find(k => k.id === kkId || k.nfc_id === kkId.toUpperCase());
-    const ang = anggotaList.find(a => a.kk_id === (kk?.id || kkId) || a.nfc_id === kkId.toUpperCase());
-    if (!kk && !ang) return showToast("Warga tidak ditemukan!", false);
-    const nama = kk?.kepala_keluarga || ang?.nama || "Unknown";
-    const realKKId = kk?.id || ang?.kk_id;
-    const { data: cek } = await supabase.from("absensi_ronda").select("id").eq("jadwal_id", activeJadwal).eq("kk_id", realKKId).limit(1);
-    if (cek && cek.length > 0) return showToast(`${nama} sudah tercatat hadir!`, false);
-    await supabase.from("absensi_ronda").insert({ jadwal_id: activeJadwal, kk_id: realKKId, nama, metode, status: "hadir" });
-    if (ang?.id) {
-      const { tambahPoin } = await import("@/lib/ecoReward");
-      await tambahPoin({
-        anggotaId: ang.id,
-        kkId: realKKId,
-        jumlah: POIN_RONDA,
-        sumber: "ronda",
-        keterangan: `Ronda malam — ${new Date().toLocaleDateString("id-ID")}`
+    try {
+      const res = await fetch("/api/ronda/absensi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcId, jadwal_id: activeJadwal }),
       });
-    }
-    const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    setLastScan({ nama, poin: POIN_RONDA, waktu });
-    showToast(`${nama} berhasil absen! +${POIN_RONDA} poin`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(data.error || "Warga tidak ditemukan!", false);
+      const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      setLastScan({ nama: data.nama, poin: data.poin ?? POIN_RONDA, waktu });
+      showToast(`${data.nama} berhasil absen! +${data.poin ?? POIN_RONDA} poin`);
+    } catch { showToast("Koneksi ke server gagal!", false); }
   }
 
   async function startNFC() {
@@ -112,7 +99,7 @@ export default function RondaKioskPage() {
       await ndef.scan();
       setScanning(true);
       ndef.addEventListener("reading", ({ serialNumber }: any) => {
-        catatAbsensi(serialNumber.replace(/:/g, "").toUpperCase(), "nfc");
+        catatAbsensi(serialNumber.replace(/:/g, "").toUpperCase());
       });
     } catch { showToast("Gagal aktifkan NFC", false); }
   }

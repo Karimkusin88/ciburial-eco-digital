@@ -11,16 +11,7 @@ import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; }
 interface Pilihan { id: string; voting_id: string; teks: string; jumlah_vote: number; }
-interface Pemilih { id: string; kk_id: string; nama: string; nfc_id: string; tgl_lahir: string; rt: string; }
-
-function hitungUmur(tgl_lahir: string) {
-  if (!tgl_lahir) return 0;
-  const d1 = new Date(), d2 = new Date(tgl_lahir);
-  let age = d1.getFullYear() - d2.getFullYear();
-  const m = d1.getMonth() - d2.getMonth();
-  if (m < 0 || (m === 0 && d1.getDate() < d2.getDate())) age--;
-  return age;
-}
+interface Pemilih { nama: string; rt: string; nfc_id: string; }
 
 function parseJudul(str: string) {
   if (str.startsWith("[PEMILU] ")) return { tipe: "PEMILU", text: str.replace("[PEMILU] ", "") };
@@ -53,7 +44,6 @@ const C = {
 export default function VotingPage() {
   const [votings, setVotings] = useState<Voting[]>([]);
   const [aktivPilihan, setAktivPilihan] = useState<Pilihan[]>([]);
-  const [pemilihList, setPemilihList] = useState<Pemilih[]>([]);
 
   const [activeVoting, setActiveVoting] = useState<Voting | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -65,8 +55,6 @@ export default function VotingPage() {
   const [slideIdx, setSlideIdx] = useState(0);
 
   const nfcRef = useRef<any>(null);
-  const pemilihRef = useRef<Pemilih[]>([]);
-  useEffect(() => { pemilihRef.current = pemilihList; }, [pemilihList]);
 
   // Auto-slide motivasi
   useEffect(() => {
@@ -80,30 +68,12 @@ export default function VotingPage() {
     setTimeout(() => setToast({ msg: "", type: "info" }), 4000);
   };
 
-  // Fetch global list
+  // Fetch global list — agenda voting publik; data pemilih TIDAK
+  // pernah dimuat ke browser, verifikasi kartu lewat API server.
   useEffect(() => {
     if (!isSupabaseReady()) return;
-    Promise.all([
-      supabase.from("voting").select("*").eq("status", "aktif").order("created_at", { ascending: false }),
-      supabase.from("anggota_kk").select("id, kk_id, nama, nfc_id, tgl_lahir, keluarga(rt)"),
-      supabase.from("keluarga").select("id, kepala_keluarga, nfc_id, rt, tgl_lahir_kepala"),
-    ]).then(([vRes, angRes, kkRes]) => {
-      if (vRes.data) setVotings(vRes.data);
-
-      let list: Pemilih[] = [];
-      if (angRes.data) {
-        (angRes.data as any[]).filter(a => hitungUmur(a.tgl_lahir) >= 18).forEach(a =>
-          list.push({ id: a.id, kk_id: a.kk_id, nama: a.nama, nfc_id: a.nfc_id, tgl_lahir: a.tgl_lahir, rt: (a.keluarga as any)?.rt ?? "" })
-        );
-      }
-      if (kkRes.data) {
-        (kkRes.data as any[]).filter(k => hitungUmur(k.tgl_lahir_kepala) >= 18).forEach(k =>
-          list.push({ id: k.id, kk_id: k.id, nama: k.kepala_keluarga, nfc_id: k.nfc_id, tgl_lahir: k.tgl_lahir_kepala, rt: k.rt })
-        );
-      }
-      const unik = Array.from(new Map(list.filter(v => v.nfc_id).map(v => [v.nfc_id, v])).values());
-      setPemilihList(unik);
-    });
+    supabase.from("voting").select("*").eq("status", "aktif").order("created_at", { ascending: false })
+      .then(({ data }) => { if (data) setVotings(data); });
   }, []);
 
   // Fetch pilihan LAZILY ketika user Pilih agenda
@@ -121,7 +91,7 @@ export default function VotingPage() {
         return;
       }
       if (!data || data.length === 0) {
-        setFetchError("DATA KOSONG — Kemungkinan RLS (Row Level Security) Supabase memblokir akses. Jalankan SQL di bawah di Supabase → SQL Editor");
+        setFetchError("Belum ada pilihan untuk agenda ini. Hubungi panitia pemilihan.");
         return;
       }
       setAktivPilihan(data);
@@ -141,27 +111,34 @@ export default function VotingPage() {
       showToast("📡 Pemindai Aktif! Tempelkan ID Card ke belakang HP...", "info");
       ndef.addEventListener("reading", async ({ serialNumber }: any) => {
         const nfcId = serialNumber.replace(/:/g, "").toUpperCase();
-        const found = pemilihRef.current.find(p => p.nfc_id === nfcId);
-        if (!found) return showToast("❌ Kartu ditolak! Tidak terdaftar / usia < 18 tahun.", "error");
         stopNFC();
-        await verifikasi(found);
+        await verifikasi(nfcId);
       });
     } catch { showToast("Gagal mengakses NFC.", "error"); }
   }
 
   function stopNFC() { nfcRef.current?.stop?.(); setScanning(false); }
 
-  async function verifikasi(p: Pemilih) {
+  async function verifikasi(nfcId: string) {
     if (!activeVoting) return;
     setLoading(true);
-    const { data } = await supabase.from("vote_record").select("id").eq("voting_id", activeVoting.id).eq("ip_address", p.id).limit(1);
-    if (data && data.length > 0) {
-      showToast(`Akses Ditolak: Hak suara ${p.nama} sudah digunakan!`, "error");
-      setActiveVoting(null);
-    } else {
-      setTerverifikasi(p);
-      showToast(`✅ Terverifikasi: ${p.nama}`, "success");
-    }
+    try {
+      const res = await fetch("/api/voting/verifikasi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcId, voting_id: activeVoting.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        showToast(`❌ ${data.error || "Kartu ditolak!"}`, "error");
+      } else if (data.sudah_memilih) {
+        showToast(`Akses Ditolak: Hak suara ${data.nama} sudah digunakan!`, "error");
+        setActiveVoting(null);
+      } else {
+        setTerverifikasi({ nama: data.nama, rt: data.rt ?? "", nfc_id: nfcId });
+        showToast(`✅ Terverifikasi: ${data.nama}`, "success");
+      }
+    } catch { showToast("Koneksi ke server gagal. Coba lagi.", "error"); }
     setLoading(false);
   }
 
@@ -169,21 +146,18 @@ export default function VotingPage() {
     if (!activeVoting || !terverifikasi || !konfirmasi) return;
     setLoading(true);
     try {
-      const { error } = await supabase.from("vote_record").insert({
-        voting_id: activeVoting.id,
-        kk_id: terverifikasi.kk_id,
-        ip_address: terverifikasi.id,
+      const res = await fetch("/api/voting/suara", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: terverifikasi.nfc_id, voting_id: activeVoting.id, pilihan_id: konfirmasi.id }),
       });
-      if (error) throw error;
-
-      const terpilih = aktivPilihan.find(p => p.id === konfirmasi.id);
-      if (terpilih) await supabase.from("pilihan_voting").update({ jumlah_vote: (terpilih.jumlah_vote || 0) + 1 }).eq("id", terpilih.id);
-
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || "Gagal menyimpan suara.");
       showToast("🎉 Suara sah berhasil masuk ke kotak digital!", "success");
       setKonfirmasi(null);
       setActiveVoting(null);
       setTerverifikasi(null);
-    } catch { showToast("Gagal menyimpan suara. Coba lagi.", "error"); }
+    } catch (e: any) { showToast(e?.message || "Gagal menyimpan suara. Coba lagi.", "error"); }
     setLoading(false);
   }
 
@@ -454,18 +428,6 @@ export default function VotingPage() {
                     <div style={{ color: C.red, marginBottom: 12, display: "flex", justifyContent: "center" }}><AlertCircle size={40} /></div>
                     <div style={{ fontWeight: 900, fontSize: 16, color: C.red, marginBottom: 12 }}>Gagal Memuat Data Pilihan!</div>
                     <div style={{ fontSize: 13, color: "#666", marginBottom: 20, padding: "12px", background: "#fff0f0", borderRadius: 10, fontFamily: "monospace", wordBreak: "break-word" }}>{fetchError}</div>
-                    <div style={{ textAlign: "left", background: C.darkGreen, borderRadius: 12, padding: "16px", color: "#c8ffd4", fontSize: 12, fontFamily: "monospace", lineHeight: 1.8 }}>
-                      <div style={{ color: C.gold, fontWeight: 900, marginBottom: 8, fontFamily: "Inter", display: "flex", alignItems: "center", gap: 8 }}><Info size={14}/> SOLUSI: Jalankan SQL ini di Supabase → SQL Editor:</div>
-                      <div>ALTER TABLE voting ENABLE ROW LEVEL SECURITY;</div>
-                      <div>ALTER TABLE pilihan_voting ENABLE ROW LEVEL SECURITY;</div>
-                      <div>ALTER TABLE vote_record ENABLE ROW LEVEL SECURITY;</div>
-                      <div>CREATE POLICY "pub_r_v" ON voting FOR SELECT USING (true);</div>
-                      <div>CREATE POLICY "pub_r_pv" ON pilihan_voting FOR SELECT USING (true);</div>
-                      <div>CREATE POLICY "pub_r_vr" ON vote_record FOR SELECT USING (true);</div>
-                      <div>CREATE POLICY "pub_w_v" ON voting FOR ALL USING (true) WITH CHECK (true);</div>
-                      <div>CREATE POLICY "pub_w_pv" ON pilihan_voting FOR ALL USING (true) WITH CHECK (true);</div>
-                      <div>CREATE POLICY "pub_w_vr" ON vote_record FOR ALL USING (true) WITH CHECK (true);</div>
-                    </div>
                     <button onClick={() => bukaBilik(activeVoting!)} style={{ marginTop: 16, padding: "12px 24px", background: C.green, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "16px auto 0" }}><History size={16}/> Coba Muat Ulang</button>
                   </>
                 ) : (

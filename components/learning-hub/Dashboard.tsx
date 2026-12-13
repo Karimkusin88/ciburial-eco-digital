@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
-interface User { id: string; nama: string; kk_id: string; saldo_poin: number; tipe: "warga" | "external" }
+interface User { id: string; nama: string; kk_id: string; saldo_poin: number; nfc_id?: string; tipe: "warga" | "external" }
 
 const FEATURES = [
   { key: "ebook", icon: <Smartphone size={24} />, title: "E-Book Digital", desc: "Baca dan unduh buku digital interaktif", color: "#3B82F6" },
@@ -76,15 +76,18 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
   }, []);
 
   async function catatSesi(aktivitas: string) {
-    if (!isSupabaseReady() || user.tipe !== "warga") return;
+    if (user.tipe !== "warga" || !user.nfc_id) return;
     try {
-      const today = new Date().toISOString().split("T")[0];
-      const { data: cek } = await supabase.from("sesi_learning").select("id").eq("anggota_id", user.id).eq("tanggal", today).eq("aktivitas", aktivitas).limit(1);
-      if (cek && cek.length > 0) return;
-      await supabase.from("sesi_learning").insert({ anggota_id: user.id, kk_id: user.kk_id, aktivitas, tanggal: today });
-      const { tambahPoin } = await import("@/lib/ecoReward");
-      const res = await tambahPoin({ anggotaId: user.id, kkId: user.kk_id, jumlah: 25, sumber: "learning_hub", keterangan: `Sesi: ${aktivitas}` });
-      if (res.ok) { setPoinUser(res.saldoBaru || poinUser + 25); showToast(`+25 poin untuk sesi ${aktivitas}! 🌿`); }
+      const res = await fetch("/api/learning-hub/sesi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: user.nfc_id, aktivitas }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok && data.poin > 0) {
+        setPoinUser(poinUser + data.poin);
+        showToast(`+${data.poin} poin untuk sesi ${aktivitas}! 🌿`);
+      }
     } catch {}
   }
 
