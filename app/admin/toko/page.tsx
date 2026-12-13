@@ -5,7 +5,7 @@ import {
   CreditCard, CheckCircle, Save, AlertCircle, ShoppingCart
 } from "lucide-react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface Toko {
   id: string;

@@ -24,6 +24,16 @@ export default function Home() {
   const [dataLoad, setDataLoad] = useState(false);
   const searchParams = useSearchParams();
 
+  // Undangan/reset Supabase Auth mendarat di beranda dengan token di hash;
+  // teruskan ke halaman atur password admin (token tetap di hash, tidak disimpan).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const type = params.get("type");
+    if (params.get("access_token") && (type === "invite" || type === "recovery")) {
+      window.location.replace(`/admin/atur-password${window.location.hash}`);
+    }
+  }, []);
+
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", f);

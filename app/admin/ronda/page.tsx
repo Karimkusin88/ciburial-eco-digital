@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 interface Jadwal { id:string; tanggal:string; rt:string; jam_mulai:string; jam_selesai:string; }

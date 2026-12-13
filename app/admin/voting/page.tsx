@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import "../admin-styles-heroic.css";
 import Image from "next/image";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface VotingItem {
   id: string; judul: string; deskripsi: string;
@@ -55,9 +55,9 @@ export default function AdminVotingPage() {
     if(!isSupabaseReady()) return;
     const { data:votings } = await supabase.from("voting").select("*").order("created_at",{ascending:false});
     if(!votings) return;
-    const hasil:HasilVoting[] = await Promise.all(votings.map(async v => {
+    const hasil:HasilVoting[] = await Promise.all(votings.map(async (v: any) => {
       const { data:pilihan } = await supabase.from("pilihan_voting").select("*").eq("voting_id",v.id).order("jumlah_vote",{ascending:false});
-      const total = (pilihan||[]).reduce((s,p)=>s+Number(p.jumlah_vote),0);
+      const total = (pilihan||[]).reduce((s: number,p: any)=>s+Number(p.jumlah_vote),0);
       return {...v, pilihan:pilihan||[], total_vote:total};
     }));
     setList(hasil);

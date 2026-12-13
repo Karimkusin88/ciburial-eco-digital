@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface Saldo { kk_id: string; total_poin: number; total_setor_kg: number; keluarga: { kepala_keluarga: string; rt: string; } }
 interface JenisSampah { id: string; nama: string; kategori: string; poin_per_kg: number; }

@@ -7,7 +7,7 @@ import {
   GraduationCap, FileText, PenTool, UserCheck, Smile, UserPlus, Coins
 } from "lucide-react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface KK { id:string; no_kk:string; kepala_keluarga:string; alamat:string; rt:string; rw:string; no_wa:string; nfc_id:string; status:string; golongan_zakat:string; kategori_mustahiq:string; pekerjaan_kepala:string; tgl_lahir_kepala:string; }
 interface Anggota { id:string; kk_id:string; nama:string; nik:string; tgl_lahir:string; jenis_kelamin:string; hubungan:string; no_wa:string; pekerjaan:string; saldo_poin:number; nfc_id:string; golongan_zakat:string; kategori_mustahiq:string; }

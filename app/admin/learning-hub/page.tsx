@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Book, PlaySquare, FileText, Image as ImageIcon, Laptop, CheckCircle, XCircle, Trash2, Edit2, Upload, Folder, Save, Smartphone, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 type Tab = "buku"|"video"|"dokumen"|"galeri"|"lab";
 const TABS: {key:Tab;icon:React.ReactNode;label:string}[] = [

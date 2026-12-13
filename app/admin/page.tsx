@@ -1,7 +1,7 @@
 "use client";
 // app/admin/page.tsx
 // Akses di: https://your-site.vercel.app/admin
-// PIN admin disimpan di environment variable ADMIN_PIN
+// Login admin: Supabase Auth + ADMIN_EMAILS (lihat app/admin/login)
 import { useState, useEffect, useCallback } from "react";
 import { 
   LayoutDashboard, Users, Calendar, ShoppingCart, Wallet, MessageSquare, Video, UserCircle, 
@@ -9,10 +9,10 @@ import {
   LogOut, ExternalLink, Mail, Trash2, Plus, ShieldCheck, FileText, 
   Image as ImageIcon, Package, Book, Info, AlertTriangle, ChevronRight, Save, Send, Sparkles
 } from "lucide-react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import "./admin-styles-heroic.css";
 
-// PIN diverifikasi server-side via /api/admin/verify
+// Data lewat /api/admin/data (server, sesi admin)
 
 interface Kegiatan { id: string; judul: string; tanggal: string; kategori: string; deskripsi: string; foto?: string; fotos?: string[]; }
 interface Produk    { id: string; nama: string; deskripsi: string; harga: number; tag: string; icon: string; foto?: string; }
@@ -79,9 +79,7 @@ Sistem Ciburial Eco-Digital Village`);
 }
 
 export default function AdminPage() {
-  const [auth,       setAuth]       = useState(false);
-  const [pwInput,    setPwInput]    = useState("");
-  const [pwErr,      setPwErr]      = useState(false);
+  const [auth] = useState(true); // sesi diverifikasi layout server
   const [activeTab,  setActiveTab]  = useState<AdminTab>("dashboard");
   // Dashboard state
   const [dashData,   setDashData]   = useState<any>({});
@@ -216,23 +214,6 @@ export default function AdminPage() {
 
   useEffect(() => { if (auth) fetchAll(); }, [auth, fetchAll]);
 
-  /* ─── login ─── */
-  function handleLogin() {
-    if (!pwInput.trim()) { setPwErr(true); return; }
-    setLoading(true);
-    fetch("/api/admin/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin: pwInput }),
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) { setAuth(true); setPwErr(false); }
-        else { setPwErr(true); }
-      })
-      .catch(() => setPwErr(true))
-      .finally(() => setLoading(false));
-  }
 
   /* ─── HELPER UPLOAD ─── */
   const uploadToSupabase = async (file: File) => {
@@ -448,39 +429,6 @@ export default function AdminPage() {
   const totalKeluar = transaksiList.filter(t => t.tipe === "keluar").reduce((s, t) => s + t.jumlah, 0);
   const saldo       = totalMasuk - totalKeluar;
 
-  /* ══════ PASSWORD GATE ══════ */
-  if (!auth) return (
-    <div className="admin-page heroic-bg">
-      <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", padding:"clamp(16px, 4vw, 24px)" }}>
-        <div className="card-heroic" style={{ width:"100%", maxWidth:420, padding:"clamp(32px, 6vw, 48px) clamp(24px, 5vw, 40px)", textAlign:"center" }}>
-          <div className="float-heroic" style={{ width:80, height:80, borderRadius:"50%", background:"linear-gradient(135deg, #2F8F4E, #4FBF7E)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 24px", fontSize:32, boxShadow: "0 10px 30px rgba(47,143,78,0.3)", color:"white" }}>
-            <ShieldCheck size={40} />
-          </div>
-          <h1 className="section-title-heroic" style={{ fontSize:"clamp(28px, 6vw, 36px)", marginBottom:8 }}>Admin Panel</h1>
-          <p className="section-subtitle-heroic" style={{ marginBottom:32 }}>Ciburial Eco-Digital Village</p>
-          
-          <div className="form-group-heroic" style={{ marginBottom: 24 }}>
-            <input
-              type="tel" inputMode="numeric" placeholder="PIN ADMIN"
-              className="form-input-heroic" value={pwInput}
-              maxLength={6}
-              onChange={e => { setPwInput(e.target.value.replace(/\D/g, '')); setPwErr(false); }}
-              onKeyDown={e => e.key === "Enter" && handleLogin()}
-              style={{ textAlign:"center", fontSize:24, letterSpacing:".4em", fontWeight:800, padding: "16px" }}
-            />
-            {pwErr && <p style={{ fontSize:12, color:"#8B2020", fontWeight:700, marginTop:8 }}><AlertTriangle size={14} style={{display:"inline", marginRight:4, verticalAlign:"middle"}} /> PIN salah. Coba lagi.</p>}
-          </div>
-
-          <button className="btn-heroic" onClick={handleLogin} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:10 }}>
-            <span>{loading ? "MEMVERIFIKASI..." : "MASUK KE DASHBOARD"}</span>
-            {!loading && <ChevronRight size={18} />}
-          </button>
-          <p style={{ fontSize:11, color:"#9A8C85", marginTop:24, fontWeight: 500 }}>Akses terbatas untuk pengelola resmi Ciburial</p>
-        </div>
-      </div>
-    </div>
-  );
-
   /* ══════ ADMIN DASHBOARD ══════ */
   return (
     <div className="admin-page heroic-bg" style={{ minHeight:"100vh" }}>
@@ -513,7 +461,7 @@ export default function AdminPage() {
             <div className="badge-heroic" style={{ background: "rgba(139, 32, 32, 0.15)", color: "#FF8A8A", borderColor: "rgba(139, 32, 32, 0.3)", display:"flex", alignItems:"center", gap:6 }}><AlertTriangle size={12}/> OFFLINE MODE</div>
           )}
           <a href="/" target="_blank" className="badge-heroic" style={{ textDecoration: "none", display:"flex", alignItems:"center", gap:6 }}>LIHAT WEB <ExternalLink size={12}/></a>
-          <button onClick={() => setAuth(false)} style={{ 
+          <button onClick={async () => { await fetch("/api/admin/logout",{method:"POST"}); window.location.href="/admin/login"; }} style={{ 
             padding: "8px 20px", 
             borderRadius: 8, 
             background: "rgba(255,255,255,0.05)", 

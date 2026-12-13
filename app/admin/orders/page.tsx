@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface Order {
   id: string;
