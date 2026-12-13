@@ -25,11 +25,11 @@ function checkRateLimit(ip: string): boolean {
 
 /* ═══════════════════════════════════════════════════════════════════════
    MODEL CONFIG
-   - Text-only: llama-3.3-70b-versatile (cepat, cerdas)
-   - Vision: meta-llama/llama-4-scout-17b-16e-instruct (support gambar)
+   - Text-only: openai/gpt-oss-120b (cepat, cerdas)
+   - Vision: qwen/qwen3.8-27b (support gambar)
    ═══════════════════════════════════════════════════════════════════════ */
-const MODEL_TEXT   = "llama-3.3-70b-versatile";
-const MODEL_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
+const MODEL_TEXT   = "openai/gpt-oss-120b";
+const MODEL_VISION = "qwen/qwen3.8-27b";
 const GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_ITERATIONS = 5;
 
