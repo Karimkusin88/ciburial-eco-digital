@@ -67,6 +67,17 @@ function StatusBadge({ label, color, pulse }:{ label:string; color:string; pulse
   );
 }
 
+
+// Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
+function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
+  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = namaBerkas; a.click();
+  URL.revokeObjectURL(url);
+}
+
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
 export default function AdminRondaPage() {
   const [jadwal, setJadwal] = useState<Jadwal[]>([]);
@@ -74,6 +85,7 @@ export default function AdminRondaPage() {
   const [kkList, setKkList] = useState<any[]>([]);
   const [anggotaList, setAnggotaList] = useState<any[]>([]);
   const [formJadwal, setFormJadwal] = useState(emptyJadwal);
+  const [editJadwalId, setEditJadwalId] = useState<string|null>(null);
   const [activeJadwal, setActiveJadwal] = useState<string|null>(null);
   const [tab, setTab] = useState<"monitor"|"kalender"|"scan"|"jadwal">("kalender");
   const [scanning, setScanning] = useState(false);
@@ -109,13 +121,39 @@ export default function AdminRondaPage() {
   useEffect(() => { fetchAll(); }, []);
 
   async function buatJadwal() {
-    const { error } = await supabase.from("jadwal_ronda").insert(formJadwal);
-    if (error) showToast(`❌ ${error.message}`, false);
-    else { showToast("✅ Jadwal ronda dibuat!"); setFormJadwal(emptyJadwal); fetchAll(); }
+    if (!formJadwal.tanggal || Number.isNaN(Date.parse(formJadwal.tanggal))) return showToast("❌ Tanggal jadwal belum benar.", false);
+    if (!formJadwal.jam_mulai || !formJadwal.jam_selesai) return showToast("❌ Jam mulai & selesai wajib diisi.", false);
+    const { error } = editJadwalId
+      ? await supabase.from("jadwal_ronda").update(formJadwal).eq("id", editJadwalId)
+      : await supabase.from("jadwal_ronda").insert(formJadwal);
+    if (error) showToast(`❌ Gagal menyimpan jadwal: ${error.message}`, false);
+    else {
+      showToast(editJadwalId ? "✅ Jadwal ronda diubah!" : "✅ Jadwal ronda dibuat!");
+      setFormJadwal(emptyJadwal); setEditJadwalId(null); fetchAll();
+    }
+  }
+
+  function mulaiUbahJadwal(j: Jadwal) {
+    setEditJadwalId(j.id);
+    setFormJadwal({ tanggal: j.tanggal, rt: j.rt, jam_mulai: (j.jam_mulai||"").slice(0,5), jam_selesai: (j.jam_selesai||"").slice(0,5) });
+    setTab("jadwal");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function hapusJadwal(j: Jadwal) {
+    const jmlHadir = absensi.filter(a => a.jadwal_id === j.id).length;
+    if (jmlHadir > 0) return showToast(`⚠️ Jadwal ini sudah punya ${jmlHadir} absensi — hapus absensinya dulu (poin ikut dikurangi), baru jadwalnya.`, false);
+    if (!confirm(`Hapus jadwal ronda ${j.rt} tanggal ${j.tanggal}?`)) return;
+    const { error } = await supabase.from("jadwal_ronda").delete().eq("id", j.id);
+    if (error) return showToast(`❌ Gagal menghapus jadwal: ${error.message}`, false);
+    if (editJadwalId === j.id) { setEditJadwalId(null); setFormJadwal(emptyJadwal); }
+    if (activeJadwal === j.id) setActiveJadwal(null);
+    showToast("🗑️ Jadwal ronda dihapus.");
+    fetchAll();
   }
 
   async function generateJadwalRange(days: number) {
-    showToast(`⏳ Generate jadwal ${days} hari...`);
+    showToast(`⏳ Membuat jadwal ${days} hari...`);
     try {
       const res = await fetch("/api/ronda/generate", { 
         method: "POST",
@@ -131,7 +169,7 @@ export default function AdminRondaPage() {
         showToast(`⚠️ ${data.message}`, false);
       }
     } catch (err: any) {
-      showToast(`❌ Error: ${err.message}`, false);
+      showToast(`❌ Gagal: ${err.message}`, false);
     }
   }
 
@@ -141,7 +179,7 @@ export default function AdminRondaPage() {
     const ang = anggotaList.find(a => a.kk_id===(kk?.id||kkId) || a.nfc_id===kkId.toUpperCase());
     if (!kk && !ang) return showToast("❌ Warga tidak ditemukan!", false);
 
-    const nama = kk?.kepala_keluarga || ang?.nama || "Unknown";
+    const nama = kk?.kepala_keluarga || ang?.nama || "Tidak dikenal";
     const realKKId = kk?.id || ang?.kk_id;
 
     // Anti-spam: cek DB
@@ -150,23 +188,30 @@ export default function AdminRondaPage() {
     if (cek && cek.length > 0) return showToast(`⚠️ ${nama} sudah tercatat!`, false);
 
     // Catat absensi
-    await supabase.from("absensi_ronda").insert({ jadwal_id:activeJadwal, kk_id:realKKId, nama, metode, status:"hadir" });
+    const { error: errAbsen } = await supabase.from("absensi_ronda").insert({ jadwal_id:activeJadwal, kk_id:realKKId, nama, metode, status:"hadir" });
+    if (errAbsen) return showToast(`❌ Gagal mencatat absensi ${nama}: ${errAbsen.message}`, false);
 
-    // Tambah poin
+    // Tambah poin lewat sistem poin resmi (anggota_kk.saldo_poin per orang,
+    // saldo_poin.total_poin turunan KK, riwayat_poin tercatat).
+    let poinOk = false;
     if (ang?.id) {
       const { tambahPoin } = await import("@/lib/ecoReward");
-      await tambahPoin({
+      const hasil = await tambahPoin({
         anggotaId: ang.id,
         kkId: realKKId,
-        jumlah: 30, // POIN_RONDA
+        jumlah: POIN_RONDA,
         sumber: "ronda",
         keterangan: `Ronda malam — ${new Date().toLocaleDateString("id-ID")}`
       });
+      poinOk = hasil.ok;
+      if (!hasil.ok) showToast(`⚠️ ${nama} tercatat hadir, tetapi poin gagal ditambah: ${hasil.msg}`, false);
+    } else {
+      showToast(`⚠️ ${nama} tercatat hadir, tetapi KK ini belum punya anggota kepala — poin belum bisa ditambah. Sinkronkan di menu Warga.`, false);
     }
 
     const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" });
-    setLastScan({ nama, poin:30, waktu });
-    showToast(`✅ ${nama} tercatat! +30 Poin`);
+    setLastScan({ nama, poin: poinOk ? POIN_RONDA : 0, waktu });
+    if (poinOk) showToast(`✅ ${nama} tercatat! +${POIN_RONDA} Poin`);
     fetchAll();
     }
 
@@ -180,20 +225,30 @@ export default function AdminRondaPage() {
     const { error: delError } = await supabase.from("absensi_ronda").delete().eq("id", absensiId);
     if (delError) return showToast(`❌ Gagal hapus: ${delError.message}`, false);
     
-    // Kurangi poin
+    // Kurangi poin lewat sistem poin resmi dengan jumlah NEGATIF:
+    // anggota_kk.saldo_poin (per orang) berkurang, saldo_poin.total_poin
+    // (turunan KK) ikut berkurang, riwayat_poin tercatat jenis "keluar"
+    // dengan jumlah negatif — sama seperti penambahan poinnya dulu.
     if (ang?.id) {
-      const newPoints = Math.max(0, (ang.saldo_poin || 0) - POIN_RONDA);
-      await supabase.from("anggota_kk").update({ saldo_poin: newPoints }).eq("id", ang.id);
-      await supabase.from("riwayat_poin").insert({ 
-        anggota_id: ang.id, 
-        kk_id, 
-        jumlah: POIN_RONDA, 
-        jenis: "keluar", 
-        sumber: "ronda_hapus", 
-        keterangan: `Penghapusan absen ronda — ${new Date().toLocaleDateString("id-ID")}` 
+      const { tambahPoin } = await import("@/lib/ecoReward");
+      const hasil = await tambahPoin({
+        anggotaId: ang.id,
+        kkId: kk_id,
+        jumlah: -POIN_RONDA,
+        sumber: "ronda_hapus",
+        keterangan: `Penghapusan absen ronda — ${new Date().toLocaleDateString("id-ID")}`
       });
+      if (!hasil.ok) {
+        showToast(`⚠️ Absensi ${nama} terhapus, tetapi pengurangan poin gagal: ${hasil.msg} — periksa saldo KK ini.`, false);
+        fetchAll();
+        return;
+      }
+    } else {
+      showToast(`⚠️ Absensi ${nama} terhapus, tetapi anggota kepala KK tidak ditemukan — poin tidak dikurangi.`, false);
+      fetchAll();
+      return;
     }
-    
+
     showToast(`✅ ${nama} dihapus dari absensi! -${POIN_RONDA} poin`);
     fetchAll();
   }
@@ -318,14 +373,12 @@ export default function AdminRondaPage() {
       {/* Header */}
       <header style={{ position:"sticky", top:0, zIndex:50, background:"rgba(255,254,249,0.92)", backdropFilter:"blur(20px)", borderBottom:"1.5px solid rgba(47,143,78,0.12)", padding:"0 20px", height:60, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
         <div style={{ display:"flex", alignItems:"center", gap:16 }}>
-          <a href="/admin" style={{ color:"rgba(47,143,78,0.6)", textDecoration:"none", fontSize:11, letterSpacing:"0.1em", textTransform:"uppercase", fontWeight:600 }}>← ADMIN</a>
-          <div style={{ width:1, height:20, background:"rgba(47,143,78,0.15)" }}/>
           <div>
             <div style={{ fontFamily:"'Inter',sans-serif", fontWeight:700, fontSize:18, color:"#2F8F4E", letterSpacing:"0.05em", lineHeight:1 }}>
               🔦 RONDA DIGITAL
             </div>
             <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
-              CIBURIAL NIGHT PATROL SYSTEM
+              SISTEM RONDA MALAM CIBURIAL
             </div>
           </div>
         </div>
@@ -346,16 +399,22 @@ export default function AdminRondaPage() {
         {/* Status bar */}
         <div style={{ display:"flex", gap:10, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
           <StatusBadge label="SISTEM AKTIF" color="#2F8F4E" pulse/>
-          {scanning && <StatusBadge label="NFC SCANNING" color="#0066CC" pulse/>}
+          {scanning && <StatusBadge label="NFC MEMINDAI" color="#0066CC" pulse/>}
           {jadwalHariIni.length > 0 && <StatusBadge label={`RONDA RT ${jadwalHariIni[0].rt} MALAM INI`} color="#B8943F"/>}
-          <div style={{ marginLeft:"auto", fontSize:10, color:"rgba(47,143,78,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>
-            {absensi.length} REKAMAN · {kkList.length} WARGA TERDAFTAR
+          <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
+            <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>
+              {absensi.length} REKAMAN · {kkList.length} WARGA TERDAFTAR
+            </span>
+            <button onClick={() => unduhCsv("ronda-ciburial.csv", [["Tanggal Jadwal","RT","Jam Mulai","Jam Selesai","Nama","Cara Catat","Waktu Hadir","Poin"], ...absensi.map(a => { const j = jadwal.find(x => x.id === a.jadwal_id); return [j?.tanggal || "", j?.rt || "", j?.jam_mulai || "", j?.jam_selesai || "", a.nama, a.metode === "nfc" ? "Kartu NFC" : "Manual", a.waktu_tap || "", POIN_RONDA]; })])}
+              style={{ minHeight:44, padding:"0 14px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.35)", background:"white", color:"#2F8F4E", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+              ⬇ Unduh CSV
+            </button>
           </div>
         </div>
 
         {/* Tab nav */}
         <div style={{ display:"flex", gap:2, marginBottom:20, background:"rgba(47,143,78,0.05)", borderRadius:12, padding:5, border:"1.5px solid rgba(47,143,78,0.12)" }}>
-          {([["kalender","📅 KALENDER"],["monitor","📡 MONITOR"],["scan","🔦 SCAN NFC"],["jadwal","➕ BUAT JADWAL"]] as const).map(([t,l]) => (
+          {([["kalender","📅 KALENDER"],["monitor","📡 PANTAU"],["scan","🔦 PINDAI NFC"],["jadwal","➕ BUAT JADWAL"]] as const).map(([t,l]) => (
             <button key={t} onClick={()=>setTab(t)} className="ronda-tab"
               style={{ flex:1, padding:"9px 8px", borderRadius:8, fontSize:11, fontWeight:tab===t?700:500, border:"none", cursor:"pointer", letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", background:tab===t?"linear-gradient(135deg,#2F8F4E,#4FBF7E)":"transparent", color:tab===t?"#FFF":"rgba(47,143,78,0.6)", boxShadow:tab===t?"0 4px 12px rgba(47,143,78,0.15)":"none" }}>
               {l}
@@ -455,7 +514,7 @@ export default function AdminRondaPage() {
                                 <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"e-KTP":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
                               </div>
                               <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700, marginRight:8 }}>+{POIN_RONDA}</div>
-                              <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} style={{ padding:"5px 10px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:9, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }} onMouseEnter={e=>(e.currentTarget.style.background="rgba(184,72,48,0.15)")} onMouseLeave={e=>(e.currentTarget.style.background="rgba(184,72,48,0.08)")}>
+                              <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:9, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }} onMouseEnter={e=>(e.currentTarget.style.background="rgba(184,72,48,0.15)")} onMouseLeave={e=>(e.currentTarget.style.background="rgba(184,72,48,0.08)")}>
                                 🗑 Hapus
                               </button>
                             </div>
@@ -517,7 +576,7 @@ export default function AdminRondaPage() {
                         ⏰ {j.jam_mulai} - {j.jam_selesai} · ✅ {jmlHadir} hadir · 🏆 {jmlHadir*POIN_RONDA} poin
                       </div>
                     </div>
-                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>SCAN →</div>
+                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>PINDAI →</div>
                   </div>
                 );
               })}
@@ -542,7 +601,7 @@ export default function AdminRondaPage() {
               {/* NFC Scanner panel */}
               <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(47,143,78,0.4)":"rgba(47,143,78,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(47,143,78,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
                 <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
-                  {scanning ? "◉ NFC AKTIF — TEMPELKAN e-KTP / KARTU" : "○ NFC SCANNER"}
+                  {scanning ? "◉ NFC AKTIF — TEMPELKAN e-KTP / KARTU" : "○ PEMINDAI NFC"}
                 </div>
 
                 <RadarPing active={scanning}/>
@@ -557,7 +616,7 @@ export default function AdminRondaPage() {
 
                 <button onClick={scanning?stopNFC:startNFC} className="btn-heroic"
                   style={{ width:"100%", marginTop:lastScan?0:20, padding:"13px", borderRadius:12, border:`1.5px solid ${scanning?"rgba(184,72,48,0.4)":"rgba(47,143,78,0.3)"}`, background:scanning?"rgba(184,72,48,0.1)":"linear-gradient(135deg,#2F8F4E,#4FBF7E)", color:scanning?"#B8472F":"#FFF", fontSize:12, fontWeight:700, cursor:"pointer", letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
-                  {scanning ? "⏹ STOP SCANNING" : "▶ AKTIFKAN NFC"}
+                  {scanning ? "⏹ BERHENTI MEMINDAI" : "▶ AKTIFKAN NFC"}
                 </button>
 
                 <div style={{ marginTop:12, fontSize:10, color:"rgba(47,143,78,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
@@ -569,7 +628,7 @@ export default function AdminRondaPage() {
               <div>
                 {/* Input manual */}
                 <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, padding:18, border:"1.5px solid rgba(47,143,78,0.12)", marginBottom:12 }}>
-                  <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:12 }}>INPUT MANUAL</div>
+                  <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:12 }}>CATAT MANUAL</div>
                   <select value={manualKK} onChange={e=>setManualKK(e.target.value)}
                     style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#1C3A2B", outline:"none", marginBottom:10, fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
                     <option value="">-- Pilih warga --</option>
@@ -599,7 +658,7 @@ export default function AdminRondaPage() {
                         </div>
                         <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700 }}>+{POIN_RONDA}</div>
                         <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} className="btn-heroic"
-                          style={{ padding:"5px 10px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:10, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }}
+                          style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:10, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }}
                           onMouseEnter={e => (e.currentTarget.style.background = "rgba(184,72,48,0.15)")}
                           onMouseLeave={e => (e.currentTarget.style.background = "rgba(184,72,48,0.08)")}>
                           🗑 Hapus
@@ -623,7 +682,7 @@ export default function AdminRondaPage() {
         {tab==="jadwal" && (
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1.5fr", gap:16 }}>
             <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(47,143,78,0.12)" }}>
-              <div style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em", marginBottom:16 }}>BUAT JADWAL RONDA</div>
+              <div style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em", marginBottom:16 }}>{editJadwalId ? "UBAH JADWAL RONDA" : "BUAT JADWAL RONDA"}</div>
 
               {[
                 { label:"TANGGAL", key:"tanggal", type:"date" },
@@ -648,8 +707,14 @@ export default function AdminRondaPage() {
               <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
                 <button onClick={buatJadwal} className="btn-heroic"
                   style={{ width:"100%", padding:"11px", borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"linear-gradient(135deg,#2F8F4E,#4FBF7E)", color:"#FFF", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(47,143,78,0.2)", transition:"all 0.3s ease" }}>
-                  + BUAT 1 JADWAL
+                  {editJadwalId ? "💾 SIMPAN PERUBAHAN JADWAL" : "+ BUAT 1 JADWAL"}
                 </button>
+                {editJadwalId && (
+                  <button onClick={() => { setEditJadwalId(null); setFormJadwal(emptyJadwal); }} className="btn-heroic"
+                    style={{ width:"100%", minHeight:44, padding:"11px", borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"white", color:"#2F8F4E", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
+                    BATAL UBAH
+                  </button>
+                )}
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
                   <button onClick={() => generateJadwalRange(7)} className="btn-heroic"
                     style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(79,191,126,0.4)", background:"rgba(79,191,126,0.12)", color:"#2F8F4E", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(47,143,78,0.1)", transition:"all 0.3s ease" }}>
@@ -694,6 +759,12 @@ export default function AdminRondaPage() {
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#B8943F", fontWeight:700 }}>{jmlHadir*POIN_RONDA}🏆</div>
+                    <div style={{ display:"flex", gap:6 }}>
+                      <button onClick={(e) => { e.stopPropagation(); mulaiUbahJadwal(j); }}
+                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(47,143,78,0.35)", background:"white", color:"#2F8F4E", fontSize:11, fontWeight:700, cursor:"pointer" }}>Ubah</button>
+                      <button onClick={(e) => { e.stopPropagation(); hapusJadwal(j); }}
+                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Hapus</button>
+                    </div>
                   </div>
                 );
               })}

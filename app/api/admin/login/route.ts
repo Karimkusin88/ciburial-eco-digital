@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { ADMIN_COOKIE, adminEmails } from "@/lib/admin-auth";
+import { adminEmails, setAdminCookies } from "@/lib/admin-auth";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 
 // Login admin: email+password diverifikasi Supabase Auth di server,
 // email wajib terdaftar di ADMIN_EMAILS. Error selalu generik.
+// Sesi disimpan sebagai dua cookie httpOnly: access_token (umur pendek)
+// + refresh_token (30 hari) untuk refresh diam-diam.
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "admin-login", 8, 5 * 60_000)) return tooMany();
   const body = await readJson(req);
@@ -25,9 +27,10 @@ export async function POST(req: NextRequest) {
   if (error || !data.session) return gagal();
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE, data.session.access_token, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    path: "/", maxAge: data.session.expires_in ?? 3600,
+  setAdminCookies(res, {
+    accessToken: data.session.access_token,
+    refreshToken: data.session.refresh_token,
+    expiresIn: data.session.expires_in ?? 3600,
   });
   return res;
 }

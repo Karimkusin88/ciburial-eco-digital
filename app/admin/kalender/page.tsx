@@ -13,6 +13,7 @@ interface Kegiatan {
   lokasi: string;
   kategori: string;
   foto?: string;
+  foto_url?: string;
 }
 
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -68,18 +69,19 @@ export default function KalenderPage() {
 
   async function handleSave() {
     if (!isSupabaseReady()) return;
+    if (!form.judul.trim()) { alert("Judul kegiatan wajib diisi."); return; }
+    if (!form.tanggal || Number.isNaN(Date.parse(form.tanggal))) { alert("Tanggal kegiatan belum benar."); return; }
+    if (form.jam_mulai && form.jam_selesai && form.jam_selesai < form.jam_mulai) { alert("Jam selesai tidak boleh sebelum jam mulai."); return; }
 
-    const payload = { ...form };
+    const payload = { ...form, judul: form.judul.trim() };
 
-    if (editingId) {
-      const { error } = await supabase
-        .from("kegiatan")
-        .update(payload)
-        .eq("id", editingId);
-      if (error) alert("Gagal menyimpan perubahan. Coba lagi sebentar lagi.");
-    } else {
-      const { error } = await supabase.from("kegiatan").insert([payload]);
-      if (error) alert("Gagal menambah kegiatan. Coba lagi sebentar lagi.");
+    const { error } = editingId
+      ? await supabase.from("kegiatan").update(payload).eq("id", editingId)
+      : await supabase.from("kegiatan").insert([payload]);
+    if (error) {
+      // Form JANGAN ditutup/dibuang saat gagal — isian admin tetap utuh.
+      alert("Gagal menyimpan kegiatan. Isianmu tidak hilang, coba lagi sebentar lagi.");
+      return;
     }
 
     setShowModal(false);
@@ -115,7 +117,7 @@ export default function KalenderPage() {
         jam_selesai: kegiatanEdit.jam_selesai || "",
         lokasi: kegiatanEdit.lokasi || "",
         kategori: kegiatanEdit.kategori,
-        foto: kegiatanEdit.foto || "",
+        foto: kegiatanEdit.foto || kegiatanEdit.foto_url || "",
       });
     } else {
       setEditingId(null);
@@ -212,7 +214,7 @@ export default function KalenderPage() {
       {showModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
           <div style={{ background: "white", borderRadius: 20, width: "100%", maxWidth: 520, padding: 28, maxHeight: "90vh", overflowY: "auto" }}>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{editingId ? "Edit Kegiatan" : "Tambah Kegiatan Baru"}</h2>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{editingId ? "Ubah Kegiatan" : "Tambah Kegiatan Baru"}</h2>
 
             <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 16 }}>
               <input type="text" placeholder="Judul kegiatan" value={form.judul} onChange={(e) => setForm({ ...form, judul: e.target.value })} style={{ padding: 14, borderRadius: 10, border: "1px solid #ddd" }} />
@@ -260,7 +262,7 @@ export default function KalenderPage() {
                   
                   const updatedFotos = [...existingFotos, ...newUrls].join(',');
                   setForm({ ...form, foto: updatedFotos });
-                  if (newUrls.length > 0) alert(`✅ ${newUrls.length} foto berhasil diupload!`);
+                  if (newUrls.length > 0) alert(`✅ ${newUrls.length} foto berhasil diunggah!`);
                   e.target.value = ''; // Reset input so same files can be selected again
                 }} style={{ padding: 10, border: "1px solid #ddd", borderRadius: 10, width: "100%" }} />
 

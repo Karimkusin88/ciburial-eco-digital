@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { 
-  ArrowLeft, Store, Plus, X, Edit2, Trash2, Smartphone, 
+  Store, Plus, X, Edit2, Trash2, Smartphone, 
   CreditCard, CheckCircle, Save, AlertCircle, ShoppingCart
 } from "lucide-react";
 import "../admin-styles-heroic.css";
@@ -85,15 +85,16 @@ export default function AdminTokoPage() {
     if (!formToko.nama_toko) return showToast("❌ Nama toko wajib diisi!", false);
     setLoading(true);
 
-    if (editId) {
-      const { error } = await supabase.from("toko").update(formToko).eq("id", editId);
-      if (error) showToast(`❌ ${error.message}`, false);
-      else showToast("✅ Toko berhasil diupdate!");
-    } else {
-      const { error } = await supabase.from("toko").insert(formToko);
-      if (error) showToast(`❌ ${error.message}`, false);
-      else showToast("✅ Toko berhasil ditambahkan!");
+    const { error } = editId
+      ? await supabase.from("toko").update(formToko).eq("id", editId)
+      : await supabase.from("toko").insert(formToko);
+    if (error) {
+      // Form tetap terbuka & isian utuh supaya bisa dicoba lagi.
+      showToast(`❌ Gagal menyimpan: ${error.message}`, false);
+      setLoading(false);
+      return;
     }
+    showToast(editId ? "✅ Toko berhasil diubah!" : "✅ Toko berhasil ditambahkan!");
 
     setFormToko(emptyToko);
     setEditId(null);
@@ -141,8 +142,6 @@ export default function AdminTokoPage() {
 
       <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "14px 20px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <a href="/admin" style={{ color: "#6b7c6d", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={14} /> Admin</a>
-          <span style={{ color: "#c8bfaa" }}>|</span>
           <div>
             <div style={{ fontWeight: 800, fontSize: 15, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 6 }}><Store size={18} /> Kelola Toko & Penjual</div>
             <div style={{ fontSize: 10, color: "#7a9a7e", textTransform: "uppercase", letterSpacing: "0.08em" }}>{tokoList.length} Toko Terdaftar</div>
@@ -159,7 +158,7 @@ export default function AdminTokoPage() {
         {showForm && (
           <div className="card-heroic" style={{ marginBottom: 20 }}>
             <h3 style={{ margin: "0 0 16px", color: "#1a2e1f", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}>
-              {editId ? <><Edit2 size={16} /> Edit Toko</> : <><Plus size={16} /> Tambah Toko Baru</>}
+              {editId ? <><Edit2 size={16} /> Ubah Toko</> : <><Plus size={16} /> Tambah Toko Baru</>}
             </h3>
             
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

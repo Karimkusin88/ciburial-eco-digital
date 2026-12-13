@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, notFound, serverError, parseNfcId, parseUuid, readJson } from "@/lib/api-guard";
 import { dataTukarPoin } from "@/lib/tukar-poin-server";
+import { ubahSaldoAnggota } from "@/lib/warga-server";
 import { ATM_ITEMS } from "@/lib/katalog-poin";
 
 export async function POST(req: NextRequest) {
@@ -52,13 +53,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Poin tidak cukup." }, { status: 409 });
     }
 
-    // Potong saldo secara kondisional (anti balapan dua permintaan).
-    const { data: terpotong } = await db.from("anggota_kk")
-      .update({ saldo_poin: warga.saldo_poin - poin })
-      .eq("id", warga.id).gte("saldo_poin", poin)
-      .select("saldo_poin").maybeSingle();
-    if (!terpotong) {
-      return NextResponse.json({ ok: false, error: "Poin tidak cukup." }, { status: 409 });
+    // Potong saldo per orang secara kondisional + riwayat keluar
+    // (negatif) + sinkron saldo KK turunan, satu helper terpusat.
+    const potong = await ubahSaldoAnggota(db, {
+      anggotaId: warga.id, kkId: warga.kk_id, jumlah: -poin,
+      sumber: "tukar_poin", keterangan: `Tukar hadiah: ${namaHadiah}`,
+    });
+    if (!potong.ok) {
+      return NextResponse.json(
+        { ok: false, error: potong.kode === "minus" ? "Poin tidak cukup." : "Gagal memproses penukaran." },
+        { status: potong.kode === "minus" ? 409 : 503 }
+      );
     }
 
     const { error: errInsert } = await db.from("penukaran_poin").insert({
@@ -69,9 +74,12 @@ export async function POST(req: NextRequest) {
       status: "pending",
     });
     if (errInsert) {
-      // Kembalikan poin bila pencatatan gagal.
-      await db.from("anggota_kk")
-        .update({ saldo_poin: warga.saldo_poin }).eq("id", warga.id);
+      // Kembalikan poin sebagai transaksi masuk tercatat.
+      await ubahSaldoAnggota(db, {
+        anggotaId: warga.id, kkId: warga.kk_id, jumlah: poin,
+        sumber: "refund_tukar",
+        keterangan: `Pengembalian poin, pencatatan penukaran ${namaHadiah} gagal`,
+      });
       return serverError();
     }
 

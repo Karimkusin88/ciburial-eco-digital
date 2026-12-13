@@ -95,8 +95,8 @@ export default function Home() {
     // Optimistic update
     setTransaksi((prev) => [{ ...payload, id: crypto.randomUUID() } as Transaksi, ...prev]);
 
-    // Insert directly (webhook also checks for duplicates to prevent double counting)
-    await supabase.from("transaksi").insert(payload);
+    // Pencatatan resmi dilakukan webhook Midtrans di server (service role);
+    // browser tidak menulis transaksi agar tidak dobel dan tidak bisa dipalsukan.
   };
 
   // keuangan

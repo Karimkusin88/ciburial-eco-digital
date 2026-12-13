@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { 
-  ArrowLeft, Users, RefreshCcw, Plus, X, Home, User, Smartphone, CreditCard, 
+  Users, RefreshCcw, Plus, X, Home, User, Smartphone, CreditCard, 
   CheckCircle, Trash2, Edit2, Baby, Heart, Info, AlertCircle, Save, 
   Building, Swords, Store, ShoppingCart, Wheat, Hammer, Anchor, Book, 
   GraduationCap, FileText, PenTool, UserCheck, Smile, UserPlus, Coins
@@ -63,6 +63,17 @@ const HI:Record<string,React.ReactNode>={
 const LS={fontSize:11,fontWeight:700 as const,color:"#6b7c6d",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
 const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
 
+
+// Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
+function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
+  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = namaBerkas; a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function AdminWargaPage(){
   const[kkList,setKkList]=useState<KK[]>([]);
   const[anggotaMap,setAnggotaMap]=useState<Record<string,Anggota[]>>({});
@@ -103,20 +114,21 @@ export default function AdminWargaPage(){
       const{error}=await supabase.from("keluarga").update(formKK).eq("id",editKKId);
       if(error){showToast(`❌ ${error.message}`,false);setLoading(false);return;}
       // Update anggota kepala juga kalau ada
-      await supabase.from("anggota_kk").update({
+      const {error:errKepala}=await supabase.from("anggota_kk").update({
         nama:formKK.kepala_keluarga,
         no_wa:formKK.no_wa||null,
         pekerjaan:formKK.pekerjaan_kepala||"tidak_bekerja",
         tgl_lahir:formKK.tgl_lahir_kepala||null,
         nfc_id:formKK.nfc_id||null,
       }).eq("kk_id",editKKId).eq("hubungan","kepala");
-      showToast("✅ KK diupdate!");
+      if(errKepala){showToast(`❌ KK tersimpan, tetapi data kepala gagal diubah: ${errKepala.message}`,false);setLoading(false);fetchAll();return;}
+      showToast("✅ KK diubah!");
     } else {
       // Insert KK baru
       const{data:kkBaru,error}=await supabase.from("keluarga").insert(formKK).select().single();
       if(error){showToast(`❌ ${error.message}`,false);setLoading(false);return;}
       // Auto-insert kepala keluarga ke tabel anggota_kk
-      await supabase.from("anggota_kk").insert({
+      const {error:errKepala}=await supabase.from("anggota_kk").insert({
         kk_id: kkBaru.id,
         nama: formKK.kepala_keluarga,
         hubungan: "kepala",
@@ -128,6 +140,7 @@ export default function AdminWargaPage(){
         saldo_poin: 0,
         golongan_zakat: formKK.golongan_zakat||"netral",
       });
+      if(errKepala){showToast(`⚠️ KK tersimpan, tetapi kepala KK gagal masuk daftar anggota: ${errKepala.message} — pakai tombol Sinkronisasi Kepala KK.`,false);setFormKK(emptyKK);setEditKKId(null);setShowFormKK(false);setLoading(false);fetchAll();return;}
       showToast("✅ KK ditambahkan! Kepala KK otomatis masuk daftar anggota.");
     }
 
@@ -137,8 +150,10 @@ export default function AdminWargaPage(){
 
   async function hapusKK(id:string){
     if(!confirm("Hapus KK ini beserta semua anggotanya?"))return;
-    await supabase.from("anggota_kk").delete().eq("kk_id",id);
-    await supabase.from("keluarga").delete().eq("id",id);
+    const {error:errAnggota}=await supabase.from("anggota_kk").delete().eq("kk_id",id);
+    if(errAnggota)return showToast(`❌ Gagal menghapus anggota: ${errAnggota.message}`,false);
+    const {error:errKK}=await supabase.from("keluarga").delete().eq("id",id);
+    if(errKK)return showToast(`❌ Anggota terhapus, tetapi KK gagal dihapus: ${errKK.message}`,false);
     showToast("🗑️ KK dihapus");if(activeKK===id)setActiveKK(null);fetchAll();
   }
 
@@ -149,6 +164,7 @@ export default function AdminWargaPage(){
 
   async function simpanAnggota(){
     if(!formAnggota.nama)return showToast("❌ Nama anggota wajib!",false);
+    if(formAnggota.tgl_lahir&&(Number.isNaN(Date.parse(formAnggota.tgl_lahir))||new Date(formAnggota.tgl_lahir)>new Date()))return showToast("❌ Tanggal lahir tidak masuk akal (belum lahir?).",false);
     const kkId=formAnggota.kk_id||activeKK;
     if(!kkId)return showToast("❌ Pilih KK dulu!",false);
     setLoading(true);
@@ -160,9 +176,10 @@ export default function AdminWargaPage(){
     else{
       if(!editAnggotaId&&isBalita(formAnggota.tgl_lahir)&&formAnggota.hubungan==="anak"){
         const ibu=anggotaMap[kkId||""]?.find(a=>a.hubungan==="istri");
-        await supabase.from("anak_posyandu").insert({kk_id:kkId,nama:formAnggota.nama,tgl_lahir:formAnggota.tgl_lahir,jenis_kelamin:formAnggota.jenis_kelamin,nama_ibu:ibu?.nama||"-",no_wa_ibu:ibu?.no_wa||null});
-        showToast("✅ Tersimpan + otomatis terdaftar Posyandu! 👶");
-      }else showToast(editAnggotaId?"✅ Anggota diupdate!":"✅ Anggota ditambahkan!");
+        const {error:errPosyandu}=await supabase.from("anak_posyandu").insert({kk_id:kkId,nama:formAnggota.nama,tgl_lahir:formAnggota.tgl_lahir,jenis_kelamin:formAnggota.jenis_kelamin,nama_ibu:ibu?.nama||"-",no_wa_ibu:ibu?.no_wa||null});
+        if(errPosyandu)showToast(`⚠️ Anggota tersimpan, tetapi gagal didaftarkan ke Posyandu: ${errPosyandu.message} — daftarkan dari menu Posyandu.`,false);
+        else showToast("✅ Tersimpan + otomatis terdaftar Posyandu! 👶");
+      }else showToast(editAnggotaId?"✅ Anggota diubah!":"✅ Anggota ditambahkan!");
       setFormAnggota(emptyAnggota);setEditAnggotaId(null);setShowFormAnggota(false);
     }
     setLoading(false);fetchAll();
@@ -175,7 +192,8 @@ export default function AdminWargaPage(){
 
   async function hapusAnggota(id:string){
     if(!confirm("Hapus anggota ini?"))return;
-    await supabase.from("anggota_kk").delete().eq("id",id);
+    const {error}=await supabase.from("anggota_kk").delete().eq("id",id);
+    if(error)return showToast(`❌ Gagal menghapus anggota: ${error.message}`,false);
     showToast("🗑️ Anggota dihapus");fetchAll();
   }
 
@@ -187,7 +205,7 @@ export default function AdminWargaPage(){
     for(const kk of kkList){
       const sudahAda=(anggotaMap[kk.id]||[]).some(a=>a.hubungan==="kepala");
       if(!sudahAda){
-        await supabase.from("anggota_kk").insert({
+        const {error}=await supabase.from("anggota_kk").insert({
           kk_id: kk.id,
           nama: kk.kepala_keluarga,
           hubungan: "kepala",
@@ -199,7 +217,7 @@ export default function AdminWargaPage(){
           saldo_poin: 0,
           golongan_zakat: kk.golongan_zakat||"netral",
         });
-        ditambahkan++;
+        if(!error)ditambahkan++;
       }
     }
     setLoading(false);
@@ -221,8 +239,6 @@ export default function AdminWargaPage(){
 
       <header style={{background:"#f5f0e8",borderBottom:"1px solid rgba(45,90,64,0.12)",padding:"14px 20px",position:"sticky",top:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
-          <a href="/admin" style={{color:"#6b7c6d",textDecoration:"none",fontSize:13,display:"flex",alignItems:"center",gap:4}}><ArrowLeft size={14}/> Admin</a>
-          <span style={{color:"#c8bfaa"}}>|</span>
           <div>
             <div style={{fontWeight:800,fontSize:15,color:"#1a2e1f",display:"flex",alignItems:"center",gap:6}}><Users size={18}/> Data Warga</div>
             <div style={{fontSize:10,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.08em"}}>{kkList.length} KK · {Object.values(anggotaMap).flat().length} Jiwa</div>
@@ -239,6 +255,10 @@ export default function AdminWargaPage(){
               </span>
             </button>
           )}
+          <button onClick={()=>unduhCsv("warga-ciburial.csv",[["Nama Kepala Keluarga","RT","Jumlah Anggota","Saldo Poin KK"],...kkList.map(k=>[k.kepala_keluarga,k.rt,(anggotaMap[k.id]||[]).length,(anggotaMap[k.id]||[]).reduce((s,a)=>s+(a.saldo_poin||0),0)])])}
+            style={{background:"white",color:"#2d5a40",border:"1.5px solid rgba(45,90,64,0.3)",borderRadius:10,padding:"0 14px",minHeight:44,fontSize:13,fontWeight:700,cursor:"pointer"}}>
+            ⬇ Unduh CSV
+          </button>
           <button onClick={()=>{setFormKK(emptyKK);setEditKKId(null);setShowFormKK(!showFormKK);setActiveKK(null);}} style={{background:"#2d5a40",color:"white",border:"none",borderRadius:10,padding:"8px 16px",fontSize:13,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
             {showFormKK ? <><X size={16}/> Tutup</> : <><Plus size={16}/> Tambah KK</>}
           </button>
@@ -250,7 +270,7 @@ export default function AdminWargaPage(){
         {/* Form KK */}
         {showFormKK&&(
           <div className="card-heroic">
-            <h3 style={{margin:"0 0 16px",color:"#1a2e1f",fontSize:15,display:"flex",alignItems:"center",gap:8}}>{editKKId ? <><Edit2 size={16}/> Edit KK</> : <><Plus size={16}/> Tambah KK Baru</>}</h3>
+            <h3 style={{margin:"0 0 16px",color:"#1a2e1f",fontSize:15,display:"flex",alignItems:"center",gap:8}}>{editKKId ? <><Edit2 size={16}/> Ubah KK</> : <><Plus size={16}/> Tambah KK Baru</>}</h3>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
               {[{label:"No. KK *",key:"no_kk",ph:"3204xxxxxxxxxxxx"},{label:"Kepala Keluarga *",key:"kepala_keluarga",ph:"Nama lengkap"},{label:"No. WhatsApp",key:"no_wa",ph:"08xxxxxxxxxx"},{label:"NFC Card ID",key:"nfc_id",ph:"ID chip NFC"}].map(f=>(
                 <div key={f.key}><label style={LS}>{f.label}</label><input value={(formKK as any)[f.key]} onChange={e=>setFormKK({...formKK,[f.key]:e.target.value})} placeholder={f.ph} style={IS}/></div>
@@ -276,7 +296,7 @@ export default function AdminWargaPage(){
             </div>
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={simpanKK} disabled={loading} className="btn-heroic" style={{display:"flex",alignItems:"center",gap:8}}>
-                <Save size={18}/> {loading ? "Menyimpan..." : editKKId ? "Update" : "Simpan"}
+                <Save size={18}/> {loading ? "Menyimpan..." : editKKId ? "Simpan Perubahan" : "Simpan"}
               </button>
               <button onClick={()=>{setShowFormKK(false);setFormKK(emptyKK);setEditKKId(null);}} style={{padding:"10px 20px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#6b7c6d",cursor:"pointer"}}>Batal</button>
             </div>
@@ -359,7 +379,7 @@ export default function AdminWargaPage(){
               {/* Form Anggota */}
               {showFormAnggota&&(
                 <div className="card-heroic">
-                  <h4 style={{margin:"0 0 14px",color:"#1a2e1f",fontSize:14}}>{editAnggotaId?"✏️ Edit Anggota":"➕ Tambah Anggota"}</h4>
+                  <h4 style={{margin:"0 0 14px",color:"#1a2e1f",fontSize:14}}>{editAnggotaId?"✏️ Ubah Anggota":"➕ Tambah Anggota"}</h4>
                   <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
                     <div style={{gridColumn:"1/-1"}}><label style={LS}>Nama Lengkap *</label><input value={formAnggota.nama} onChange={e=>setFormAnggota({...formAnggota,nama:e.target.value})} placeholder="Nama lengkap" style={IS}/></div>
                     <div><label style={LS}>NIK</label><input value={formAnggota.nik} onChange={e=>setFormAnggota({...formAnggota,nik:e.target.value})} placeholder="3204xxxxxxxxxxxxxxxx" style={IS}/></div>
@@ -376,7 +396,7 @@ export default function AdminWargaPage(){
                     </div>
                   )}
                   <div style={{display:"flex",gap:10,marginTop:14}}>
-                    <button onClick={simpanAnggota} disabled={loading} className="btn-heroic">{loading?"Menyimpan...":editAnggotaId?"💾 Update":"💾 Simpan"}</button>
+                    <button onClick={simpanAnggota} disabled={loading} className="btn-heroic">{loading?"Menyimpan...":editAnggotaId?"💾 Simpan Perubahan":"💾 Simpan"}</button>
                     <button onClick={()=>{setShowFormAnggota(false);setFormAnggota(emptyAnggota);setEditAnggotaId(null);}} style={{padding:"10px 16px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#6b7c6d",cursor:"pointer"}}>Batal</button>
                   </div>
                 </div>

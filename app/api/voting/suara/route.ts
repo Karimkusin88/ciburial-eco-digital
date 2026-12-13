@@ -20,8 +20,17 @@ export async function POST(req: NextRequest) {
     const db = getSupabaseAdmin();
 
     const { data: voting } = await db
-      .from("voting").select("id, status").eq("id", votingId).maybeSingle();
+      .from("voting").select("id, status, tgl_mulai, tgl_selesai").eq("id", votingId).maybeSingle();
     if (!voting || voting.status !== "aktif") return notFound("Agenda pemilihan tidak aktif.");
+    // Tanggal selesai ditegakkan server: suara ditolak setelah akhir hari
+    // tgl_selesai (WIB), walau status masih "aktif" (admin lupa menutup).
+    const hariIniWib = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+    if (voting.tgl_selesai && hariIniWib > String(voting.tgl_selesai).slice(0, 10)) {
+      return NextResponse.json({ ok: false, error: "Agenda pemilihan sudah melewati tanggal selesai." }, { status: 403 });
+    }
+    if (voting.tgl_mulai && hariIniWib < String(voting.tgl_mulai).slice(0, 10)) {
+      return NextResponse.json({ ok: false, error: "Agenda pemilihan belum dimulai." }, { status: 403 });
+    }
 
     const { data: pilihan } = await db
       .from("pilihan_voting").select("id, voting_id, jumlah_vote").eq("id", pilihanId).maybeSingle();

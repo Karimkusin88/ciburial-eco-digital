@@ -133,6 +133,8 @@ export default function AdminPage() {
   const [ikFile, setIkFile] = useState<File | null>(null);
   const [pgForm, setPgForm] = useState(emptyPg);
   const [pgFile, setPgFile] = useState<File | null>(null);
+  const [editProdukId, setEditProdukId] = useState<string | null>(null);
+  const [editTransaksiId, setEditTransaksiId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
@@ -256,13 +258,14 @@ export default function AdminPage() {
     setLoading(true);
     try {
       const uploadedUrls: string[] = [];
+      let gagalUnggah = 0;
       for (const file of kFiles) {
         if (file) {
           try {
             const url = await uploadToSupabase(file);
             uploadedUrls.push(url);
           } catch (e) {
-            console.error("File upload error:", e);
+            gagalUnggah++;
           }
         }
       }
@@ -287,7 +290,7 @@ export default function AdminPage() {
       setKFile(null);
       setKFiles([]);
       fetchAll();
-      showToast("✅ Kegiatan berhasil ditambahkan!");
+      showToast(gagalUnggah ? `⚠️ Kegiatan tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.` : "✅ Kegiatan berhasil ditambahkan!");
     } catch (err: any) {
       showToast(err.message?.includes("Bucket not found") ? "❌ Buat bucket 'ciburial-assets' dulu!" : "❌ Gagal: " + err.message);
     }
@@ -296,25 +299,35 @@ export default function AdminPage() {
 
   const deleteKegiatan = async (id: string, foto?: string) => {
     if (!confirm("Hapus kegiatan ini? Kegiatan yang terhapus tidak bisa dikembalikan.")) return;
+    const { error } = await supabase.from("kegiatan").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus kegiatan: " + error.message);
     hapusDariSupabase(foto);
-    await supabase.from("kegiatan").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Kegiatan dihapus");
   };
 
   /* ─── produk CRUD ─── */
+  const mulaiUbahProduk = (p: Produk) => {
+    setEditProdukId(p.id);
+    setPForm({ nama: p.nama, deskripsi: p.deskripsi || "", harga: String(p.harga), tag: p.tag || "", icon: p.icon || "🎋", foto: p.foto || "" });
+    setPFiles([null, null, null, null, null]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Mengubah produk — foto lama tetap dipakai kecuali kamu memilih foto baru.");
+  };
+
   const addProduk = async () => {
-    if (!pForm.nama || !pForm.harga) return showToast("❌ Nama & harga wajib diisi");
+    if (!pForm.nama.trim() || !pForm.harga) return showToast("❌ Nama & harga wajib diisi");
+    if (!Number.isFinite(Number(pForm.harga)) || Number(pForm.harga) <= 0) return showToast("❌ Harga harus lebih dari Rp0");
     setLoading(true);
     try {
-      // Upload multiple files
       const uploadedUrls: string[] = [];
+      let gagalUnggah = 0;
       for (const file of pFiles) {
         if (file) {
           try {
             const url = await uploadToSupabase(file);
             uploadedUrls.push(url);
           } catch (e) {
-            console.error("File upload error:", e);
+            gagalUnggah++;
           }
         }
       }
@@ -333,16 +346,22 @@ export default function AdminPage() {
         produkData.foto = uploadedUrls[0]; // Main foto for backward compat
       }
       
-      const { error } = await supabase.from("produk").insert(produkData);
+      const { error } = editProdukId
+        ? await supabase.from("produk").update(produkData).eq("id", editProdukId)
+        : await supabase.from("produk").insert(produkData);
       if (error) throw error;
-      
+
+      const sedangUbah = !!editProdukId;
+      setEditProdukId(null);
       setPForm(emptyP);
       setPFile(null);
       setPFiles([null, null, null, null, null]);
       fetchAll();
-      showToast("✅ Produk berhasil ditambahkan!");
+      showToast(gagalUnggah
+        ? `⚠️ Produk tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.`
+        : sedangUbah ? "✅ Produk berhasil diubah!" : "✅ Produk berhasil ditambahkan!");
     } catch (err: any) {
-      console.error("Upload error:", err);
+      // Form tidak dibuang saat gagal — isian tetap utuh untuk dicoba lagi.
       showToast("❌ Gagal: " + err.message);
     }
     setLoading(false);
@@ -350,26 +369,43 @@ export default function AdminPage() {
 
   const deleteProduk = async (id: string, foto?: string) => {
     if (!confirm("Hapus produk ini? Produk yang terhapus tidak bisa dikembalikan.")) return;
+    const { error } = await supabase.from("produk").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus produk: " + error.message);
     if (foto) hapusDariSupabase(foto);
-    await supabase.from("produk").delete().eq("id", id);
+    if (editProdukId === id) { setEditProdukId(null); setPForm(emptyP); }
     fetchAll(); showToast("🗑️ Produk dihapus");
   };
 
   /* ─── transaksi CRUD ─── */
+  const mulaiUbahTransaksi = (t: Transaksi) => {
+    setEditTransaksiId(t.id);
+    setTForm({ tanggal: t.tanggal, keterangan: t.keterangan, kategori: t.kategori, tipe: t.tipe, jumlah: String(t.jumlah) });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const addTransaksi = async (kirimNotif: boolean) => {
-    if (!tForm.keterangan || !tForm.jumlah) return showToast("❌ Keterangan & jumlah wajib diisi");
+    if (!tForm.keterangan.trim() || !tForm.jumlah) return showToast("❌ Keterangan & jumlah wajib diisi");
+    if (!Number.isFinite(Number(tForm.jumlah)) || Number(tForm.jumlah) <= 0) return showToast("❌ Jumlah harus lebih dari Rp0");
+    if (!tForm.tanggal || Number.isNaN(Date.parse(tForm.tanggal))) return showToast("❌ Tanggal transaksi belum benar");
     setLoading(true);
-    const payload = { ...tForm, jumlah: Number(tForm.jumlah) };
-    const { data, error } = await supabase.from("transaksi").insert(payload).select().single();
+    const payload = { ...tForm, keterangan: tForm.keterangan.trim(), jumlah: Number(tForm.jumlah) };
+    const { data, error } = editTransaksiId
+      ? await supabase.from("transaksi").update(payload).eq("id", editTransaksiId).select().single()
+      : await supabase.from("transaksi").insert(payload).select().single();
     setLoading(false);
     if (error) return showToast("❌ Gagal: " + error.message);
-    setTForm(emptyT); fetchAll(); showToast("✅ Transaksi disimpan!");
+    const sedangUbah = !!editTransaksiId;
+    setEditTransaksiId(null);
+    setTForm(emptyT); fetchAll();
+    showToast(sedangUbah ? "✅ Transaksi berhasil diubah!" : "✅ Transaksi disimpan!");
     if (kirimNotif && data) openGmailNotif(data as Transaksi);
   };
 
   const deleteTransaksi = async (id: string) => {
     if (!confirm("Hapus transaksi ini? Transaksi yang terhapus tidak bisa dikembalikan.")) return;
-    await supabase.from("transaksi").delete().eq("id", id);
+    const { error } = await supabase.from("transaksi").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus transaksi: " + error.message);
+    if (editTransaksiId === id) { setEditTransaksiId(null); setTForm(emptyT); }
     fetchAll(); showToast("🗑️ Transaksi dihapus");
   };
 
@@ -391,8 +427,9 @@ export default function AdminPage() {
 
   const deleteTestimoni = async (id: string, foto?: string) => {
     if (!confirm("Hapus tulisan ini? Tulisan yang terhapus tidak bisa dikembalikan.")) return;
+    const { error } = await supabase.from("testimoni").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus testimoni: " + error.message);
     hapusDariSupabase(foto);
-    await supabase.from("testimoni").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Testimoni dihapus");
   };
 
@@ -415,8 +452,9 @@ export default function AdminPage() {
 
   const deleteIklan = async (id: string, mediaUrl?: string) => {
     if (!confirm("Hapus iklan ini? Iklan yang terhapus tidak bisa dikembalikan.")) return;
+    const { error } = await supabase.from("iklan").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus iklan: " + error.message);
     hapusDariSupabase(mediaUrl);
-    await supabase.from("iklan").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Iklan dihapus");
   };
 
@@ -438,8 +476,9 @@ export default function AdminPage() {
 
   const deletePengurus = async (id: string, foto?: string) => {
     if (!confirm("Hapus pengurus ini? Data yang terhapus tidak bisa dikembalikan.")) return;
+    const { error } = await supabase.from("pengurus_desa").delete().eq("id", id);
+    if (error) return showToast("❌ Gagal menghapus pengurus: " + error.message);
     hapusDariSupabase(foto);
-    await supabase.from("pengurus_desa").delete().eq("id", id);
     fetchAll(); showToast("🗑️ Pengurus dihapus");
   };
 
@@ -513,7 +552,7 @@ export default function AdminPage() {
           backdropFilter: "blur(8px)"
         }}>
           {([
-            ["dashboard", <><LayoutDashboard size={16}/> Dashboard</>],
+            ["dashboard", <><LayoutDashboard size={16}/> Ringkasan</>],
             ["pengurus", <><Users size={16}/> Pengurus</>],
             ["kegiatan", <><Calendar size={16}/> Kegiatan</>],
             ["produk", <><ShoppingCart size={16}/> Produk</>],
@@ -835,7 +874,7 @@ export default function AdminPage() {
 
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ TAMBAH PRODUK BARU</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editProdukId ? "✏️ UBAH PRODUK" : "➕ TAMBAH PRODUK BARU"}</div>
               <div className="form-heroic">
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">NAMA PRODUK *</label>
@@ -874,9 +913,15 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
-                <button className="btn-heroic" onClick={addProduk} disabled={loading} style={{ marginTop: 8 }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN PRODUK"}</span>
+                <button className="btn-heroic" onClick={addProduk} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
+                  <span>{loading ? "MENYIMPAN..." : editProdukId ? "SIMPAN PERUBAHAN PRODUK" : "SIMPAN PRODUK"}</span>
                 </button>
+                {editProdukId && (
+                  <button onClick={() => { setEditProdukId(null); setPForm(emptyP); setPFiles([null, null, null, null, null]); }}
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid rgba(47,143,78,0.3)", background: "white", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
               </div>
             </div>
 
@@ -900,7 +945,10 @@ export default function AdminPage() {
                         <div style={{ fontSize:14, color:"#2F8F4E", fontWeight:800 }}>{formatRp(p.harga)}</div>
                         {p.deskripsi && <div style={{ fontSize:12, color:"#9A8C85", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}
                       </div>
-                      <button onClick={() => deleteProduk(p.id, p.foto)} style={{ padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "1px solid rgba(139,32,32,0.1)", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button onClick={() => mulaiUbahProduk(p)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                        <button onClick={() => deleteProduk(p.id, p.foto)} aria-label={`Hapus produk ${p.nama}`} style={{ minHeight: 44, minWidth: 44, padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "1px solid rgba(139,32,32,0.1)", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -915,7 +963,7 @@ export default function AdminPage() {
 
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ CATAT TRANSAKSI BARU</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editTransaksiId ? "✏️ UBAH TRANSAKSI" : "➕ CATAT TRANSAKSI BARU"}</div>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(200px, 1fr))", gap:20 }}>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">TANGGAL *</label>
@@ -956,9 +1004,15 @@ export default function AdminPage() {
                 </div>
               </div>
               <div style={{ display:"flex", gap:12, marginTop:24 }}>
-                <button className="btn-heroic" onClick={() => addTransaksi(false)} disabled={loading} style={{ flex:1, background: "linear-gradient(135deg, #1C3A2B, #2F8F4E)" }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN DATA"}</span>
+                <button className="btn-heroic" onClick={() => addTransaksi(false)} disabled={loading} style={{ flex:1, minHeight:44, background: "linear-gradient(135deg, #1C3A2B, #2F8F4E)" }}>
+                  <span>{loading ? "MENYIMPAN..." : editTransaksiId ? "SIMPAN PERUBAHAN" : "SIMPAN DATA"}</span>
                 </button>
+                {editTransaksiId && (
+                  <button onClick={() => { setEditTransaksiId(null); setTForm(emptyT); }}
+                    style={{ flex:1, minHeight:44, borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"white", color:"#2F8F4E", fontWeight:800, cursor:"pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
                 <button className="btn-heroic" onClick={() => addTransaksi(true)} disabled={loading} style={{ flex:1, background: "linear-gradient(135deg, #B8943F, #D4AC5A)" }}>
                   <span>✉️ SIMPAN & NOTIF GMAIL</span>
                 </button>
@@ -1009,8 +1063,9 @@ export default function AdminPage() {
                         </td>
                         <td>
                           <div style={{ display:"flex", gap:8 }}>
-                            <button onClick={() => openGmailNotif(t)} style={{ padding: "6px", borderRadius: 6, background: "rgba(184,148,63,0.1)", border: "none", cursor: "pointer" }}>✉️</button>
-                            <button onClick={() => deleteTransaksi(t.id)} style={{ padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>🗑️</button>
+                            <button onClick={() => mulaiUbahTransaksi(t)} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                            <button onClick={() => openGmailNotif(t)} aria-label="Kirim pemberitahuan Gmail" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(184,148,63,0.1)", border: "none", cursor: "pointer" }}>✉️</button>
+                            <button onClick={() => deleteTransaksi(t.id)} aria-label="Hapus transaksi" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>🗑️</button>
                           </div>
                         </td>
                       </tr>

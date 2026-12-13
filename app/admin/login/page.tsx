@@ -1,6 +1,25 @@
 "use client";
 import { useState } from "react";
 
+// Tujuan kembali setelah login: hanya path internal /admin (boleh query).
+// URL eksternal / protocol-relative ditolak. Aturan sama dengan
+// safeAdminNext di lib/admin-auth.ts (file itu khusus server, jadi
+// logika kecil ini diduplikasi di sisi client).
+function tujuanAman(): string {
+  try {
+    const v = (new URLSearchParams(window.location.search).get("next") ?? "").trim();
+    if (!v || v.length > 512 || /[\s\\]/.test(v)) return "/admin";
+    if (!v.startsWith("/admin")) return "/admin";
+    const rest = v.slice("/admin".length);
+    if (rest !== "" && !rest.startsWith("/") && !rest.startsWith("?") && !rest.startsWith("#"))
+      return "/admin";
+    if (rest.startsWith("//")) return "/admin";
+    const pathOnly = v.split(/[?#]/)[0];
+    if (pathOnly === "/admin/login" || pathOnly === "/admin/atur-password") return "/admin";
+    return v;
+  } catch { return "/admin"; }
+}
+
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,15 +35,19 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const j = await res.json().catch(() => null);
-      if (res.ok && j?.ok) { window.location.href = "/admin"; return; }
+      if (res.ok && j?.ok) { window.location.href = tujuanAman(); return; }
       setErr(j?.error ?? "Email atau password salah.");
     } catch { setErr("Gagal menghubungi server. Coba lagi."); }
     setLoading(false);
   }
 
   const input: React.CSSProperties = {
-    width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid #d8d2c4",
-    fontSize: 15, marginBottom: 12, boxSizing: "border-box", background: "#fff",
+    width: "100%", minHeight: 48, padding: "13px 14px", borderRadius: 12,
+    border: "1px solid #d8d2c4", fontSize: 16, marginBottom: 12,
+    boxSizing: "border-box", background: "#fff",
+  };
+  const label: React.CSSProperties = {
+    display: "block", fontSize: 13, fontWeight: 700, color: "#1a2e1f", marginBottom: 6,
   };
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
@@ -38,12 +61,16 @@ export default function AdminLoginPage() {
         <p style={{ margin: "0 0 24px", fontSize: 14, lineHeight: 1.7, color: "#4a5a4e" }}>
           Hanya untuk pengelola resmi Ciburial.
         </p>
-        <input style={input} type="email" required autoComplete="username" placeholder="Email admin"
+        <label style={label} htmlFor="admin-email">Email admin</label>
+        <input id="admin-email" style={input} type="email" required autoComplete="username"
+          placeholder="nama@contoh.id"
           value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input style={input} type="password" required autoComplete="current-password" placeholder="Password"
+        <label style={label} htmlFor="admin-password">Kata sandi</label>
+        <input id="admin-password" style={input} type="password" required autoComplete="current-password"
+          placeholder="Kata sandi"
           value={password} onChange={(e) => setPassword(e.target.value)} />
-        {err && <p style={{ color: "#8B2020", fontSize: 13, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
-        <button type="submit" disabled={loading} style={{ width: "100%", padding: "14px", border: 0,
+        {err && <p role="alert" style={{ color: "#8B2020", fontSize: 13, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
+        <button type="submit" disabled={loading} style={{ width: "100%", minHeight: 48, padding: "14px", border: 0,
           borderRadius: 12, background: "#2d5a40", color: "#fff", fontSize: 15, fontWeight: 800,
           cursor: loading ? "wait" : "pointer" }}>
           {loading ? "Memeriksa…" : "Masuk"}

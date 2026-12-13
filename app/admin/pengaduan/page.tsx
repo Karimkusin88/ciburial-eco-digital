@@ -13,6 +13,7 @@ interface Pengaduan {
   judul: string;
   deskripsi: string;
   status: string;
+  tanggapan?: string | null;
   created_at: string;
 }
 
@@ -21,6 +22,7 @@ const STATUS = [
   { v: "masuk", label: "Baru masuk" },
   { v: "diproses", label: "Sedang diproses" },
   { v: "selesai", label: "Selesai" },
+  { v: "ditolak", label: "Ditolak" },
 ];
 const STATUS_WARNA: Record<string, string> = {
   masuk: "#b8943f", diproses: "#1a3a6b", selesai: "#2d5a40", ditolak: "#8b0000",
@@ -36,16 +38,30 @@ export default function AdminPengaduanPage() {
   const [filter, setFilter] = useState("semua");
   const [cari, setCari] = useState("");
   const [menyimpan, setMenyimpan] = useState<string | null>(null);
+  const [draftTanggapan, setDraftTanggapan] = useState<Record<string, string>>({});
+  const [menyimpanTanggapan, setMenyimpanTanggapan] = useState<string | null>(null);
+  const [kolomTanggapanAda, setKolomTanggapanAda] = useState<boolean | null>(null);
+  const [pesan, setPesan] = useState("");
 
   const ambil = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    // Kolom tanggapan mungkin belum dibuat di basis data. Coba dengan kolom
+    // itu dulu; bila gagal, ulangi tanpa kolomnya supaya halaman tetap jalan.
+    let hasil = await supabase
       .from("pengaduan")
-      .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,created_at")
+      .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,tanggapan,created_at")
       .order("created_at", { ascending: false })
       .limit(500);
-    if (error) setGagal("Gagal memuat pengaduan. Coba muat ulang halaman ini.");
-    else { setGagal(""); setList(data || []); }
+    if (hasil.error) {
+      const tanpa = await supabase
+        .from("pengaduan")
+        .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (!tanpa.error) { setKolomTanggapanAda(false); hasil = tanpa; }
+    } else setKolomTanggapanAda(true);
+    if (hasil.error) setGagal("Gagal memuat pengaduan. Coba muat ulang halaman ini.");
+    else { setGagal(""); setList(hasil.data || []); }
     setLoading(false);
   }, []);
 
@@ -57,7 +73,44 @@ export default function AdminPengaduanPage() {
     const { error } = await supabase.from("pengaduan").update({ status }).eq("id", p.id);
     setMenyimpan(null);
     if (error) { setGagal("Gagal mengubah status. Coba lagi sebentar lagi."); return; }
+    setGagal("");
     setList((lama) => lama.map((x) => (x.id === p.id ? { ...x, status } : x)));
+  }
+
+  async function simpanTanggapan(p: Pengaduan) {
+    const isi = (draftTanggapan[p.id] ?? p.tanggapan ?? "").trim();
+    setMenyimpanTanggapan(p.id);
+    const { error } = await supabase.from("pengaduan").update({ tanggapan: isi || null }).eq("id", p.id);
+    setMenyimpanTanggapan(null);
+    if (error) {
+      // Jujur, draft dipertahankan. Penyebab tersering: kolom belum dibuat.
+      setKolomTanggapanAda(false);
+      setGagal("Tanggapan gagal disimpan — kolom tanggapan tampaknya belum ada di basis data. Jalankan SQL yang tertera di atas, lalu coba lagi. Tulisanmu masih ada di kotak tanggapan.");
+      return;
+    }
+    setGagal("");
+    setPesan("Tanggapan tersimpan dan tampil di daftar pengaduan publik (tanpa nama pelapor).");
+    setList((lama) => lama.map((x) => (x.id === p.id ? { ...x, tanggapan: isi || null } : x)));
+  }
+
+  function eksporCsv() {
+    const sel = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const baris = [
+      ["Tanggal", "Kategori", "Judul", "Isi laporan", "Status", "Nama pelapor", "No. WhatsApp pelapor", "Tanggapan admin"].map(sel).join(";"),
+      ...tampil.map((p) => [
+        new Date(p.created_at).toLocaleDateString("id-ID"),
+        p.kategori, p.judul, p.deskripsi,
+        STATUS_LABEL[p.status] || p.status,
+        p.nama_pelapor || "Anonim", p.no_wa_pelapor || "", p.tanggapan || "",
+      ].map(sel).join(";")),
+    ];
+    const blob = new Blob(["\ufeff" + baris.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pengaduan-ciburial-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   const tampil = list.filter((p) => {
@@ -90,13 +143,34 @@ export default function AdminPengaduanPage() {
           })}
         </div>
 
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+          <button onClick={eksporCsv} disabled={tampil.length === 0} style={{
+            minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: tampil.length ? "pointer" : "not-allowed",
+            border: "2px solid rgba(45,90,64,0.25)", background: "white", color: "#33503d", fontWeight: 700, fontSize: 13,
+            opacity: tampil.length ? 1 : 0.5,
+          }}>Unduh CSV ({tampil.length} laporan tampil)</button>
+        </div>
+
         <input
           type="search" value={cari} onChange={(e) => setCari(e.target.value)}
           placeholder="Cari judul, isi laporan, kategori, atau nama pelapor…"
           aria-label="Cari pengaduan"
-          style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", marginBottom: 18, boxSizing: "border-box" }}
+          style={{ width: "100%", minHeight: 44, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", marginBottom: 18, boxSizing: "border-box" }}
         />
 
+        {kolomTanggapanAda === false && (
+          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
+            Kolom <strong>tanggapan</strong> belum ada di basis data, jadi tanggapan admin belum bisa disimpan/ditampilkan ke warga.
+            Jalankan sekali di SQL Editor Supabase:{" "}
+            <code style={{ background: "rgba(0,0,0,0.06)", padding: "2px 6px", borderRadius: 6 }}>alter table pengaduan add column if not exists tanggapan text;</code>{" "}
+            lalu muat ulang halaman ini.
+          </div>
+        )}
+        {pesan && (
+          <div role="status" style={{ background: "#eef6f0", border: "1px solid #b9d8c2", color: "#2d5a40", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14 }}>
+            {pesan}
+          </div>
+        )}
         {gagal && (
           <div role="alert" style={{ background: "#fdf0f0", border: "1px solid #e5b4b4", color: "#8b2020", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14 }}>
             {gagal}
@@ -141,9 +215,34 @@ export default function AdminPengaduanPage() {
                   <option value="masuk">Baru masuk</option>
                   <option value="diproses">Sedang diproses</option>
                   <option value="selesai">Selesai</option>
+                  <option value="ditolak">Ditolak</option>
                 </select>
                 {menyimpan === p.id && <span style={{ color: "#7a9a7e" }}>Menyimpan…</span>}
               </label>
+              <div style={{ marginTop: 16 }}>
+                <label htmlFor={`tanggapan-${p.id}`} style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#33503d", marginBottom: 6 }}>
+                  Tanggapan untuk warga <span style={{ fontWeight: 400, color: "#7a9a7e" }}>(tampil di daftar publik, tanpa nama pelapor)</span>
+                </label>
+                <textarea
+                  id={`tanggapan-${p.id}`} rows={3}
+                  value={draftTanggapan[p.id] ?? p.tanggapan ?? ""}
+                  onChange={(e) => setDraftTanggapan((d) => ({ ...d, [p.id]: e.target.value }))}
+                  placeholder="Contoh: Terima kasih laporannya. Lampu jalan akan diperbaiki minggu ini oleh tim kampung."
+                  style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", boxSizing: "border-box", fontFamily: "inherit", fontSize: 14, resize: "vertical" }}
+                />
+                <button
+                  onClick={() => simpanTanggapan(p)}
+                  disabled={menyimpanTanggapan === p.id || kolomTanggapanAda === false}
+                  style={{
+                    marginTop: 8, minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none",
+                    background: kolomTanggapanAda === false ? "#b9c4ba" : "#2d5a40", color: "white",
+                    fontWeight: 700, fontSize: 14,
+                    cursor: kolomTanggapanAda === false ? "not-allowed" : "pointer",
+                  }}
+                >
+                  {menyimpanTanggapan === p.id ? "Menyimpan…" : kolomTanggapanAda === false ? "Belum bisa disimpan (kolom belum ada)" : "Simpan Tanggapan"}
+                </button>
+              </div>
             </article>
           ))}
         </div>

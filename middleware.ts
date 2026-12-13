@@ -1,17 +1,179 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// Teruskan pathname ke layout admin + arahkan /admin/* tanpa cookie sesi
-// ke /admin/login. Verifikasi token penuh tetap di layout/API (server).
-export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+// Middleware admin (edge): teruskan pathname+query ke layout, arahkan
+// /admin/* tanpa sesi ke /admin/login?next=<halaman semula>, dan perbarui
+// sesi diam-diam saat access token kedaluwarsa tetapi refresh_token masih
+// ada. Verifikasi token penuh tetap di layout/API (server); di sini exp
+// JWT hanya dibaca (tanpa verifikasi tanda tangan) untuk memutuskan perlu
+// refresh atau tidak — token hasil refresh tetap dicek emailnya terhadap
+// ADMIN_EMAILS, dan layout memverifikasi access token baru ke Supabase.
+//
+// Nama cookie harus sama dengan lib/admin-auth.ts (middleware edge tidak
+// mengimpor file itu karena memakai next/headers).
+const ACCESS_COOKIE = "ciburial_admin_token";
+const REFRESH_COOKIE = "ciburial_admin_refresh";
+const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
+// Refresh sedikit sebelum kedaluwarsa agar halaman tidak sempat 401.
+const SKEW_MS = 30_000;
+
+interface TokensBaru { accessToken: string; refreshToken: string; expiresIn: number }
+
+function cookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge,
+  };
+}
+
+function setCookies(res: NextResponse, t: TokensBaru) {
+  res.cookies.set(ACCESS_COOKIE, t.accessToken, cookieOptions(t.expiresIn));
+  res.cookies.set(REFRESH_COOKIE, t.refreshToken, cookieOptions(REFRESH_MAX_AGE));
+}
+
+function clearCookies(res: NextResponse) {
+  res.cookies.set(ACCESS_COOKIE, "", cookieOptions(0));
+  res.cookies.set(REFRESH_COOKIE, "", cookieOptions(0));
+}
+
+/** exp JWT (ms) tanpa verifikasi; null bila token tidak terbaca. */
+function jwtExpMs(token: string | undefined): number | null {
+  if (!token) return null;
+  const bagian = token.split(".");
+  if (bagian.length !== 3) return null;
+  try {
+    const payload = bagian[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, "="));
+    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch { return null; }
+}
+
+/** Tujuan kembali yang aman: hanya path /admin internal (anti open-redirect). */
+function safeAdminNext(next: string | null): string {
+  if (!next) return "/admin";
+  const v = next.trim();
+  if (!v || v.length > 512 || /[\s\\]/.test(v) || /[\u0000-\u001f\u007f]/.test(v)) return "/admin";
+  if (!v.startsWith("/admin")) return "/admin";
+  const rest = v.slice("/admin".length);
+  if (rest !== "" && !rest.startsWith("/") && !rest.startsWith("?") && !rest.startsWith("#"))
+    return "/admin";
+  if (rest.startsWith("//")) return "/admin";
+  const pathOnly = v.split(/[?#]/)[0];
+  if (pathOnly === "/admin/login" || pathOnly === "/admin/atur-password") return "/admin";
+  return v;
+}
+
+/** Tukar refresh_token via REST Supabase Auth (aman di edge). */
+async function refreshSession(refreshToken: string): Promise<TokensBaru | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const allowed = (process.env.ADMIN_EMAILS ?? "")
+    .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!url || !anon || allowed.length === 0) return null;
+  try {
+    const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: anon },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json().catch(() => null)) as {
+      access_token?: string; refresh_token?: string; expires_in?: number;
+      user?: { email?: string };
+    } | null;
+    const email = j?.user?.email?.toLowerCase();
+    if (!j?.access_token || !j.refresh_token || !email || !allowed.includes(email)) return null;
+    return {
+      accessToken: j.access_token,
+      refreshToken: j.refresh_token,
+      expiresIn: typeof j.expires_in === "number" && j.expires_in > 0 ? j.expires_in : 3600,
+    };
+  } catch { return null; }
+}
+
+/** Header permintaan dengan cookie sesi diganti token baru (untuk layout). */
+function headersDenganToken(req: NextRequest, pathname: string, search: string, t: TokensBaru) {
   const headers = new Headers(req.headers);
   headers.set("x-pathname", pathname);
-  if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")
-      && !pathname.startsWith("/admin/atur-password")
-      && !req.cookies.get("ciburial_admin_token")?.value) {
-    return NextResponse.redirect(new URL("/admin/login", req.url));
+  headers.set("x-search", search);
+  const lama = (req.headers.get("cookie") ?? "")
+    .split(";").map((s) => s.trim()).filter(Boolean)
+    .filter((s) => !s.startsWith(`${ACCESS_COOKIE}=`) && !s.startsWith(`${REFRESH_COOKIE}=`));
+  lama.push(`${ACCESS_COOKIE}=${t.accessToken}`, `${REFRESH_COOKIE}=${t.refreshToken}`);
+  headers.set("cookie", lama.join("; "));
+  return headers;
+}
+
+export async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  const headers = new Headers(req.headers);
+  headers.set("x-pathname", pathname);
+  headers.set("x-search", search);
+  const lewat = () => NextResponse.next({ request: { headers } });
+
+  const access = req.cookies.get(ACCESS_COOKIE)?.value;
+  const refresh = req.cookies.get(REFRESH_COOKIE)?.value;
+  const expMs = jwtExpMs(access);
+  const sekarang = Date.now();
+  const accessBerlaku = expMs !== null && expMs > sekarang;
+  const perluRefresh = !access || expMs === null || expMs <= sekarang + SKEW_MS;
+
+  const keLogin = (bersihkan: boolean) => {
+    const tujuan = new URL("/admin/login", req.url);
+    tujuan.searchParams.set("next", safeAdminNext(pathname + search));
+    const res = NextResponse.redirect(tujuan);
+    if (bersihkan) clearCookies(res);
+    return res;
+  };
+
+  // Halaman atur-password (tautan undangan) tidak diganggu sesi.
+  if (pathname.startsWith("/admin/atur-password")) return lewat();
+
+  if (pathname.startsWith("/admin/login")) {
+    // Sesi kedaluwarsa tapi refresh masih ada -> perbarui diam-diam lalu
+    // kembali ke halaman semula. Access masih berlaku -> tampilkan form
+    // seperti biasa (juga pemutus loop bila layout menolak token baru).
+    if (refresh && perluRefresh) {
+      const baru = await refreshSession(refresh);
+      if (baru) {
+        const res = NextResponse.redirect(
+          new URL(safeAdminNext(req.nextUrl.searchParams.get("next")), req.url));
+        setCookies(res, baru);
+        return res;
+      }
+      if (!accessBerlaku) {
+        const res = lewat();
+        clearCookies(res);
+        return res;
+      }
+    }
+    return lewat();
   }
-  return NextResponse.next({ request: { headers } });
+
+  if (!pathname.startsWith("/admin")) return lewat();
+
+  if (perluRefresh && refresh) {
+    const baru = await refreshSession(refresh);
+    if (baru) {
+      const res = NextResponse.next({
+        request: { headers: headersDenganToken(req, pathname, search, baru) },
+      });
+      setCookies(res, baru);
+      return res;
+    }
+    // Refresh gagal: bila access ternyata masih berlaku (refresh proaktif
+    // di jendela skew / gangguan sesaat), jangan tendang admin keluar;
+    // layout yang memverifikasi penuh. Selain itu sesi mati -> login.
+    if (accessBerlaku) return lewat();
+    return keLogin(true);
+  }
+
+  if (!access) return keLogin(false);
+  if (!accessBerlaku && !refresh) return keLogin(true);
+  return lewat();
 }
 
 export const config = { matcher: ["/admin/:path*"] };

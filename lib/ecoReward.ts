@@ -12,6 +12,29 @@ export const POIN_CONFIG = {
   lapor_fasilitas: 20,
 };
 
+export interface HasilAksiPoin {
+  ok: boolean; msg: string; saldoBaru?: number; nama?: string;
+  kode?: string; peringatan?: string;
+}
+
+/** Semua operasi poin admin lewat satu API server (sesi admin dicek server). */
+export async function aksiPoin(payload: Record<string, unknown>): Promise<HasilAksiPoin> {
+  try {
+    const res = await fetch("/api/admin/poin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) {
+      return { ok: false, msg: data?.error || data?.msg || "Operasi poin gagal.", kode: data?.kode };
+    }
+    return { ok: true, msg: data.msg, saldoBaru: data.saldoBaru, nama: data.nama, peringatan: data.peringatan };
+  } catch {
+    return { ok: false, msg: "Gagal menghubungi server poin." };
+  }
+}
+
 export async function tambahPoin(opts: {
   anggotaId: string;
   kkId: string;
@@ -19,19 +42,10 @@ export async function tambahPoin(opts: {
   sumber: string;
   keterangan: string;
   beratKg?: number;
+  alasan?: string;
+  izinkanMinus?: boolean;
 }) {
-  try {
-    const res = await fetch("/api/admin/poin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(opts),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) return { ok: false, msg: data?.error || "Gagal tambah poin" };
-    return { ok: true, msg: data.msg, saldoBaru: data.saldoBaru, nama: data.nama };
-  } catch {
-    return { ok: false, msg: "Gagal tambah poin" };
-  }
+  return aksiPoin({ ...opts });
 }
 
 async function adminSelect(table: string, filters: { col: string; op: string; val: unknown }[]) {

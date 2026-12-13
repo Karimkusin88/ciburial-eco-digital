@@ -3,7 +3,13 @@ import { useState, useEffect } from "react";
 import { CalendarDays, MapPin, ArrowLeft, ChevronLeft, ChevronRight, Clock, Info } from "lucide-react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
-interface Kegiatan { id: string; judul: string; deskripsi: string; tanggal: string; jam_mulai: string; lokasi: string; kategori: string; foto_url: string; }
+interface Kegiatan { id: string; judul: string; deskripsi: string; tanggal: string; jam_mulai: string; lokasi: string; kategori: string; foto_url?: string; foto?: string; }
+
+// Admin menyimpan foto di kolom `foto` (beberapa URL dipisah koma);
+// data lama mungkin di `foto_url`. Terima dua-duanya.
+function daftarFoto(k: Kegiatan): string[] {
+  return [k.foto, k.foto_url].filter(Boolean).join(",").split(",").map(s => s.trim()).filter(Boolean);
+}
 
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -131,6 +137,14 @@ export default function KalenderPage() {
                     <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.06em" }}>{selectedKegiatan.kategori}</div>
                     <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>{selectedKegiatan.judul}</div>
                     <div style={{ fontSize: 13, opacity: 0.8, lineHeight: 1.5 }}>{selectedKegiatan.deskripsi}</div>
+                    {daftarFoto(selectedKegiatan).length > 0 && (
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                        {daftarFoto(selectedKegiatan).map((url, i) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={i} src={url} alt={`Foto ${selectedKegiatan.judul}`} loading="lazy" style={{ width: daftarFoto(selectedKegiatan).length === 1 ? "100%" : 120, maxWidth: "100%", height: daftarFoto(selectedKegiatan).length === 1 ? "auto" : 90, objectFit: "cover", borderRadius: 10 }} />
+                        ))}
+                      </div>
+                    )}
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10, fontSize: 12, opacity: 0.8 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}><CalendarDays size={14} /> {new Date(selectedKegiatan.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long" })}</div>
                       {selectedKegiatan.jam_mulai && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Clock size={14} /> {selectedKegiatan.jam_mulai}</div>}
@@ -169,7 +183,12 @@ export default function KalenderPage() {
                       {k.lokasi && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><MapPin size={12} /> {k.lokasi}</span>}
                     </div>
                   </div>
-                  <div style={{ width: 8, borderRadius: 4, background: color, flexShrink: 0 }}/>
+                  {daftarFoto(k)[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={daftarFoto(k)[0]} alt={`Foto ${k.judul}`} loading="lazy" style={{ width: 56, height: 56, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
+                  ) : (
+                    <div style={{ width: 8, borderRadius: 4, background: color, flexShrink: 0 }}/>
+                  )}
                 </div>
               );
             })}
