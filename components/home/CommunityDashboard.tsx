@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { Home, Users, Recycle, Baby, Loader, Radio, BarChart2, CheckCircle, AlertTriangle, AlertCircle, PartyPopper } from "lucide-react";
 import Counter from "@/components/ui/Counter";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -97,63 +96,16 @@ export default function CommunityDashboard() {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!isSupabaseReady()) return;
     try {
-      const [kkRes, angRes, spRes, anakRes, sampahRes] = await Promise.all([
-        supabase.from("keluarga").select("id, tgl_lahir_kepala"),
-        supabase.from("anggota_kk").select("id, tgl_lahir, hubungan, jenis_kelamin"),
-        supabase.from("saldo_poin").select("total_setor_kg"),
-        supabase.from("anak_posyandu").select("status_gizi"),
-        supabase.from("setor_sampah").select("tanggal, berat_kg")
-          .gte("tanggal", new Date(Date.now() - 180 * 864e5).toISOString().split("T")[0]),
-      ]);
-
-      const kks  = kkRes.data  || []; // KK records (untuk count KK & tgl lahir kepala)
-      const angs = angRes.data || []; // anggota_kk — SUDAH include kepala (hubungan='kepala')
-
-      // Total jiwa = hanya anggota_kk saja (kepala sudah ada di dalamnya)
-      const totalJiwa = angs.length;
-
-      const now = new Date();
-      const umur = (tgl: string) => {
-        if (!tgl) return -1;
-        const d = new Date(tgl), a = now.getFullYear() - d.getFullYear();
-        return (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) ? a - 1 : a;
-      };
-
-      const isP = (a: any) => {
-        if (a.jenis_kelamin) return a.jenis_kelamin === "perempuan" || a.jenis_kelamin === "P" || a.jenis_kelamin === "p";
-        return a.hubungan === "istri" || a.hubungan === "mertua" || a.hubungan === "nenek";
-      };
-
-      const perempuan = angs.filter((a: any) => isP(a)).length;
-      const laki = totalJiwa - perempuan;
-
-      // Hanya dari anggota_kk — kepala KK sudah termasuk di dalamnya (hubungan='kepala')
-      // Jangan gabungkan tgl_lahir_kepala dari keluarga karena akan double-count
-      const allTgl = angs.map((a: any) => a.tgl_lahir).filter(Boolean);
-      const balita = allTgl.filter((t: string) => { const u = umur(t); return u >= 0 && u <= 5; }).length;
-      const lansia = allTgl.filter((t: string) => umur(t) >= 60).length;
-
-      const totKg = (spRes.data || []).reduce((s: number, x: any) => s + Number(x.total_setor_kg), 0);
-
-      const anakRows = anakRes.data || [];
-      const anakNormal   = anakRows.filter((a: any) => !a.status_gizi || a.status_gizi === "normal").length;
-      const anakRisiko   = anakRows.filter((a: any) => a.status_gizi === "risiko").length;
-      const anakStunting = anakRows.filter((a: any) => a.status_gizi === "stunting").length;
-
-      const byB: Record<string, number> = {};
-      (sampahRes.data || []).forEach((s: any) => {
-        const b = new Date(s.tanggal).toLocaleDateString("id-ID", { month: "short" });
-        byB[b] = (byB[b] || 0) + Number(s.berat_kg);
-      });
-      const entries = Object.entries(byB).slice(-6);
-
+      // Agregat dari server saja; browser tidak menyentuh tabel warga.
+      const res = await fetch("/api/komunitas/ringkasan");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) throw new Error("ringkasan gagal");
       setD({
-        kk: kks.length, jiwa: totalJiwa, laki, perempuan, balita, lansia,
-        totKg, anakNormal, anakRisiko, anakStunting,
-        sampahKg: entries.length ? entries.map(([,v]) => v) : [0,0,0,0,0,0],
-        sampahLbl: entries.length ? entries.map(([b]) => b) : ["","","","","",""],
+        kk: data.kk, jiwa: data.jiwa, laki: data.laki, perempuan: data.perempuan,
+        balita: data.balita, lansia: data.lansia, totKg: data.totKg,
+        anakNormal: data.anakNormal, anakRisiko: data.anakRisiko, anakStunting: data.anakStunting,
+        sampahKg: data.sampahKg, sampahLbl: data.sampahLbl,
         updated: new Date().toLocaleTimeString("id-ID"),
       });
       setLive(true);

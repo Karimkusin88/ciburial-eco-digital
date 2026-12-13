@@ -2,7 +2,6 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CreditCard, Store, AlertTriangle, Smartphone, User } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 import "../globals.css";
 
 export default function SellerLoginPage() {
@@ -35,25 +34,16 @@ export default function SellerLoginPage() {
         stopNFC();
         
         try {
-          const { data, error } = await supabase
-            .from("toko")
-            .select("id, nama_toko, status")
-            .eq("nfc_uid", uid)
-            .single();
-
-          if (error || !data) {
-            setError("e-KTP tidak terdaftar sebagai penjual. Hubungi admin.");
+          const res = await fetch("/api/seller/login-nfc", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nfc_id: uid }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data?.ok) {
+            setError(data?.error || "e-KTP tidak terdaftar sebagai penjual. Hubungi admin.");
             return;
           }
-
-          if (data.status !== "aktif") {
-            setError("Toko Anda sedang dinonaktifkan.");
-            return;
-          }
-
-          localStorage.setItem("seller_session", JSON.stringify({ id: data.id, nama_toko: data.nama_toko }));
           router.push("/seller/dashboard");
-          
         } catch (err: any) {
           setError(`Gagal memverifikasi: ${err.message}`);
         }
@@ -85,13 +75,7 @@ export default function SellerLoginPage() {
         setLoginLoading(false);
         return;
       }
-      if (data.mock_otp) {
-        // Hanya untuk DEV jika tidak ada key Fonnte
-        // alert(`DEV MODE: OTP Anda adalah ${data.mock_otp}`);
-        setLoginForm(prev => ({ ...prev, otp: data.mock_otp }));
-      } else {
-        setLoginForm(prev => ({ ...prev, otp: "" }));
-      }
+      setLoginForm(prev => ({ ...prev, otp: "" }));
       setLoginStep("otp");
     } catch (err: any) {
       setError("Terjadi kesalahan sistem");
@@ -116,7 +100,6 @@ export default function SellerLoginPage() {
         return;
       }
       
-      localStorage.setItem("seller_session", JSON.stringify({ id: data.toko.id, nama_toko: data.toko.nama_toko }));
       router.push("/seller/dashboard");
     } catch (err: any) {
       setError("Terjadi kesalahan sistem");

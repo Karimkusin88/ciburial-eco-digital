@@ -373,14 +373,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         return;
       }
       try {
-        const { data, error } = await supabase
-          .from("orders_marketplace")
-          .select("id")
-          .eq("pembeli_id", pembeliSession.id)
-          .ilike("items", `%${selectedProduct.id}%`)
-          .limit(1);
-        if (error) throw error;
-        setHasPurchased(data && data.length > 0);
+        const res = await fetch("/api/pesanan/pernah-beli", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pembeli_id: pembeliSession.id, produk_id: selectedProduct.id }),
+        });
+        const data = await res.json().catch(() => null);
+        setHasPurchased(Boolean(data?.pernah));
       } catch (e) {
         console.warn("Gagal cek status pembelian:", e);
         setHasPurchased(false);
@@ -536,7 +534,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             playSound("success");
             // Simpan order ke Supabase
             if (isSupabaseReady()) {
-              supabase.from("orders_marketplace").insert({
+              fetch("/api/pesanan/buat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
                 order_id: orderId,
                 nama_pembeli: orderForm.nama,
                 no_wa: orderForm.no_wa,
@@ -551,7 +549,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 total_bayar: totalBayar,
                 items: JSON.stringify(itemsForCheckout.map(c => ({ id: c.id, nama: c.nama, harga: c.harga, qty: c.qty, catatan: c.catatan }))),
                 status: "dibayar",
-              });
+              }) });
             }
             if (directCheckoutItems.length === 0) setCart(prev => prev.filter(c => c.selected === false));
             setShowCart(false);
@@ -562,7 +560,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           onPending: (r: any) => {
             // Simpan order pending
             if (isSupabaseReady()) {
-              supabase.from("orders_marketplace").insert({
+              fetch("/api/pesanan/buat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
                 order_id: orderId,
                 nama_pembeli: orderForm.nama,
                 no_wa: orderForm.no_wa,
@@ -574,7 +572,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 total_bayar: totalBayar,
                 items: JSON.stringify(itemsForCheckout.map(c => ({ id: c.id, nama: c.nama, harga: c.harga, qty: c.qty, catatan: c.catatan }))),
                 status: "pending",
-              });
+              }) });
             }
             alert("Menunggu pembayaran. Cek WhatsApp kamu untuk konfirmasi!");
           },
@@ -609,17 +607,17 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     }
 
     try {
-      const { data, error } = await supabase
-        .from("orders_marketplace")
-        .select("*")
-        .eq("order_id", trackingId.toUpperCase())
-        .single();
-
-      if (error || !data) {
+      const res = await fetch("/api/pesanan/cari", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: trackingId }),
+      });
+      const data = await res.json().catch(() => null);
+      const found = data?.orders?.[0];
+      if (!res.ok || !found) {
         setTrackingError("Order ID tidak ditemukan");
         setTrackedOrder(null);
       } else {
-        setTrackedOrder(data);
+        setTrackedOrder(found);
         setTrackingError("");
       }
     } catch (e) {

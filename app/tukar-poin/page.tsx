@@ -6,34 +6,11 @@ import {
   Coins, Recycle, User, CheckCircle, X, ChevronRight, Zap
 } from "lucide-react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { ATM_ITEMS } from "@/lib/katalog-poin";
 
 interface Hadiah { id?: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number; }
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
 
-const ATM_ITEMS: Hadiah[] = [
-  // Tarik Tunai
-  { nama: "Tarik Tunai Rp 10.000", kategori: "uang", poin_dibutuhkan: 100, stok: 999 },
-  { nama: "Tarik Tunai Rp 20.000", kategori: "uang", poin_dibutuhkan: 200, stok: 999 },
-  { nama: "Tarik Tunai Rp 50.000", kategori: "uang", poin_dibutuhkan: 500, stok: 999 },
-  { nama: "Tarik Tunai Rp 100.000", kategori: "uang", poin_dibutuhkan: 1000, stok: 999 },
-  // Pulsa
-  { nama: "Pulsa Rp 5.000", kategori: "pulsa", poin_dibutuhkan: 50, stok: 999 },
-  { nama: "Pulsa Rp 10.000", kategori: "pulsa", poin_dibutuhkan: 100, stok: 999 },
-  { nama: "Pulsa Rp 25.000", kategori: "pulsa", poin_dibutuhkan: 250, stok: 999 },
-  { nama: "Pulsa Rp 50.000", kategori: "pulsa", poin_dibutuhkan: 500, stok: 999 },
-  // E-Wallet
-  { nama: "Topup E-Wallet Rp 10.000", kategori: "ewallet", poin_dibutuhkan: 100, stok: 999 },
-  { nama: "Topup E-Wallet Rp 20.000", kategori: "ewallet", poin_dibutuhkan: 200, stok: 999 },
-  { nama: "Topup E-Wallet Rp 50.000", kategori: "ewallet", poin_dibutuhkan: 500, stok: 999 },
-  // Sembako Eceran
-  { nama: "Beras Premium 1 Kg", kategori: "sembako", poin_dibutuhkan: 150, stok: 999 },
-  { nama: "Minyak Goreng 1 Liter", kategori: "sembako", poin_dibutuhkan: 180, stok: 999 },
-  { nama: "Gula Pasir 1 Kg", kategori: "sembako", poin_dibutuhkan: 160, stok: 999 },
-  { nama: "Telur Ayam 1 Kg", kategori: "sembako", poin_dibutuhkan: 280, stok: 999 },
-  // Paket Sembako
-  { nama: "Paket Hemat (Beras 2Kg, Minyak 1L, Sabun)", kategori: "paket", poin_dibutuhkan: 550, stok: 999 },
-  { nama: "Paket Keluarga (Beras 5Kg, Minyak 2L, Sabun, Gula)", kategori: "paket", poin_dibutuhkan: 1300, stok: 999 },
-];
 
 const KAT_MAP: Record<string, { l: string; i: React.ReactNode }> = {
   "uang": { l: "Tarik Tunai", i: <Banknote size={18} /> },
@@ -46,7 +23,7 @@ const KAT_MAP: Record<string, { l: string; i: React.ReactNode }> = {
 
 export default function TukarPoinPage() {
   const [hadiahList, setHadiahList] = useState<Hadiah[]>([]);
-  const [selectedKK, setSelectedKK] = useState<{ id: string; nama: string; rt: string; kk_id: string } | null>(null);
+  const [selectedKK, setSelectedKK] = useState<{ nama: string; rt: string; nfc_id: string } | null>(null);
   const [saldo, setSaldo] = useState<Saldo | null>(null);
   const [riwayat, setRiwayat] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,46 +74,26 @@ export default function TukarPoinPage() {
     setHadiahList(uniqueList.sort((a, b) => a.poin_dibutuhkan - b.poin_dibutuhkan));
   }
 
-  async function fetchSaldo(anggotaId: string, kkId: string) {
-    if (!isSupabaseReady() || !anggotaId) return;
-    const { data: anggota } = await supabase.from("anggota_kk").select("saldo_poin").eq("id", anggotaId).single();
-    const { data: saldoKK } = await supabase.from("saldo_poin").select("total_setor_kg").eq("kk_id", kkId).single();
-    
-    setSaldo({ 
-      total_poin: anggota?.saldo_poin || 0, 
-      total_setor_kg: saldoKK?.total_setor_kg || 0 
+  async function muatDataKartu(nfcId: string) {
+    const res = await fetch("/api/tukar-poin/verifikasi", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nfc_id: nfcId }),
     });
-    
-    const { data: r } = await supabase.from("penukaran_poin").select("*,katalog_hadiah(nama,kategori)").eq("anggota_id", anggotaId).order("tgl_request", { ascending: false });
-    // Fallback baca kk_id juga jika kolom anggota_id belum ada/kosong di data lama
-    const { data: rKK } = await supabase.from("penukaran_poin").select("*,katalog_hadiah(nama,kategori)").eq("kk_id", kkId).order("tgl_request", { ascending: false });
-    
-    // Gabung riwayat dan hilangkan duplikat
-    const allRiwayat = [...(r || []), ...(rKK || [])];
-    const uniqueRiwayat = Array.from(new Map(allRiwayat.map(item => [item.id, item])).values());
-    uniqueRiwayat.sort((a: any, b: any) => new Date(b.tgl_request).getTime() - new Date(a.tgl_request).getTime());
-    
-    setRiwayat(uniqueRiwayat);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) return null;
+    setSaldo({ total_poin: data.saldo_poin || 0, total_setor_kg: data.total_setor_kg || 0 });
+    setRiwayat(data.riwayat || []);
+    return data;
   }
 
   useEffect(() => { fetchHadiah(); }, []);
 
-  useEffect(() => {
-    if (selectedKK) fetchSaldo(selectedKK.id, selectedKK.kk_id!);
-    else setSaldo(null);
-  }, [selectedKK]);
-
   async function nfcAbsensi(nfcId: string) {
-    const id = nfcId.replace(/:/g, "").toUpperCase();
-    const { data: anggota } = await supabase.from("anggota_kk").select("id, kk_id, nama, nfc_id, tgl_lahir").eq("nfc_id", id).single();
-    
-    if (!anggota) return showToast(`❌ Kartu tidak terdaftar! (${id})`, "error");
-    
-    const { data: kk } = await supabase.from("keluarga").select("id,kepala_keluarga,rt").eq("id", anggota.kk_id).single();
-    if (kk) {
-      setSelectedKK({ id: anggota.id, nama: anggota.nama, rt: kk.rt, kk_id: kk.id } as any);
-      showToast(`👋 Halo ${anggota.nama}! Selamat datang di ATM Poin.`);
-    }
+    const id = nfcId.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+    const data = await muatDataKartu(id);
+    if (!data) return showToast("Kartu tidak terdaftar!", "error");
+    setSelectedKK({ nama: data.nama, rt: data.rt, nfc_id: id });
+    showToast(`Halo ${data.nama}! Selamat datang di ATM Poin.`);
   }
 
   async function startNFC() {
@@ -164,36 +121,24 @@ export default function TukarPoinPage() {
     if (!selectedKK) return showToast("Tap e-KTP / Kartu Warga dulu!", "error");
     if (!saldo || saldo.total_poin < h.poin_dibutuhkan) return showToast("Poin tidak cukup!", "error");
     setLoading(true);
-    
-    let hadiahId = h.id;
-    if (!hadiahId) {
-       // Buat data sementara di DB kalau belum ada
-       const { data: inserted } = await supabase.from("katalog_hadiah").insert({
-           nama: h.nama,
-           kategori: h.kategori,
-           poin_dibutuhkan: h.poin_dibutuhkan,
-           stok: h.stok,
-           aktif: true
-       }).select("id").single();
-       if (inserted) hadiahId = inserted.id;
-    }
-    
-    if (hadiahId) {
-      await supabase.from("penukaran_poin").insert({ 
-        kk_id: selectedKK.kk_id, 
-        hadiah_id: hadiahId, 
-        poin_dipakai: h.poin_dibutuhkan, 
-        status: "pending" 
+    try {
+      const res = await fetch("/api/tukar-poin/tukar", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: selectedKK.nfc_id, hadiah_id: h.id, nama: h.nama }),
       });
-      await supabase.from("anggota_kk").update({ saldo_poin: saldo.total_poin - h.poin_dibutuhkan }).eq("id", selectedKK.id);
-      showToast(`✅ Transaksi ${h.nama} berhasil diproses!`);
-    } else {
-      showToast("Gagal mencatat transaksi katalog, silakan coba lagi.", "error");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        showToast(data?.error || "Gagal mencatat transaksi, silakan coba lagi.", "error");
+      } else {
+        showToast(`Transaksi ${h.nama} berhasil diproses!`);
+        setSaldo({ total_poin: data.saldo_poin || 0, total_setor_kg: data.total_setor_kg || 0 });
+        setRiwayat(data.riwayat || []);
+      }
+    } catch {
+      showToast("Gagal mencatat transaksi, silakan coba lagi.", "error");
     }
-    
     setConfirm(null);
     setLoading(false);
-    fetchSaldo(selectedKK.id, selectedKK.kk_id!);
   }
 
   return (

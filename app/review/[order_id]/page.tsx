@@ -27,22 +27,18 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
     
     const fetchOrder = async () => {
       try {
-        const { data, error } = await supabase
-          .from("orders_marketplace")
-          .select("*")
-          .eq("order_id", order_id)
-          .single();
-
-        if (error) throw error;
-        if (data) {
-          setOrder(data);
-          if (data.items) {
-            let parsed = [];
-            try {
-              parsed = JSON.parse(data.items);
-            } catch(e) {}
-            setItems(parsed);
-          }
+        const res = await fetch("/api/pesanan/cari", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id }),
+        });
+        const data = await res.json().catch(() => null);
+        const found = data?.orders?.[0];
+        if (!found) throw new Error("tidak ditemukan");
+        setOrder(found);
+        if (found.items) {
+          let parsed = [];
+          try { parsed = typeof found.items === "string" ? JSON.parse(found.items) : found.items; } catch(e) {}
+          setItems(parsed);
         }
       } catch (err: any) {
         showToast("Order tidak ditemukan");
@@ -50,7 +46,6 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
         setLoading(false);
       }
     };
-    
     fetchOrder();
   }, [order_id]);
 
@@ -70,9 +65,6 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
 
   const submitReviews = async () => {
     if (!pembeli) return showToast("❌ Anda harus login sebagai pembeli dulu.");
-    if (order.pembeli_id && order.pembeli_id !== pembeli.id) {
-      return showToast("❌ Order ini milik pembeli lain.");
-    }
     
     const toSubmit = Object.entries(reviews).map(([produk_id, val]) => ({
       produk_id,
@@ -92,17 +84,6 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
           // Ignore duplicate review errors based on unique constraint
           if (!error.message.includes("unique")) {
             console.error("Error submitting review", error);
-          }
-        } else {
-          // Update avg rating in produk table
-          const { data: allReviews } = await supabase.from("reviews").select("rating").eq("produk_id", review.produk_id);
-          if (allReviews && allReviews.length > 0) {
-            const sum = allReviews.reduce((a, b) => a + b.rating, 0);
-            const avg = sum / allReviews.length;
-            await supabase.from("produk").update({
-              rating_avg: avg,
-              rating_count: allReviews.length
-            }).eq("id", review.produk_id);
           }
         }
       }

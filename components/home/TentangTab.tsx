@@ -39,10 +39,9 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
     useEffect(() => {
         if (!isSupabaseReady()) return;
         (async () => {
-            // Total jiwa = anggota_kk saja (kepala keluarga sudah termasuk di dalamnya)
-            // Tabel "keluarga" adalah data KK, bukan jiwa — jangan dijumlahkan
-            const angRes = await supabase.from("anggota_kk").select("id", { count: "exact", head: true });
-            setTotalJiwa(angRes.count || 0);
+            // Total jiwa dari agregat server; browser tidak menyentuh tabel warga.
+            const ringkasan = await fetch("/api/komunitas/ringkasan").then((r) => r.json()).catch(() => null);
+            if (ringkasan?.ok) setTotalJiwa(ringkasan.jiwa || 0);
 
             const pgRes = await supabase.from("pengurus_desa").select("*").order("urutan", { ascending: true });
             if (pgRes.data && pgRes.data.length > 0) {

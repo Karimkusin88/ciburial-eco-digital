@@ -58,15 +58,13 @@ export default function CekPesananPage() {
     }
 
     try {
-      const normalized = normalizWa(noWa);
-      const { data, error } = await supabase
-        .from("orders_marketplace")
-        .select("*")
-        .like("no_wa", `%${normalized}%`)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setOrders(data || []);
+      const res = await fetch("/api/pesanan/cari", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ no_wa: noWa }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) throw new Error("cari gagal");
+      setOrders(data.orders || []);
     } catch (e) {
       console.error("Error:", e);
       alert("Error mencari pesanan");
@@ -301,7 +299,7 @@ export default function CekPesananPage() {
                           {/* CTA */}
                           <div style={{ marginTop: 16 }}>
                             <a
-                              href={`https://wa.me/${order.no_wa.replace(/[^0-9]/g, "")}?text=Halo, saya ingin tanya tentang pesanan ${order.order_id}`}
+                              href={`https://wa.me/${noWa.replace(/[^0-9]/g, "")}?text=Halo, saya ingin tanya tentang pesanan ${order.order_id}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               style={{

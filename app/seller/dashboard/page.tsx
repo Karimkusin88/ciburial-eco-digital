@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { 
   Store, Package, ShoppingBag, LogOut, Plus, Edit2, 
   Trash2, Wallet, CheckCircle, Clock, X, Image as ImageIcon,
@@ -27,60 +26,42 @@ export default function SellerDashboard() {
   });
   const [savingToko, setSavingToko] = useState(false);
 
-  useEffect(() => {
-    // Cek session
-    const sessionStr = localStorage.getItem("seller_session");
-    if (!sessionStr) {
-      router.push("/seller");
-      return;
-    }
-    const session = JSON.parse(sessionStr);
-    setTokoId(session.id);
-  }, [router]);
-
-  useEffect(() => {
-    if (!tokoId || !isSupabaseReady()) return;
-    fetchData();
-  }, [tokoId, tab]);
+  useEffect(() => { fetchData(); }, [tab]);
 
   async function fetchData() {
     setLoading(true);
-    
-    // Fetch Toko
-    const { data: tData } = await supabase.from("toko").select("*").eq("id", tokoId).single();
-    if (tData) {
-      setToko(tData);
-      setFormToko({
-        nama_toko: tData.nama_toko || "",
-        deskripsi: tData.deskripsi || "",
-        foto_toko: tData.foto_toko || ""
-      });
-    }
-
-    if (tab === "dashboard" || tab === "produk") {
-      const { data: pData } = await supabase.from("produk").select("*").eq("toko_id", tokoId).order("created_at", { ascending: false });
-      if (pData) setProduk(pData);
-    }
-
-    if (tab === "dashboard" || tab === "pesanan") {
-      const { data: ordData } = await supabase.from("orders_marketplace").select("*, pembeli(*)").eq("toko_id", tokoId).order("created_at", { ascending: false });
-      if (ordData) setPesanan(ordData);
-    }
-
+    try {
+      const res = await fetch("/api/seller/data");
+      if (res.status === 401) { router.push("/seller"); return; }
+      const data = await res.json().catch(() => null);
+      if (data?.ok) {
+        setToko(data.toko);
+        setTokoId(data.toko.id);
+        setFormToko({
+          nama_toko: data.toko.nama_toko || "",
+          deskripsi: data.toko.deskripsi || "",
+          foto_toko: data.toko.foto_toko || ""
+        });
+        setProduk(data.produk || []);
+        setPesanan(data.pesanan || []);
+      }
+    } catch {}
     setLoading(false);
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    await fetch("/api/seller/logout", { method: "POST" }).catch(() => {});
     localStorage.removeItem("seller_session");
     router.push("/seller");
   }
 
   const uploadToSupabase = async (file: File) => {
-    const ext = file.name.split('.').pop() || "jpg";
-    const fName = `ast_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-    const { error } = await supabase.storage.from('ciburial-assets').upload(fName, file);
-    if (error) throw error;
-    return supabase.storage.from('ciburial-assets').getPublicUrl(fName).data.publicUrl;
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/seller/upload", { method: "POST", body: form });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.url) throw new Error(data?.error || "Gagal upload");
+    return data.url as string;
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,19 +100,12 @@ export default function SellerDashboard() {
 
   const uploadFotoToko = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
-    const file = e.target.files[0];
-    const fileExt = file.name.split('.').pop();
-    const fileName = `toko_${tokoId}_${Date.now()}.${fileExt}`;
-
     setUploading(true);
     try {
-      const { error: uploadError } = await supabase.storage.from('ciburial-assets').upload(fileName, file);
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage.from('ciburial-assets').getPublicUrl(fileName);
-      setFormToko({ ...formToko, foto_toko: data.publicUrl });
-    } catch (e: any) {
-      alert("Gagal upload foto toko: " + e.message);
+      const url = await uploadToSupabase(e.target.files[0]);
+      setFormToko({ ...formToko, foto_toko: url });
+    } catch (err: any) {
+      alert("Gagal upload foto toko: " + err.message);
     } finally {
       setUploading(false);
     }
@@ -141,13 +115,12 @@ export default function SellerDashboard() {
     if (!formToko.nama_toko.trim()) return alert("Nama toko tidak boleh kosong!");
     setSavingToko(true);
     try {
-      const { error } = await supabase.from("toko").update({
-        nama_toko: formToko.nama_toko,
-        deskripsi: formToko.deskripsi,
-        foto_toko: formToko.foto_toko
-      }).eq("id", tokoId);
-      
-      if (error) throw error;
+      const res = await fetch("/api/seller/toko", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formToko),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) throw new Error(data?.error || "Gagal menyimpan");
       alert("Pengaturan toko berhasil disimpan!");
       fetchData();
     } catch (e: any) {
@@ -162,33 +135,15 @@ export default function SellerDashboard() {
       alert("Nama dan harga valid wajib diisi.");
       return;
     }
-    
-    const payload = {
-      nama: formProduk.nama,
-      deskripsi: formProduk.deskripsi,
-      harga: formProduk.harga,
-      tag: formProduk.kategori,
-      foto: formProduk.fotos.length > 0 ? formProduk.fotos[0] : "",
-      fotos: formProduk.fotos,
-      toko_id: tokoId,
-      aktif: true
-    };
-
-    let error = null;
-    if (formProduk.id) {
-      const res = await supabase.from("produk").update(payload).eq("id", formProduk.id);
-      error = res.error;
-    } else {
-      const res = await supabase.from("produk").insert(payload);
-      error = res.error;
-    }
-
-    if (error) {
-      alert("Gagal menyimpan produk: " + error.message);
-      console.error(error);
+    const res = await fetch("/api/seller/produk", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formProduk),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) {
+      alert("Gagal menyimpan produk: " + (data?.error || ""));
       return;
     }
-
     setShowFormProduk(false);
     setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] });
     fetchData();
@@ -196,12 +151,18 @@ export default function SellerDashboard() {
 
   async function hapusProduk(id: string) {
     if (!confirm("Hapus produk ini?")) return;
-    await supabase.from("produk").delete().eq("id", id);
+    await fetch("/api/seller/produk", {
+      method: "DELETE", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
     fetchData();
   }
 
   async function updateStatusPesanan(id: string, statusBaru: string) {
-    await supabase.from("orders_marketplace").update({ status: statusBaru }).eq("id", id);
+    await fetch("/api/seller/pesanan", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status: statusBaru }),
+    });
     fetchData();
   }
 

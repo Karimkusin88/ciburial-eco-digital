@@ -1,48 +1,39 @@
-import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+// POST /api/auth/seller-verify-otp { no_wa, otp } — OTP benar-benar
+// diperiksa ke simpanan server; sukses = cookie sesi penjual httpOnly.
+import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
+import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
+import { buatTokenSeller, cekOtp, cookieSeller, formatWa } from "@/lib/seller-server";
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
+  if (rateLimited(req, "seller-otp-verify", 10, 5 * 60_000)) return tooMany();
+  const body = await readJson(req);
+  const noWa = typeof body?.no_wa === "string" ? body.no_wa : "";
+  const otp = typeof body?.otp === "string" ? body.otp : "";
+  if (!noWa || !/^\d{4}$/.test(otp)) {
+    return NextResponse.json({ success: false, message: "OTP tidak valid" }, { status: 400 });
+  }
+  if (!isServiceRoleReady()) {
+    return NextResponse.json({ success: false, message: "Layanan sedang tidak tersedia." }, { status: 503 });
+  }
+  const { utama, alt } = formatWa(noWa);
+  if (!cekOtp(utama, otp)) {
+    return NextResponse.json({ success: false, message: "OTP tidak valid atau sudah kedaluwarsa." }, { status: 401 });
+  }
   try {
-    const { no_wa, otp } = await request.json();
-    if (!no_wa || !otp) {
-      return NextResponse.json({ success: false, message: "Nomor WA dan OTP wajib diisi" }, { status: 400 });
+    const db = getSupabaseAdmin();
+    const { data: tokoList } = await db.from("toko")
+      .select("id, nama_toko, status").or(`no_wa.eq.${utama},no_wa.eq.${alt}`).limit(1);
+    const toko = tokoList?.[0];
+    if (!toko || toko.status !== "aktif") {
+      return NextResponse.json({ success: false, message: "Toko tidak ditemukan atau sedang dinonaktifkan." }, { status: 403 });
     }
-
-    if (otp.length !== 4) {
-      return NextResponse.json({ success: false, message: "OTP tidak valid" }, { status: 400 });
-    }
-
-    let formattedWa = no_wa.replace(/\D/g, "");
-    let altFormattedWa = formattedWa;
-    
-    if (formattedWa.startsWith("0")) {
-      altFormattedWa = "62" + formattedWa.substring(1);
-    } else if (formattedWa.startsWith("62")) {
-      altFormattedWa = "0" + formattedWa.substring(2);
-    }
-
-    // Cek toko berdasarkan nomor WA
-    const { data: tokoList, error } = await supabase
-      .from("toko")
-      .select("id, nama_toko, status")
-      .or(`no_wa.eq.${formattedWa},no_wa.eq.${altFormattedWa}`);
-
-    if (error || !tokoList || tokoList.length === 0) {
-      return NextResponse.json({ success: false, message: "Toko tidak ditemukan atau belum terdaftar" }, { status: 404 });
-    }
-
-    const toko = tokoList[0];
-
-    if (toko.status !== "aktif") {
-      return NextResponse.json({ success: false, message: "Toko Anda sedang dinonaktifkan." }, { status: 403 });
-    }
-
-    return NextResponse.json({ 
-      success: true, 
-      toko 
-    });
-
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    const token = buatTokenSeller(toko.id);
+    if (!token) return NextResponse.json({ success: false, message: "Layanan sedang tidak tersedia." }, { status: 503 });
+    const res = NextResponse.json({ success: true, toko: { id: toko.id, nama_toko: toko.nama_toko } });
+    res.cookies.set(cookieSeller(token));
+    return res;
+  } catch {
+    return NextResponse.json({ success: false, message: "Layanan sedang tidak tersedia." }, { status: 503 });
   }
 }

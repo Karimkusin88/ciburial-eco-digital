@@ -2,6 +2,7 @@
 // Hasil fungsi ini berisi data internal (id, kk_id, tgl lahir) untuk
 // dipakai API route; jangan teruskan mentah-mentah ke browser.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { hashNfcId, varianNfcLama } from "@/lib/nfc-hash";
 
 if (typeof window !== "undefined") {
   throw new Error("warga-server hanya boleh dipakai di server.");
@@ -31,6 +32,33 @@ export function hitungUmur(tglLahir: string | null): number {
 }
 
 /**
+ * Cari baris berdasarkan kartu: hash lebih dulu (nfc_id_hash), fallback
+ * kolom polos selama transisi. Bila fallback berhasil, hash diisi sekalian
+ * (best-effort). Toleran sebelum supabase/hash-nfc.sql dijalankan:
+ * query hash yang error karena kolom belum ada langsung jatuh ke polos.
+ */
+async function cariByKartu(
+  db: SupabaseClient,
+  tabel: "anggota_kk" | "keluarga",
+  kolom: string,
+  nfcId: string
+): Promise<Record<string, any> | null> {
+  const hash = hashNfcId(nfcId);
+  const viaHash = await db.from(tabel).select(kolom).eq("nfc_id_hash", hash).limit(1).maybeSingle();
+  if (!viaHash.error && viaHash.data) return viaHash.data as Record<string, any>;
+
+  for (const varian of varianNfcLama(nfcId)) {
+    const { data } = await db.from(tabel).select(kolom).eq("nfc_id", varian).limit(1).maybeSingle();
+    if (data) {
+      // Isi hash agar pencarian berikutnya tidak perlu kolom polos lagi.
+      await db.from(tabel).update({ nfc_id_hash: hash }).eq("id", (data as any).id).is("nfc_id_hash", null);
+      return data as Record<string, any>;
+    }
+  }
+  return null;
+}
+
+/**
  * Cari pemilik kartu: pertama anggota_kk, lalu kepala keluarga.
  * Mengembalikan null bila kartu tidak terdaftar.
  */
@@ -38,12 +66,11 @@ export async function cariWargaByNfc(
   db: SupabaseClient,
   nfcId: string
 ): Promise<WargaInternal | null> {
-  const { data: anggota } = await db
-    .from("anggota_kk")
-    .select("id, kk_id, nama, tgl_lahir, hubungan, saldo_poin, keluarga(rt)")
-    .eq("nfc_id", nfcId)
-    .limit(1)
-    .maybeSingle();
+  const anggota = await cariByKartu(
+    db, "anggota_kk",
+    "id, kk_id, nama, tgl_lahir, hubungan, saldo_poin, keluarga(rt)",
+    nfcId
+  );
 
   if (anggota) {
     return {
@@ -58,12 +85,11 @@ export async function cariWargaByNfc(
     };
   }
 
-  const { data: kk } = await db
-    .from("keluarga")
-    .select("id, kepala_keluarga, rt, tgl_lahir_kepala")
-    .eq("nfc_id", nfcId)
-    .limit(1)
-    .maybeSingle();
+  const kk = await cariByKartu(
+    db, "keluarga",
+    "id, kepala_keluarga, rt, tgl_lahir_kepala",
+    nfcId
+  );
 
   if (kk) {
     return {

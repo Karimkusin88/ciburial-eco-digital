@@ -55,17 +55,17 @@ export default function TrackingPage() {
     }
 
     try {
-      const { data, error: queryError } = await supabase
-        .from("orders_marketplace")
-        .select("*")
-        .eq("order_id", orderId.toUpperCase())
-        .single();
-
-      if (queryError || !data) {
-        setError("❌ Order ID tidak ditemukan. Periksa kembali nomor pesanan Anda.");
+      const res = await fetch("/api/pesanan/cari", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId }),
+      });
+      const data = await res.json().catch(() => null);
+      const found = data?.orders?.[0];
+      if (!res.ok || !found) {
+        setError("Order ID tidak ditemukan. Periksa kembali nomor pesanan Anda.");
         setOrder(null);
       } else {
-        setOrder(data as Order);
+        setOrder(found as Order);
         setError("");
       }
     } catch (e) {
