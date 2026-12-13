@@ -44,7 +44,7 @@ export default function PengaduanPage() {
     if (!isSupabaseReady()) return;
     const { data } = await supabase
       .from("pengaduan")
-      .select("id,nama_pelapor,kategori,judul,deskripsi,status,prioritas,created_at")
+      .select("id,kategori,judul,status,created_at")
       .order("created_at", { ascending: false })
       .limit(20);
     if (data) setList(data as Pengaduan[]);
@@ -236,7 +236,7 @@ export default function PengaduanPage() {
                       {p.deskripsi.length > 120 ? p.deskripsi.slice(0, 120) + "..." : p.deskripsi}
                     </p>
                     <div style={{ fontSize: 11, color: "#a8b5a9", display: "flex", alignItems: "center", gap: 6 }}>
-                      <User size={12}/> {p.nama_pelapor} · {new Date(p.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                      <User size={12}/> {new Date(p.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                     </div>
                   </div>
                   <div style={{
