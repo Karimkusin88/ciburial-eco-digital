@@ -55,10 +55,10 @@ function AlurSirkular() {
     const panah = [
         { d: "M57 25 C60 27 62 30 63 34", mata: "62.5,33 68,38.5 60.5,38", putih: false },
         { d: "M68 52 C67 58 64 62 60 64.5", mata: "67,60 60,66 68.5,66.5", putih: false },
-        { d: "M40 64.5 C36 62 33 58 32 52.5", mata: "33,57 30,49.5 37.5,52", putih: true },
+        { d: "M40 64.5 C36 62 33 58 32 52.5", mata: "33,57 30,49.5 37.5,52", putih: false },
         { d: "M37 34 C38 30 40 27 43 25", mata: "37.5,30.5 45,24 45.5,32", putih: false },
     ];
-    const foto = ["/padi.jpeg", "/sawah.jpeg", "/anyaman-bambu.jpg"];
+    const foto = ["/padi.jpeg", "/sawah.jpeg"];
     return (
         <div className="sirkular" role="img" aria-label="Alur berputar: warga menyetor sampah, jadi poin, tukar kebutuhan, kas tercatat, kembali ke warga">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
@@ -88,7 +88,7 @@ function AlurSirkular() {
             <div className="sirkular-tengah" aria-hidden="true">
                 {foto.map((src, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={src} src={src} alt="" style={{ animationDelay: `${-i * 6}s` }} />
+                    <img key={src} src={src} alt="" style={{ animationDelay: `${-i * 9}s` }} />
                 ))}
             </div>
         </div>
@@ -198,21 +198,20 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
                         </p>
                         <p style={{
-                            maxWidth: 520, fontSize: "clamp(13px,1.6vw,15px)", fontWeight: 500,
-                            lineHeight: 1.8, color: "rgba(255,253,248,.88)", marginBottom: 24,
+                            maxWidth: 520, fontSize: "clamp(14px,1.6vw,16px)", fontWeight: 500,
+                            lineHeight: 1.75, color: "#FFFDF8", marginBottom: 24,
                         }}>
                             Memutus rantai ketertinggalan dengan{" "}
-                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>digitalisasi hasil bumi</strong>,{" "}
-                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>ekosistem sirkular</strong>, dan{" "}
-                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>generasi muda yang melek teknologi</strong>.
+                            <strong style={{ fontWeight: 700 }}>digitalisasi hasil bumi</strong>,{" "}
+                            <strong style={{ fontWeight: 700 }}>ekosistem sirkular</strong>, dan{" "}
+                            <strong style={{ fontWeight: 700 }}>generasi muda yang melek teknologi</strong>.
                         </p>
 
                         <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                             <button
                                 onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
                                 style={{
-                                    minHeight: 48, padding: "13px 30px", fontSize: 12, fontWeight: 800,
-                                    letterSpacing: ".08em", textTransform: "uppercase", border: "none",
+                                    minHeight: 48, padding: "13px 30px", fontSize: 15, fontWeight: 700, border: "none",
                                     borderRadius: 99, background: "var(--warna-hijau-kiva-gelap)", color: "#FFFDF8",
                                     cursor: "pointer", boxShadow: "0 8px 22px rgba(8,61,35,.35)",
                                     transition: "transform .25s ease, background .25s ease",
@@ -225,8 +224,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             <button
                                 onClick={() => setShowStory(true)}
                                 style={{
-                                    minHeight: 48, padding: "13px 30px", fontSize: 12, fontWeight: 800,
-                                    letterSpacing: ".08em", textTransform: "uppercase",
+                                    minHeight: 48, padding: "13px 30px", fontSize: 15, fontWeight: 700,
                                     border: "1.5px solid rgba(255,253,248,.7)", borderRadius: 99,
                                     background: "transparent", color: "#FFFDF8", cursor: "pointer",
                                     display: "inline-flex", alignItems: "center", gap: 7,

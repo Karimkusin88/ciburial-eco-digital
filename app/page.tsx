@@ -139,11 +139,9 @@ export default function Home() {
     <main style={{ minHeight: "100dvh", background: "var(--cr)" }}>
       <Navbar tab={tab} checkout={checkout} scrolled={scrolled} onNavigate={go} />
 
-      {(dataLoad || dataGagal) && (
+      {dataGagal && (
         <p role={dataGagal ? "alert" : "status"} style={{ margin: 0, padding: "10px 20px", textAlign: "center", fontSize: 13, fontWeight: 600, background: dataGagal ? "var(--warna-peringatan-latar)" : "var(--warna-permukaan-lembut)", color: dataGagal ? "var(--warna-peringatan)" : "var(--warna-teks-lembut)" }}>
-          {dataLoad
-            ? "Memuat data kampung…"
-            : "Sebagian data gagal dimuat. Yang tampil hanya data yang berhasil diambil; coba muat ulang halaman."}
+"Sebagian data gagal dimuat. Yang tampil hanya data yang berhasil diambil; coba muat ulang halaman."
         </p>
       )}
 
