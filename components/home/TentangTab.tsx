@@ -163,14 +163,14 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         </div>
 
                         <h1 className="fnt hero-title" style={{
-                            fontWeight: 560, lineHeight: 0.98, color: "#FFFDF8", letterSpacing: "-.015em",
-                            marginBottom: 4, fontSize: "clamp(60px,8.5vw,112px)",
+                            fontWeight: 480, lineHeight: 1.02, color: "#FFFDF8", letterSpacing: "-.01em",
+                            marginBottom: 4, fontSize: "clamp(44px,6vw,76px)",
                         }}>
                             Ciburial
                         </h1>
                         <h2 className="fnt hero-sub" style={{
-                            fontWeight: 500, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
-                            marginBottom: 0, fontSize: "clamp(28px,4.2vw,48px)", lineHeight: 1.1,
+                            fontWeight: 480, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
+                            marginBottom: 0, fontSize: "clamp(24px,3.4vw,38px)", lineHeight: 1.1,
                         }}>
                             Eco-Digital Village
                         </h2>
@@ -194,19 +194,6 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>ekosistem sirkular</strong>, dan{" "}
                             <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>generasi muda yang melek teknologi</strong>.
                         </p>
-
-                        <div className="hero-chip-baris" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
-                            {[
-                                { label: "Pertanian Organik", ikon: "tunas" },
-                                { label: "Eco-Waste", ikon: "daur" },
-                                { label: "Learning Hub", ikon: "buku" },
-                                { label: "Kas Transparan", ikon: "hati" },
-                            ].map((chip) => (
-                                <span key={chip.label} className="chip-art">
-                                    <IkonArt jenis={chip.ikon} ukuran={24} /> {chip.label}
-                                </span>
-                            ))}
-                        </div>
 
                         <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                             <button
@@ -245,18 +232,6 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 </div>
             </section>
 
-            {/* MARQUEE - fix jadi 2x bukan 4x */}
-            <div id="content-start" className="marquee-section" style={{ background: "var(--warna-hijau-kiva-gelap)", overflow: "hidden", padding: "10px 0" }}>
-                <div className="mq" style={{ display: "flex", whiteSpace: "nowrap", width: "max-content" }}>
-                    {[...Array(2)].map((_, i) => ( // 2x
-                        <span key={i} style={{ display: "flex", alignItems: "center", gap: 24, padding: "0 clamp(16px, 4vw, 24px)", color: "rgba(250,246,236,0.78)", fontSize: 10, fontWeight: 600, letterSpacing: ".2em", textTransform: "uppercase" }}>
-                            {["Mandiri", "Berkelanjutan", "Inovatif", "Transparan", "Eco-Digital", "Gotong Royong", "Quantum Leap"].map((w, j) => (
-                                <span key={j}>{w}{j < 6 && <span style={{ color: "#E4B95C", margin: "0 10px" }}></span>}</span>
-                            ))}
-                        </span>
-                    ))}
-                </div>
-            </div>
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
 

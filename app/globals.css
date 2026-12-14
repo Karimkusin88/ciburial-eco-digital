@@ -118,10 +118,6 @@ vercel-toolbar,
 .dl{display:inline-block;width:44px;height:2px;background:var(--warna-aksen);margin-bottom:20px;border-radius:99px;}
 .dlc{display:block;margin:0 auto 20px;}
 
-/* marquee */
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.mq{animation:mq 22s linear infinite}.mq:hover{animation-play-state:paused}
-
 /* HEROIC DESIGN CLASSES */
 .btn-heroic{position:relative;overflow:hidden;padding:14px 32px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;border:none;border-radius:10px;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);background:var(--warna-aksi);color:#FFFDF8;box-shadow:var(--bayangan-kartu)}
 .btn-heroic::before{content:'';position:absolute;inset:0;background:var(--warna-aksi-gelap);transform:translateX(-100%);transition:transform .35s cubic-bezier(.22,1,.36,1);z-index:0}

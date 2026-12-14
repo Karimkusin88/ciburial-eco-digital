@@ -19,15 +19,18 @@ export async function GET(req: NextRequest) {
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
-    const [kkRes, angRes, anakRes, tkRes, sampahRes] = await Promise.all([
+    const [kkRes, angRes, anakRes, tkRes, sampahRes, kasRes] = await Promise.all([
       db.from("keluarga").select("id", { count: "exact", head: true }),
       db.from("anggota_kk").select("tgl_lahir, hubungan, jenis_kelamin").limit(10000),
       db.from("anak_posyandu").select("id").limit(10000),
       db.from("tumbuh_kembang").select("anak_id, status_gizi, tanggal")
         .order("tanggal", { ascending: false }).limit(10000),
       db.from("setor_sampah").select("tanggal, berat_kg").limit(10000),
+      // Saldo kas: agregat publik yang sama dengan tab Transparansi
+      // (masuk - keluar); hanya jumlahnya yang keluar dari server.
+      db.from("transaksi").select("tipe, jumlah").limit(10000),
     ]);
-    if (kkRes.error || angRes.error || anakRes.error || tkRes.error || sampahRes.error) {
+    if (kkRes.error || angRes.error || anakRes.error || tkRes.error || sampahRes.error || kasRes.error) {
       return serverError();
     }
 
@@ -68,8 +71,14 @@ export async function GET(req: NextRequest) {
     const anakLebih = hitung("lebih");
     const anakBelumDitimbang = Math.max(0, anakIds.size - terakhir.size);
 
+    const kas = kasRes.data ?? [];
+    const saldoKas =
+      kas.filter((t: any) => t.tipe === "masuk").reduce((sum: number, t: any) => sum + (Number(t.jumlah) || 0), 0) -
+      kas.filter((t: any) => t.tipe === "keluar").reduce((sum: number, t: any) => sum + (Number(t.jumlah) || 0), 0);
+
     return NextResponse.json({
       ok: true,
+      saldoKas,
       kk: kkRes.count ?? 0,
       jiwa: angs.length,
       laki,
