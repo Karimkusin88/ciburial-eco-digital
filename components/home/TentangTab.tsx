@@ -1,11 +1,12 @@
 "use client";
 import { Vote, Stethoscope, ShieldCheck, HandHeart, Megaphone, HandCoins, BookOpen, Smartphone, Landmark, Search, Lightbulb, Globe, AlertCircle, CheckCircle, FileText, Coins } from "lucide-react";
 import Image from "next/image";
-import { TabType, Testimoni } from "./types";
+import { TabType, Testimoni, Kegiatan, Produk } from "./types";
 import { useState, useEffect } from "react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 import CommunityDashboard from "@/components/home/CommunityDashboard";
+import HidupKampung from "@/components/home/HidupKampung";
 import { Transaksi } from "./types";
 import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
@@ -17,15 +18,18 @@ interface TentangTabProps {
     onNavigate: (t: TabType) => void;
     testimoni?: Testimoni[];
     transaksi?: Transaksi[];
+    kegiatan?: Kegiatan[];
+    produk?: Produk[];
     onPaymentSuccess?: (total: number, isMkt: boolean, orderId: string, payType: string) => void;
 }
 
 // Array struktur organisasi telah dipindah ke app/tentang/page.tsx
 
 
-export default function TentangTab({ onNavigate, testimoni = [], onPaymentSuccess }: TentangTabProps) {
+export default function TentangTab({ onNavigate, testimoni = [], transaksi = [], kegiatan = [], produk = [], onPaymentSuccess }: TentangTabProps) {
     const [loadingDonasi, setLoadingDonasi] = useState(false);
     const [totalJiwa, setTotalJiwa] = useState<number | null>(null);
+    const [sampahKg, setSampahKg] = useState<number | null>(null);
     const [pengurusDb, setPengurusDb] = useState<any[]>([]);
     const [showStory, setShowStory] = useState(false);
     const [expandedDonation, setExpandedDonation] = useState<string | null>(null);
@@ -37,7 +41,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
         (async () => {
             // Total jiwa dari agregat server; browser tidak menyentuh tabel warga.
             const ringkasan = await fetch("/api/komunitas/ringkasan").then((r) => r.json()).catch(() => null);
-            if (ringkasan?.ok) setTotalJiwa(ringkasan.jiwa || 0);
+            if (ringkasan?.ok) { setTotalJiwa(ringkasan.jiwa || 0); setSampahKg(ringkasan.totKg ?? null); }
 
             const pgRes = await supabase.from("pengurus_desa").select("*").order("urutan", { ascending: true });
             if (pgRes.data && pgRes.data.length > 0) {
@@ -87,240 +91,55 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
     return (
         <div className="pi">
 
-            {/* HERO - ELEGANT EDITION */}
-            <section
-                className="hero-section"
-                style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    minHeight: "clamp(580px, 88vh, 840px)",
-                    display: "flex",
-                    alignItems: "flex-end",
-                    justifyContent: "flex-start",
-                    backgroundImage: "url('/padi.jpeg')",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    backgroundAttachment: "scroll",
-                }}
-            >
-                {/* Overlay - lebih gelap dan dramatis */}
-                <div style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: "linear-gradient(90deg, rgba(18,40,29,0.92) 0%, rgba(28,58,43,0.78) 52%, rgba(28,58,43,0.28) 100%), linear-gradient(0deg, rgba(18,40,29,0.72), transparent 55%)",
-                    zIndex: 1,
-                }} />
-
-                {/* Grain texture - kesan premium */}
-                <div style={{
-                    position: "absolute",
-                    inset: 0,
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E")`,
-                    opacity: 0.4,
-                    zIndex: 1,
-                }} />
-
-                <div className="hero-content" style={{ position: "relative", zIndex: 2, maxWidth: 1180, width: "100%", textAlign: "left", margin: "0 auto", padding: "clamp(96px,14vh,150px) clamp(20px,5vw,56px) clamp(44px,8vh,72px)" }}>
-
-                    {/* Badge - lebih minimalis */}
-                    <div style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 12 }}>
-                        <div style={{ width: 24, height: 1, background: "#AC8A4E" }} />
-                        <span style={{
-                            fontSize: 9,
-                            fontWeight: 600,
-                            letterSpacing: ".15em",
-                            textTransform: "uppercase",
-                            color: "#E8D9B8",
-                            padding: 0,
-                        }}>
-                            RW 08 · Desa Hanjuang · Bungbulang, Garut
-                        </span>
-                        <div style={{ width: 24, height: 1, background: "#AC8A4E" }} />
-                    </div>
-
-                    {/* Main Title */}
-                    <h1
-                        className="fnt hero-title"
-                        style={{
-                            fontWeight: 500,
-                            lineHeight: 0.98,
-                            color: "#FAF7F1",
-                            letterSpacing: "-.025em",
-                            marginBottom: 8,
-                            fontSize: "clamp(54px,9vw,112px)",
-                            textShadow: "0 8px 40px rgba(0,0,0,0.3)",
-                        }}
-                    >
+            {/* HERO — foto sawah sebagai struktur, judul menimpa tepi foto.
+                Sengaja bukan pola template: tanpa chip pill, tanpa dua
+                tombol sejajar, tanpa strip kata. */}
+            <section className="hidup-hero">
+                <div className="hidup-hero-foto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/padi.jpeg" alt="Bulir padi basah embun di sawah Hanjuang" />
+                    <p className="hidup-hero-keterangan">Sawah Hanjuang · <b>RW 08</b></p>
+                    <p className="hidup-hero-tepi" aria-hidden="true">Masjid Al Husain — pusat kampung</p>
+                </div>
+                <div className="hidup-hero-bawah">
+                    <h1 className="fnt hidup-hero-judul">
                         Kampung Ciburial
+                        <em>gotong royong yang tercatat rapi.</em>
                     </h1>
-
-                    {/* Subtitle */}
-                    <h2
-                        className="fnt hero-sub"
-                        style={{
-                            fontWeight: 400,
-                            fontStyle: "italic",
-                            color: "#DCC084",
-                            letterSpacing: "-.01em",
-                            marginBottom: 0,
-                            fontSize: "clamp(26px,4vw,44px)",
-                            textShadow: "0 4px 16px rgba(0,0,0,0.2)",
-                        }}
-                    >
-                        Gotong royong yang tercatat rapi.
-                    </h2>
-
-                    {/* Divider */}
-                    <div style={{
-                        height: 3,
-                        background: "#AC8A4E",
-                        margin: "24px 0 20px",
-                        width: 56,
-                    }} />
-
-                    {/* Tagline - italic, clean */}
-                    <p
-                        className="fnt"
-                        style={{
-                            fontSize: "clamp(16px,2vw,20px)",
-                            fontWeight: 500,
-                            fontStyle: "normal",
-                            color: "rgba(250,247,241,0.92)",
-                            letterSpacing: ".01em",
-                            lineHeight: 1.6,
-                            marginBottom: 12,
-                            maxWidth: 620,
-                            margin: "0 0 12px",
-                        }}
-                    >
-                        Dari masjid Al Husain, warga RW 08 mencatat kas, kegiatan, bank sampah, dan hasil bumi dalam satu tempat yang bisa dilihat bersama.
-                    </p>
-
-                    {/* Description */}
-                    <p style={{
-                        maxWidth: 600,
-                        fontSize: "clamp(14px,1.6vw,16px)",
-                        fontWeight: 400,
-                        lineHeight: 1.8,
-                        color: "rgba(250,247,241,0.78)",
-                        margin: "0 0 24px",
-                    }}>
-                        Kas dibuka apa adanya, suara warga dijaga, dan kerja bersama tidak hilang begitu saja. Yang dikerjakan di kampung, tercatat untuk kampung.
-                    </p>
-
-                    {/* Tags - kurangi jadi 4, hapus yang kurang penting */}
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-start", marginBottom: 30 }}>
-                        {["Pertanian", "Bank Sampah", "Ruang Belajar", "Kas Terbuka"].map(tag => (
-                            <span
-                                key={tag}
-                                style={{
-                                    padding: "8px 13px",
-                                    fontSize: 12,
-                                    fontWeight: 500,
-                                    borderRadius: 99,
-                                    color: "#FAF7F1",
-                                    background: "rgba(28,58,43,0.55)",
-                                    border: "1px solid rgba(250,247,241,0.28)",
-                                    backdropFilter: "blur(4px)",
-                                }}
-                            >
-                                {tag}
-                            </span>
-                        ))}
+                    <div className="hidup-hero-baris">
+                        <p>
+                            Pagi dimulai dari sawah dan masjid <strong>Al Husain</strong>. Kas, kegiatan,
+                            bank sampah, posyandu, sampai hasil bumi warga RW 08 dicatat di sini,
+                            terbuka untuk dilihat bersama.
+                        </p>
+                        <div className="hidup-hero-aksi">
+                            <button type="button" className="hidup-tombol-utama"
+                                onClick={() => document.getElementById("layanan-warga")?.scrollIntoView({ behavior: "smooth" })}>
+                                Lihat layanan warga
+                            </button>
+                            <button type="button" className="hidup-tombol-cerita" onClick={() => setShowStory(true)}>
+                                Baca cerita kampung ini
+                            </button>
+                        </div>
                     </div>
-
-                    {/* CTA Buttons */}
-                    <div style={{ display: "flex", justifyContent: "flex-start", gap: 12, width: "100%", flexWrap: "wrap" }}>
-                        <button
-                            className="btn-heroic"
-                            onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
-                            style={{
-                                minHeight: 52,
-                                padding: "14px 24px",
-                                fontSize: 15,
-                                fontWeight: 700,
-                                letterSpacing: 0,
-                                textTransform: "none",
-                                border: "1px solid #2E7D4F",
-                                borderRadius: 12,
-                                background: "#2E7D4F",
-                                color: "#FAF7F1",
-                                cursor: "pointer",
-                                boxShadow: "0 10px 24px rgba(18,40,29,0.28)",
-                                transition: "all .35s cubic-bezier(.22,1,.36,1)",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis"
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.transform = "translateY(-3px)";
-                                e.currentTarget.style.boxShadow = "0 14px 28px rgba(18,40,29,0.32)";
-                                e.currentTarget.style.background = "#1F5C38";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.transform = "translateY(0)";
-                                e.currentTarget.style.boxShadow = "0 10px 24px rgba(18,40,29,0.28)";
-                                e.currentTarget.style.background = "#2E7D4F";
-                            }}
-                        >
-                            Lihat Layanan Warga
-                        </button>
-
-                        <button
-                            onClick={() => setShowStory(true)}
-                            style={{
-                                minHeight: 52,
-                                padding: "14px 22px",
-                                fontSize: 15,
-                                fontWeight: 700,
-                                border: "1px solid rgba(250,247,241,0.55)",
-                                borderRadius: 12,
-                                background: "transparent",
-                                color: "#FAF7F1",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                backdropFilter: "blur(12px)",
-                                transition: "all .35s cubic-bezier(.22,1,.36,1)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                gap: 6,
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.transform = "translateY(-3px)";
-                                e.currentTarget.style.background = "rgba(255,255,255,0.15)";
-                                e.currentTarget.style.borderColor = "rgba(255,255,255,0.4)";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.transform = "translateY(0)";
-                                e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                                e.currentTarget.style.borderColor = "rgba(255,255,255,0.25)";
-                            }}
-                        >
-                            <BookOpen size={14} style={{ display: "inline", marginRight: 4 }} /> Cerita Kampung
-                        </button>
+                    <div className="hidup-catatan">
+                        <span>Catatan kampung</span>
+                        <p>
+                            Kas dibuka apa adanya, suara warga dijaga, kerja bersama tidak hilang
+                            begitu saja. Yang dikerjakan di kampung, tercatat untuk kampung.
+                        </p>
                     </div>
                 </div>
-
             </section>
 
-            {/* Strip nilai kampung — statis, tanpa marquee */}
-            <div id="content-start" style={{ background: "#FAF7F1", borderBottom: "1px solid #E3DCCF", padding: "16px clamp(20px,5vw,56px)" }}>
-                <div style={{ maxWidth: 1180, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: "8px 22px", alignItems: "center", color: "#1C3A2B", fontSize: 13, fontWeight: 700 }}>
-                    {["Masjid Al Husain", "Gotong Royong", "Kas Terbuka", "Bank Sampah", "Ruang Belajar", "Hasil Bumi Warga"].map((w, j) => (
-                        <span key={w} style={{ display: "inline-flex", alignItems: "center", gap: 22 }}>
-                            {w}{j < 5 && <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: 99, background: "#AC8A4E", display: "inline-block" }} />}
-                        </span>
-                    ))}
-                </div>
-            </div>
+            <HidupKampung kegiatan={kegiatan} produk={produk} transaksi={transaksi}
+                jiwa={totalJiwa} sampahKg={sampahKg} onNavigate={onNavigate} />
+
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
 
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
-            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "#FAF7F1" }}>
+            <section id="layanan-warga" className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "#FAF7F1" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ textAlign: "left", marginBottom: 32, maxWidth: 720 }}>

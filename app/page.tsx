@@ -148,7 +148,7 @@ export default function Home() {
       )}
 
       {tab === "tentang" && !checkout && (
-        <TentangTab onNavigate={go} testimoni={testimoni} transaksi={transaksi} onPaymentSuccess={handlePaymentSuccess} />
+        <TentangTab onNavigate={go} testimoni={testimoni} transaksi={transaksi} kegiatan={kegiatan} produk={produk} onPaymentSuccess={handlePaymentSuccess} />
       )}
 
       {tab === "kegiatan" && (

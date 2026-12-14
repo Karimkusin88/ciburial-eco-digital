@@ -263,7 +263,7 @@ export default function CuacaSholatWidget() {
    // Only toggle if not dragging (prevent click after drag)
    if (!isDragging) setIsOpen(!isOpen);
  }}
- className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 active:scale-95 group relative ${isOpen ? 'bg-white text-[var(--fo)]' : 'bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] text-white glow'}`}
+ className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 active:scale-95 group relative ${isOpen ? 'bg-white text-[var(--fo)]' : 'bg-[var(--warna-utama-pekat)] text-[#FAF7F1]'}`}
  style={{ cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none' }}
  >
  {isOpen ? (
@@ -271,7 +271,7 @@ export default function CuacaSholatWidget() {
  ) : (
  <div className="flex flex-col items-center">
  <span className="text-xl group-hover:scale-125 transition-transform"><Landmark size={20} strokeWidth={1.5} /></span>
- <span className="text-[8px] font-black uppercase tracking-tighter mt-[-2px] opacity-80">Info</span>
+ <span className="text-[7px] font-bold uppercase tracking-wide mt-[-2px] opacity-80">Sholat</span>
  </div>
  )}
  
