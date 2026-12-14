@@ -32,6 +32,7 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
         poin: (<><circle cx="24" cy="24" r="15" fill={a} {...garis} /><path d="M24 15l2.8 6 6.5.8-4.8 4.5 1.3 6.4L24 29.5l-5.8 3.2 1.3-6.4-4.8-4.5 6.5-.8Z" fill={kr} stroke={gt} strokeWidth="2.2" strokeLinejoin="round" /></>),
         kas: (<><rect x="13" y="8" width="22" height="32" rx="3" fill={kr} {...garis} /><path d="M19 17h11M19 24h11M19 31h7" stroke={g} strokeWidth="3.4" strokeLinecap="round" /></>),
         tukar: (<><path d="M10 20h28l-3 18H13Z" fill={a} {...garis} /><path d="M18 20c1.5-5 3.5-8 6-10 2.5 2 4.5 5 6 10" fill="none" {...garis} /></>),
+        masjid: (<><path d="M24 6c1 3 7 5 7 10H17c0-5 6-7 7-10Z" fill={g} {...garis} /><path d="M24 6V3" fill="none" {...garis} /><path d="M13 40V22h22v18" fill={kr} {...garis} /><path d="M20 40v-7c0-3 8-3 8 0v7" fill={a} {...garis} /><path d="M8 40h32" fill="none" {...garis} /></>),
     };
     return (
         <svg width={ukuran} height={ukuran} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -46,26 +47,31 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
    panah melengkung pendek tebal hijau pucat muncul bergantian
    searah jarum jam. Teratur tapi organik, simpul diam. */
 function AlurSirkular() {
+    /* Isi diagram = identitas kampung, bukan program: warga
+       berkumpul di masjid Al Husain, gotong royong, hasil bumi
+       kembali untuk warga, lalu berkumpul lagi. */
     const simpul = [
-        { label: "Warga menyetor sampah", ikon: "daur", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "29%", lebar: "36%" },
-        { label: "Jadi poin", ikon: "poin", labelX: "85%", labelY: "45%", ikonX: "64%", ikonY: "42%", lebar: "28%" },
-        { label: "Tukar kebutuhan", ikon: null, labelX: "50%", labelY: "90%", ikonX: "50%", ikonY: "66%", lebar: "36%" },
-        { label: "Kas tercatat", ikon: "kas", labelX: "15%", labelY: "45%", ikonX: "36%", ikonY: "42%", lebar: "28%" },
+        { label: "Warga berkumpul", ikon: "hati", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
+        { label: "di masjid Al Husain", ikon: "masjid", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
+        { label: "Gotong royong", ikon: null, labelX: "50%", labelY: "90%", ikonX: "50%", ikonY: "65%", lebar: "36%" },
+        { label: "Hasil bumi untuk warga", ikon: "tunas", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
+    /* Panah = busur cincin radius 20 berpusat (50,46), celah di
+       tiap simpul, kepala panah segitiga searah garis singgung. */
     const panah = [
-        { d: "M57 25 C60 27 62 30 63 34", mata: "62.5,33 68,38.5 60.5,38", putih: false },
-        { d: "M68 52 C67 58 64 62 60 64.5", mata: "67,60 60,66 68.5,66.5", putih: false },
-        { d: "M40 64.5 C36 62 33 58 32 52.5", mata: "33,57 30,49.5 37.5,52", putih: false },
-        { d: "M37 34 C38 30 40 27 43 25", mata: "37.5,30.5 45,24 45.5,32", putih: false },
+        { d: "M61.5 29.6 A20 20 0 0 1 68.1 37.5", mata: "69.4,40.3 64.7,36.7 69.7,34.4" },
+        { d: "M68.1 54.5 A20 20 0 0 1 61.5 62.4", mata: "59.0,64.1 61.7,58.8 64.9,63.4" },
+        { d: "M38.5 62.4 A20 20 0 0 1 31.9 54.5", mata: "30.6,51.7 35.3,55.3 30.3,57.6" },
+        { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.0,27.9 38.3,33.2 35.1,28.6" },
     ];
     const foto = ["/padi.jpeg", "/sawah.jpeg"];
     return (
-        <div className="sirkular" role="img" aria-label="Alur berputar: warga menyetor sampah, jadi poin, tukar kebutuhan, kas tercatat, kembali ke warga">
+        <div className="sirkular" role="img" aria-label="Alur kampung: warga berkumpul di masjid Al Husain, gotong royong, hasil bumi untuk warga, kembali berkumpul">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 {panah.map((p, i) => (
                     <g key={p.d}>
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke={p.putih ? "rgba(255,255,255,.95)" : "rgba(190,232,205,.75)"} strokeWidth="2.7" strokeLinecap="round" />
-                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill={p.putih ? "rgba(255,255,255,.95)" : "rgba(190,232,205,.85)"} />
+                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="rgba(205,238,218,.9)" strokeWidth="3.4" strokeLinecap="round" />
+                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="rgba(205,238,218,.95)" />
                     </g>
                 ))}
             </svg>
