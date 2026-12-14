@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
   Megaphone, HandCoins, BookOpen, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
-  Sun, Moon, MapPin, Package, Sparkles,
+  Sun, Moon, Package, Sparkles,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 
@@ -25,10 +25,15 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
   const { theme, toggle } = useTheme();
+  // Palet layanan publik: mati total di panel admin
+  // (Ctrl+K dan event pembuka tidak bereaksi di sana).
+  const diAdmin = pathname?.startsWith("/admin") ?? false;
 
   // Global keyboard shortcut: Cmd/Ctrl + K
   useEffect(() => {
+    if (diAdmin) { setOpen(false); return; }
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -38,14 +43,15 @@ export default function CommandPalette() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [diAdmin]);
 
   // Listen to custom event so other buttons can open the palette
   useEffect(() => {
+    if (diAdmin) return;
     const h = () => setOpen(true);
     window.addEventListener("ciburial:open-palette", h);
     return () => window.removeEventListener("ciburial:open-palette", h);
-  }, []);
+  }, [diAdmin]);
 
   useEffect(() => {
     if (open) {
@@ -83,8 +89,7 @@ export default function CommandPalette() {
     { id: "tentang", group: "Info Warga", title: "Tentang Ciburial", subtitle: "Profil desa", icon: <Info size={16} strokeWidth={1.7} />, action: () => go("/tentang") },
 
     // Pesanan
-    { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status order marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
-    { id: "tracking", group: "Pesanan", title: "Tracking", subtitle: "Lacak pengiriman", icon: <MapPin size={16} strokeWidth={1.7} />, action: () => go("/tracking") },
+    { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status pesanan marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
 
     // AI
     { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa — BETA", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
@@ -145,7 +150,7 @@ export default function CommandPalette() {
     el?.scrollIntoView({ block: "nearest" });
   }, [activeIdx]);
 
-  if (!open) return null;
+  if (diAdmin || !open) return null;
 
   let flatIdx = -1;
 
@@ -157,7 +162,7 @@ export default function CommandPalette() {
       onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
       style={{
         position: "fixed", inset: 0, zIndex: 10000,
-        background: "rgba(10, 24, 16, .55)",
+        background: "rgba(18, 28, 22, .5)",
         backdropFilter: "blur(6px)",
         display: "flex", alignItems: "flex-start", justifyContent: "center",
         padding: "clamp(40px, 10vh, 120px) 16px 16px",
@@ -167,17 +172,17 @@ export default function CommandPalette() {
       <div
         style={{
           width: "100%", maxWidth: 640,
-          background: "var(--cw)",
-          border: "1px solid var(--bo)",
+          background: "var(--warna-permukaan)",
+          border: "1px solid var(--warna-garis)",
           borderRadius: 16,
-          boxShadow: "0 30px 80px rgba(0,0,0,.35), 0 8px 24px rgba(47,143,78,.15)",
+          boxShadow: "var(--bayangan-angkat)",
           overflow: "hidden",
           animation: "cpPop .22s cubic-bezier(.22,1,.36,1)",
         }}
       >
         {/* Input */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid var(--bo)" }}>
-          <Search size={18} strokeWidth={1.7} color="var(--accent)" />
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid var(--warna-garis)" }}>
+          <Search size={18} strokeWidth={1.7} color="var(--warna-aksi)" />
           <input
             ref={inputRef}
             value={q}
@@ -186,7 +191,7 @@ export default function CommandPalette() {
             placeholder="Cari halaman, layanan, atau aksi..."
             style={{
               flex: 1, border: "none", outline: "none",
-              background: "transparent", color: "var(--tp)",
+              background: "transparent", color: "var(--warna-teks)",
               fontSize: 15, fontWeight: 500,
               fontFamily: "inherit",
             }}
@@ -194,8 +199,8 @@ export default function CommandPalette() {
           <kbd style={{
             fontSize: 10, fontWeight: 700, letterSpacing: ".08em",
             padding: "3px 7px", borderRadius: 6,
-            background: "var(--cd)", color: "var(--tm)",
-            border: "1px solid var(--bo)",
+            background: "var(--warna-permukaan-lembut)", color: "var(--warna-teks-samar)",
+            border: "1px solid var(--warna-garis)",
           }}>ESC</kbd>
         </div>
 
@@ -203,16 +208,16 @@ export default function CommandPalette() {
         <div ref={listRef} style={{ maxHeight: "min(60vh, 420px)", overflowY: "auto", padding: "8px 0" }}>
           {flat.length === 0 ? (
             <div style={{ padding: "36px 20px", textAlign: "center" }}>
-              <Sparkles size={22} strokeWidth={1.5} color="var(--tm)" />
-              <div style={{ marginTop: 10, fontSize: 13, color: "var(--tm)", fontWeight: 500 }}>
-                Tidak ada hasil untuk <strong style={{ color: "var(--tp)" }}>"{q}"</strong>
+              <Sparkles size={22} strokeWidth={1.5} color="var(--warna-teks-samar)" />
+              <div style={{ marginTop: 10, fontSize: 13, color: "var(--warna-teks-samar)", fontWeight: 500 }}>
+                Tidak ada hasil untuk <strong style={{ color: "var(--warna-teks)" }}>"{q}"</strong>
               </div>
             </div>
           ) : grouped.map(([group, list]) => (
             <div key={group} style={{ marginBottom: 4 }}>
               <div style={{
                 fontSize: 9, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase",
-                color: "var(--tm)", padding: "8px 18px 4px",
+                color: "var(--warna-teks-samar)", padding: "8px 18px 4px",
               }}>{group}</div>
               {list.map((it) => {
                 flatIdx++;
@@ -227,31 +232,31 @@ export default function CommandPalette() {
                     style={{
                       width: "100%", display: "flex", alignItems: "center", gap: 12,
                       padding: "10px 18px", textAlign: "left", border: "none",
-                      background: isActive ? "var(--cd)" : "transparent",
-                      color: "var(--tp)", cursor: "pointer",
+                      background: isActive ? "var(--warna-permukaan-lembut)" : "transparent",
+                      color: "var(--warna-teks)", cursor: "pointer",
                       transition: "background .15s",
-                      borderLeft: isActive ? "3px solid var(--accent)" : "3px solid transparent",
+                      borderLeft: isActive ? "3px solid var(--warna-aksen)" : "3px solid transparent",
                     }}
                   >
                     <span style={{
                       width: 30, height: 30, borderRadius: 8,
-                      background: isActive ? "rgba(47,143,78,.15)" : "var(--cd)",
+                      background: isActive ? "var(--warna-sukses-latar)" : "var(--warna-permukaan-lembut)",
                       display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      color: isActive ? "var(--accent)" : "var(--ts)", flexShrink: 0,
+                      color: isActive ? "var(--warna-aksi)" : "var(--warna-teks-lembut)", flexShrink: 0,
                       transition: "all .2s",
                     }}>{it.icon}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--tp)", lineHeight: 1.3 }}>{it.title}</span>
+                      <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--warna-teks)", lineHeight: 1.3 }}>{it.title}</span>
                       {it.subtitle && (
-                        <span style={{ display: "block", fontSize: 11, color: "var(--tm)", marginTop: 2, lineHeight: 1.3 }}>{it.subtitle}</span>
+                        <span style={{ display: "block", fontSize: 11, color: "var(--warna-teks-samar)", marginTop: 2, lineHeight: 1.3 }}>{it.subtitle}</span>
                       )}
                     </span>
                     {isActive && (
                       <kbd style={{
                         fontSize: 10, fontWeight: 700,
                         padding: "3px 7px", borderRadius: 6,
-                        background: "var(--cw)", color: "var(--accent)",
-                        border: "1px solid var(--bo)",
+                        background: "var(--warna-permukaan)", color: "var(--warna-aksi)",
+                        border: "1px solid var(--warna-garis)",
                       }}>↵</kbd>
                     )}
                   </button>
@@ -264,13 +269,13 @@ export default function CommandPalette() {
         {/* Footer */}
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "10px 18px", borderTop: "1px solid var(--bo)",
-          background: "var(--cr)", fontSize: 10.5, color: "var(--tm)",
+          padding: "10px 18px", borderTop: "1px solid var(--warna-garis)",
+          background: "var(--warna-latar)", fontSize: 10.5, color: "var(--warna-teks-samar)",
           letterSpacing: ".04em",
         }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <ImageIcon size={12} strokeWidth={1.7} />
-            <strong style={{ color: "var(--ts)", fontWeight: 700 }}>Ciburial</strong> Command
+            <strong style={{ color: "var(--warna-teks-lembut)", fontWeight: 700 }}>Ciburial</strong> Command
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <span><kbd style={kbdS}>↑</kbd><kbd style={kbdS}>↓</kbd> navigasi</span>
@@ -289,5 +294,5 @@ export default function CommandPalette() {
 
 const kbdS: React.CSSProperties = {
   fontSize: 10, fontWeight: 700, padding: "1px 5px", margin: "0 2px",
-  borderRadius: 4, background: "var(--cw)", border: "1px solid var(--bo)", color: "var(--ts)",
+  borderRadius: 4, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", color: "var(--warna-teks-lembut)",
 };

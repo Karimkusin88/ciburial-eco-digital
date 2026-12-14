@@ -31,14 +31,14 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 70, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 
         <button onClick={() => go("tentang")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left" }}>
-          <div className="fnt" style={{ fontSize: 20, fontWeight: 600, color: "var(--fo)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</div>
+          <div className="fnt" style={{ fontSize: 20, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</div>
           <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--go)" }}>Eco-Digital Village</div>
         </button>
 
         {/* Desktop */}
         <div className="nav-desktop hidden md:flex" style={{ gap: 2, alignItems: "center" }}>
           {TABS.map(t => (
-            <button key={t.key} onClick={() => go(t.key)} style={{ padding: "8px 14px", fontSize: 11, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", border: "none", borderRadius: 99, cursor: "pointer", transition: "all .25s", background: (tab === t.key) || (t.key === "marketplace" && checkout) ? "var(--fo)" : "transparent", color: (tab === t.key) || (t.key === "marketplace" && checkout) ? "#fff" : "var(--ts)" }}>
+            <button key={t.key} onClick={() => go(t.key)} style={{ padding: "8px 14px", fontSize: 11, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", border: "none", borderRadius: 99, cursor: "pointer", transition: "all .25s", background: (tab === t.key) || (t.key === "marketplace" && checkout) ? "var(--warna-utama-pekat)" : "transparent", color: (tab === t.key) || (t.key === "marketplace" && checkout) ? "#FAF7F1" : "var(--warna-teks-lembut)" }}>
               {t.label}
             </button>
           ))}
@@ -48,8 +48,8 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
               display: "flex", alignItems: "center", gap: 5,
               padding: "8px 14px", fontSize: 11, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase",
               border: "none", borderRadius: 99, cursor: "pointer", transition: "all .25s",
-              background: dropOpen ? "var(--fo)" : "transparent",
-              color: dropOpen ? "#fff" : "var(--ts)",
+              background: dropOpen ? "var(--warna-utama-pekat)" : "transparent",
+              color: dropOpen ? "#FAF7F1" : "var(--warna-teks-lembut)",
             }}>
               Layanan
               <span style={{ fontSize: 9, transition: "transform .25s", transform: dropOpen ? "rotate(180deg)" : "rotate(0)" }}>▾</span>
@@ -59,23 +59,23 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
                 <CalendarDays size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Kalender Kegiatan</div>
-                  <div style={{ fontSize: 10, color: "var(--tm)", fontWeight: 500 }}>Agenda & jadwal kampung</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Agenda & jadwal kampung</div>
                 </div>
               </a>
-              <div style={{ height: 1, background: "var(--bo)", margin: "4px 0" }} />
+              <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/info-harian" className="drop-item">
                 <Newspaper size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Info Harian</div>
-                  <div style={{ fontSize: 10, color: "var(--tm)", fontWeight: 500 }}>Dukungan & liputan terbaru</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Dukungan & liputan terbaru</div>
                 </div>
               </a>
-              <div style={{ height: 1, background: "var(--bo)", margin: "4px 0" }} />
+              <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/tentang" className="drop-item">
                 <Info size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Tentang</div>
-                  <div style={{ fontSize: 10, color: "var(--tm)", fontWeight: 500 }}>Profil Ciburial Eco-Digital</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Ciburial Eco-Digital</div>
                 </div>
               </a>
             </div>
@@ -87,15 +87,15 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
             padding: "7px 14px",
             fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase",
             borderRadius: 99, textDecoration: "none",
-            background: "linear-gradient(135deg,#1a3320,#2d5a40)",
-            color: "#7aad8a",
+            background: "var(--warna-utama-pekat)",
+            color: "var(--warna-aksi-terang)",
             border: "1px solid rgba(74,140,92,0.35)",
             marginLeft: 4,
             transition: "all .25s",
             boxShadow: "0 0 12px rgba(74,140,92,0.15)",
           }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 20px rgba(74,140,92,0.35)"; (e.currentTarget as HTMLAnchorElement).style.color = "#a8d4b4"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 12px rgba(74,140,92,0.15)"; (e.currentTarget as HTMLAnchorElement).style.color = "#7aad8a"; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 20px rgba(74,140,92,0.35)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 12px rgba(74,140,92,0.15)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
           >
             <Bot size={14} strokeWidth={1.5} />
             Ciburial AI
@@ -109,16 +109,16 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
             style={{
               display: "flex", alignItems: "center", gap: 8,
               padding: "7px 12px 7px 12px", marginLeft: 6,
-              fontSize: 11, fontWeight: 600, color: "var(--ts)",
-              background: "var(--cw)", border: "1px solid var(--bo)",
+              fontSize: 11, fontWeight: 600, color: "var(--warna-teks-lembut)",
+              background: "var(--cw)", border: "1px solid var(--warna-garis)",
               borderRadius: 99, cursor: "pointer", transition: "all .25s",
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--accent)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--accent)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--bo)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--ts)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--warna-garis)"; (e.currentTarget as HTMLButtonElement).style.color = "var(--warna-teks-lembut)"; }}
           >
             <Search size={14} strokeWidth={1.7} />
             <span>Cari</span>
-            <kbd style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 5, background: "var(--cd)", border: "1px solid var(--bo)", color: "var(--tm)", letterSpacing: ".02em" }}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+            <kbd style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 5, background: "var(--warna-permukaan-lembut)", border: "1px solid var(--warna-garis)", color: "var(--warna-teks-samar)", letterSpacing: ".02em" }}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
           </button>
 
           {/* Theme toggle */}
@@ -129,24 +129,24 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
         <div className="nav-mobile md:hidden" style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <ThemeToggle />
           <button onClick={() => setMobOpen(!mobOpen)} aria-label="Buka menu" style={{ background: "none", border: "none", cursor: "pointer", padding: 8, display: "flex", flexDirection: "column", gap: 5 }}>
-            <div style={{ width: 22, height: 2, background: "var(--fo)", borderRadius: 2 }} />
-            <div style={{ width: 15, height: 2, background: "var(--fo)", borderRadius: 2 }} />
-            <div style={{ width: 22, height: 2, background: "var(--fo)", borderRadius: 2 }} />
+            <div style={{ width: 22, height: 2, background: "var(--warna-utama-pekat)", borderRadius: 2 }} />
+            <div style={{ width: 15, height: 2, background: "var(--warna-utama-pekat)", borderRadius: 2 }} />
+            <div style={{ width: 22, height: 2, background: "var(--warna-utama-pekat)", borderRadius: 2 }} />
           </button>
         </div>
       </div>
 
-      <div className={`mob nav-mobile-menu md:hidden ${mobOpen ? "op" : ""}`} style={{ background: "var(--cw)", borderTop: "1px solid var(--bo)", padding: "6px clamp(12px, 4vw, 20px) 12px", maxHeight: "70vh", overflowY: "auto" }}>
+      <div className={`mob nav-mobile-menu md:hidden ${mobOpen ? "op" : ""}`} style={{ background: "var(--cw)", borderTop: "1px solid var(--warna-garis)", padding: "6px clamp(12px, 4vw, 20px) 12px", maxHeight: "70vh", overflowY: "auto" }}>
         {TABS.map(t => (
-          <button key={t.key} onClick={() => go(t.key)} style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 0", fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", background: "none", border: "none", color: tab === t.key ? "var(--fo)" : "var(--ts)", cursor: "pointer", borderBottom: "1px solid var(--bo)", lineHeight: 1.3 }}>
+          <button key={t.key} onClick={() => go(t.key)} style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 0", fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", background: "none", border: "none", color: tab === t.key ? "var(--warna-utama-pekat)" : "var(--warna-teks-lembut)", cursor: "pointer", borderBottom: "1px solid var(--warna-garis)", lineHeight: 1.3 }}>
             {t.label}
           </button>
         ))}
-        <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "#2d5a40", textDecoration: "none", borderBottom: "1px solid var(--bo)", lineHeight: 1.3 }}>
-          <Bot size={14} strokeWidth={1.5} /> Ciburial AI <span style={{ fontSize: 8, padding: "2px 5px", background: "rgba(45,90,64,0.1)", borderRadius: 99, color: "#4a7c59" }}>BETA</span>
+        <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--warna-utama-sedang)", textDecoration: "none", borderBottom: "1px solid var(--warna-garis)", lineHeight: 1.3 }}>
+          <Bot size={14} strokeWidth={1.5} /> Ciburial AI
         </a>
         <div style={{ padding: "6px 0 4px" }}>
-          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--tm)", marginBottom: 4 }}>Layanan Warga</div>
+          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-teks-samar)", marginBottom: 4 }}>Layanan Warga</div>
           {[
             { href: "/kalender", icon: <CalendarDays size={16} strokeWidth={1.5} />, title: "Kalender Kegiatan", sub: "Agenda & jadwal" },
             { href: "/info-harian", icon: <Newspaper size={16} strokeWidth={1.5} />, title: "Info Harian", sub: "Liputan terbaru" },
@@ -156,7 +156,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
               {item.icon}
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "var(--tp)", letterSpacing: ".03em", textTransform: "uppercase", lineHeight: 1.2 }}>{item.title}</div>
-                <div style={{ fontSize: 10, color: "var(--tm)", lineHeight: 1.2 }}>{item.sub}</div>
+                <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", lineHeight: 1.2 }}>{item.sub}</div>
               </div>
             </a>
           ))}

@@ -27,7 +27,7 @@ const CANDS = ["#1C3A2B", "#B8943F", "#2D6B8C", "#8B2020", "#5A2080", "#1A5A3A"]
 export default function LiveVotingBroadcast() {
   const [votings, setVotings] = useState<Voting[]>([]);
   const [pilihan, setPilihan] = useState<Record<string, Pilihan[]>>({});
-  const [totalDPT, setTotalDPT] = useState(350);
+  const [totalDPT, setTotalDPT] = useState<number | null>(null);
   const [lastUpdate, setLast] = useState("");
   const [live, setLive] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -45,17 +45,21 @@ export default function LiveVotingBroadcast() {
     if (!isSupabaseReady()) return;
     try {
       const [vsRes, dptRes] = await Promise.all([
-        supabase.from("voting").select("*").eq("status", "aktif").order("created_at"),
+        supabase.from("voting").select("id, judul, deskripsi, status")
+          .in("status", ["aktif", "tutup"]).order("created_at", { ascending: false }),
         fetch("/api/voting/dpt").then(r => r.json()).catch(() => ({})),
       ]);
-      const vs = vsRes.data || [];
+      // Agenda berjalan tampil lebih dulu; agenda ditutup tampil sebagai
+      // hasil final setelahnya.
+      const vs = [...(vsRes.data || [])].sort((a: Voting, b: Voting) =>
+        (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1));
       if (!vs.length) { setVotings([]); setLive(true); setLast(new Date().toLocaleTimeString("id-ID")); return; }
       setVotings(vs);
-      if (dptRes.total_dpt) setTotalDPT(dptRes.total_dpt);
+      if (typeof dptRes.total_dpt === "number") setTotalDPT(dptRes.total_dpt);
 
       const allPilihan: Record<string, Pilihan[]> = {};
       await Promise.all(vs.map(async (v: Voting) => {
-        const { data } = await supabase.from("pilihan_voting").select("*").eq("voting_id", v.id);
+        const { data } = await supabase.from("pilihan_voting").select("id, voting_id, teks, jumlah_vote").eq("voting_id", v.id);
         allPilihan[v.id] = (data || []).sort((a: Pilihan, b: Pilihan) => b.jumlah_vote - a.jumlah_vote);
       }));
       setPilihan(allPilihan);
@@ -81,7 +85,8 @@ export default function LiveVotingBroadcast() {
   const totalVotes = aktifPilihan.reduce((s, p) => s + (p.jumlah_vote || 0), 0);
   const parsed = active ? parseJudul(active.judul) : null;
   const isPemilu = parsed?.tipe === "PEMILU";
-  const partisipasi = pct(totalVotes, totalDPT);
+  const partisipasi = totalDPT ? pct(totalVotes, totalDPT) : 0;
+  const isFinal = active?.status === "tutup";
   const leading = aktifPilihan[0];
 
   return (
@@ -99,7 +104,7 @@ export default function LiveVotingBroadcast() {
           <div className="bg-red-600 self-stretch px-8 md:px-12 flex items-center justify-center gap-4 relative overflow-hidden group min-w-[200px]">
             <div className="absolute inset-0 bg-red-500 opacity-0 group-hover:opacity-20 transition-opacity" />
             <div className="w-4 h-4 rounded-full bg-white animate-pulse shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
-            <span className="font-black text-xl md:text-2xl tracking-[0.25em] relative z-10">LIVE</span>
+            <span className="font-black text-xl md:text-2xl tracking-[0.25em] relative z-10">{isFinal ? "FINAL" : active ? "LIVE" : "STANDBY"}</span>
           </div>
 
           {/* Center: Title Area (Expanded & Centered) */}
@@ -128,13 +133,13 @@ export default function LiveVotingBroadcast() {
           <div className="flex items-center gap-2.5">
             <div className={`w-2 h-2 rounded-full ${live ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#4ade80]' : 'bg-gray-400'}`} />
             <span className={`font-bold tracking-widest ${live ? 'text-green-400' : 'text-gray-400'}`}>
-              {live ? 'SISTEM AKTIF & TERENKRIPSI' : 'MENGHUBUNGKAN...'}
+              {live ? (isFinal ? 'AGENDA DITUTUP — HASIL FINAL' : 'AGENDA BERJALAN — HASIL SEMENTARA') : 'MENGHUBUNGKAN...'}
             </span>
           </div>
           <span className="text-white/40 font-medium">Update: {lastUpdate}</span>
           <span className="text-white/40 hidden md:inline">•</span>
           <span className="text-white/40 font-medium flex items-center gap-1.5">
-            <Clock size={12} /> Auto-sync 5s
+            <Clock size={12} /> Diperbarui tiap 5 detik
           </span>
 
           {votings.length > 1 && (
@@ -169,7 +174,7 @@ export default function LiveVotingBroadcast() {
               <Signal size={56} className="animate-pulse" />
             </div>
             <h2 className="fnt text-4xl md:text-5xl lg:text-6xl font-light text-[var(--fm)] text-center max-w-2xl leading-tight">
-              Standby — <em className="text-[var(--go)] font-normal">Belum ada bilik suara yang aktif saat ini.</em>
+              Belum ada agenda berjalan atau hasil final yang ditampilkan.
             </h2>
           </div>
         )}
@@ -205,7 +210,7 @@ export default function LiveVotingBroadcast() {
                   {totalVotes.toLocaleString("id-ID")}
                 </div>
                 <div className="text-xs md:text-sm text-[var(--ts)] font-bold mt-2 relative z-10 bg-[var(--cr)] px-3 py-1 rounded-full">
-                  dari ±{totalDPT} DPT
+                  {totalDPT === null ? "DPT belum termuat" : `dari ${totalDPT.toLocaleString("id-ID")} DPT 18+ terverifikasi tanggal lahir`}
                 </div>
               </div>
 
@@ -216,7 +221,7 @@ export default function LiveVotingBroadcast() {
                   <div className="absolute -right-4 -bottom-4 opacity-20 transform rotate-12 transition-transform duration-500 group-hover:rotate-0">
                     <Trophy size={120} color="#fff" />
                   </div>
-                  <div className="text-[10px] md:text-xs font-black text-white/80 tracking-[0.2em] mb-2 relative z-10">KANDIDAT UNGGUL</div>
+                  <div className="text-[10px] md:text-xs font-black text-white/80 tracking-[0.2em] mb-2 relative z-10">{isFinal ? "PEROLEHAN TERBANYAK (FINAL)" : "KANDIDAT UNGGUL SEMENTARA"}</div>
                   <div className="fnt text-xl md:text-2xl font-black text-white leading-tight relative z-10 drop-shadow-md px-4">
                     {parseKandidat(leading.teks).nama}
                   </div>
@@ -233,7 +238,7 @@ export default function LiveVotingBroadcast() {
                    <div className="w-4/5 h-2 bg-[var(--cr)] rounded-full mt-4 overflow-hidden shadow-inner">
                      <div 
                        className={`h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden ${partisipasi >= 50 ? 'bg-[var(--accent)]' : 'bg-[var(--go)]'}`} 
-                       style={{ width: `${partisipasi}%` }}
+                       style={{ width: `${Math.min(100, partisipasi)}%` }}
                      >
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
                      </div>
@@ -246,7 +251,7 @@ export default function LiveVotingBroadcast() {
             {aktifPilihan.length === 0 ? (
               <div className="text-center py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-[var(--fo)]/10 text-[var(--ts)] text-xl font-medium shadow-sm">
                 <Inbox size={48} className="mx-auto mb-4 opacity-50" />
-                ⏳ Menunggu suara masuk dari bilik TPS...
+                Belum ada pilihan tercatat untuk agenda ini.
               </div>
             ) : isPemilu ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
@@ -322,7 +327,7 @@ export default function LiveVotingBroadcast() {
                           </div>
 
                           <div className="text-sm font-bold text-white/60 tracking-wide">
-                            {p.jumlah_vote.toLocaleString("id-ID")} SUARA SAH
+                            {p.jumlah_vote.toLocaleString("id-ID")} SUARA TERCATAT
                           </div>
                         </div>
                       </div>
@@ -404,19 +409,19 @@ export default function LiveVotingBroadcast() {
         <div className="flex-1 overflow-hidden flex items-center bg-black/20">
           <div className="whitespace-nowrap text-sm md:text-[15px] font-bold text-white/90 flex items-center gap-12 animate-[ticker_40s_linear_infinite] hover:[animation-play-state:paused]">
             <span className="flex items-center gap-3 ml-12">
-              <Leaf size={16} className="text-[var(--gl)]" /> Pemilihan Digital Kampung Ciburial sedang berlangsung — Gunakan Kartu Warga NFC Anda di Bilik Suara.
+              <Leaf size={16} className="text-[var(--gl)]" /> Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC Anda di bilik suara saat agenda berjalan.
             </span>
             <span className="flex items-center gap-3">
-              <CheckCircle size={16} className="text-green-400" /> Suara Anda dijamin rahasia, langsung, dan bebas dari manipulasi — 100% Terenkripsi ke Supabase.
+              <CheckCircle size={16} className="text-green-400" /> Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.
             </span>
             <span className="flex items-center gap-3">
-              <Smartphone size={16} className="text-[var(--gl)]" /> Belum punya Kartu Warga Pintar? Hubungi RT/RW atau kunjungi Balai Desa.
+              <Smartphone size={16} className="text-[var(--gl)]" /> Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.
             </span>
             <span className="flex items-center gap-3">
-              <Lock size={16} className="text-[var(--gl)]" /> Satu NIK Satu Suara — Sistem cerdas otomatis mencegah pencoblosan ganda (Double Voting).
+              <Lock size={16} className="text-[var(--gl)]" /> Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.
             </span>
             <span className="flex items-center gap-3">
-              <Trophy size={16} className="text-[var(--gl)]" /> Hasil Live Result ini bersifat resmi, real-time, dan menjadi keputusan final musyawarah.
+              <Trophy size={16} className="text-[var(--gl)]" /> Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.
             </span>
           </div>
         </div>

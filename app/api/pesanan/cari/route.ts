@@ -1,32 +1,37 @@
-// POST /api/pesanan/cari { order_id } atau { no_wa }
-// Balasan minimal status pesanan: tanpa alamat, tanpa no WA, tanpa
-// pembeli_id. Pencarian no WA harus cocok persis (bukan like sebagian).
+// POST /api/pesanan/cari { order_id, no_wa } — lacak satu pesanan.
+// Wajib DUA bukti yang cocok: nomor pesanan DAN nomor WhatsApp pembeli.
+// Nomor WA saja (atau nomor pesanan saja) tidak cukup, supaya orang lain
+// tidak bisa mengintip pesanan hanya dari salah satunya.
+// Balasan minimal: tanpa alamat, tanpa no WA, tanpa pembeli_id/toko_id.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
+import { teks, varianWa, parseItems } from "../_pesanan";
 
-const KOLOM = "id, order_id, status, created_at, items, total_harga, ongkos_kirim, total_bayar, no_resi, metode_kirim, nama_pembeli";
+const KOLOM =
+  "order_id, status, created_at, items, total_harga, ongkos_kirim, total_bayar, no_resi, metode_kirim, metode_bayar, nama_pembeli";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "pesanan-cari", 20)) return tooMany();
   const body = await readJson(req);
-  const orderId = typeof body?.order_id === "string" ? body.order_id.trim().toUpperCase().slice(0, 40) : "";
-  const noWaRaw = typeof body?.no_wa === "string" ? body.no_wa.replace(/\D/g, "") : "";
-  if (!orderId && noWaRaw.length < 9) return badRequest("Order ID atau nomor WA tidak valid.");
+  const orderId = teks(body?.order_id, 40).toUpperCase();
+  const varian = varianWa(body?.no_wa);
+  if (!orderId || varian.length === 0 || varian[0].length < 10) {
+    return badRequest("Masukkan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.");
+  }
   if (!isServiceRoleReady()) return serverError();
   try {
-    const db = getSupabaseAdmin();
-    if (orderId) {
-      const { data } = await db.from("orders_marketplace").select(KOLOM)
-        .eq("order_id", orderId).limit(1).maybeSingle();
-      return NextResponse.json({ ok: true, orders: data ? [data] : [] });
-    }
-    const alt = noWaRaw.startsWith("62") ? "0" + noWaRaw.slice(2)
-      : noWaRaw.startsWith("0") ? "62" + noWaRaw.slice(1) : noWaRaw;
-    const { data } = await db.from("orders_marketplace").select(KOLOM)
-      .or(`no_wa.eq.${noWaRaw},no_wa.eq.${alt}`)
-      .order("created_at", { ascending: false }).limit(20);
-    return NextResponse.json({ ok: true, orders: data ?? [] });
+    const { data, error } = await getSupabaseAdmin()
+      .from("orders_marketplace")
+      .select(KOLOM)
+      .eq("order_id", orderId)
+      .in("no_wa", varian)
+      .limit(1)
+      .maybeSingle();
+    if (error) return serverError();
+    // Tidak ditemukan dan WA tidak cocok dibalas sama persis.
+    const order = data ? { ...data, items: parseItems(data.items) } : null;
+    return NextResponse.json({ ok: true, order, orders: order ? [order] : [] });
   } catch {
     return serverError();
   }

@@ -1,13 +1,13 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Home, Users, Recycle, Baby, Loader, Radio, BarChart2, CheckCircle, AlertTriangle, AlertCircle, PartyPopper } from "lucide-react";
+import { Home, Users, Recycle, Baby, Loader, Radio, BarChart2 } from "lucide-react";
 import Counter from "@/components/ui/Counter";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 /* ─── SVG Area Chart ─── */
-function SvgArea({ data, color = "#2F8F4E", h = 80, labels = [] }: { data: number[]; color?: string; h?: number; labels?: string[] }) {
+function SvgArea({ data, color = "var(--warna-aksi)", h = 80, labels = [] }: { data: number[]; color?: string; h?: number; labels?: string[] }) {
   if (data.length < 2) return (
-    <div style={{ height: h, display: "flex", alignItems: "center", justifyContent: "center", color: "#5A4A40", fontSize: 12, fontFamily: "'Inter',system-ui,sans-serif" }}>
+    <div style={{ height: h, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-teks-lembut)", fontSize: 12, fontFamily: "'Inter',system-ui,sans-serif" }}>
       Belum ada data cukup
     </div>
   );
@@ -29,11 +29,11 @@ function SvgArea({ data, color = "#2F8F4E", h = 80, labels = [] }: { data: numbe
         </defs>
         <path d={area} fill={`url(#${gid})`} />
         <path d={line} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-        {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r={3.5} fill={color} stroke="rgba(0,0,0,0.4)" strokeWidth={1.5} />)}
+        {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r={3.5} fill={color} stroke="var(--warna-permukaan)" strokeWidth={1.5} />)}
       </svg>
       {labels.length > 0 && (
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-          {labels.map((l, i) => <span key={i} style={{ fontSize: 10, color: "#5A4A40", fontFamily: "'Inter',system-ui,sans-serif", fontWeight: 500 }}>{l}</span>)}
+          {labels.map((l, i) => <span key={i} style={{ fontSize: 10, color: "var(--warna-teks-lembut)", fontFamily: "'Inter',system-ui,sans-serif", fontWeight: 500 }}>{l}</span>)}
         </div>
       )}
     </div>
@@ -58,8 +58,8 @@ function Donut({ segs, jiwa }: { segs: { label: string; value: number; color: st
           strokeDasharray={`${a.dash} ${circ - a.dash}`} strokeDashoffset={-a.off + circ * 0.25} />
       ))}
       {/* Center menampilkan total jiwa, bukan sum segment (balita/lansia adalah subset dari jiwa) */}
-      <text x={CX} y={CY - 5} textAnchor="middle" fontSize={13} fontWeight="900" fill="#1C3A2B" fontFamily="Inter,system-ui,sans-serif">{jiwa}</text>
-      <text x={CX} y={CY + 10} textAnchor="middle" fontSize={9} fill="#5A4A40" fontFamily="Inter,system-ui,sans-serif">jiwa</text>
+      <text x={CX} y={CY - 5} textAnchor="middle" fontSize={13} fontWeight="900" fill="var(--warna-utama)" fontFamily="Inter,system-ui,sans-serif">{jiwa}</text>
+      <text x={CX} y={CY + 10} textAnchor="middle" fontSize={9} fill="var(--warna-teks-lembut)" fontFamily="Inter,system-ui,sans-serif">jiwa</text>
     </svg>
   );
 }
@@ -69,11 +69,11 @@ function HBar({ value, max, color, label, count }: { value: number; max: number;
   return (
     <div style={{ marginBottom: 14, fontFamily: "'Inter',system-ui,sans-serif" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 6 }}>
-        <div style={{ fontSize: 12, color: "#1C3A2B", fontWeight: 600 }}>{label}</div>
+        <div style={{ fontSize: 12, color: "var(--warna-utama)", fontWeight: 600 }}>{label}</div>
         <div style={{ fontSize: 14, fontWeight: 800, color }}>{count}</div>
       </div>
-      <div style={{ width: "100%", background: "rgba(47,143,78,.08)", borderRadius: 99, height: 10, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,.02)" }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: `linear-gradient(90deg, ${color}, ${color}dd)`, borderRadius: 99, transition: "width 1s cubic-bezier(.34,1.56,.64,1)", boxShadow: `0 0 8px ${color}60` }} />
+      <div style={{ width: "100%", background: "var(--warna-permukaan-lembut)", borderRadius: 99, height: 10, overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,.02)" }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 99, transition: "width 1s cubic-bezier(.34,1.56,.64,1)" }} />
       </div>
     </div>
   );
@@ -81,19 +81,20 @@ function HBar({ value, max, color, label, count }: { value: number; max: number;
 
 /* ─── State ─── */
 interface D {
-  kk: number; jiwa: number; laki: number; perempuan: number; balita: number; lansia: number;
-  totKg: number;
-  anakNormal: number; anakRisiko: number; anakStunting: number;
+  kk: number; jiwa: number; laki: number; perempuan: number; belumTercatat: number; balita: number; lansia: number;
+  totKg: number; sampah6Kg: number;
+  anakTotal: number; anakNormal: number; anakRisiko: number; anakStunting: number; anakLebih: number; anakBelumDitimbang: number;
   sampahKg: number[]; sampahLbl: string[];
   updated: string;
 }
 
-const EMPTY: D = { kk:0,jiwa:0,laki:0,perempuan:0,balita:0,lansia:0,totKg:0,anakNormal:0,anakRisiko:0,anakStunting:0,sampahKg:[],sampahLbl:[],updated:"" };
+const EMPTY: D = { kk:0,jiwa:0,laki:0,perempuan:0,belumTercatat:0,balita:0,lansia:0,totKg:0,sampah6Kg:0,anakTotal:0,anakNormal:0,anakRisiko:0,anakStunting:0,anakLebih:0,anakBelumDitimbang:0,sampahKg:[],sampahLbl:[],updated:"" };
 
 export default function CommunityDashboard() {
   const [d, setD] = useState<D>(EMPTY);
   const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [gagal, setGagal] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -103,13 +104,17 @@ export default function CommunityDashboard() {
       if (!res.ok || !data?.ok) throw new Error("ringkasan gagal");
       setD({
         kk: data.kk, jiwa: data.jiwa, laki: data.laki, perempuan: data.perempuan,
-        balita: data.balita, lansia: data.lansia, totKg: data.totKg,
+        belumTercatat: data.belumTercatat ?? 0,
+        balita: data.balita, lansia: data.lansia, totKg: data.totKg, sampah6Kg: data.sampah6Kg ?? 0,
+        anakTotal: data.anakTotal ?? 0,
         anakNormal: data.anakNormal, anakRisiko: data.anakRisiko, anakStunting: data.anakStunting,
+        anakLebih: data.anakLebih ?? 0, anakBelumDitimbang: data.anakBelumDitimbang ?? 0,
         sampahKg: data.sampahKg, sampahLbl: data.sampahLbl,
         updated: new Date().toLocaleTimeString("id-ID"),
       });
       setLive(true);
-    } catch (e) { console.error("Dashboard err:", e); }
+      setGagal(false);
+    } catch (e) { console.error("Dashboard err:", e); setLive(false); setGagal(true); }
     setLoading(false);
   }, []);
 
@@ -119,47 +124,51 @@ export default function CommunityDashboard() {
     return () => clearInterval(t);
   }, [refresh]);
 
-  const C = { green: "#2F8F4E", bright: "#4FBF7E", gold: "#9B7D4C", red: "#B8472F", blue: "#4FBF7E", pink: "#9B7D4C", dark: "#1C3A2B", cream: "#FAF8F3" };
+  const C = { green: "var(--warna-aksi)", bright: "var(--warna-aksi-terang)", gold: "var(--warna-aksen)", red: "var(--warna-bahaya)", blue: "var(--warna-aksi-terang)", pink: "var(--warna-aksen)", dark: "var(--warna-utama)", cream: "var(--warna-latar)" };
 
+  // Donut hanya jenis kelamin (jumlahnya = jiwa). Balita/lansia adalah
+  // bagian dari jiwa, jadi ditampilkan sebagai keterangan, bukan irisan.
   const donutSegs = [
-    { label: "Laki-laki", value: d.laki, color: "#4ade80" },
-    { label: "Perempuan", value: d.perempuan, color: C.gold },
-    { label: "Balita (≤5th)", value: d.balita, color: C.blue },
-    { label: "Lansia (≥60th)", value: d.lansia, color: "#a78bfa" },
+    { label: "Laki-laki", value: d.laki, color: "var(--warna-aksi)" },
+    { label: "Perempuan", value: d.perempuan, color: "var(--warna-aksen)" },
+    ...(d.belumTercatat > 0 ? [{ label: "Belum tercatat", value: d.belumTercatat, color: "var(--warna-tanah-lembut)" }] : []),
   ];
-  const stunMax = Math.max(d.anakNormal, d.anakRisiko, d.anakStunting, 1);
+  const stunMax = Math.max(d.anakNormal, d.anakRisiko, d.anakStunting, d.anakLebih, d.anakBelumDitimbang, 1);
+  const sudahDitimbang = d.anakTotal - d.anakBelumDitimbang;
 
   return (
-    <section style={{ padding: "clamp(40px,6vw,80px) clamp(12px,3vw,32px)", background: "linear-gradient(135deg,rgba(255,254,249,.95) 0%,rgba(232,245,238,.6) 100%)", position: "relative", overflow: "hidden", fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif", borderTop: "1.5px solid rgba(47,143,78,.15)" }}>
-      {/* Ambient glow - Heroic */}
-      <div style={{ position: "absolute", inset: 0, backgroundImage: `radial-gradient(ellipse at 15% 25%, rgba(47,143,78,0.08) 0%, transparent 55%), radial-gradient(ellipse at 85% 75%, rgba(184,148,63,0.06) 0%, transparent 55%)`, pointerEvents: "none" }} />
+    <section style={{ padding: "clamp(40px,6vw,80px) clamp(12px,3vw,32px)", background: "var(--warna-latar)", position: "relative", overflow: "hidden", fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif", borderTop: "1px solid var(--warna-garis)" }}>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", position: "relative", zIndex: 1 }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "rgba(79,191,126,.1)", border: "1.5px solid rgba(47,143,78,.2)", borderRadius: 99, padding: "6px 14px", marginBottom: 14 }}>
-            <div style={{ width: 6, height: 6, borderRadius: "50%", background: live ? "#2F8F4E" : "#9A8C85", animation: live ? "pulse-glow 2s infinite" : "none", boxShadow: live ? "0 0 10px rgba(47,143,78,.6)" : "none" }} />
-            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 9, color: live ? "#2F8F4E" : "#9A8C85", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase" }}>
-              {live ? <><Radio size={10} strokeWidth={2} /> Live — {d.updated}</> : <><Loader size={10} strokeWidth={2} /> Memuat…</>}
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 99, padding: "6px 14px", marginBottom: 14 }}>
+            <div style={{ width: 6, height: 6, borderRadius: "50%", background: live ? "var(--warna-aksi)" : "var(--warna-teks-samar)", animation: "none" }} />
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 9, color: live ? "var(--warna-aksi)" : "var(--warna-teks-samar)", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+              {live ? <><Radio size={10} strokeWidth={2} /> Diperbarui {d.updated}</> : gagal ? "Data belum bisa dimuat" : <><Loader size={10} strokeWidth={2} /> Memuat…</>}
             </span>
           </div>
-          <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 300, background: "linear-gradient(135deg,#1C3A2B,#2F8F4E)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-0.03em" }}>
-            Denyut Nadi <em style={{ background: "linear-gradient(135deg,#4FBF7E,#2F8F4E)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontStyle: "italic" }}>Ciburial</em>
-          </h2>
-          <p style={{ color: "#5A4A40", fontSize: 13, maxWidth: 420, margin: "0 auto", lineHeight: 1.6, fontWeight: 500 }}>
-            Data nyata diperbarui otomatis setiap 30 detik.
+          <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 600, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Denyut Nadi Ciburial</h2>
+          <p style={{ color: "var(--warna-teks-lembut)", fontSize: 13, maxWidth: 420, margin: "0 auto", lineHeight: 1.6, fontWeight: 500 }}>
+            Angka kampung dari catatan warga, diperbarui otomatis setiap 30 detik.
           </p>
         </div>
+
+        {gagal && (
+          <div role="alert" style={{ marginBottom: 20, padding: "12px 16px", borderRadius: 12, background: "var(--warna-peringatan-latar)", color: "var(--warna-peringatan)", fontSize: 13, fontWeight: 600, textAlign: "center" }}>
+            Data kampung belum bisa dimuat. Angka di bawah bukan angka terbaru — coba muat ulang halaman ini.
+          </div>
+        )}
 
         {/* Big stats */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "clamp(4px, 1.5vw, 12px)", marginBottom: "clamp(20px, 4vw, 32px)" }} className="dash-stats-grid">
           {([
-            { icon: <Home size={22} strokeWidth={1.5} />, val: d.kk,                                               suffix: "",    decimals: 0, label: "KK", color: "#2F8F4E" },
-            { icon: <Users size={22} strokeWidth={1.5} />, val: d.jiwa,                                             suffix: "",    decimals: 0, label: "Jiwa",     color: "#4FBF7E" },
-            { icon: <Recycle size={22} strokeWidth={1.5} />, val: d.totKg,                                          suffix: "kg", decimals: 0, label: "Sampah",color: "#2F8F4E" },
-            { icon: <Baby size={22} strokeWidth={1.5} />, val: d.anakNormal + d.anakRisiko + d.anakStunting,        suffix: "",    decimals: 0, label: "Posyandu",  color: "#9B7D4C" },
+            { icon: <Home size={22} strokeWidth={1.5} />, val: d.kk,                                               suffix: "",    decimals: 0, label: "KK", color: "var(--warna-aksi)" },
+            { icon: <Users size={22} strokeWidth={1.5} />, val: d.jiwa,                                             suffix: "",    decimals: 0, label: "Jiwa",     color: "var(--warna-aksi-terang)" },
+            { icon: <Recycle size={22} strokeWidth={1.5} />, val: d.totKg,                                          suffix: "kg", decimals: 0, label: "Sampah terkumpul",color: "var(--warna-aksi)" },
+            { icon: <Baby size={22} strokeWidth={1.5} />, val: d.anakTotal,        suffix: "",    decimals: 0, label: "Anak Posyandu",  color: "var(--warna-aksen)" },
           ] as const).map((s, i) => (
-            <div key={i} style={{ minWidth: 0, overflow: "hidden", background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 12, padding: "clamp(12px, 3vw, 20px) clamp(6px, 1.5vw, 12px)", textAlign: "center", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
+            <div key={i} style={{ minWidth: 0, overflow: "hidden", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)", borderRadius: 12, padding: "clamp(12px, 3vw, 20px) clamp(6px, 1.5vw, 12px)", textAlign: "center", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 6, color: s.color }}>{s.icon}</div>
               <div style={{ fontSize: "clamp(18px, 4vw, 26px)", fontWeight: 300, color: s.color, lineHeight: 1, letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {loading ? (
@@ -168,7 +177,7 @@ export default function CommunityDashboard() {
                   <Counter value={s.val} suffix={s.suffix ? ` ${s.suffix}` : ""} decimals={s.decimals} duration={1300} />
                 )}
               </div>
-              <div style={{ fontSize: "clamp(8px, 2vw, 10px)", color: "#5A4A40", marginTop: 4, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.label}</div>
+              <div style={{ fontSize: "clamp(8px, 2vw, 10px)", color: "var(--warna-teks-lembut)", marginTop: 4, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -177,43 +186,58 @@ export default function CommunityDashboard() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 200px),1fr))", gap: "clamp(8px, 2vw, 18px)" }} className="dash-charts-grid">
 
           {/* Demografi Donut */}
-          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "#2F8F4E", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 16 }}><BarChart2 size={14} strokeWidth={2} /> Komposisi Jiwa</div>
+          <div style={{ background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "var(--warna-aksi)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 16 }}><BarChart2 size={14} strokeWidth={2} /> Komposisi Jiwa</div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               <Donut segs={donutSegs} jiwa={d.jiwa} />
               <div style={{ flex: 1, minWidth: 100 }}>
                 {donutSegs.map((s, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                    <div style={{ width: 8, height: 8, borderRadius: 2, background: s.color, flexShrink: 0, boxShadow: `0 2px 6px ${s.color}40` }} />
-                    <span style={{ fontSize: 11, color: "#1C3A2B", flex: 1, fontWeight: 500 }}>{s.label}</span>
+                    <div style={{ width: 8, height: 8, borderRadius: 2, background: s.color, flexShrink: 0 }} />
+                    <span style={{ fontSize: 11, color: "var(--warna-utama)", flex: 1, fontWeight: 500 }}>{s.label}</span>
                     <span style={{ fontSize: 12, fontWeight: 800, color: s.color }}>{s.value}</span>
                   </div>
                 ))}
+                <div style={{ fontSize: 11, color: "var(--warna-teks-lembut)", marginTop: 10, lineHeight: 1.6 }}>
+                  Di antaranya {d.balita} balita (≤5 tahun) dan {d.lansia} lansia (≥60 tahun).
+                </div>
               </div>
             </div>
           </div>
 
           {/* Bank Sampah */}
-          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "#2F8F4E", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}><Recycle size={14} strokeWidth={2} /> Bank Sampah — 6 Bulan</div>
-            <div style={{ fontSize: 22, fontWeight: 300, color: "#2F8F4E", marginBottom: 14, letterSpacing: "-0.02em" }}>{d.totKg.toFixed(1)} <span style={{ fontSize: "0.5em", opacity: 0.7 }}>kg</span></div>
+          <div style={{ background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "var(--warna-aksi)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}><Recycle size={14} strokeWidth={2} /> Bank Sampah — 6 Bulan Terakhir</div>
+            <div style={{ fontSize: 22, fontWeight: 300, color: "var(--warna-aksi)", marginBottom: 14, letterSpacing: "-0.02em" }}>{d.sampah6Kg.toFixed(1)} <span style={{ fontSize: "0.5em", opacity: 0.7 }}>kg</span></div>
             <SvgArea data={d.sampahKg} color={C.bright} h={70} labels={d.sampahLbl} />
+            <div style={{ fontSize: 11, color: "var(--warna-teks-lembut)", marginTop: 10 }}>
+              Total sejak awal tercatat: {d.totKg.toFixed(1)} kg.
+            </div>
           </div>
 
           {/* Gizi Balita */}
-          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "#2F8F4E", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 16 }}><Baby size={14} strokeWidth={2} /> Status Gizi Balita</div>
-            <HBar value={d.anakNormal} max={stunMax} color={C.bright} label={<div style={{ display: "flex", alignItems: "center", gap: 4 }}><CheckCircle size={12} strokeWidth={2} /> Normal</div> as any} count={d.anakNormal} />
-            <HBar value={d.anakRisiko} max={stunMax} color={C.gold} label={<div style={{ display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={12} strokeWidth={2} /> Risiko</div> as any} count={d.anakRisiko} />
-            <HBar value={d.anakStunting} max={stunMax} color={C.red} label={<div style={{ display: "flex", alignItems: "center", gap: 4 }}><AlertCircle size={12} strokeWidth={2} /> Stunting</div> as any} count={d.anakStunting} />
-            <div style={{ marginTop: 14, padding: "10px 12px", background: d.anakStunting === 0 ? "linear-gradient(135deg,rgba(79,191,126,.1),rgba(47,143,78,.05))" : "linear-gradient(135deg,rgba(248,113,113,.1),rgba(184,80,80,.05))", borderRadius: 10, fontSize: 11, border: d.anakStunting === 0 ? "1px solid rgba(47,143,78,.2)" : "1px solid rgba(248,113,113,.2)", color: d.anakStunting === 0 ? "#2F8F4E" : "#B8472F", fontWeight: 600 }}>
-              {d.anakStunting === 0 ? <div style={{ display: "flex", alignItems: "center", gap: 4 }}><PartyPopper size={14} strokeWidth={2} /> Tidak ada balita stunting!</div> : <div style={{ display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={14} strokeWidth={2} /> {d.anakStunting} balita perlu perhatian</div>}
+          <div style={{ background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)", borderRadius: 14, padding: "clamp(14px, 4vw, 24px) clamp(12px, 3vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10, color: "var(--warna-aksi)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 16 }}><Baby size={14} strokeWidth={2} /> Status Gizi Balita</div>
+            <HBar value={d.anakNormal} max={stunMax} color={C.bright} label="Gizi baik" count={d.anakNormal} />
+            <HBar value={d.anakRisiko} max={stunMax} color={C.gold} label="Gizi kurang" count={d.anakRisiko} />
+            <HBar value={d.anakStunting} max={stunMax} color={C.red} label="Gizi buruk" count={d.anakStunting} />
+            <HBar value={d.anakLebih} max={stunMax} color="var(--warna-info)" label="Gizi lebih" count={d.anakLebih} />
+            <HBar value={d.anakBelumDitimbang} max={stunMax} color="var(--warna-tanah-lembut)" label="Belum ditimbang" count={d.anakBelumDitimbang} />
+            <div style={{ fontSize: 11, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
+              Dari timbangan terakhir tiap anak ({sudahDitimbang} dari {d.anakTotal} anak sudah ditimbang).
+            </div>
+            <div style={{ marginTop: 14, padding: "10px 12px", background: d.anakStunting === 0 && sudahDitimbang > 0 ? "var(--warna-sukses-latar)" : "var(--warna-peringatan-latar)", borderRadius: 10, fontSize: 11, color: d.anakStunting === 0 && sudahDitimbang > 0 ? "var(--warna-sukses)" : "var(--warna-peringatan)", fontWeight: 600 }}>
+              {sudahDitimbang === 0
+                ? "Belum ada catatan timbangan, jadi status gizi belum bisa disimpulkan."
+                : d.anakStunting === 0
+                  ? "Tidak ada anak bergizi buruk pada timbangan terakhir."
+                  : `${d.anakStunting} anak bergizi buruk dan perlu perhatian kader.`}
             </div>
           </div>
         </div>
 
-        <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "rgba(255,255,255,0.2)", letterSpacing: "0.05em" }}>
-          Data langsung dari sistem Kampung Ciburial RW 08 • Auto-refresh tiap 30 detik
+        <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "var(--warna-teks-samar)", letterSpacing: "0.05em" }}>
+          Catatan Kampung Ciburial RW 08 · diperbarui tiap 30 detik
         </div>
       </div>
 

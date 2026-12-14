@@ -1,11 +1,11 @@
 // POST /api/tukar-poin/verifikasi { nfc_id }
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { rateLimited, tooMany, badRequest, notFound, serverError, parseNfcId, readJson } from "@/lib/api-guard";
+import { rateLimitedKartu, tooMany, badRequest, notFound, serverError, parseNfcId, readJson } from "@/lib/api-guard";
 import { dataTukarPoin } from "@/lib/tukar-poin-server";
 
 export async function POST(req: NextRequest) {
-  if (rateLimited(req, "tukar-poin")) return tooMany();
+  if (await rateLimitedKartu(req, "tukar-poin")) return tooMany();
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   if (!nfcId) return badRequest("ID kartu tidak valid.");

@@ -1,106 +1,130 @@
-import { supabase } from "@/lib/supabase";
+// POST /api/ronda/generate { days } — buat jadwal ronda RW untuk `days`
+// hari ke depan (1-62), melewati tanggal yang sudah punya jadwal.
+// GET  /api/ronda/generate — cek jadwal hari ini (WIB).
+// Keduanya WAJIB sesi admin dan berjalan dengan service role; dulu route
+// ini terbuka untuk siapa pun dengan anon key (bisa spam jadwal).
 import { NextRequest, NextResponse } from "next/server";
+import {
+  ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+} from "@/lib/admin-auth";
+import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
+import { readJson } from "@/lib/api-guard";
+
+const MAKS_HARI = 62;
+
+/** Selesaikan sesi admin (termasuk refresh diam-diam) + pembuat balasan
+ *  yang selalu menulis cookie token baru bila refresh terjadi. */
+async function sesiAdmin(req: NextRequest) {
+  const sesi = await resolveAdminSession(
+    req.cookies.get(ADMIN_COOKIE)?.value,
+    req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
+  );
+  const balas = (body: Record<string, unknown>, status = 200) => {
+    const res = NextResponse.json(body, { status });
+    if (sesi?.tokensBaru) setAdminCookies(res, sesi.tokensBaru);
+    return res;
+  };
+  return { sesi, balas };
+}
+
+function tolak(balas: (b: Record<string, unknown>, s?: number) => NextResponse,
+               pesan: string, status: number) {
+  // message + error dua-duanya: pemanggil lama membaca data.message.
+  return balas({ success: false, message: pesan, error: pesan }, status);
+}
+
+/** Tanggal hari ini di Asia/Jakarta sebagai {y, m, d}. */
+function hariIniWib(): { y: number; m: number; d: number } {
+  const bagian = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta", year: "numeric", month: "numeric", day: "numeric",
+  }).formatToParts(new Date());
+  const ambil = (t: string) => Number(bagian.find((b) => b.type === t)?.value);
+  return { y: ambil("year"), m: ambil("month"), d: ambil("day") };
+}
+
+/** YYYY-MM-DD untuk hari ini (WIB) + `plus` hari. */
+function tanggalWib(plus: number): string {
+  const { y, m, d } = hariIniWib();
+  return new Date(Date.UTC(y, m - 1, d + plus)).toISOString().split("T")[0];
+}
 
 export async function POST(req: NextRequest) {
+  const { sesi, balas } = await sesiAdmin(req);
+  if (!sesi) return tolak(balas, "Sesi admin tidak valid.", 401);
+  if (!isServiceRoleReady()) return tolak(balas, "Layanan sedang tidak tersedia. Coba lagi nanti.", 503);
+
+  const body = await readJson(req);
+  if (!body) return tolak(balas, "Permintaan tidak valid.", 400);
+  // days boleh kosong (= 1 hari, pemanggil lama); bila diisi wajib
+  // bilangan bulat 1-62. String/pecahan/negatif/raksasa ditolak.
+  const days = body.days === undefined ? 1 : body.days;
+  if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > MAKS_HARI) {
+    return tolak(balas, `Jumlah hari harus bilangan bulat 1-${MAKS_HARI}.`, 400);
+  }
+
   try {
-    const body = await req.json().catch(() => ({}));
-    const days = body.days || 1; // Default 1 hari
-    
-    // Generate jadwal untuk range days
-    const today = new Date();
-    const jadwalBaru = [];
-    let skipped = 0;
-    
-    for (let i = 0; i < days; i++) {
-      const date = new Date(today);
-      date.setDate(date.getDate() + i);
-      const tanggal = date.toISOString().split("T")[0];
-      
-      // Check apakah sudah ada jadwal untuk hari ini
-      const { data: existing } = await supabase
-        .from("jadwal_ronda")
-        .select("id", { count: "exact" })
-        .eq("tanggal", tanggal)
-        .limit(1);
-      
-      if (!existing || existing.length === 0) {
-        jadwalBaru.push({
-          tanggal,
-          rt: "RW",
-          jam_mulai: "21:00",
-          jam_selesai: "04:00",
-        });
-      } else {
-        skipped++;
-      }
-    }
-    
+    const db = getSupabaseAdmin();
+    const tanggalList = Array.from({ length: days }, (_, i) => tanggalWib(i));
+
+    const { data: existing, error: cekError } = await db
+      .from("jadwal_ronda").select("tanggal").in("tanggal", tanggalList);
+    if (cekError) return tolak(balas, "Gagal memeriksa jadwal yang sudah ada.", 500);
+    const sudahAda = new Set((existing ?? []).map((r) => r.tanggal as string));
+
+    const jadwalBaru = tanggalList
+      .filter((tanggal) => !sudahAda.has(tanggal))
+      .map((tanggal) => ({ tanggal, rt: "RW", jam_mulai: "21:00", jam_selesai: "04:00" }));
+    const skipped = days - jadwalBaru.length;
+
     if (jadwalBaru.length === 0) {
-      return NextResponse.json(
-        { success: false, message: `Semua jadwal ${days} hari sudah ada (${skipped} hari)` },
-        { status: 400 }
-      );
+      return tolak(balas, `Semua jadwal ${days} hari sudah ada (${skipped} hari)`, 400);
     }
-    
-    const { data: insertedJadwal, error: insertError } = await supabase
-      .from("jadwal_ronda")
-      .insert(jadwalBaru)
-      .select();
-    
-    if (insertError) throw insertError;
-    
-    const message = `Jadwal ronda ${days} hari berhasil di-generate${skipped > 0 ? ` (${skipped} hari skip)` : ""}`;
-    
-    return NextResponse.json(
-      {
-        success: true,
-        message,
-        jadwal: insertedJadwal,
-        count: insertedJadwal?.length || 0,
-      },
-      { status: 201 }
-    );
-  } catch (error: any) {
-    console.error("Error generating ronda schedule:", error);
-    return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
-      { status: 500 }
-    );
+
+    const { data: insertedJadwal, error: insertError } = await db
+      .from("jadwal_ronda").insert(jadwalBaru)
+      .select("id,tanggal,rt,jam_mulai,jam_selesai");
+    if (insertError) return tolak(balas, "Gagal membuat jadwal ronda.", 500);
+
+    return balas({
+      success: true,
+      message: `Jadwal ronda ${days} hari berhasil di-generate${skipped > 0 ? ` (${skipped} hari skip)` : ""}`,
+      jadwal: insertedJadwal,
+      count: insertedJadwal?.length || 0,
+    }, 201);
+  } catch {
+    return tolak(balas, "Gagal membuat jadwal ronda.", 500);
   }
 }
 
-// GET untuk check status
+// GET untuk check status jadwal hari ini.
 export async function GET(req: NextRequest) {
+  const { sesi, balas } = await sesiAdmin(req);
+  if (!sesi) return tolak(balas, "Sesi admin tidak valid.", 401);
+  if (!isServiceRoleReady()) return tolak(balas, "Layanan sedang tidak tersedia. Coba lagi nanti.", 503);
+
   try {
-    const today = new Date().toISOString().split("T")[0];
-    
-    const { data: jadwal, error } = await supabase
+    const today = tanggalWib(0);
+    const { data: jadwal, error } = await getSupabaseAdmin()
       .from("jadwal_ronda")
-      .select("*")
+      .select("id,tanggal,rt,jam_mulai,jam_selesai")
       .eq("tanggal", today)
       .order("rt");
-    
-    if (error) throw error;
-    
+    if (error) return tolak(balas, "Gagal memeriksa jadwal ronda.", 500);
+
     if (jadwal && jadwal.length > 0) {
-      return NextResponse.json({
+      return balas({
         success: true,
         message: `Jadwal untuk ${today} sudah ada`,
         jadwal,
         count: jadwal.length,
       });
     }
-    
-    return NextResponse.json({
+    return balas({
       success: false,
       message: `Belum ada jadwal untuk ${today}`,
       date: today,
     });
-  } catch (error: any) {
-    console.error("Error checking ronda schedule:", error);
-    return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
-      { status: 500 }
-    );
+  } catch {
+    return tolak(balas, "Gagal memeriksa jadwal ronda.", 500);
   }
 }

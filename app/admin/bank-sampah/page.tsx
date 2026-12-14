@@ -174,6 +174,8 @@ export default function AdminBankSampahPage() {
       return showToast("Jenis sampah wajib dan berat harus lebih dari 0 kg.", false);
     }
     setSibuk("edit-setor");
+    // Penerima dikirim: API setor_edit mendukung pindah penerima penuh
+    // (poin lama ditarik dari penerima awal, poin baru ke penerima ini).
     const hasil = await aksiPoin({
       aksi: "setor_edit", setorId: editSetor.id, jenisSampahId: editSetor.jenis_sampah_id,
       beratKg: berat, anggotaId: editSetor.anggota_id || undefined, izinkanMinus,
@@ -270,20 +272,20 @@ export default function AdminBankSampahPage() {
     const namaWarga = (p.anggota_id && anggotaById.get(p.anggota_id)?.nama) || p.keluarga?.kepala_keluarga || "warga";
     if (setujui) {
       const hadiah = hadiahList.find((h) => h.id === p.hadiah_id);
-      const stokInfo = hadiah ? `\nStok ${hadiah.nama}: ${hadiah.stok}${hadiah.stok <= 0 ? " (HABIS)" : ""}` : "";
-      if (!window.confirm(`Setujui penukaran ${namaHadiah} (${p.poin_dipakai} poin) untuk ${namaWarga}?${stokInfo}`)) return;
+      // Stok sudah dipesan (berkurang 1) sejak permintaan warga masuk,
+      // jadi angka stok di katalog adalah stok bebas di luar pesanan ini.
+      const stokInfo = hadiah ? `\nStok bebas ${hadiah.nama}: ${hadiah.stok} (unit untuk permintaan ini sudah dipesan).` : "";
+      if (!window.confirm(`Setujui penukaran ${namaHadiah} (${p.poin_dipakai} poin) untuk ${namaWarga}?${stokInfo}\nSetelah disetujui, warga mengambil hadiahnya ke pengurus dengan Kartu Warga yang sama.`)) return;
       setSibuk(`tukar-${p.id}`);
-      let hasil = await aksiPoin({ aksi: "tukar_setujui", penukaranId: p.id });
-      if (!hasil.ok && hasil.kode === "stok_kosong" &&
-        window.confirm(`${hasil.msg}\nStok tidak akan menjadi minus.`)) {
-        hasil = await aksiPoin({ aksi: "tukar_setujui", penukaranId: p.id, paksaStokKosong: true });
-      }
+      // Stok unit ini sudah direservasi sejak permintaan masuk;
+      // persetujuan tidak mengurangi stok lagi.
+      const hasil = await aksiPoin({ aksi: "tukar_setujui", penukaranId: p.id });
       setSibuk("");
       showToast(hasil.msg, hasil.ok);
       if (hasil.ok) fetchAll();
       return;
     }
-    if (!window.confirm(`Tolak penukaran ${namaHadiah} untuk ${namaWarga}?\n${p.poin_dipakai} poin dikembalikan ke saldo warga.`)) return;
+    if (!window.confirm(`Tolak penukaran ${namaHadiah} untuk ${namaWarga}?\n${p.poin_dipakai} poin dikembalikan ke saldo warga dan stok yang dipesan dilepas kembali.`)) return;
     const alasan = window.prompt("Alasan penolakan (boleh kosong):") ?? "";
     setSibuk(`tukar-${p.id}`);
     const hasil = await aksiPoin({ aksi: "tukar_tolak", penukaranId: p.id, alasan: alasan.trim() });
@@ -383,7 +385,10 @@ export default function AdminBankSampahPage() {
     ? Math.round(Number(form.berat_kg) * (jenisList.find((j) => j.id === form.jenis_sampah_id)?.poin_per_kg || 0))
     : null;
   const MEDAL = ["🥇", "🥈", "🥉"];
+  // Peringkat penabung: urut total kg disetor (bukan saldo poin, yang
+  // bisa berasal dari posyandu/ronda/dll). Seri kg -> poin KK lebih besar dulu.
   const peringkatKK = [...saldoKK].sort((a, b) =>
+    (Number(b.total_setor_kg) || 0) - (Number(a.total_setor_kg) || 0) ||
     (totalPerKK.get(b.kk_id) ?? b.total_poin) - (totalPerKK.get(a.kk_id) ?? a.total_poin));
 
   return (
@@ -459,6 +464,13 @@ export default function AdminBankSampahPage() {
                 {previewPoin !== null && (
                   <div style={{ background: "rgba(45,90,64,0.06)", border: "1px solid rgba(45,90,64,0.15)", borderRadius: 12, padding: "10px 14px", marginBottom: 14, textAlign: "center", fontSize: 13, color: "#2d5a40" }}>
                     <strong>+{previewPoin} poin</strong> untuk {anggotaById.get(form.anggota_id)?.nama ?? kepalaKK(form.kk_id)?.nama ?? "kepala keluarga"}
+                    {previewPoin === 0 && (
+                      <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.6 }}>
+                        Poin dihitung berat × tarif lalu dibulatkan; hasil di bawah 0,5 poin
+                        menjadi 0. Setorannya tetap tercatat — poin baru masuk bila hasil
+                        hitungnya mencapai 0,5 poin ke atas.
+                      </div>
+                    )}
                   </div>
                 )}
                 <button onClick={simpanSetor} disabled={sibuk === "setor"} style={{ ...btnUtama, width: "100%" }}>
@@ -502,6 +514,11 @@ export default function AdminBankSampahPage() {
                         </div>
                       </div>
                       <strong style={{ color: "#2d5a40" }}>+{s.poin_didapat} poin</strong>
+                      {Number(s.poin_didapat) === 0 && (
+                        <span style={{ fontSize: 11, color: "#5f7a63", flexBasis: "100%" }}>
+                          0 poin karena berat × tarif di bawah 0,5 poin lalu dibulatkan ke bawah; setoran tetap tercatat.
+                        </span>
+                      )}
                       <button style={btn} onClick={() => setEditSetor(sedangEdit ? null : {
                         id: s.id, kk_id: s.kk_id,
                         anggota_id: penerimaDariCatatan(s) || kepalaKK(s.kk_id)?.id || "",
@@ -527,9 +544,14 @@ export default function AdminBankSampahPage() {
                         <div>
                           <label className="form-label-heroic">Penerima poin</label>
                           <select style={inp} value={editSetor.anggota_id}
-                            onChange={(e) => setEditSetor({ ...editSetor, anggota_id: e.target.value })}>
+                            onChange={(e) => setEditSetor({ ...editSetor, anggota_id: e.target.value })}
+                            aria-describedby={`penerima-bantu-${s.id}`}>
                             {anggotaKK(s.kk_id).map((a) => <option key={a.id} value={a.id}>{a.nama} ({a.hubungan})</option>)}
                           </select>
+                          <p id={`penerima-bantu-${s.id}`} style={{ margin: "6px 0 0", fontSize: 12, color: "#5f7a63", lineHeight: 1.5 }}>
+                            Penerima boleh diganti: poin lama ditarik dari penerima awal dan
+                            poin hasil edit diberikan ke penerima baru, dua-duanya tercatat di riwayat.
+                          </p>
                         </div>
                         <div style={{ display: "flex", alignItems: "end", gap: 8 }}>
                           <button style={{ ...btnUtama, flex: 1 }} disabled={sibuk === "edit-setor"} onClick={() => simpanEditSetor()}>
@@ -666,6 +688,11 @@ export default function AdminBankSampahPage() {
 
         {tab === "tukar" && (
           <>
+            <p style={{ margin: "0 0 12px", fontSize: 12, color: "#5f7a63", lineHeight: 1.6 }}>
+              Permintaan warga langsung memotong poinnya dan memesan stok (stok katalog berkurang 1).
+              Setujui bila hadiah siap diserahkan; tolak bila tidak bisa dipenuhi — poin warga dan stok
+              yang dipesan dikembalikan. Angka stok pada tiap baris adalah stok bebas di luar pesanan yang menunggu.
+            </p>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
               {([["pending", `Menunggu (${pending})`], ["selesai", "Selesai"], ["ditolak", "Ditolak"], ["semua", "Semua"]] as const).map(([v, label]) => (
                 <button key={v} style={chip(filterTukar === v)} onClick={() => setFilterTukar(v)}>{label}</button>
@@ -686,7 +713,7 @@ export default function AdminBankSampahPage() {
                       <div style={{ fontWeight: 700, fontSize: 14 }}>{namaWarga}</div>
                       <div style={{ fontSize: 13, color: "#4a5d4e" }}>
                         🎁 {p.katalog_hadiah?.nama ?? "Hadiah"} · {p.poin_dipakai} poin
-                        {hadiah ? ` · stok ${hadiah.stok}` : ""}
+                        {hadiah ? ` · stok bebas ${hadiah.stok}` : ""}
                       </div>
                       <div style={{ fontSize: 12, color: "#7a8a7c" }}>{tgl(p.tgl_request)} · KK {p.keluarga?.kepala_keluarga ?? "—"}</div>
                     </div>
@@ -801,9 +828,9 @@ export default function AdminBankSampahPage() {
         {tab === "peringkat" && (
           <>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>🏆 Top Penabung Sampah (per KK)</h3>
+              <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>🏆 Peringkat Penabung Sampah (per KK, urut kg)</h3>
               <p style={{ margin: "0 0 14px", color: "#5f7a63", fontSize: 12 }}>
-                Total KK adalah jumlah saldo semua anggota KK. Warga terbaik menjaga lingkungan Ciburial!
+                Diurutkan dari total kg sampah yang disetor tiap KK. Poin KK (jumlah saldo semua anggota) hanya keterangan tambahan.
               </p>
               {peringkatKK.slice(0, 10).map((s, i) => (
                 <div key={s.kk_id} style={{
@@ -815,11 +842,11 @@ export default function AdminBankSampahPage() {
                   </div>
                   <div style={{ flex: 1, minWidth: 140 }}>
                     <div style={{ fontWeight: 700, fontSize: 14 }}>{s.keluarga?.kepala_keluarga ?? kkById.get(s.kk_id)?.kepala_keluarga ?? "KK"}</div>
-                    <div style={{ fontSize: 12, color: "#5f7a63" }}>RT {s.keluarga?.rt ?? "—"} · {Number(s.total_setor_kg || 0).toFixed(1)} kg disetor</div>
+                    <div style={{ fontSize: 12, color: "#5f7a63" }}>RT {s.keluarga?.rt ?? "—"} · {totalPerKK.get(s.kk_id) ?? s.total_poin} poin KK</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <strong style={{ fontSize: 19, color: "#2d5a40" }}>{totalPerKK.get(s.kk_id) ?? s.total_poin}</strong>
-                    <div style={{ fontSize: 10, color: "#5f7a63" }}>POIN KK</div>
+                    <strong style={{ fontSize: 19, color: "#2d5a40" }}>{Number(s.total_setor_kg || 0).toFixed(1)}</strong>
+                    <div style={{ fontSize: 10, color: "#5f7a63" }}>KG DISETOR</div>
                   </div>
                 </div>
               ))}

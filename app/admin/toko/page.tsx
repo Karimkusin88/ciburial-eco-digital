@@ -13,18 +13,26 @@ interface Toko {
   deskripsi: string;
   foto_toko: string;
   no_wa: string;
-  nfc_uid: string;
+  // UID polos tidak ditampilkan; cukup tahu kartu terdaftar atau belum.
+  nfc_uid?: string | null;
+  nfc_uid_hash?: string | null;
   saldo: number;
   status: string;
+  // Ada setelah supabase/seller-token.sql dijalankan; sebelum itu undefined.
+  token_versi?: number | null;
   created_at: string;
 }
 
+// nfc_uid di form hanya isian kartu BARU (hasil scan/ketik). Ia tidak
+// pernah ikut payload tabel toko; kartu disimpan lewat /api/admin/nfc
+// yang hanya menyimpan hash. nfc_lepas = admin minta kartu dilepas.
 const emptyToko = {
   nama_toko: "",
   deskripsi: "",
   foto_toko: "",
   no_wa: "",
   nfc_uid: "",
+  nfc_lepas: false,
   status: "aktif"
 };
 
@@ -51,27 +59,27 @@ export default function AdminTokoPage() {
     if (!isSupabaseReady()) return;
     const { data, error } = await supabase.from("toko").select("*").order("created_at", { ascending: false });
     if (data) setTokoList(data as Toko[]);
-    if (error) showToast(`❌ Error: ${error.message}`, false);
+    if (error) showToast(`Gagal memuat toko: ${error.message}`, false);
   }
 
   useEffect(() => { fetchAll(); }, []);
 
   async function startNFC() {
-    if (!("NDEFReader" in window)) return showToast("⚠️ Browser tidak support NFC", false);
+    if (!("NDEFReader" in window)) return showToast("Browser ini tidak mendukung NFC. Ketik ID kartu manual.", false);
     try {
       const ndef = new (window as any).NDEFReader();
       nfcRef.current = ndef;
       await ndef.scan();
       setScanning(true);
-      showToast("📲 Tempelkan e-KTP penjual ke HP...");
+      showToast("Tempelkan kartu penjual ke HP…");
       ndef.addEventListener("reading", ({ serialNumber }: any) => {
         const uid = serialNumber.replace(/:/g, "").toUpperCase();
         setFormToko(prev => ({ ...prev, nfc_uid: uid }));
-        showToast("✅ NFC berhasil dibaca!");
+        showToast("Kartu terbaca. Simpan toko untuk mendaftarkannya.");
         stopNFC();
       });
     } catch { 
-      showToast("❌ Gagal aktifkan NFC", false); 
+      showToast("Gagal mengaktifkan NFC.", false); 
       setScanning(false);
     }
   }
@@ -81,26 +89,78 @@ export default function AdminTokoPage() {
     setScanning(false);
   }
 
-  async function simpanToko() {
-    if (!formToko.nama_toko) return showToast("❌ Nama toko wajib diisi!", false);
-    setLoading(true);
+  /** Simpan/lepas kartu lewat endpoint NFC (hash saja). Balasan galat
+   *  kartu_sudah_dipakai / hash_belum_ada ditampilkan apa adanya. */
+  async function prosesKartuToko(tokoId: string): Promise<string | null> {
+    const uid = formToko.nfc_uid.trim();
+    if (!uid && !formToko.nfc_lepas) return null;
+    try {
+      const res = await fetch("/api/admin/nfc", {
+        method: uid ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(uid
+          ? { target: "toko", id: tokoId, nfc_id: uid }
+          : { target: "toko", id: tokoId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) return null;
+      if (data?.kode === "kartu_sudah_dipakai") return "Kartu ini sudah terdaftar di baris lain. Pakai kartu lain, atau lepas dulu dari pemilik sebelumnya.";
+      if (data?.kode === "hash_belum_ada") return "Kolom hash NFC belum ada di database (supabase/hash-nfc.sql belum dijalankan). Kartu tidak disimpan dalam bentuk polos.";
+      return data?.error || "Kartu gagal disimpan. Coba lagi.";
+    } catch {
+      return "Gagal menghubungi server untuk menyimpan kartu. Coba lagi.";
+    }
+  }
 
-    const { error } = editId
-      ? await supabase.from("toko").update(formToko).eq("id", editId)
-      : await supabase.from("toko").insert(formToko);
-    if (error) {
-      // Form tetap terbuka & isian utuh supaya bisa dicoba lagi.
-      showToast(`❌ Gagal menyimpan: ${error.message}`, false);
-      setLoading(false);
+  async function simpanToko() {
+    if (!formToko.nama_toko.trim()) return showToast("Nama toko wajib diisi.", false);
+    setLoading(true);
+    const { nfc_uid: _kartuBaru, nfc_lepas: _lepas, ...payload } = formToko;
+    let tokoId = editId;
+    if (editId) {
+      // Menonaktifkan toko menaikkan token_versi agar sesi penjual lama
+      // langsung tercabut (lib/seller-server.ts). Bila kolomnya belum ada
+      // (supabase/seller-token.sql belum dijalankan) update pertama gagal
+      // tanpa menyentuh baris, lalu diulang tanpa token_versi — status
+      // nonaktif tetap tersimpan dan cek status server tetap menutup sesi.
+      const lama = tokoList.find((t) => t.id === editId);
+      const menonaktifkan = payload.status === "nonaktif" && lama?.status === "aktif";
+      let { error } = await supabase.from("toko").update(
+        menonaktifkan
+          ? { ...payload, token_versi: (Number(lama?.token_versi) || 1) + 1 }
+          : payload
+      ).eq("id", editId);
+      if (error && menonaktifkan) {
+        ({ error } = await supabase.from("toko").update(payload).eq("id", editId));
+      }
+      if (error) {
+        showToast(`Gagal menyimpan: ${error.message}`, false);
+        setLoading(false);
+        return;
+      }
+    } else {
+      const { data, error } = await supabase.from("toko").insert(payload).select("id").single();
+      if (error || !data?.id) {
+        showToast(`Gagal menyimpan: ${error?.message || "toko baru tidak terbaca"}`, false);
+        setLoading(false);
+        return;
+      }
+      tokoId = data.id;
+    }
+    const galatKartu = tokoId ? await prosesKartuToko(tokoId) : null;
+    setLoading(false);
+    fetchAll();
+    if (galatKartu) {
+      // Toko sudah tersimpan; form tetap terbuka sebagai mode ubah agar
+      // kartu bisa dicoba lagi tanpa membuat toko dobel.
+      setEditId(tokoId);
+      showToast(`Toko tersimpan, tetapi kartu belum: ${galatKartu}`, false);
       return;
     }
-    showToast(editId ? "✅ Toko berhasil diubah!" : "✅ Toko berhasil ditambahkan!");
-
+    showToast(editId ? "Toko berhasil diubah." : "Toko berhasil ditambahkan.");
     setFormToko(emptyToko);
     setEditId(null);
     setShowForm(false);
-    setLoading(false);
-    fetchAll();
   }
 
   function editToko(toko: Toko) {
@@ -109,8 +169,9 @@ export default function AdminTokoPage() {
       deskripsi: toko.deskripsi || "",
       foto_toko: toko.foto_toko || "",
       no_wa: toko.no_wa || "",
-      nfc_uid: toko.nfc_uid || "",
-      status: toko.status
+      nfc_uid: "",
+      nfc_lepas: false,
+      status: toko.status || "aktif"
     });
     setEditId(toko.id);
     setShowForm(true);
@@ -120,16 +181,16 @@ export default function AdminTokoPage() {
   async function hapusToko(id: string) {
     if (!confirm("Hapus toko ini? Semua produk di dalamnya mungkin akan kehilangan referensi toko.")) return;
     const { error } = await supabase.from("toko").delete().eq("id", id);
-    if (error) showToast(`❌ ${error.message}`, false);
+    if (error) showToast(`Gagal menghapus: ${error.message}`, false);
     else {
       showToast("🗑️ Toko dihapus");
       fetchAll();
     }
   }
 
-  const filtered = tokoList.filter(t => 
-    t.nama_toko.toLowerCase().includes(search.toLowerCase()) || 
-    (t.no_wa && t.no_wa.includes(search))
+  const filtered = tokoList.filter(t =>
+    (t.nama_toko ?? "").toLowerCase().includes(search.toLowerCase()) ||
+    (t.no_wa ?? "").includes(search)
   );
 
   return (
@@ -182,14 +243,25 @@ export default function AdminTokoPage() {
                 </select>
               </div>
               <div style={{ gridColumn: "1/-1" }}>
-                <label style={LS}>NFC e-KTP Penjual (Akses Dashboard)</label>
+                <label style={LS}>Kartu NFC penjual (akses dashboard)</label>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <input value={formToko.nfc_uid} onChange={e => setFormToko({ ...formToko, nfc_uid: e.target.value })} placeholder="ID e-KTP NFC" style={{ ...IS, flex: 1, fontFamily: "monospace" }} />
+                  <input value={formToko.nfc_uid} onChange={e => setFormToko({ ...formToko, nfc_uid: e.target.value, nfc_lepas: false })} placeholder={editId ? "Isi hanya bila mengganti kartu" : "Scan atau ketik ID kartu"} style={{ ...IS, flex: 1, fontFamily: "monospace" }} />
                   <button onClick={scanning ? stopNFC : startNFC} style={{ background: scanning ? "#dc3545" : "#0066cc", color: "white", border: "none", borderRadius: 10, padding: "0 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                     <CreditCard size={14} /> {scanning ? "Batal Scan" : "Scan NFC"}
                   </button>
                 </div>
-                {scanning && <div style={{ fontSize: 11, color: "#0066cc", marginTop: 6 }}>Menunggu scan kartu/e-KTP...</div>}
+                {scanning && <div style={{ fontSize: 11, color: "#0066cc", marginTop: 6 }}>Menunggu scan kartu…</div>}
+                <p style={{ fontSize: 12, color: "#6b7c6d", margin: "6px 0 0", lineHeight: 1.55 }}>
+                  ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan.
+                  Kosongkan bila kartu tidak diganti.
+                </p>
+                {editId && (
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#b02a37", marginTop: 8, minHeight: 44 }}>
+                    <input type="checkbox" checked={formToko.nfc_lepas}
+                      onChange={e => setFormToko({ ...formToko, nfc_lepas: e.target.checked, nfc_uid: e.target.checked ? "" : formToko.nfc_uid })} />
+                    Lepas kartu dari toko ini
+                  </label>
+                )}
               </div>
             </div>
 
@@ -225,12 +297,12 @@ export default function AdminTokoPage() {
                 </div>
                 <div style={{ fontSize: 12, color: "#7a9a7e", marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   {toko.no_wa && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Smartphone size={12} /> {toko.no_wa}</span>}
-                  {toko.nfc_uid ? 
-                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#0066cc" }}><CreditCard size={12} /> Terhubung e-KTP</span> : 
-                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#b8943f" }}><AlertCircle size={12} /> Belum ada e-KTP</span>
+                  {(toko.nfc_uid_hash || toko.nfc_uid) ?
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#2d5a40" }}><CreditCard size={12} /> Kartu terdaftar</span> :
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#b8943f" }}><AlertCircle size={12} /> Belum ada kartu</span>
                   }
                 </div>
-                <div style={{ fontSize: 12, color: "#2d5a40", fontWeight: 600, marginTop: 4 }}>Saldo: Rp {toko.saldo.toLocaleString("id-ID")}</div>
+                <div style={{ fontSize: 12, color: "#2d5a40", fontWeight: 600, marginTop: 4 }}>Saldo: Rp {(Number(toko.saldo) || 0).toLocaleString("id-ID")}</div>
               </div>
               
               <div style={{ display: "flex", gap: 4 }}>

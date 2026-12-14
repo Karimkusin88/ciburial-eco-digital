@@ -10,6 +10,7 @@ import {
   Image as ImageIcon, Package, Book, Info, AlertTriangle, ChevronRight, Save, Send, Sparkles
 } from "lucide-react";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
+import { formatRupiah, formatBertanda, poinBertanda, hitungGender, deretEnamBulan, unduhCsv } from "@/lib/angka";
 import "./admin-styles-heroic.css";
 
 // Data lewat /api/admin/data (server, sesi admin)
@@ -23,13 +24,17 @@ interface Pengurus { id: string; nama: string; jabatan: string; kategori: "pelin
 
 type AdminTab = "dashboard" | "kegiatan" | "produk" | "transaksi" | "testimoni" | "iklan" | "pengurus";
 
-const formatRp = (n: number) => "Rp " + n.toLocaleString("id-ID");
+const formatRp = formatRupiah;
 
+// 7 kategori kegiatan yang sama dengan admin/kalender + beranda (KAT_CFG).
 const KAT_OPTIONS = [
-  { value: "keagamaan",     label: "🕌 Keagamaan" },
-  { value: "kemerdekaan",   label: "🇮🇩 Kemerdekaan" },
-  { value: "kemasyarakatan",label: "🤝 Kemasyarakatan" },
-  { value: "update-kampung",label: "📍 Update Kampung" },
+  { value: "keagamaan",     label: "Keagamaan" },
+  { value: "kemasyarakatan",label: "Kemasyarakatan" },
+  { value: "kesehatan",     label: "Kesehatan" },
+  { value: "pendidikan",    label: "Pendidikan" },
+  { value: "lingkungan",    label: "Lingkungan" },
+  { value: "olahraga",      label: "Olahraga" },
+  { value: "lainnya",       label: "Lainnya" },
 ];
 
 // Kategori MASUK — untuk sumber pemasukan
@@ -57,7 +62,7 @@ const KAT_KELUAR = [
 
 
 function openGmailNotif(t: Transaksi) {
-  const tipe = t.tipe === "masuk" ? "📈 PEMASUKAN" : "📉 PENGELUARAN";
+  const tipe = t.tipe === "masuk" ? "PEMASUKAN" : "PENGELUARAN";
   const sub  = encodeURIComponent(`[${t.tipe === "masuk" ? "PEMASUKAN" : "PENGELUARAN"}] Dana Ciburial — ${t.keterangan}`);
   const body = encodeURIComponent(
 `═══════════════════════════════════
@@ -135,6 +140,10 @@ export default function AdminPage() {
   const [pgFile, setPgFile] = useState<File | null>(null);
   const [editProdukId, setEditProdukId] = useState<string | null>(null);
   const [editTransaksiId, setEditTransaksiId] = useState<string | null>(null);
+  const [editKegiatanId, setEditKegiatanId] = useState<string | null>(null);
+  const [editTestimoniId, setEditTestimoniId] = useState<string | null>(null);
+  const [editIklanId, setEditIklanId] = useState<string | null>(null);
+  const [editPengurusId, setEditPengurusId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
@@ -143,17 +152,17 @@ export default function AdminPage() {
   const fetchAll = useCallback(async () => {
     if (!isSupabaseReady()) return;
     const [k, p, t] = await Promise.all([
-      supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }),
-      supabase.from("produk").select("*").order("created_at", { ascending: false }),
-      supabase.from("transaksi").select("*").order("tanggal", { ascending: false }),
+      supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }).limit(1000),
+      supabase.from("produk").select("*").order("created_at", { ascending: false }).limit(1000),
+      supabase.from("transaksi").select("*").order("tanggal", { ascending: false }).limit(1000),
     ]);
     let tm: any = { data: null };
     let ik: any = { data: null };
     let pg: any = { data: null };
     try { 
-      tm = await supabase.from("testimoni").select("*").order("created_at", { ascending: false }); 
-      ik = await supabase.from("iklan").select("*").order("created_at", { ascending: false }); 
-      pg = await supabase.from("pengurus_desa").select("*").order("kategori").order("urutan", { ascending: true });
+      tm = await supabase.from("testimoni").select("*").order("created_at", { ascending: false }).limit(1000); 
+      ik = await supabase.from("iklan").select("*").order("created_at", { ascending: false }).limit(1000); 
+      pg = await supabase.from("pengurus_desa").select("*").order("kategori").order("urutan", { ascending: true }).limit(1000);
     } catch (e) {}
 
     if (k.data) setKegiatanList(k.data as Kegiatan[]);
@@ -165,35 +174,33 @@ export default function AdminPage() {
 
     // Fetch dashboard data
     if (isSupabaseReady()) {
-      const [kk, ang, sp, anak, imun, rp, pgd] = await Promise.all([
-        supabase.from("keluarga").select("id,rt,golongan_zakat"),
-        supabase.from("anggota_kk").select("id,nama,tgl_lahir,hubungan,saldo_poin,jenis_kelamin"),
-        supabase.from("saldo_poin").select("total_poin,total_setor_kg"),
+      const [kk, ang, anak, imun, rp, pgd, setor] = await Promise.all([
+        supabase.from("keluarga").select("id,rt,golongan_zakat").limit(10000),
+        supabase.from("anggota_kk").select("id,nama,tgl_lahir,hubungan,saldo_poin,jenis_kelamin").limit(10000),
         supabase.from("anak_posyandu").select("id", {count:"exact",head:true}),
-        supabase.from("imunisasi").select("status"),
+        supabase.from("imunisasi").select("status,tanggal_jadwal").limit(10000),
         supabase.from("riwayat_poin").select("*,anggota_kk(nama)").order("created_at",{ascending:false}).limit(8),
-        supabase.from("pengaduan").select("status"),
+        supabase.from("pengaduan").select("status").limit(10000),
+        supabase.from("setor_sampah").select("tanggal,berat_kg").limit(10000),
       ]);
       const allAng = ang.data || [];
       const totalJiwa = allAng.length;
-      // Cek jenis_kelamin (bisa "L"/"P"/"laki-laki"/"perempuan"), fallback ke hubungan jika kosong
-      const isPerempuan = (a: any) => {
-        if (a.jenis_kelamin) {
-          const jk = a.jenis_kelamin.toLowerCase();
-          return jk === "perempuan" || jk === "p";
-        }
-        // fallback: hubungan yang secara konvensi perempuan
-        return a.hubungan === "istri" || a.hubungan === "mertua" || a.hubungan === "nenek";
-      };
-      const perempuanCount = allAng.filter((a: any) => isPerempuan(a)).length;
-      const laki = totalJiwa - perempuanCount;
-      const totKg = (sp.data||[]).reduce((s:number,x:any)=>s+Number(x.total_setor_kg),0);
-      const totPoin = (sp.data||[]).reduce((s:number,x:any)=>s+Number(x.total_poin),0);
-      const imunSudah = (imun.data||[]).filter((i:any)=>i.status==="sudah").length;
-      const imunTotal = (imun.data||[]).length;
+      // Satu sumber: gender dinormalisasi (yang tidak pasti tidak ditebak),
+      // total poin dari saldo resmi per orang, sampah dari setoran tercatat.
+      const { laki, perempuan, belumTercatat } = hitungGender(allAng);
+      const totKg = (setor.data||[]).reduce((s:number,x:any)=>s+(Number(x.berat_kg)||0),0);
+      const totPoin = allAng.reduce((s:number,a:any)=>s+(Number(a.saldo_poin)||0),0);
+      // Imunisasi: persen hanya dari jadwal yang sudah jatuh tempo
+      // (tanggal jadwal lewat, atau sudah/terlewat tercatat).
+      const hariIniStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+      const imunJatuhTempo = (imun.data||[]).filter((i:any) =>
+        i.status === "sudah" || i.status === "terlewat" ||
+        (i.tanggal_jadwal && String(i.tanggal_jadwal).slice(0,10) <= hariIniStr));
+      const imunSudah = imunJatuhTempo.filter((i:any)=>i.status==="sudah").length;
+      const imunTotal = imunJatuhTempo.length;
       const kkData = kk.data || [];
       setDashData({
-        totalKK: kkData.length, totalJiwa, laki, perempuan: totalJiwa-laki,
+        totalKK: kkData.length, totalJiwa, laki, perempuan, belumTercatat,
         totKg, totPoin, imunSudah, imunTotal,
         anakPosyandu: anak.count||0,
         muzakki: kkData.filter((k:any)=>k.golongan_zakat==="muzakki").length,
@@ -219,17 +226,10 @@ export default function AdminPage() {
         return diff>0 && diff<=7;
       }));
 
-      // Sampah tren per bulan
-      const {data:sd} = await supabase.from("setor_sampah").select("tanggal,berat_kg")
-        .gte("tanggal", new Date(Date.now()-180*24*60*60*1000).toISOString().split("T")[0]);
-      if (sd) {
-        const byB:Record<string,number> = {};
-        sd.forEach((s:any) => {
-          const b = new Date(s.tanggal).toLocaleDateString("id-ID",{month:"short"});
-          byB[b] = (byB[b]||0)+Number(s.berat_kg);
-        });
-        setSampahTren(Object.entries(byB).map(([b,kg])=>({b,kg})).slice(-6));
-      }
+      // Tren sampah: tepat 6 bulan kalender terakhir, urut kronologis,
+      // bulan tanpa setoran tampil 0 (sumber sama dengan total kg).
+      setSampahTren(deretEnamBulan(setor.data || [], (x:any)=>x.tanggal, (x:any)=>Number(x.berat_kg)||0)
+        .map((b)=>({ b: b.label, kg: b.total })));
     }
   }, []);
 
@@ -253,8 +253,16 @@ export default function AdminPage() {
   };
 
   /* ─── kegiatan CRUD ─── */
+  const mulaiUbahKegiatan = (k: Kegiatan) => {
+    setEditKegiatanId(k.id);
+    setKForm({ judul: k.judul, tanggal: String(k.tanggal).slice(0,10), kategori: k.kategori, deskripsi: k.deskripsi || "", foto: k.foto || "" });
+    setKFiles([]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Mengubah kegiatan — foto lama tetap dipakai kecuali kamu memilih foto baru.");
+  };
+
   const addKegiatan = async () => {
-    if (!kForm.judul || !kForm.tanggal) return showToast("❌ Judul & tanggal wajib diisi");
+    if (!kForm.judul || !kForm.tanggal) return showToast("Judul & tanggal wajib diisi");
     setLoading(true);
     try {
       const uploadedUrls: string[] = [];
@@ -283,16 +291,20 @@ export default function AdminPage() {
         kegiatanData.foto = kForm.foto;
       }
       
-      const { error } = await supabase.from("kegiatan").insert(kegiatanData);
+      const { error } = editKegiatanId
+        ? await supabase.from("kegiatan").update(kegiatanData).eq("id", editKegiatanId)
+        : await supabase.from("kegiatan").insert(kegiatanData);
       if (error) throw error;
-      
+
+      const sedangUbahK = !!editKegiatanId;
+      setEditKegiatanId(null);
       setKForm(emptyK);
       setKFile(null);
       setKFiles([]);
       fetchAll();
-      showToast(gagalUnggah ? `⚠️ Kegiatan tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.` : "✅ Kegiatan berhasil ditambahkan!");
+      showToast(gagalUnggah ? `Kegiatan tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.` : sedangUbahK ? "Kegiatan berhasil diubah." : "Kegiatan berhasil ditambahkan.");
     } catch (err: any) {
-      showToast(err.message?.includes("Bucket not found") ? "❌ Buat bucket 'ciburial-assets' dulu!" : "❌ Gagal: " + err.message);
+      showToast(err.message?.includes("Bucket not found") ? "Buat bucket 'ciburial-assets' dulu!" : "Gagal: " + err.message);
     }
     setLoading(false);
   };
@@ -300,9 +312,10 @@ export default function AdminPage() {
   const deleteKegiatan = async (id: string, foto?: string) => {
     if (!confirm("Hapus kegiatan ini? Kegiatan yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("kegiatan").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus kegiatan: " + error.message);
+    if (error) return showToast("Gagal menghapus kegiatan: " + error.message);
     hapusDariSupabase(foto);
-    fetchAll(); showToast("🗑️ Kegiatan dihapus");
+    if (editKegiatanId === id) { setEditKegiatanId(null); setKForm(emptyK); }
+    fetchAll(); showToast("Kegiatan dihapus.");
   };
 
   /* ─── produk CRUD ─── */
@@ -315,8 +328,8 @@ export default function AdminPage() {
   };
 
   const addProduk = async () => {
-    if (!pForm.nama.trim() || !pForm.harga) return showToast("❌ Nama & harga wajib diisi");
-    if (!Number.isFinite(Number(pForm.harga)) || Number(pForm.harga) <= 0) return showToast("❌ Harga harus lebih dari Rp0");
+    if (!pForm.nama.trim() || !pForm.harga) return showToast("Nama & harga wajib diisi");
+    if (!Number.isFinite(Number(pForm.harga)) || Number(pForm.harga) <= 0) return showToast("Harga harus lebih dari Rp0");
     setLoading(true);
     try {
       const uploadedUrls: string[] = [];
@@ -358,11 +371,11 @@ export default function AdminPage() {
       setPFiles([null, null, null, null, null]);
       fetchAll();
       showToast(gagalUnggah
-        ? `⚠️ Produk tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.`
-        : sedangUbah ? "✅ Produk berhasil diubah!" : "✅ Produk berhasil ditambahkan!");
+        ? `Produk tersimpan, tetapi ${gagalUnggah} foto gagal diunggah.`
+        : sedangUbah ? "Produk berhasil diubah!" : "Produk berhasil ditambahkan!");
     } catch (err: any) {
       // Form tidak dibuang saat gagal — isian tetap utuh untuk dicoba lagi.
-      showToast("❌ Gagal: " + err.message);
+      showToast("Gagal: " + err.message);
     }
     setLoading(false);
   };
@@ -370,10 +383,10 @@ export default function AdminPage() {
   const deleteProduk = async (id: string, foto?: string) => {
     if (!confirm("Hapus produk ini? Produk yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("produk").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus produk: " + error.message);
+    if (error) return showToast("Gagal menghapus produk: " + error.message);
     if (foto) hapusDariSupabase(foto);
     if (editProdukId === id) { setEditProdukId(null); setPForm(emptyP); }
-    fetchAll(); showToast("🗑️ Produk dihapus");
+    fetchAll(); showToast("Produk dihapus");
   };
 
   /* ─── transaksi CRUD ─── */
@@ -384,43 +397,54 @@ export default function AdminPage() {
   };
 
   const addTransaksi = async (kirimNotif: boolean) => {
-    if (!tForm.keterangan.trim() || !tForm.jumlah) return showToast("❌ Keterangan & jumlah wajib diisi");
-    if (!Number.isFinite(Number(tForm.jumlah)) || Number(tForm.jumlah) <= 0) return showToast("❌ Jumlah harus lebih dari Rp0");
-    if (!tForm.tanggal || Number.isNaN(Date.parse(tForm.tanggal))) return showToast("❌ Tanggal transaksi belum benar");
+    if (!tForm.keterangan.trim() || !tForm.jumlah) return showToast("Keterangan & jumlah wajib diisi");
+    if (!Number.isFinite(Number(tForm.jumlah)) || Number(tForm.jumlah) <= 0) return showToast("Jumlah harus lebih dari Rp0");
+    if (!tForm.tanggal || Number.isNaN(Date.parse(tForm.tanggal))) return showToast("Tanggal transaksi belum benar");
     setLoading(true);
     const payload = { ...tForm, keterangan: tForm.keterangan.trim(), jumlah: Number(tForm.jumlah) };
     const { data, error } = editTransaksiId
       ? await supabase.from("transaksi").update(payload).eq("id", editTransaksiId).select().single()
       : await supabase.from("transaksi").insert(payload).select().single();
     setLoading(false);
-    if (error) return showToast("❌ Gagal: " + error.message);
+    if (error) return showToast("Gagal: " + error.message);
     const sedangUbah = !!editTransaksiId;
     setEditTransaksiId(null);
     setTForm(emptyT); fetchAll();
-    showToast(sedangUbah ? "✅ Transaksi berhasil diubah!" : "✅ Transaksi disimpan!");
+    showToast(sedangUbah ? "Transaksi berhasil diubah!" : "Transaksi disimpan!");
     if (kirimNotif && data) openGmailNotif(data as Transaksi);
   };
 
   const deleteTransaksi = async (id: string) => {
     if (!confirm("Hapus transaksi ini? Transaksi yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("transaksi").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus transaksi: " + error.message);
+    if (error) return showToast("Gagal menghapus transaksi: " + error.message);
     if (editTransaksiId === id) { setEditTransaksiId(null); setTForm(emptyT); }
-    fetchAll(); showToast("🗑️ Transaksi dihapus");
+    fetchAll(); showToast("Transaksi dihapus");
   };
 
   /* ─── testimoni CRUD ─── */
+  const mulaiUbahTestimoni = (tm: Testimoni) => {
+    setEditTestimoniId(tm.id);
+    setTmForm({ nama: tm.nama, jabatan: tm.jabatan || "", pesan: tm.pesan, tipe: tm.tipe, foto: tm.foto || "" });
+    setTmFile(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const addTestimoni = async () => {
-    if (!tmForm.nama || !tmForm.pesan) return showToast("❌ Nama & pesan wajib diisi");
+    if (!tmForm.nama || !tmForm.pesan) return showToast("Nama & pesan wajib diisi");
     setLoading(true);
     let finalUrl = tmForm.foto;
     try {
       if (tmFile) finalUrl = await uploadToSupabase(tmFile);
-      const { error } = await supabase.from("testimoni").insert({ ...tmForm, foto: finalUrl || null });
+      const { error } = editTestimoniId
+        ? await supabase.from("testimoni").update({ ...tmForm, foto: finalUrl || null }).eq("id", editTestimoniId)
+        : await supabase.from("testimoni").insert({ ...tmForm, foto: finalUrl || null });
       if (error) throw error;
-      setTmForm(emptyTm); setTmFile(null); fetchAll(); showToast("✅ Testimoni ditambahkan!");
+      const sedangUbahTm = !!editTestimoniId;
+      setEditTestimoniId(null);
+      setTmForm(emptyTm); setTmFile(null); fetchAll(); showToast(sedangUbahTm ? "Testimoni berhasil diubah." : "Testimoni ditambahkan.");
     } catch (err: any) {
-      showToast(err.message?.includes("Bucket not found") ? "❌ Buat bucket 'ciburial-assets' dulu!" : "❌ Gagal: " + err.message);
+      showToast(err.message?.includes("Bucket not found") ? "Buat bucket 'ciburial-assets' dulu!" : "Gagal: " + err.message);
     }
     setLoading(false);
   };
@@ -428,24 +452,36 @@ export default function AdminPage() {
   const deleteTestimoni = async (id: string, foto?: string) => {
     if (!confirm("Hapus tulisan ini? Tulisan yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("testimoni").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus testimoni: " + error.message);
+    if (error) return showToast("Gagal menghapus testimoni: " + error.message);
     hapusDariSupabase(foto);
-    fetchAll(); showToast("🗑️ Testimoni dihapus");
+    fetchAll(); showToast("Testimoni dihapus");
   };
 
   /* ─── iklan CRUD ─── */
+  const mulaiUbahIklan = (ik: Iklan) => {
+    setEditIklanId(ik.id);
+    setIkForm({ judul: ik.judul, deskripsi: ik.deskripsi || "", tipe: ik.tipe, mediaUrl: ik.mediaUrl || "", linkTujuan: ik.linkTujuan || "" });
+    setIkFile(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Mengubah iklan — media lama tetap dipakai kecuali kamu memilih berkas baru.");
+  };
+
   const addIklan = async () => {
-    if (!ikForm.judul || !ikForm.deskripsi) return showToast("❌ Judul & deskripsi wajib diisi");
+    if (!ikForm.judul || !ikForm.deskripsi) return showToast("Judul & deskripsi wajib diisi");
     setLoading(true);
     let finalUrl = ikForm.mediaUrl;
     try {
       if (ikFile) finalUrl = await uploadToSupabase(ikFile);
       if (!finalUrl) throw new Error("Media belum diunggah/diinput");
-      const { error } = await supabase.from("iklan").insert({ ...ikForm, mediaUrl: finalUrl });
+      const { error } = editIklanId
+        ? await supabase.from("iklan").update({ ...ikForm, mediaUrl: finalUrl }).eq("id", editIklanId)
+        : await supabase.from("iklan").insert({ ...ikForm, mediaUrl: finalUrl });
       if (error) throw error;
-      setIkForm(emptyIk); setIkFile(null); fetchAll(); showToast("✅ Iklan ditambahkan!");
+      const sedangUbahIk = !!editIklanId;
+      setEditIklanId(null);
+      setIkForm(emptyIk); setIkFile(null); fetchAll(); showToast(sedangUbahIk ? "Iklan berhasil diubah." : "Iklan ditambahkan.");
     } catch (err: any) {
-      showToast(err.message?.includes("Bucket not found") ? "❌ Buat bucket 'ciburial-assets' dulu!" : "❌ Gagal: " + err.message);
+      showToast(err.message?.includes("Bucket not found") ? "Buat bucket 'ciburial-assets' dulu!" : "Gagal: " + err.message);
     }
     setLoading(false);
   };
@@ -453,23 +489,34 @@ export default function AdminPage() {
   const deleteIklan = async (id: string, mediaUrl?: string) => {
     if (!confirm("Hapus iklan ini? Iklan yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("iklan").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus iklan: " + error.message);
+    if (error) return showToast("Gagal menghapus iklan: " + error.message);
     hapusDariSupabase(mediaUrl);
-    fetchAll(); showToast("🗑️ Iklan dihapus");
+    fetchAll(); showToast("Iklan dihapus");
   };
 
   /* ─── pengurus CRUD ─── */
+  const mulaiUbahPengurus = (pg: Pengurus) => {
+    setEditPengurusId(pg.id);
+    setPgForm({ nama: pg.nama, jabatan: pg.jabatan || "", kategori: pg.kategori, urutan: String(pg.urutan ?? 1), foto: pg.foto || "" });
+    setPgFile(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const addPengurus = async () => {
-    if (!pgForm.nama || !pgForm.jabatan) return showToast("❌ Nama & jabatan wajib diisi");
+    if (!pgForm.nama || !pgForm.jabatan) return showToast("Nama & jabatan wajib diisi");
     setLoading(true);
     let finalUrl = pgForm.foto;
     try {
       if (pgFile) finalUrl = await uploadToSupabase(pgFile);
-      const { error } = await supabase.from("pengurus_desa").insert({ ...pgForm, urutan: Number(pgForm.urutan), foto: finalUrl || null });
+      const { error } = editPengurusId
+        ? await supabase.from("pengurus_desa").update({ ...pgForm, urutan: Number(pgForm.urutan), foto: finalUrl || null }).eq("id", editPengurusId)
+        : await supabase.from("pengurus_desa").insert({ ...pgForm, urutan: Number(pgForm.urutan), foto: finalUrl || null });
       if (error) throw error;
-      setPgForm(emptyPg); setPgFile(null); fetchAll(); showToast("✅ Pengurus ditambahkan!");
+      const sedangUbahPg = !!editPengurusId;
+      setEditPengurusId(null);
+      setPgForm(emptyPg); setPgFile(null); fetchAll(); showToast(sedangUbahPg ? "Pengurus berhasil diubah." : "Pengurus ditambahkan.");
     } catch (err: any) {
-      showToast("❌ Gagal: " + err.message);
+      showToast("Gagal: " + err.message);
     }
     setLoading(false);
   };
@@ -477,9 +524,9 @@ export default function AdminPage() {
   const deletePengurus = async (id: string, foto?: string) => {
     if (!confirm("Hapus pengurus ini? Data yang terhapus tidak bisa dikembalikan.")) return;
     const { error } = await supabase.from("pengurus_desa").delete().eq("id", id);
-    if (error) return showToast("❌ Gagal menghapus pengurus: " + error.message);
+    if (error) return showToast("Gagal menghapus pengurus: " + error.message);
     hapusDariSupabase(foto);
-    fetchAll(); showToast("🗑️ Pengurus dihapus");
+    fetchAll(); showToast("Pengurus dihapus");
   };
 
   /* ─── Ringkasan keuangan ─── */
@@ -500,21 +547,21 @@ export default function AdminPage() {
         {/* ── PINTU MODUL ── */}
         <nav aria-label="Modul admin" className="pintu-modul">
           {[
-            {href:"/admin/warga",i:"👥",l:"Warga",d:"Data KK & anggota"},
-            {href:"/admin/posyandu",i:"👶",l:"Posyandu",d:"Anak & imunisasi"},
-            {href:"/admin/bank-sampah",i:"♻️",l:"Bank Sampah",d:"Setoran & poin"},
-            {href:"/admin/ronda",i:"🔦",l:"Ronda",d:"Jadwal & absensi"},
-            {href:"/admin/zakat",i:"🕌",l:"Zakat",d:"Fitrah & santunan"},
-            {href:"/admin/voting",i:"🗳️",l:"Pemungutan Suara",d:"Pilihan warga"},
-            {href:"/admin/kalender",i:"📅",l:"Kalender",d:"Agenda kampung"},
-            {href:"/admin/pengaduan",i:"📢",l:"Pengaduan",d:"Laporan warga"},
-            {href:"/admin/orders",i:"📦",l:"Pesanan",d:"Pesanan masuk"},
-            {href:"/admin/toko",i:"🛒",l:"Toko",d:"Penjual warga"},
-            {href:"/admin/learning-hub",i:"📚",l:"Ruang Belajar",d:"Buku, video, lab"},
+            {href:"/admin/warga",l:"Warga",d:"Data KK & anggota"},
+            {href:"/admin/posyandu",l:"Posyandu",d:"Anak & imunisasi"},
+            {href:"/admin/bank-sampah",l:"Bank Sampah",d:"Setoran & poin"},
+            {href:"/admin/ronda",l:"Ronda",d:"Jadwal & absensi"},
+            {href:"/admin/zakat",l:"Zakat",d:"Fitrah & santunan"},
+            {href:"/admin/voting",l:"Pemungutan Suara",d:"Pilihan warga"},
+            {href:"/admin/kalender",l:"Kalender",d:"Agenda kampung"},
+            {href:"/admin/pengaduan",l:"Pengaduan",d:"Laporan warga"},
+            {href:"/admin/orders",l:"Pesanan",d:"Pesanan masuk"},
+            {href:"/admin/toko",l:"Toko",d:"Penjual warga"},
+            {href:"/admin/learning-hub",l:"Ruang Belajar",d:"Buku, video, lab"},
           ].map(m=>(
-            <a key={m.href} href={m.href} style={{ display:"flex", flexDirection:"column", gap:2, padding:"14px 16px", minHeight:64, borderRadius:14, background:"rgba(255,254,249,0.85)", border:"1.5px solid rgba(47,143,78,0.18)", textDecoration:"none" }}>
-              <span style={{ fontSize:15, fontWeight:800, color:"#1C3A2B" }}>{m.i} {m.l}</span>
-              <span style={{ fontSize:12, color:"#7a8a7d" }}>{m.d}</span>
+            <a key={m.href} href={m.href} style={{ display:"flex", flexDirection:"column", gap:2, padding:"14px 16px", minHeight:64, borderRadius:14, background:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", textDecoration:"none" }}>
+              <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{m.l}</span>
+              <span style={{ fontSize:12, color:"var(--warna-teks-lembut)" }}>{m.d}</span>
             </a>
           ))}
         </nav>
@@ -524,9 +571,9 @@ export default function AdminPage() {
           {[
             { label:"Total Kegiatan", value: kegiatanList.length, unit: "Acara", icon:<Calendar size={18} />, desc: "Agenda kampung aktif" },
             { label:"Produk Desa",   value: produkList.length, unit: "Item", icon:<ShoppingCart size={18} />, desc: "Karya UMKM lokal" },
-            { label:"Total Masuk",    value: formatRp(totalMasuk), unit: "", icon:<ArrowUpCircle size={18} />, desc: "Pemasukan dana", color: "#2F8F4E" },
-            { label:"Total Keluar",   value: formatRp(totalKeluar), unit: "", icon:<ArrowDownCircle size={18} />, desc: "Alokasi dana", color: "#8B2020" },
-            { label:"Saldo Kas",   value: formatRp(saldo), unit: "", icon:<Wallet size={18} />, desc: "Dari semua transaksi tercatat", color: "#1C3A2B" },
+            { label:"Total Masuk",    value: formatRp(totalMasuk), unit: "", icon:<ArrowUpCircle size={18} />, desc: "Pemasukan dana", color: "var(--warna-aksi)" },
+            { label:"Total Keluar",   value: formatRp(totalKeluar), unit: "", icon:<ArrowDownCircle size={18} />, desc: "Alokasi dana", color: "var(--warna-bahaya)" },
+            { label:"Saldo Kas",   value: formatRp(saldo), unit: "", icon:<Wallet size={18} />, desc: "Dari semua transaksi tercatat", color: "var(--warna-utama)" },
           ].map((card, i) => (
             <div key={i} className="stat-box-heroic">
               <div className="stat-label-heroic">{card.label}</div>
@@ -543,10 +590,10 @@ export default function AdminPage() {
           display:"flex", 
           gap:8, 
           marginBottom:32, 
-          background:"rgba(255, 254, 249, 0.6)", 
+          background:"var(--warna-permukaan)", 
           padding:6, 
           borderRadius:16, 
-          border:"1.5px solid rgba(47, 143, 78, 0.15)", 
+          border:"1px solid var(--warna-garis)", 
           width:"fit-content", 
           flexWrap:"wrap",
           backdropFilter: "blur(8px)"
@@ -569,9 +616,9 @@ export default function AdminPage() {
               border:"none", 
               cursor:"pointer", 
               transition:"all 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
-              background: activeTab === key ? "linear-gradient(135deg, #2F8F4E, #4FBF7E)" : "transparent",
-              color: activeTab === key ? "#fff" : "#5A4A40",
-              boxShadow: activeTab === key ? "0 8px 20px rgba(47, 143, 78, 0.25)" : "none",
+              background: activeTab === key ? "var(--warna-aksi)" : "transparent",
+              color: activeTab === key ? "#FAF7F1" : "var(--warna-teks-lembut)",
+              
               transform: activeTab === key ? "translateY(-2px)" : "none",
               display: "flex",
               alignItems: "center",
@@ -582,19 +629,25 @@ export default function AdminPage() {
 
         {/* ═══════════════ TAB: DASHBOARD ═══════════════ */}
         {activeTab === "dashboard" && (() => {
-          const imunPct = dashData.imunTotal>0?Math.round((dashData.imunSudah/dashData.imunTotal)*100):0;
+          const imunPct = dashData.imunTotal>0?Math.round((dashData.imunSudah/dashData.imunTotal)*100):0; // penyebut: jadwal jatuh tempo saja
           // Donut chart SVG helper
-          function DonutChart({laki,perempuan}:{laki:number;perempuan:number}) {
-            const total = laki+perempuan||1;
+          function DonutChart({laki,perempuan,belum,jiwa}:{laki:number;perempuan:number;belum:number;jiwa:number}) {
+            const total = laki+perempuan+belum||1;
             const R=40,cx=50,cy=50,sw=14,circ=2*Math.PI*R;
-            const lakiDash=circ*(laki/total);
-            const perDash=circ*(perempuan/total);
+            const segs = [
+              { v: laki, c: "var(--warna-aksi)" },
+              { v: perempuan, c: "var(--warna-aksen)" },
+              { v: belum, c: "var(--warna-tanah-lembut)" },
+            ];
+            let mulai = 0;
             return (
               <svg width={100} height={100}>
-                <circle cx={cx} cy={cy} r={R} fill="none" stroke="#2F8F4E" strokeWidth={sw} strokeDasharray={`${lakiDash} ${circ-lakiDash}`} strokeDashoffset={circ*0.25} style={{ opacity: 0.8 }}/>
-                <circle cx={cx} cy={cy} r={R} fill="none" stroke="#4FBF7E" strokeWidth={sw} strokeDasharray={`${perDash} ${circ-perDash}`} strokeDashoffset={circ*0.25-lakiDash} style={{ opacity: 0.4 }}/>
-                <text x={cx} y={cy-4} textAnchor="middle" fontSize={14} fontWeight="900" fill="#1C3A2B">{total}</text>
-                <text x={cx} y={cy+12} textAnchor="middle" fontSize={8} fill="#9A8C85" fontWeight="700">JIWA</text>
+                {segs.map((seg,i)=>{
+                  const dash=circ*(seg.v/total); const off=circ*0.25-mulai; mulai+=dash;
+                  return <circle key={i} cx={cx} cy={cy} r={R} fill="none" stroke={seg.c} strokeWidth={sw} strokeDasharray={`${dash} ${circ-dash}`} strokeDashoffset={off}/>;
+                })}
+                <text x={cx} y={cy-4} textAnchor="middle" fontSize={14} fontWeight="900" fill="var(--warna-utama)">{jiwa}</text>
+                <text x={cx} y={cy+12} textAnchor="middle" fontSize={8} fill="var(--warna-teks-samar)" fontWeight="700">JIWA</text>
               </svg>
             );
           }
@@ -604,15 +657,15 @@ export default function AdminPage() {
             return (
               <svg width={90} height={90}>
                 <circle cx={45} cy={45} r={R} fill="none" stroke="rgba(47,143,78,.1)" strokeWidth={10}/>
-                <circle cx={45} cy={45} r={R} fill="none" stroke="#2F8F4E" strokeWidth={10} strokeDasharray={`${dash} ${circ-dash}`} strokeDashoffset={circ*0.25} strokeLinecap="round"/>
-                <text x={45} y={41} textAnchor="middle" fontSize={14} fontWeight="900" fill="#1C3A2B">{pct}%</text>
-                <text x={45} y={55} textAnchor="middle" fontSize={8} fill="#9A8C85" fontWeight="700">TARGET</text>
+                <circle cx={45} cy={45} r={R} fill="none" stroke="var(--warna-aksi)" strokeWidth={10} strokeDasharray={`${dash} ${circ-dash}`} strokeDashoffset={circ*0.25} strokeLinecap="round"/>
+                <text x={45} y={41} textAnchor="middle" fontSize={14} fontWeight="900" fill="var(--warna-utama)">{pct}%</text>
+                <text x={45} y={55} textAnchor="middle" fontSize={8} fill="var(--warna-teks-samar)" fontWeight="700">TARGET</text>
               </svg>
             );
           }
           // Area chart sampah
           function AreaChart() {
-            if (sampahTren.length < 2) return <div style={{textAlign:"center",padding:20,color:"#9A8C85",fontSize:11}}>Butuh min 2 bulan data</div>;
+            if (sampahTren.length < 2 || sampahTren.every(d=>d.kg===0)) return <div style={{textAlign:"center",padding:20,color:"var(--warna-teks-samar)",fontSize:11}}>Belum ada setoran pada 6 bulan terakhir.</div>;
             const W=260,H=90,P=20;
             const maxKg=Math.max(...sampahTren.map(d=>d.kg))*1.1||1;
             const xStep=(W-P*2)/(sampahTren.length-1);
@@ -622,13 +675,13 @@ export default function AdminPage() {
             const area=`${path} L${pts[pts.length-1].x},${H-P} L${P},${H-P} Z`;
             return (
               <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-                <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2F8F4E" stopOpacity="0.2"/><stop offset="100%" stopColor="#2F8F4E" stopOpacity="0"/></linearGradient></defs>
+                <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--warna-aksi)" stopOpacity="0.2"/><stop offset="100%" stopColor="var(--warna-aksi)" stopOpacity="0"/></linearGradient></defs>
                 <path d={area} fill="url(#dg)"/>
-                <path d={path} fill="none" stroke="#2F8F4E" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"/>
+                <path d={path} fill="none" stroke="var(--warna-aksi)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"/>
                 {pts.map((p,i)=>(
                   <g key={i}>
-                    <circle cx={p.x} cy={p.y} r={4} fill="#2F8F4E" stroke="white" strokeWidth={2}/>
-                    <text x={p.x} y={H-4} fontSize={8} textAnchor="middle" fill="#9A8C85" fontWeight="700">{p.b}</text>
+                    <circle cx={p.x} cy={p.y} r={4} fill="var(--warna-aksi)" stroke="white" strokeWidth={2}/>
+                    <text x={p.x} y={H-4} fontSize={8} textAnchor="middle" fill="var(--warna-teks-samar)" fontWeight="700">{p.b}</text>
                   </g>
                 ))}
               </svg>
@@ -648,10 +701,10 @@ export default function AdminPage() {
             <div className="float-heroic-subtle">
               {/* Banner ultah hari ini heroic */}
               {ultahHari.length>0 && (
-                <div className="pulse-glow-heroic" style={{background:"linear-gradient(135deg, #2F8F4E, #4FBF7E)", borderRadius:16, padding:"clamp(16px, 4vw, 20px) clamp(20px, 5vw, 28px)", marginBottom:32, color:"white", display:"flex", alignItems:"center", gap:20, border: "none" }}>
+                <div className="pulse-glow-heroic" style={{background:"var(--warna-utama-pekat)", borderRadius:16, padding:"clamp(16px, 4vw, 20px) clamp(20px, 5vw, 28px)", marginBottom:32, color:"white", display:"flex", alignItems:"center", gap:20, border: "none" }}>
                   <div className="float-heroic" style={{background:"rgba(255,255,255,0.2)", width:60, height:60, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center"}}><Sparkles size={32} /></div>
                   <div>
-                    <div style={{fontWeight:900, fontSize:18, letterSpacing: "-0.02em"}}>HARI SPESIAL DESA! 🎉</div>
+                    <div style={{fontWeight:900, fontSize:18, letterSpacing: "-0.02em"}}>Ulang tahun warga hari ini </div>
                     <div style={{fontSize:15, opacity:0.95, fontWeight: 500}}>Warga berulang tahun: {ultahHari.map((a:any)=>{
                       const umur=new Date().getFullYear()-new Date(a.tgl_lahir).getFullYear();
                       return `${a.nama} (${umur} thn)`;
@@ -663,12 +716,12 @@ export default function AdminPage() {
               {/* Stats row dash - mini heroic boxes */}
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:16,marginBottom:32}}>
                 {[
-                  {i:<Home size={24}/>,v:dashData.totalKK||0,l:"TOTAL KK",c:"#1C3A2B"},
-                  {i:<Users size={24}/>,v:dashData.totalJiwa||0,l:"TOTAL JIWA",c:"#1C3A2B"},
-                  {i:<Recycle size={24}/>,v:`${(dashData.totKg||0).toFixed(0)}`,u:"kg",l:"SAMPAH",c:"#2F8F4E"},
-                  {i:<Coins size={24}/>,v:(dashData.totPoin||0).toLocaleString(),l:"TOTAL POIN",c:"#4FBF7E"},
-                  {i:<Baby size={24}/>,v:dashData.anakPosyandu||0,l:"ANAK POSYANDU",c:"#8B2020"},
-                  {i:<Landmark size={24}/>,v:`${dashData.muzakki||0}/${dashData.mustahiq||0}`,l:"ZAKAT",c:"#1C3A2B"},
+                  {i:<Home size={24}/>,v:dashData.totalKK||0,l:"TOTAL KK",c:"var(--warna-utama)"},
+                  {i:<Users size={24}/>,v:dashData.totalJiwa||0,l:"TOTAL JIWA",c:"var(--warna-utama)"},
+                  {i:<Recycle size={24}/>,v:`${(dashData.totKg||0).toFixed(0)}`,u:"kg",l:"SAMPAH",c:"var(--warna-aksi)"},
+                  {i:<Coins size={24}/>,v:(dashData.totPoin||0).toLocaleString(),l:"TOTAL POIN",c:"var(--warna-aksi-terang)"},
+                  {i:<Baby size={24}/>,v:dashData.anakPosyandu||0,l:"ANAK POSYANDU",c:"var(--warna-bahaya)"},
+                  {i:<Landmark size={24}/>,v:`${dashData.muzakki||0}/${dashData.mustahiq||0}`,l:"ZAKAT",c:"var(--warna-utama)"},
                 ].map((s, idx)=>(
                   <div key={idx} className="stat-box-heroic" style={{ padding: "20px", textAlign: "left" }}>
                     <div style={{color: s.c, marginBottom:12}}>{s.i}</div>
@@ -682,32 +735,37 @@ export default function AdminPage() {
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(300px, 1fr))",gap:24,marginBottom:32}}>
                 {/* Donut demografi */}
                 <div className="card-heroic">
-                  <div className="badge-heroic" style={{marginBottom:20}}>📊 DEMOGRAFI WARGA</div>
+                  <div className="badge-heroic" style={{marginBottom:20}}>DEMOGRAFI WARGA</div>
                   <div style={{display:"flex", alignItems:"center", gap: 32}}>
-                    <DonutChart laki={dashData.laki||0} perempuan={dashData.perempuan||0}/>
+                    <DonutChart laki={dashData.laki||0} perempuan={dashData.perempuan||0} belum={dashData.belumTercatat||0} jiwa={dashData.totalJiwa||0}/>
                     <div style={{display:"flex", flexDirection:"column", gap:8}}>
                       <div style={{display:"flex", alignItems:"center", gap:8}}>
-                        <div style={{width:12, height:12, borderRadius:3, background:"#2F8F4E"}}/>
-                        <span style={{fontSize:13, fontWeight:700, color:"#1C3A2B"}}>👨 LAKI: {dashData.laki||0}</span>
+                        <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-aksi)"}}/>
+                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>LAKI-LAKI: {dashData.laki||0}</span>
                       </div>
                       <div style={{display:"flex", alignItems:"center", gap:8}}>
-                        <div style={{width:12, height:12, borderRadius:3, background:"#4FBF7E", opacity: 0.6}}/>
-                        <span style={{fontSize:13, fontWeight:700, color:"#1C3A2B"}}>👩 PEREMPUAN: {dashData.perempuan||0}</span>
+                        <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-aksen)"}}/>
+                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>PEREMPUAN: {dashData.perempuan||0}</span>
                       </div>
+                      {(dashData.belumTercatat||0)>0 && (
+                      <div style={{display:"flex", alignItems:"center", gap:8}}>
+                        <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-tanah-lembut)"}}/>
+                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>BELUM TERCATAT: {dashData.belumTercatat}</span>
+                      </div>)}
                     </div>
                   </div>
                 </div>
 
                 {/* Radial imunisasi */}
                 <div className="card-heroic" style={{textAlign:"center"}}>
-                  <div className="badge-heroic" style={{marginBottom:20}}>💉 CAPAIAN POSYANDU</div>
+                  <div className="badge-heroic" style={{marginBottom:20}}>IMUNISASI JATUH TEMPO</div>
                   <div style={{display:"flex", justifyContent:"center", marginBottom: 16}}><RadialBar pct={imunPct}/></div>
-                  <div style={{fontSize:12, fontWeight: 700, color:"#9A8C85"}}>{dashData.imunSudah||0} DARI {dashData.imunTotal||0} JADWAL SELESAI</div>
+                  <div style={{fontSize:12, fontWeight: 700, color:"var(--warna-teks-samar)"}}>{(dashData.imunTotal||0)>0 ? `${dashData.imunSudah||0} dari ${dashData.imunTotal} jadwal yang sudah jatuh tempo` : "Belum ada jadwal imunisasi yang jatuh tempo"}</div>
                 </div>
 
                 {/* Area chart sampah */}
                 <div className="card-heroic">
-                  <div className="badge-heroic" style={{marginBottom:20}}>♻️ TREN BANK SAMPAH (KG)</div>
+                  <div className="badge-heroic" style={{marginBottom:20}}>BANK SAMPAH 6 BULAN TERAKHIR (KG)</div>
                   <div style={{ marginTop: 10 }}><AreaChart/></div>
                 </div>
               </div>
@@ -716,8 +774,8 @@ export default function AdminPage() {
               {/* Pengaduan warga */}
               <div className="card-heroic" style={{ marginBottom:24, display:"flex", flexWrap:"wrap", gap:16, alignItems:"center", justifyContent:"space-between" }}>
                 <div>
-                  <div className="badge-heroic" style={{marginBottom:8}}>📢 PENGADUAN WARGA</div>
-                  <div style={{ fontSize:14, color:"#33503d", fontWeight:600 }}>
+                  <div className="badge-heroic" style={{marginBottom:8}}>PENGADUAN WARGA</div>
+                  <div style={{ fontSize:14, color:"var(--warna-utama-sedang)", fontWeight:600 }}>
                     {dashData.pengaduanMasuk||0} baru masuk · {dashData.pengaduanDiproses||0} sedang diproses · {dashData.pengaduanSelesai||0} selesai
                   </div>
                 </div>
@@ -729,18 +787,18 @@ export default function AdminPage() {
                 {/* Aktivitas realtime */}
                 <div className="card-heroic">
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
-                    <div className="badge-heroic">⚡ AKTIVITAS REALTIME</div>
-                    <span className="pulse-glow-heroic" style={{width:10,height:10,borderRadius:"50%",background:"#2F8F4E"}}/>
+                    <div className="badge-heroic">AKTIVITAS POIN TERAKHIR</div>
                   </div>
+                  <div style={{fontSize:11, color:"var(--warna-teks-samar)", marginBottom:16}}>Menampilkan {aktivitas.length} aktivitas terakhir (maksimal 8).</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                     {aktivitas.length===0?(
-                      <div style={{textAlign:"center",padding:"clamp(24px, 5vw, 40px)",color:"#9A8C85",fontSize:13, fontWeight: 600}}>Menunggu aktivitas warga...</div>
+                      <div style={{textAlign:"center",padding:"clamp(24px, 5vw, 40px)",color:"var(--warna-teks-samar)",fontSize:13, fontWeight: 600}}>Belum ada aktivitas poin tercatat.</div>
                     ):aktivitas.map((a:any,i:number)=>(
                       <div key={a.id} style={{display:"flex",gap:16,paddingBottom:16,borderBottom:i<aktivitas.length-1?"1px solid rgba(47,143,78,0.1)":"none",alignItems:"flex-start"}}>
-                        <div style={{width:40, height:40, borderRadius:10, background:"rgba(47,143,78,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0}}>{ICON[a.sumber]||"📌"}</div>
+                        <div style={{width:40, height:40, borderRadius:10, background:"rgba(47,143,78,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0}}>{ICON[a.sumber]||<Info size={20}/>}</div>
                         <div style={{flex:1}}>
-                          <div style={{fontSize:14, fontWeight:700, color:"#1C3A2B", marginBottom:4}}>{a.keterangan}</div>
-                          <div style={{fontSize:11, color:"#9A8C85", fontWeight: 700}}>{a.anggota_kk?.nama || "Warga"} · +{a.jumlah} POIN</div>
+                          <div style={{fontSize:14, fontWeight:700, color:"var(--warna-utama)", marginBottom:4}}>{a.keterangan}</div>
+                          <div style={{fontSize:11, color:"var(--warna-teks-samar)", fontWeight: 700}}>{a.anggota_kk?.nama || "Warga"} · {formatBertanda(poinBertanda(a.jumlah, a.jenis))} poin</div>
                         </div>
                       </div>
                     ))}
@@ -752,11 +810,11 @@ export default function AdminPage() {
                   {/* Ulang tahun terdekat */}
                   {ultahMinggu.length > 0 && (
                     <div className="card-heroic">
-                      <div className="badge-heroic" style={{marginBottom:20}}>📅 AKAN DATANG (7 HARI)</div>
+                      <div className="badge-heroic" style={{marginBottom:20}}>ULANG TAHUN 7 HARI KE DEPAN</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {ultahMinggu.slice(0,4).map((a:any,i:number)=>(
                           <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:13,paddingBottom:10,borderBottom:i<ultahMinggu.length-1?"1px solid rgba(0,0,0,0.05)":"none"}}>
-                            <span style={{fontWeight: 700, color: "#1C3A2B"}}>🎂 {a.nama}</span>
+                            <span style={{fontWeight: 700, color: "var(--warna-utama)"}}>{a.nama}</span>
                             <span className="badge-heroic" style={{fontSize:10, padding: "4px 10px"}}>{new Date(a.tgl_lahir).getDate()}/{new Date(a.tgl_lahir).getMonth()+1}</span>
                           </div>
                         ))}
@@ -775,7 +833,7 @@ export default function AdminPage() {
 
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ TAMBAH KEGIATAN BARU</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editKegiatanId ? "UBAH KEGIATAN" : "TAMBAH KEGIATAN"}</div>
               <div className="form-heroic">
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">JUDUL ACARA *</label>
@@ -796,11 +854,11 @@ export default function AdminPage() {
                   <textarea className="form-input-heroic" rows={3} value={kForm.deskripsi} onChange={e => setKForm({...kForm, deskripsi:e.target.value})} placeholder="Ceritakan sedikit tentang acara ini..." style={{ resize:"vertical" }} />
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
-                  <label className="form-label-heroic" style={{ color:"#1C3A2B", marginBottom:12, display: "block" }}>📸 GALERI FOTO (MAKS 20)</label>
+                  <label className="form-label-heroic" style={{ color:"var(--warna-utama)", marginBottom:12, display: "block" }}>GALERI FOTO (MAKS 20)</label>
                   <input type="file" accept="image/*,video/mp4,video/webm" multiple onChange={e => {
                     const files = Array.from(e.target.files || []);
                     if (kFiles.length + files.length > 20) {
-                      showToast("❌ Maksimal 20 foto/video");
+                      showToast("Maksimal 20 foto/video");
                       return;
                     }
                     setKFiles([...kFiles, ...files]);
@@ -819,25 +877,31 @@ export default function AdminPage() {
                           <button onClick={(e) => {
                             e.preventDefault();
                             setKFiles(kFiles.filter((_, idx) => idx !== i));
-                          }} style={{ position: "absolute", top: 4, right: 4, background: "#e74c3c", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
+                          }} style={{ position: "absolute", top: 4, right: 4, background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-                <button className="btn-heroic" onClick={addKegiatan} disabled={loading} style={{ marginTop: 8 }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN KEGIATAN"}</span>
+                <button className="btn-heroic" onClick={addKegiatan} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
+                  <span>{loading ? "MENYIMPAN..." : editKegiatanId ? "SIMPAN PERUBAHAN KEGIATAN" : "SIMPAN KEGIATAN"}</span>
                 </button>
+                { editKegiatanId && (
+                  <button onClick={() => { setEditKegiatanId(null); setKForm(emptyK); setKFiles([]); }}
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
               </div>
             </div>
 
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <div className="badge-heroic">📅 DAFTAR KEGIATAN ({kegiatanList.length})</div>
+                <div className="badge-heroic">DAFTAR KEGIATAN ({kegiatanList.length} termuat{kegiatanList.length>=1000 ? ", 1.000 pertama" : ""})</div>
               </div>
               {kegiatanList.length === 0 ? (
-                <div style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada agenda kegiatan.</div>
+                <div style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada agenda kegiatan.</div>
               ) : (
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {kegiatanList.map((k) => {
@@ -852,13 +916,16 @@ export default function AdminPage() {
                         })()}
                         <div style={{ flex:1, minWidth:0 }}>
                           <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:6 }}>
-                            <span style={{ fontSize:10, fontWeight:800, padding:"3px 10px", borderRadius:99, background:"rgba(47,143,78,0.1)", color:"#2F8F4E" }}>{kat?.label || k.kategori}</span>
-                            <span style={{ fontSize:11, color:"#9A8C85", fontWeight: 700 }}>{new Date(k.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}</span>
+                            <span style={{ fontSize:10, fontWeight:800, padding:"3px 10px", borderRadius:99, background:"rgba(47,143,78,0.1)", color:"var(--warna-aksi)" }}>{kat?.label || k.kategori}</span>
+                            <span style={{ fontSize:11, color:"var(--warna-teks-samar)", fontWeight: 700 }}>{new Date(k.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}</span>
                           </div>
-                          <div style={{ fontSize:15, fontWeight:800, color:"#1C3A2B", marginBottom:4 }}>{k.judul}</div>
-                          {k.deskripsi && <div style={{ fontSize:13, color:"#5A4A40", lineHeight:1.6, opacity: 0.8 }}>{k.deskripsi.substring(0, 100)}...</div>}
+                          <div style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)", marginBottom:4 }}>{k.judul}</div>
+                          {k.deskripsi && <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", lineHeight:1.6, opacity: 0.8 }}>{k.deskripsi.substring(0, 100)}...</div>}
                         </div>
-                        <button onClick={() => deleteKegiatan(k.id)} style={{ padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "1px solid rgba(139,32,32,0.1)", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button onClick={() => mulaiUbahKegiatan(k)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                          <button onClick={() => deleteKegiatan(k.id, k.foto)} aria-label={`Hapus kegiatan ${k.judul}`} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontWeight: 800, cursor: "pointer" }}>Hapus</button>
+                        </div>
                       </div>
                     );
                   })}
@@ -874,7 +941,7 @@ export default function AdminPage() {
 
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>{editProdukId ? "✏️ UBAH PRODUK" : "➕ TAMBAH PRODUK BARU"}</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editProdukId ? "UBAH PRODUK" : "TAMBAH PRODUK BARU"}</div>
               <div className="form-heroic">
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">NAMA PRODUK *</label>
@@ -890,8 +957,8 @@ export default function AdminPage() {
                     <input type="number" className="form-input-heroic" value={pForm.harga} onChange={e => setPForm({...pForm, harga:e.target.value})} placeholder="150000" />
                   </div>
                   <div className="form-group-heroic">
-                    <label className="form-label-heroic">ICON / EMOJI</label>
-                    <input className="form-input-heroic" value={pForm.icon} onChange={e => setPForm({...pForm, icon:e.target.value})} placeholder="🎋" style={{ fontSize:20 }} />
+                    <label className="form-label-heroic">IKON PRODUK</label>
+                    <input className="form-input-heroic" value={pForm.icon} onChange={e => setPForm({...pForm, icon:e.target.value})} placeholder="Ikon" style={{ fontSize:20 }} />
                   </div>
                 </div>
                 <div className="form-group-heroic">
@@ -899,16 +966,16 @@ export default function AdminPage() {
                   <input className="form-input-heroic" value={pForm.tag} onChange={e => setPForm({...pForm, tag:e.target.value})} placeholder="Cth: Best Seller / Handmade / Eco" />
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
-                  <label className="form-label-heroic" style={{ color:"#1C3A2B", marginBottom:12, display: "block" }}>📸 FOTO PRODUK (MAX 5)</label>
+                  <label className="form-label-heroic" style={{ color:"var(--warna-utama)", marginBottom:12, display: "block" }}>FOTO PRODUK (MAX 5)</label>
                   <div style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:8 }}>
                     {[0,1,2,3,4].map((idx) => (
-                      <label key={idx} style={{ aspectRatio:"1", background:pFiles[idx] ? "rgba(47,143,78,0.1)" : "rgba(0,0,0,0.03)", border:pFiles[idx] ? "2px solid #2F8F4E" : "1px dashed rgba(0,0,0,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", overflow:"hidden", transition: "all 0.3s" }}>
+                      <label key={idx} style={{ aspectRatio:"1", background:pFiles[idx] ? "rgba(47,143,78,0.1)" : "rgba(0,0,0,0.03)", border:pFiles[idx] ? "2px solid var(--warna-aksi)" : "1px dashed rgba(0,0,0,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", overflow:"hidden", transition: "all 0.3s" }}>
                         <input type="file" accept="image/*" onChange={(e) => {
                           const newFiles = [...pFiles];
                           newFiles[idx] = e.target.files?.[0] || null;
                           setPFiles(newFiles);
                         }} style={{ display:"none" }} />
-                        {pFiles[idx] ? <span style={{ fontSize:16 }}>🖼️</span> : <span style={{ fontSize:14, color:"rgba(0,0,0,0.2)" }}>+</span>}
+                        {pFiles[idx] ? <span style={{ fontSize:16 }}></span> : <span style={{ fontSize:14, color:"rgba(0,0,0,0.2)" }}>+</span>}
                       </label>
                     ))}
                   </div>
@@ -918,7 +985,7 @@ export default function AdminPage() {
                 </button>
                 {editProdukId && (
                   <button onClick={() => { setEditProdukId(null); setPForm(emptyP); setPFiles([null, null, null, null, null]); }}
-                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid rgba(47,143,78,0.3)", background: "white", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid rgba(47,143,78,0.3)", background: "var(--warna-permukaan)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>
                     Batal Ubah
                   </button>
                 )}
@@ -928,10 +995,10 @@ export default function AdminPage() {
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)" }}>
-                <div className="badge-heroic">🛒 DAFTAR PRODUK ({produkList.length})</div>
+                <div className="badge-heroic">DAFTAR PRODUK ({produkList.length} termuat{produkList.length>=1000 ? ", 1.000 pertama" : ""})</div>
               </div>
               {produkList.length === 0 ? (
-                <div style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada produk terdaftar.</div>
+                <div style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada produk terdaftar.</div>
               ) : (
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {produkList.map((p) => (
@@ -939,15 +1006,15 @@ export default function AdminPage() {
                       <div style={{ width:56, height:56, borderRadius:12, background:"linear-gradient(135deg, rgba(47,143,78,0.1), rgba(79,191,126,0.1))", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28, flexShrink:0 }}>{p.icon}</div>
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"#1C3A2B" }}>{p.nama}</span>
-                          {p.tag && <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"#2F8F4E", color:"#fff" }}>{p.tag}</span>}
+                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{p.nama}</span>
+                          {p.tag && <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"var(--warna-aksi)", color:"#FAF7F1" }}>{p.tag}</span>}
                         </div>
-                        <div style={{ fontSize:14, color:"#2F8F4E", fontWeight:800 }}>{formatRp(p.harga)}</div>
-                        {p.deskripsi && <div style={{ fontSize:12, color:"#9A8C85", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}
+                        <div style={{ fontSize:14, color:"var(--warna-aksi)", fontWeight:800 }}>{formatRp(p.harga)}</div>
+                        {p.deskripsi && <div style={{ fontSize:12, color:"var(--warna-teks-samar)", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}
                       </div>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button onClick={() => mulaiUbahProduk(p)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
-                        <button onClick={() => deleteProduk(p.id, p.foto)} aria-label={`Hapus produk ${p.nama}`} style={{ minHeight: 44, minWidth: 44, padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "1px solid rgba(139,32,32,0.1)", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                        <button onClick={() => mulaiUbahProduk(p)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                        <button onClick={() => deleteProduk(p.id, p.foto)} aria-label={`Hapus produk ${p.nama}`} style={{ minHeight: 44, minWidth: 44, padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "1px solid rgba(139,32,32,0.1)", color: "var(--warna-bahaya)", cursor: "pointer" }}>Hapus</button>
                       </div>
                     </div>
                   ))}
@@ -963,7 +1030,7 @@ export default function AdminPage() {
 
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>{editTransaksiId ? "✏️ UBAH TRANSAKSI" : "➕ CATAT TRANSAKSI BARU"}</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editTransaksiId ? "UBAH TRANSAKSI" : "CATAT TRANSAKSI BARU"}</div>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(200px, 1fr))", gap:20 }}>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">TANGGAL *</label>
@@ -980,8 +1047,8 @@ export default function AdminPage() {
                       }))} style={{
                         padding:"12px", borderRadius:10, fontSize:11, fontWeight:800, border:"2px solid transparent", cursor:"pointer", transition:"all 0.3s",
                         background: tForm.tipe === t ? (t === "masuk" ? "rgba(47,143,78,0.15)" : "rgba(139,32,32,0.1)") : "rgba(0,0,0,0.03)",
-                        color: tForm.tipe === t ? (t === "masuk" ? "#2F8F4E" : "#8B2020") : "#9A8C85",
-                        borderColor: tForm.tipe === t ? (t === "masuk" ? "#2F8F4E" : "#8B2020") : "transparent",
+                        color: tForm.tipe === t ? (t === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)") : "var(--warna-teks-samar)",
+                        borderColor: tForm.tipe === t ? (t === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)") : "transparent",
                       }}>
                         {t === "masuk" ? "↑ MASUK" : "↓ KELUAR"}
                       </button>
@@ -1004,17 +1071,17 @@ export default function AdminPage() {
                 </div>
               </div>
               <div style={{ display:"flex", gap:12, marginTop:24 }}>
-                <button className="btn-heroic" onClick={() => addTransaksi(false)} disabled={loading} style={{ flex:1, minHeight:44, background: "linear-gradient(135deg, #1C3A2B, #2F8F4E)" }}>
+                <button className="btn-heroic" onClick={() => addTransaksi(false)} disabled={loading} style={{ flex:1, minHeight:44, background: "var(--warna-aksi)" }}>
                   <span>{loading ? "MENYIMPAN..." : editTransaksiId ? "SIMPAN PERUBAHAN" : "SIMPAN DATA"}</span>
                 </button>
                 {editTransaksiId && (
                   <button onClick={() => { setEditTransaksiId(null); setTForm(emptyT); }}
-                    style={{ flex:1, minHeight:44, borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"white", color:"#2F8F4E", fontWeight:800, cursor:"pointer" }}>
+                    style={{ flex:1, minHeight:44, borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"white", color:"var(--warna-aksi)", fontWeight:800, cursor:"pointer" }}>
                     Batal Ubah
                   </button>
                 )}
-                <button className="btn-heroic" onClick={() => addTransaksi(true)} disabled={loading} style={{ flex:1, background: "linear-gradient(135deg, #B8943F, #D4AC5A)" }}>
-                  <span>✉️ SIMPAN & NOTIF GMAIL</span>
+                <button className="btn-heroic" onClick={() => addTransaksi(true)} disabled={loading} style={{ flex:1, background: "var(--warna-utama-sedang)" }}>
+                  <span>SIMPAN & NOTIF GMAIL</span>
                 </button>
               </div>
             </div>
@@ -1022,15 +1089,19 @@ export default function AdminPage() {
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
-                <div className="badge-heroic">💰 RIWAYAT TRANSAKSI ({transaksiList.length})</div>
-                <div style={{ display:"flex", gap:20 }}>
+                <div className="badge-heroic">RIWAYAT TRANSAKSI ({transaksiList.length} termuat{transaksiList.length>=1000 ? ", 1.000 pertama" : ""})</div>
+                <div style={{ display:"flex", gap:20, alignItems:"center", flexWrap:"wrap" }}>
+                  <button onClick={() => unduhCsv("transaksi-ciburial.csv", [["Tanggal","Keterangan","Kategori","Tipe","Jumlah (Rp)"], ...transaksiList.map(t=>[String(t.tanggal).slice(0,10), t.keterangan, t.kategori, t.tipe, t.tipe==="keluar" ? -Math.abs(t.jumlah) : Math.abs(t.jumlah)])])}
+                    style={{ minHeight:44, padding:"0 16px", borderRadius:10, border:"1.5px solid var(--warna-garis)", background:"var(--warna-permukaan)", color:"var(--warna-aksi)", fontWeight:800, cursor:"pointer" }}>
+                    Unduh CSV
+                  </button>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: "#9A8C85" }}>TOTAL MASUK</div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: "#2F8F4E" }}>{formatRp(totalMasuk)}</div>
+                    <div style={{ fontSize: 10, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL MASUK</div>
+                    <div style={{ fontSize: 14, fontWeight: 900, color: "var(--warna-aksi)" }}>{formatRp(totalMasuk)}</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: "#9A8C85" }}>TOTAL KELUAR</div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: "#8B2020" }}>{formatRp(totalKeluar)}</div>
+                    <div style={{ fontSize: 10, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL KELUAR</div>
+                    <div style={{ fontSize: 14, fontWeight: 900, color: "var(--warna-bahaya)" }}>{formatRp(totalKeluar)}</div>
                   </div>
                 </div>
               </div>
@@ -1045,27 +1116,27 @@ export default function AdminPage() {
                   </thead>
                   <tbody>
                     {transaksiList.length === 0 ? (
-                      <tr><td colSpan={6} style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada data transaksi.</td></tr>
+                      <tr><td colSpan={6} style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada data transaksi.</td></tr>
                     ) : transaksiList.map(t => (
                       <tr key={t.id}>
                         <td style={{ whiteSpace:"nowrap", fontSize: 12, fontWeight: 700 }}>
                           {new Date(t.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}
                         </td>
-                        <td style={{ fontSize: 13, fontWeight: 600, color: "#1C3A2B" }}>{t.keterangan}</td>
+                        <td style={{ fontSize: 13, fontWeight: 600, color: "var(--warna-utama)" }}>{t.keterangan}</td>
                         <td><span className="badge-heroic" style={{ padding: "4px 10px", fontSize: 10, border: "none", background: "rgba(0,0,0,0.05)" }}>{t.kategori}</span></td>
                         <td>
-                          <span style={{ fontSize:10, fontWeight:900, color: t.tipe === "masuk" ? "#2F8F4E" : "#8B2020" }}>
+                          <span style={{ fontSize:10, fontWeight:900, color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
                             {t.tipe === "masuk" ? "↑ MASUK" : "↓ KELUAR"}
                           </span>
                         </td>
-                        <td style={{ fontSize:13, fontWeight:900, whiteSpace:"nowrap", color: t.tipe === "masuk" ? "#2F8F4E" : "#8B2020" }}>
+                        <td style={{ fontSize:13, fontWeight:900, whiteSpace:"nowrap", color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
                           {t.tipe === "masuk" ? "+" : "-"}{formatRp(t.jumlah)}
                         </td>
                         <td>
                           <div style={{ display:"flex", gap:8 }}>
-                            <button onClick={() => mulaiUbahTransaksi(t)} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "#2F8F4E", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
-                            <button onClick={() => openGmailNotif(t)} aria-label="Kirim pemberitahuan Gmail" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(184,148,63,0.1)", border: "none", cursor: "pointer" }}>✉️</button>
-                            <button onClick={() => deleteTransaksi(t.id)} aria-label="Hapus transaksi" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>🗑️</button>
+                            <button onClick={() => mulaiUbahTransaksi(t)} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(47,143,78,0.08)", border: "1px solid rgba(47,143,78,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                            <button onClick={() => openGmailNotif(t)} aria-label="Kirim pemberitahuan Gmail" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(184,148,63,0.1)", border: "none", cursor: "pointer" }}>Kirim</button>
+                            <button onClick={() => deleteTransaksi(t.id)} aria-label="Hapus transaksi" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>Hapus</button>
                           </div>
                         </td>
                       </tr>
@@ -1082,11 +1153,11 @@ export default function AdminPage() {
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ TAMBAH TESTIMONI / BERITA</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editTestimoniId ? "UBAH TESTIMONI / BERITA" : "TAMBAH TESTIMONI / BERITA"}</div>
               <div className="form-heroic">
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <button onClick={() => setTmForm({...tmForm, tipe:"tokoh"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "tokoh" ? "#1C3A2B" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "tokoh" ? "#fff" : "#9A8C85", borderColor: tmForm.tipe === "tokoh" ? "#1C3A2B" : "transparent" }}>👤 DARI TOKOH</button>
-                  <button onClick={() => setTmForm({...tmForm, tipe:"berita"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "berita" ? "#1A3A6B" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "berita" ? "#fff" : "#9A8C85", borderColor: tmForm.tipe === "berita" ? "#1A3A6B" : "transparent" }}>📰 ARTIKEL BERITA</button>
+                  <button onClick={() => setTmForm({...tmForm, tipe:"tokoh"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "tokoh" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "transparent" }}>DARI TOKOH</button>
+                  <button onClick={() => setTmForm({...tmForm, tipe:"berita"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "berita" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "berita" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "berita" ? "var(--warna-info)" : "transparent" }}>ARTIKEL BERITA</button>
                 </div>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">NAMA TOKOH / MEDIA *</label>
@@ -1101,39 +1172,48 @@ export default function AdminPage() {
                   <textarea className="form-input-heroic" rows={4} value={tmForm.pesan} onChange={e => setTmForm({...tmForm, pesan:e.target.value})} placeholder="Ketik disini..." style={{ resize:"vertical" }} />
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
-                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>📸 UPLOAD FOTO / LOGO</label>
+                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>UPLOAD FOTO / LOGO</label>
                   <input type="file" accept="image/*" onChange={e => setTmFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {tmFile && <p style={{ fontSize:10, color:"#2F8F4E", marginTop:8, fontWeight:800 }}>✓ {tmFile.name}</p>}
+                  {tmFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {tmFile.name}</p>}
                 </div>
-                <button className="btn-heroic" onClick={addTestimoni} disabled={loading} style={{ marginTop: 8 }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN DATA"}</span>
+                <button className="btn-heroic" onClick={addTestimoni} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
+                  <span>{loading ? "MENYIMPAN..." : editTestimoniId ? "SIMPAN PERUBAHAN" : "SIMPAN DATA"}</span>
                 </button>
+                { editTestimoniId && (
+                  <button onClick={() => { setEditTestimoniId(null); setTmForm(emptyTm); setTmFile(null); }}
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
               </div>
             </div>
 
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)" }}>
-                <div className="badge-heroic">💬 DAFTAR TESTIMONI & BERITA ({testimoniList.length})</div>
+                <div className="badge-heroic">DAFTAR TESTIMONI & BERITA ({testimoniList.length} termuat{testimoniList.length>=1000 ? ", 1.000 pertama" : ""})</div>
               </div>
               {testimoniList.length === 0 ? (
-                <div style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada data testimoni.</div>
+                <div style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada data testimoni.</div>
               ) : (
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {testimoniList.map((tm) => (
                     <div key={tm.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"flex-start", transition: "all 0.3s" }} className="row-hover-heroic">
-                      {tm.foto ? <img src={tm.foto} alt="" style={{ width:56, height:56, borderRadius:"50%", objectFit:"cover", flexShrink:0, border:"3px solid rgba(47,143,78,0.2)" }} /> : <div style={{ width:56, height:56, borderRadius:"50%", background:"rgba(0,0,0,0.05)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24, flexShrink:0 }}>👤</div>}
+                      {tm.foto ? <img src={tm.foto} alt="" style={{ width:56, height:56, borderRadius:"50%", objectFit:"cover", flexShrink:0, border:"3px solid rgba(47,143,78,0.2)" }} /> : <div style={{ width:56, height:56, borderRadius:"50%", background:"rgba(0,0,0,0.05)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0 }}>FOTO</div>}
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"#1C3A2B" }}>{tm.nama}</span>
-                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: tm.tipe === "tokoh" ? "rgba(184,148,63,.1)" : "rgba(45,90,160,.1)", color: tm.tipe === "tokoh" ? "#7A5A1E" : "#1A3A6B" }}>
+                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{tm.nama}</span>
+                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: tm.tipe === "tokoh" ? "rgba(184,148,63,.1)" : "rgba(45,90,160,.1)", color: tm.tipe === "tokoh" ? "var(--warna-peringatan)" : "var(--warna-info)" }}>
                             {tm.tipe}
                           </span>
                         </div>
-                        <div style={{ fontSize:11, fontWeight:800, color:"#9A8C85", textTransform:"uppercase", letterSpacing:".04em", marginBottom:8 }}>{tm.jabatan}</div>
-                        <div style={{ fontSize:13, color:"#5A4A40", fontStyle:"italic", lineHeight:1.6, opacity: 0.8 }}>&quot;{tm.pesan}&quot;</div>
+                        <div style={{ fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", textTransform:"uppercase", letterSpacing:".04em", marginBottom:8 }}>{tm.jabatan}</div>
+                        <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", fontStyle:"italic", lineHeight:1.6, opacity: 0.8 }}>&quot;{tm.pesan}&quot;</div>
                       </div>
-                      <button onClick={() => deleteTestimoni(tm.id, tm.foto)} style={{ padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "none", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button onClick={() => mulaiUbahTestimoni(tm)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                        <button onClick={() => deleteTestimoni(tm.id, tm.foto)} aria-label={`Hapus testimoni ${tm.nama}`} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontWeight: 800, cursor: "pointer" }}>Hapus</button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1147,11 +1227,11 @@ export default function AdminPage() {
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ TAMBAH IKLAN / PROMO</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editIklanId ? "UBAH IKLAN / PROMO" : "TAMBAH IKLAN / PROMO"}</div>
               <div className="form-heroic">
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <button onClick={() => setIkForm({...ikForm, tipe:"foto"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "foto" ? "#1C3A2B" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "foto" ? "#fff" : "#9A8C85", borderColor: ikForm.tipe === "foto" ? "#1C3A2B" : "transparent" }}>🖼️ FOTO PROMO</button>
-                  <button onClick={() => setIkForm({...ikForm, tipe:"video"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "video" ? "#1A3A6B" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "video" ? "#fff" : "#9A8C85", borderColor: ikForm.tipe === "video" ? "#1A3A6B" : "transparent" }}>🎥 VIDEO PROMO</button>
+                  <button onClick={() => setIkForm({...ikForm, tipe:"foto"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "foto" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "foto" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "foto" ? "var(--warna-utama)" : "transparent" }}> FOTO PROMO</button>
+                  <button onClick={() => setIkForm({...ikForm, tipe:"video"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "video" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "video" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "video" ? "var(--warna-info)" : "transparent" }}>VIDEO PROMO</button>
                 </div>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">JUDUL IKLAN *</label>
@@ -1166,43 +1246,52 @@ export default function AdminPage() {
                   <input className="form-input-heroic" value={ikForm.linkTujuan} onChange={e => setIkForm({...ikForm, linkTujuan:e.target.value})} placeholder="https://..." />
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
-                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>📸 UPLOAD {ikForm.tipe.toUpperCase()} *</label>
+                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>UPLOAD {ikForm.tipe.toUpperCase()} *</label>
                   <input type="file" accept={ikForm.tipe === "video" ? "video/*" : "image/*"} onChange={e => setIkFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {ikFile && <p style={{ fontSize:10, color:"#2F8F4E", marginTop:8, fontWeight:800 }}>✓ {ikFile.name}</p>}
+                  {ikFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {ikFile.name}</p>}
                 </div>
-                <button className="btn-heroic" onClick={addIklan} disabled={loading} style={{ marginTop: 8 }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN IKLAN"}</span>
+                <button className="btn-heroic" onClick={addIklan} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
+                  <span>{loading ? "MENYIMPAN..." : editIklanId ? "SIMPAN PERUBAHAN IKLAN" : "SIMPAN IKLAN"}</span>
                 </button>
+                { editIklanId && (
+                  <button onClick={() => { setEditIklanId(null); setIkForm(emptyIk); setIkFile(null); }}
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
               </div>
             </div>
 
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)" }}>
-                <div className="badge-heroic">🎥 DAFTAR IKLAN PROMO ({iklanList.length})</div>
+                <div className="badge-heroic">DAFTAR IKLAN PROMO ({iklanList.length} termuat{iklanList.length>=1000 ? ", 1.000 pertama" : ""})</div>
               </div>
               {iklanList.length === 0 ? (
-                <div style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada promo aktif.</div>
+                <div style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada promo aktif.</div>
               ) : (
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {iklanList.map((ik) => (
                     <div key={ik.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"flex-start", transition: "all 0.3s" }} className="row-hover-heroic">
                       {ik.tipe === "video" ? (
-                        <div style={{ width:80, height:56, background:"#000", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:20, flexShrink:0, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>🎥</div>
+                        <div style={{ width:80, height:56, background:"var(--warna-pekat)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", color:"#FAF7F1", fontSize:11, fontWeight:800, flexShrink:0 }}>VIDEO</div>
                       ) : (
                         <img src={ik.mediaUrl} alt="" style={{ width:80, height:56, borderRadius:10, objectFit:"cover", flexShrink:0, border:"2px solid rgba(0,0,0,0.05)", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
                       )}
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"#1C3A2B" }}>{ik.judul}</span>
-                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: ik.tipe === "video" ? "rgba(45,90,160,.1)" : "rgba(184,148,63,.1)", color: ik.tipe === "video" ? "#1A3A6B" : "#7A5A1E" }}>
+                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{ik.judul}</span>
+                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: ik.tipe === "video" ? "rgba(45,90,160,.1)" : "rgba(184,148,63,.1)", color: ik.tipe === "video" ? "var(--warna-info)" : "var(--warna-peringatan)" }}>
                             {ik.tipe}
                           </span>
                         </div>
-                        <div style={{ fontSize:13, color:"#5A4A40", lineHeight:1.4, opacity: 0.8 }}>{ik.deskripsi}</div>
-                        {ik.linkTujuan && <div style={{ fontSize:11, color:"#2F8F4E", marginTop:6, fontWeight: 700 }}>🔗 {ik.linkTujuan.substring(0, 30)}...</div>}
+                        <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", lineHeight:1.4, opacity: 0.8 }}>{ik.deskripsi}</div>
+                        {ik.linkTujuan && <div style={{ fontSize:11, color:"var(--warna-aksi)", marginTop:6, fontWeight: 700 }}>{ik.linkTujuan.substring(0, 30)}...</div>}
                       </div>
-                      <button onClick={() => deleteIklan(ik.id, ik.mediaUrl)} style={{ padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "none", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button onClick={() => mulaiUbahIklan(ik)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                        <button onClick={() => deleteIklan(ik.id, ik.mediaUrl)} aria-label={`Hapus iklan ${ik.judul}`} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontWeight: 800, cursor: "pointer" }}>Hapus</button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1216,7 +1305,7 @@ export default function AdminPage() {
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">
-              <div className="badge-heroic" style={{marginBottom:24}}>➕ TAMBAH PENGURUS DESA</div>
+              <div className="badge-heroic" style={{marginBottom:24}}>{editPengurusId ? "UBAH PENGURUS" : "TAMBAH PENGURUS"}</div>
               <div className="form-heroic">
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">KATEGORI *</label>
@@ -1240,44 +1329,53 @@ export default function AdminPage() {
                   <input type="number" className="form-input-heroic" value={pgForm.urutan} onChange={e => setPgForm({...pgForm, urutan:e.target.value})} placeholder="1" />
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
-                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>📸 FOTO PROFIL (OPSIONAL)</label>
+                  <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>FOTO PROFIL (OPSIONAL)</label>
                   <input type="file" accept="image/*" onChange={e => setPgFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {pgFile && <p style={{ fontSize:10, color:"#2F8F4E", marginTop:8, fontWeight:800 }}>✓ {pgFile.name}</p>}
+                  {pgFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {pgFile.name}</p>}
                 </div>
-                <button className="btn-heroic" onClick={addPengurus} disabled={loading} style={{ marginTop: 8 }}>
-                  <span>{loading ? "MENYIMPAN..." : "SIMPAN PENGURUS"}</span>
+                <button className="btn-heroic" onClick={addPengurus} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
+                  <span>{loading ? "MENYIMPAN..." : editPengurusId ? "SIMPAN PERUBAHAN PENGURUS" : "SIMPAN PENGURUS"}</span>
                 </button>
+                { editPengurusId && (
+                  <button onClick={() => { setEditPengurusId(null); setPgForm(emptyPg); setPgFile(null); }}
+                    style={{ minHeight: 44, borderRadius: 12, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>
+                    Batal Ubah
+                  </button>
+                )}
               </div>
             </div>
 
             {/* List */}
             <div className="card-heroic" style={{ padding: 0, overflow: "hidden" }}>
               <div style={{ padding:"24px 32px", borderBottom:"1px solid rgba(47,143,78,0.1)" }}>
-                <div className="badge-heroic">👥 DAFTAR PENGURUS AKTUAL ({pengurusList.length})</div>
+                <div className="badge-heroic">DAFTAR PENGURUS ({pengurusList.length} termuat{pengurusList.length>=1000 ? ", 1.000 pertama" : ""})</div>
               </div>
               {pengurusList.length === 0 ? (
-                <div style={{ padding:"60px", textAlign:"center", color:"#9A8C85", fontWeight: 600 }}>Belum ada pengurus terdaftar.</div>
+                <div style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada pengurus terdaftar.</div>
               ) : (
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {pengurusList.map((pg) => {
                     const bgKat = pg.kategori === 'pelindung' ? 'rgba(184,148,63,0.1)' : pg.kategori === 'pengawas' ? 'rgba(47,143,78,0.1)' : pg.kategori === 'eksekutif' ? 'rgba(139,32,32,0.1)' : 'rgba(26,58,107,0.1)';
-                    const colKat = pg.kategori === 'pelindung' ? '#9C7A14' : pg.kategori === 'pengawas' ? '#2F8F4E' : pg.kategori === 'eksekutif' ? '#8B2020' : '#1A3A6B';
+                    const colKat = pg.kategori === 'pelindung' ? 'var(--warna-peringatan)' : pg.kategori === 'pengawas' ? 'var(--warna-aksi)' : pg.kategori === 'eksekutif' ? 'var(--warna-bahaya)' : 'var(--warna-info)';
                     return (
                       <div key={pg.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"center", transition: "all 0.3s" }} className="row-hover-heroic">
-                        <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(0,0,0,0.05)", border:"3px solid rgba(47,143,78,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28, flexShrink:0, overflow:"hidden", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
-                          {pg.foto ? <img src={pg.foto} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/> : "👤"}
+                        <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(0,0,0,0.05)", border:"3px solid rgba(47,143,78,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0, overflow:"hidden" }}>
+                          {pg.foto ? <img src={pg.foto} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/> : "FOTO"}
                         </div>
                         <div style={{ flex:1 }}>
                           <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                            <span style={{ fontSize:16, fontWeight:800, color:"#1C3A2B" }}>{pg.nama}</span>
+                            <span style={{ fontSize:16, fontWeight:800, color:"var(--warna-utama)" }}>{pg.nama}</span>
                             <span style={{ fontSize:9, fontWeight:800, padding:"3px 10px", borderRadius:99, textTransform:"uppercase", background:bgKat, color:colKat }}>
                               {pg.kategori}
                             </span>
                           </div>
-                          <div style={{ fontSize:12, fontWeight:800, color:"#9A8C85", letterSpacing: ".02em" }}>{pg.jabatan}</div>
-                          <div style={{ fontSize:10, color:"#A89A90", fontWeight: 700, marginTop: 4 }}>PRIORITAS TAMPIL: #{pg.urutan}</div>
+                          <div style={{ fontSize:12, fontWeight:800, color:"var(--warna-teks-samar)", letterSpacing: ".02em" }}>{pg.jabatan}</div>
+                          <div style={{ fontSize:10, color:"var(--warna-teks-samar)", fontWeight: 700, marginTop: 4 }}>PRIORITAS TAMPIL: #{pg.urutan}</div>
                         </div>
-                        <button onClick={() => deletePengurus(pg.id, pg.foto)} style={{ padding: "8px", borderRadius: 8, background: "rgba(139,32,32,0.05)", border: "none", color: "#8B2020", cursor: "pointer" }}>🗑️</button>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button onClick={() => mulaiUbahPengurus(pg)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                          <button onClick={() => deletePengurus(pg.id, pg.foto)} aria-label={`Hapus pengurus ${pg.nama}`} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontWeight: 800, cursor: "pointer" }}>Hapus</button>
+                        </div>
                       </div>
                     );
                   })}

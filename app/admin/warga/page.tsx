@@ -8,9 +8,12 @@ import {
 } from "lucide-react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
+import { unduhCsv } from "@/lib/angka";
 
-interface KK { id:string; no_kk:string; kepala_keluarga:string; alamat:string; rt:string; rw:string; no_wa:string; nfc_id:string; status:string; golongan_zakat:string; kategori_mustahiq:string; pekerjaan_kepala:string; tgl_lahir_kepala:string; }
-interface Anggota { id:string; kk_id:string; nama:string; nik:string; tgl_lahir:string; jenis_kelamin:string; hubungan:string; no_wa:string; pekerjaan:string; saldo_poin:number; nfc_id:string; golongan_zakat:string; kategori_mustahiq:string; }
+// UID NFC polos tidak ditampilkan; cukup tahu kartu terdaftar atau belum
+// (nfc_id_hash, atau sisa nfc_id lama sebelum migrasi hash).
+interface KK { id:string; no_kk:string; kepala_keluarga:string; alamat:string; rt:string; rw:string; no_wa:string; nfc_id?:string|null; nfc_id_hash?:string|null; status:string; golongan_zakat:string; kategori_mustahiq:string; pekerjaan_kepala:string; tgl_lahir_kepala:string; }
+interface Anggota { id:string; kk_id:string; nama:string; nik:string; tgl_lahir:string; jenis_kelamin:string; hubungan:string; no_wa:string; pekerjaan:string; saldo_poin:number; nfc_id?:string|null; nfc_id_hash?:string|null; golongan_zakat:string; kategori_mustahiq:string; }
 
 const PEKERJAAN = [
   {v:"pns",l:"🏛️ PNS / ASN"},{v:"tni_polri",l:"⚔️ TNI / Polri"},
@@ -42,8 +45,11 @@ const KATEGORI_MUSTAHIQ = [
   {v:"ibnu_sabil",l:"Ibnu Sabil — Musafir terlantar"},
 ];
 
-const emptyKK = {no_kk:"",kepala_keluarga:"",alamat:"",rt:"01",rw:"01",no_wa:"",nfc_id:"",status:"tetap",golongan_zakat:"netral",kategori_mustahiq:"",pekerjaan_kepala:"tidak_bekerja",tgl_lahir_kepala:""};
-const emptyAnggota = {kk_id:"",nama:"",nik:"",tgl_lahir:"",jenis_kelamin:"L",hubungan:"anak",no_wa:"",pekerjaan:"tidak_bekerja",nfc_id:"",golongan_zakat:"netral",kategori_mustahiq:""};
+// nfc_id di form hanya isian kartu BARU. Ia tidak pernah ikut payload
+// tabel keluarga/anggota_kk; kartu disimpan lewat /api/admin/nfc yang
+// hanya menyimpan hash. nfc_lepas = admin minta kartu dilepas.
+const emptyKK = {no_kk:"",kepala_keluarga:"",alamat:"",rt:"01",rw:"01",no_wa:"",nfc_id:"",nfc_lepas:false,status:"tetap",golongan_zakat:"netral",kategori_mustahiq:"",pekerjaan_kepala:"tidak_bekerja",tgl_lahir_kepala:""};
+const emptyAnggota = {kk_id:"",nama:"",nik:"",tgl_lahir:"",jenis_kelamin:"L",hubungan:"anak",no_wa:"",pekerjaan:"tidak_bekerja",nfc_id:"",nfc_lepas:false,golongan_zakat:"netral",kategori_mustahiq:""};
 
 function hitungUmur(tgl:string){if(!tgl)return"";const now=new Date(),lahir=new Date(tgl),bulan=(now.getFullYear()-lahir.getFullYear())*12+(now.getMonth()-lahir.getMonth());return bulan<24?`${bulan} bln`:`${Math.floor(bulan/12)} thn`;}
 function isBalita(tgl:string){if(!tgl)return false;const bulan=(new Date().getFullYear()-new Date(tgl).getFullYear())*12+(new Date().getMonth()-new Date(tgl).getMonth());return bulan<=60;}
@@ -64,15 +70,7 @@ const LS={fontSize:11,fontWeight:700 as const,color:"#6b7c6d",letterSpacing:"0.0
 const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
 
 
-// Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
-function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = namaBerkas; a.click();
-  URL.revokeObjectURL(url);
-}
+// Ekspor CSV dari data termuat: unduhCsv lib/angka (anti formula-injection).
 
 export default function AdminWargaPage(){
   const[kkList,setKkList]=useState<KK[]>([]);
@@ -88,7 +86,38 @@ export default function AdminWargaPage(){
   const[search,setSearch]=useState("");
   const[toast,setToast]=useState({msg:"",ok:true});
 
-  function showToast(msg:string,ok=true){setToast({msg,ok});setTimeout(()=>setToast({msg:"",ok:true}),3500);}
+  function showToast(msg:string,ok=true){setToast({msg,ok});setTimeout(()=>setToast({msg:"",ok:true}),5000);}
+
+  /** Simpan/lepas kartu lewat endpoint NFC (hash saja). Galat
+   *  kartu_sudah_dipakai / hash_belum_ada ditampilkan apa adanya. */
+  async function prosesKartu(target:"keluarga"|"anggota",id:string,uidBaru:string,lepas:boolean):Promise<string|null>{
+    const uid=uidBaru.trim();
+    if(!uid&&!lepas)return null;
+    try{
+      const res=await fetch("/api/admin/nfc",{method:uid?"POST":"DELETE",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(uid?{target,id,nfc_id:uid}:{target,id})});
+      const data=await res.json().catch(()=>null);
+      if(res.ok&&data?.ok)return null;
+      if(data?.kode==="kartu_sudah_dipakai")return "Kartu ini sudah terdaftar di baris lain. Pakai kartu lain, atau lepas dulu dari pemilik sebelumnya.";
+      if(data?.kode==="hash_belum_ada")return "Kolom hash NFC belum ada di database (supabase/hash-nfc.sql belum dijalankan). Kartu tidak disimpan dalam bentuk polos.";
+      return data?.error||"Kartu gagal disimpan. Coba lagi.";
+    }catch{return "Gagal menghubungi server untuk menyimpan kartu. Coba lagi.";}
+  }
+
+  /** Saldo KK turunan (saldo_poin.total_poin) = jumlah saldo anggota
+   *  yang tersisa. Dipanggil setelah anggota/KK dihapus. */
+  async function sinkronSaldoKk(kkId:string):Promise<boolean>{
+    const {data:anggota,error}=await supabase.from("anggota_kk").select("saldo_poin").eq("kk_id",kkId);
+    if(error)return false;
+    const total=(anggota??[]).reduce((a:number,r:any)=>a+(Number(r.saldo_poin)||0),0);
+    const {data:ada}=await supabase.from("saldo_poin").select("kk_id").eq("kk_id",kkId).maybeSingle();
+    if(ada){
+      const {error:err}=await supabase.from("saldo_poin").update({total_poin:total}).eq("kk_id",kkId);
+      return !err;
+    }
+    const {error:err}=await supabase.from("saldo_poin").insert({kk_id:kkId,total_poin:total,total_setor_kg:0});
+    return !err;
+  }
 
   async function fetchAll(){
     if(!isSupabaseReady())return;
@@ -106,28 +135,27 @@ export default function AdminWargaPage(){
   useEffect(()=>{fetchAll();},[]);
 
   async function simpanKK(){
-    if(!formKK.no_kk||!formKK.kepala_keluarga)return showToast("❌ No KK & nama wajib!",false);
+    if(!formKK.no_kk||!formKK.kepala_keluarga)return showToast("No KK & nama kepala wajib diisi.",false);
     setLoading(true);
+    const {nfc_id:kartuBaru,nfc_lepas:lepasKartu,...payloadKK}=formKK;
+    let kkId=editKKId;
 
     if(editKKId){
-      // Update KK existing
-      const{error}=await supabase.from("keluarga").update(formKK).eq("id",editKKId);
-      if(error){showToast(`❌ ${error.message}`,false);setLoading(false);return;}
-      // Update anggota kepala juga kalau ada
+      const{error}=await supabase.from("keluarga").update(payloadKK).eq("id",editKKId);
+      if(error){showToast(`Gagal menyimpan KK: ${error.message}`,false);setLoading(false);return;}
+      // Nama/WA/pekerjaan kepala ikut disinkronkan; kartu TIDAK ditulis
+      // ke anggota kepala (satu kartu hanya boleh di satu baris).
       const {error:errKepala}=await supabase.from("anggota_kk").update({
         nama:formKK.kepala_keluarga,
         no_wa:formKK.no_wa||null,
         pekerjaan:formKK.pekerjaan_kepala||"tidak_bekerja",
         tgl_lahir:formKK.tgl_lahir_kepala||null,
-        nfc_id:formKK.nfc_id||null,
       }).eq("kk_id",editKKId).eq("hubungan","kepala");
-      if(errKepala){showToast(`❌ KK tersimpan, tetapi data kepala gagal diubah: ${errKepala.message}`,false);setLoading(false);fetchAll();return;}
-      showToast("✅ KK diubah!");
+      if(errKepala){showToast(`KK tersimpan, tetapi data kepala gagal diubah: ${errKepala.message}`,false);setLoading(false);fetchAll();return;}
     } else {
-      // Insert KK baru
-      const{data:kkBaru,error}=await supabase.from("keluarga").insert(formKK).select().single();
-      if(error){showToast(`❌ ${error.message}`,false);setLoading(false);return;}
-      // Auto-insert kepala keluarga ke tabel anggota_kk
+      const{data:kkBaru,error}=await supabase.from("keluarga").insert(payloadKK).select().single();
+      if(error){showToast(`Gagal menyimpan KK: ${error.message}`,false);setLoading(false);return;}
+      kkId=kkBaru.id;
       const {error:errKepala}=await supabase.from("anggota_kk").insert({
         kk_id: kkBaru.id,
         nama: formKK.kepala_keluarga,
@@ -136,65 +164,103 @@ export default function AdminWargaPage(){
         no_wa: formKK.no_wa||null,
         pekerjaan: formKK.pekerjaan_kepala||"tidak_bekerja",
         tgl_lahir: formKK.tgl_lahir_kepala||null,
-        nfc_id: formKK.nfc_id||null,
         saldo_poin: 0,
         golongan_zakat: formKK.golongan_zakat||"netral",
       });
-      if(errKepala){showToast(`⚠️ KK tersimpan, tetapi kepala KK gagal masuk daftar anggota: ${errKepala.message} — pakai tombol Sinkronisasi Kepala KK.`,false);setFormKK(emptyKK);setEditKKId(null);setShowFormKK(false);setLoading(false);fetchAll();return;}
-      showToast("✅ KK ditambahkan! Kepala KK otomatis masuk daftar anggota.");
+      if(errKepala){showToast(`KK tersimpan, tetapi kepala KK gagal masuk daftar anggota: ${errKepala.message} — pakai tombol Sinkronisasi Kepala KK.`,false);setFormKK(emptyKK);setEditKKId(null);setShowFormKK(false);setLoading(false);fetchAll();return;}
     }
 
-    setFormKK(emptyKK);setEditKKId(null);setShowFormKK(false);
+    const galatKartu=kkId?await prosesKartu("keluarga",kkId,kartuBaru,lepasKartu):null;
     setLoading(false);fetchAll();
+    if(galatKartu){
+      setEditKKId(kkId);
+      showToast(`KK tersimpan, tetapi kartu belum: ${galatKartu}`,false);
+      return;
+    }
+    showToast(editKKId?"KK diubah.":"KK ditambahkan. Kepala KK otomatis masuk daftar anggota.");
+    setFormKK(emptyKK);setEditKKId(null);setShowFormKK(false);
   }
 
   async function hapusKK(id:string){
-    if(!confirm("Hapus KK ini beserta semua anggotanya?"))return;
+    const anggota=anggotaMap[id]||[];
+    const totalPoin=anggota.reduce((a,x)=>a+(Number(x.saldo_poin)||0),0);
+    if(!confirm(`Hapus KK ini beserta ${anggota.length} anggotanya? Saldo poin KK (${totalPoin} poin) ikut hilang dan tidak bisa dikembalikan.`))return;
     const {error:errAnggota}=await supabase.from("anggota_kk").delete().eq("kk_id",id);
-    if(errAnggota)return showToast(`❌ Gagal menghapus anggota: ${errAnggota.message}`,false);
+    if(errAnggota)return showToast(`Gagal menghapus anggota: ${errAnggota.message}`,false);
+    const {error:errSaldo}=await supabase.from("saldo_poin").delete().eq("kk_id",id);
     const {error:errKK}=await supabase.from("keluarga").delete().eq("id",id);
-    if(errKK)return showToast(`❌ Anggota terhapus, tetapi KK gagal dihapus: ${errKK.message}`,false);
-    showToast("🗑️ KK dihapus");if(activeKK===id)setActiveKK(null);fetchAll();
+    if(errKK)return showToast(`Anggota terhapus, tetapi KK gagal dihapus: ${errKK.message}`,false);
+    showToast(errSaldo?"KK dihapus, tetapi baris saldo KK gagal dihapus. Periksa tab Saldo bank sampah.":"KK dihapus.",!errSaldo);
+    if(activeKK===id)setActiveKK(null);fetchAll();
   }
 
   function editKK(kk:KK){
-    setFormKK({no_kk:kk.no_kk,kepala_keluarga:kk.kepala_keluarga,alamat:kk.alamat||"",rt:kk.rt,rw:kk.rw,no_wa:kk.no_wa||"",nfc_id:kk.nfc_id||"",status:kk.status,golongan_zakat:kk.golongan_zakat||"netral",kategori_mustahiq:kk.kategori_mustahiq||"",pekerjaan_kepala:kk.pekerjaan_kepala||"tidak_bekerja",tgl_lahir_kepala:kk.tgl_lahir_kepala||""});
+    setFormKK({no_kk:kk.no_kk||"",kepala_keluarga:kk.kepala_keluarga||"",alamat:kk.alamat||"",rt:kk.rt||"01",rw:kk.rw||"01",no_wa:kk.no_wa||"",nfc_id:"",nfc_lepas:false,status:kk.status||"tetap",golongan_zakat:kk.golongan_zakat||"netral",kategori_mustahiq:kk.kategori_mustahiq||"",pekerjaan_kepala:kk.pekerjaan_kepala||"tidak_bekerja",tgl_lahir_kepala:kk.tgl_lahir_kepala||""});
     setEditKKId(kk.id);setShowFormKK(true);window.scrollTo({top:0,behavior:"smooth"});
   }
 
   async function simpanAnggota(){
-    if(!formAnggota.nama)return showToast("❌ Nama anggota wajib!",false);
-    if(formAnggota.tgl_lahir&&(Number.isNaN(Date.parse(formAnggota.tgl_lahir))||new Date(formAnggota.tgl_lahir)>new Date()))return showToast("❌ Tanggal lahir tidak masuk akal (belum lahir?).",false);
+    if(!formAnggota.nama)return showToast("Nama anggota wajib diisi.",false);
+    if(formAnggota.tgl_lahir&&(Number.isNaN(Date.parse(formAnggota.tgl_lahir))||new Date(formAnggota.tgl_lahir)>new Date()))return showToast("Tanggal lahir tidak masuk akal (belum lahir?).",false);
     const kkId=formAnggota.kk_id||activeKK;
-    if(!kkId)return showToast("❌ Pilih KK dulu!",false);
+    if(!kkId)return showToast("Pilih KK dulu.",false);
+
+    // Satu KK hanya boleh punya satu kepala keluarga.
+    const anggotaKKIni=anggotaMap[kkId]||[];
+    const kepalaLain=anggotaKKIni.find(a=>a.hubungan==="kepala"&&a.id!==editAnggotaId);
+    const gantiKepala=formAnggota.hubungan==="kepala"&&Boolean(kepalaLain);
+    if(gantiKepala&&!confirm(`${kepalaLain!.nama} sekarang kepala keluarga KK ini. Jadikan ${formAnggota.nama} kepala keluarga menggantikannya? ${kepalaLain!.nama} menjadi anggota biasa.`))return;
+    const turunKepala=Boolean(editAnggotaId)&&anggotaKKIni.find(a=>a.id===editAnggotaId)?.hubungan==="kepala"&&formAnggota.hubungan!=="kepala";
+    if(turunKepala)return showToast("Kepala keluarga tidak bisa langsung diturunkan. Jadikan anggota lain kepala keluarga dulu, baru ubah hubungan orang ini.",false);
+
     setLoading(true);
-    const payload={...formAnggota,kk_id:kkId};
-    const{error}=editAnggotaId
-      ?await supabase.from("anggota_kk").update(payload).eq("id",editAnggotaId)
-      :await supabase.from("anggota_kk").insert(payload);
-    if(error)showToast(`❌ ${error.message}`,false);
-    else{
-      if(!editAnggotaId&&isBalita(formAnggota.tgl_lahir)&&formAnggota.hubungan==="anak"){
-        const ibu=anggotaMap[kkId||""]?.find(a=>a.hubungan==="istri");
-        const {error:errPosyandu}=await supabase.from("anak_posyandu").insert({kk_id:kkId,nama:formAnggota.nama,tgl_lahir:formAnggota.tgl_lahir,jenis_kelamin:formAnggota.jenis_kelamin,nama_ibu:ibu?.nama||"-",no_wa_ibu:ibu?.no_wa||null});
-        if(errPosyandu)showToast(`⚠️ Anggota tersimpan, tetapi gagal didaftarkan ke Posyandu: ${errPosyandu.message} — daftarkan dari menu Posyandu.`,false);
-        else showToast("✅ Tersimpan + otomatis terdaftar Posyandu! 👶");
-      }else showToast(editAnggotaId?"✅ Anggota diubah!":"✅ Anggota ditambahkan!");
-      setFormAnggota(emptyAnggota);setEditAnggotaId(null);setShowFormAnggota(false);
+    const {nfc_id:kartuBaru,nfc_lepas:lepasKartu,...isiAnggota}=formAnggota;
+    const payload={...isiAnggota,kk_id:kkId};
+    let anggotaId=editAnggotaId;
+    if(editAnggotaId){
+      const {error}=await supabase.from("anggota_kk").update(payload).eq("id",editAnggotaId);
+      if(error){showToast(`Gagal menyimpan anggota: ${error.message}`,false);setLoading(false);return;}
+    }else{
+      const {data,error}=await supabase.from("anggota_kk").insert(payload).select("id").single();
+      if(error||!data?.id){showToast(`Gagal menyimpan anggota: ${error?.message||"anggota baru tidak terbaca"}`,false);setLoading(false);return;}
+      anggotaId=data.id;
     }
+    if(gantiKepala&&kepalaLain){
+      const {error:errTurun}=await supabase.from("anggota_kk").update({hubungan:"lainnya"}).eq("id",kepalaLain.id);
+      const {error:errKK}=await supabase.from("keluarga").update({kepala_keluarga:formAnggota.nama}).eq("id",kkId);
+      if(errTurun||errKK)showToast(`Anggota tersimpan sebagai kepala, tetapi kepala lama/nama KK gagal disinkronkan: ${(errTurun||errKK)?.message}. Periksa daftar anggota KK ini.`,false);
+    }
+    const galatKartu=anggotaId?await prosesKartu("anggota",anggotaId,kartuBaru,lepasKartu):null;
+    if(galatKartu){
+      setEditAnggotaId(anggotaId);
+      setLoading(false);fetchAll();
+      showToast(`Anggota tersimpan, tetapi kartu belum: ${galatKartu}`,false);
+      return;
+    }
+    if(!editAnggotaId&&isBalita(formAnggota.tgl_lahir)&&formAnggota.hubungan==="anak"){
+      const ibu=anggotaKKIni.find(a=>a.hubungan==="istri");
+      const {error:errPosyandu}=await supabase.from("anak_posyandu").insert({kk_id:kkId,nama:formAnggota.nama,tgl_lahir:formAnggota.tgl_lahir,jenis_kelamin:formAnggota.jenis_kelamin,nama_ibu:ibu?.nama||"-",no_wa_ibu:ibu?.no_wa||null});
+      if(errPosyandu)showToast(`Anggota tersimpan, tetapi gagal didaftarkan ke Posyandu: ${errPosyandu.message} — daftarkan dari menu Posyandu.`,false);
+      else showToast("Tersimpan dan otomatis terdaftar Posyandu.");
+    }else showToast(editAnggotaId?"Anggota diubah.":"Anggota ditambahkan.");
+    setFormAnggota(emptyAnggota);setEditAnggotaId(null);setShowFormAnggota(false);
     setLoading(false);fetchAll();
   }
 
   function editAnggota(a:Anggota){
-    setFormAnggota({kk_id:a.kk_id,nama:a.nama,nik:a.nik||"",tgl_lahir:a.tgl_lahir||"",jenis_kelamin:a.jenis_kelamin||"L",hubungan:a.hubungan||"anak",no_wa:a.no_wa||"",pekerjaan:a.pekerjaan||"tidak_bekerja",nfc_id:a.nfc_id||"",golongan_zakat:a.golongan_zakat||"netral",kategori_mustahiq:a.kategori_mustahiq||""});
+    setFormAnggota({kk_id:a.kk_id,nama:a.nama||"",nik:a.nik||"",tgl_lahir:a.tgl_lahir||"",jenis_kelamin:a.jenis_kelamin||"L",hubungan:a.hubungan||"anak",no_wa:a.no_wa||"",pekerjaan:a.pekerjaan||"tidak_bekerja",nfc_id:"",nfc_lepas:false,golongan_zakat:a.golongan_zakat||"netral",kategori_mustahiq:a.kategori_mustahiq||""});
     setEditAnggotaId(a.id);setShowFormAnggota(true);
   }
 
-  async function hapusAnggota(id:string){
-    if(!confirm("Hapus anggota ini?"))return;
-    const {error}=await supabase.from("anggota_kk").delete().eq("id",id);
-    if(error)return showToast(`❌ Gagal menghapus anggota: ${error.message}`,false);
-    showToast("🗑️ Anggota dihapus");fetchAll();
+  async function hapusAnggota(a:Anggota){
+    if(a.hubungan==="kepala")return showToast("Kepala keluarga tidak bisa dihapus. Jadikan anggota lain kepala keluarga dulu (ubah hubungannya menjadi Kepala Keluarga), atau hapus KK sekalian.",false);
+    const poin=Number(a.saldo_poin)||0;
+    if(!confirm(`Hapus ${a.nama} dari KK ini?${poin?` Saldo ${poin} poin miliknya ikut hilang.`:""}`))return;
+    const {error}=await supabase.from("anggota_kk").delete().eq("id",a.id);
+    if(error)return showToast(`Gagal menghapus anggota: ${error.message}`,false);
+    const sinkron=await sinkronSaldoKk(a.kk_id);
+    showToast(sinkron?"Anggota dihapus, saldo KK disesuaikan.":"Anggota dihapus, tetapi saldo KK gagal disesuaikan. Periksa tab Saldo bank sampah.",sinkron);
+    fetchAll();
   }
 
   // Sinkronisasi: cari KK yang belum punya kepala di anggota_kk, lalu insert
@@ -213,7 +279,6 @@ export default function AdminWargaPage(){
           no_wa: kk.no_wa||null,
           pekerjaan: kk.pekerjaan_kepala||"tidak_bekerja",
           tgl_lahir: kk.tgl_lahir_kepala||null,
-          nfc_id: kk.nfc_id||null,
           saldo_poin: 0,
           golongan_zakat: kk.golongan_zakat||"netral",
         });
@@ -229,7 +294,11 @@ export default function AdminWargaPage(){
     }
   }
 
-  const filtered=kkList.filter(k=>k.kepala_keluarga.toLowerCase().includes(search.toLowerCase())||k.no_kk.includes(search)||k.rt.includes(search));
+  const filtered=kkList.filter(k=>{
+    const q=search.trim().toLowerCase();
+    if(!q)return true;
+    return (k.kepala_keluarga??"").toLowerCase().includes(q)||(k.no_kk??"").includes(q)||(k.rt??"").includes(q);
+  });
   const activeKKData=kkList.find(k=>k.id===activeKK);
   const activeAnggota=activeKK?(anggotaMap[activeKK]||[]):[];
 
@@ -272,7 +341,7 @@ export default function AdminWargaPage(){
           <div className="card-heroic">
             <h3 style={{margin:"0 0 16px",color:"#1a2e1f",fontSize:15,display:"flex",alignItems:"center",gap:8}}>{editKKId ? <><Edit2 size={16}/> Ubah KK</> : <><Plus size={16}/> Tambah KK Baru</>}</h3>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              {[{label:"No. KK *",key:"no_kk",ph:"3204xxxxxxxxxxxx"},{label:"Kepala Keluarga *",key:"kepala_keluarga",ph:"Nama lengkap"},{label:"No. WhatsApp",key:"no_wa",ph:"08xxxxxxxxxx"},{label:"NFC Card ID",key:"nfc_id",ph:"ID chip NFC"}].map(f=>(
+              {[{label:"No. KK *",key:"no_kk",ph:"3204xxxxxxxxxxxx"},{label:"Kepala Keluarga *",key:"kepala_keluarga",ph:"Nama lengkap"},{label:"No. WhatsApp",key:"no_wa",ph:"08xxxxxxxxxx"},{label:"Kartu NFC KK (baru)",key:"nfc_id",ph:editKKId?"Isi hanya bila mengganti kartu":"ID kartu, boleh kosong"}].map(f=>(
                 <div key={f.key}><label style={LS}>{f.label}</label><input value={(formKK as any)[f.key]} onChange={e=>setFormKK({...formKK,[f.key]:e.target.value})} placeholder={f.ph} style={IS}/></div>
               ))}
               <div style={{gridColumn:"1/-1"}}><label style={LS}>Alamat</label><input value={formKK.alamat} onChange={e=>setFormKK({...formKK,alamat:e.target.value})} placeholder="Alamat lengkap" style={IS}/></div>
@@ -294,6 +363,16 @@ export default function AdminWargaPage(){
               )}
               {formKK.golongan_zakat==="mustahiq"&&<div><label style={LS}>Kategori Mustahiq</label><select value={formKK.kategori_mustahiq} onChange={e=>setFormKK({...formKK,kategori_mustahiq:e.target.value})} style={IS}><option value="">-- Pilih --</option>{KATEGORI_MUSTAHIQ.map(k=><option key={k.v} value={k.v}>{k.l}</option>)}</select></div>}
             </div>
+            <p style={{fontSize:12,color:"#6b7c6d",margin:"12px 0 0",lineHeight:1.55}}>
+              ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
+            </p>
+            {editKKId&&(
+              <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#b02a37",marginTop:6,minHeight:44}}>
+                <input type="checkbox" checked={formKK.nfc_lepas}
+                  onChange={e=>setFormKK({...formKK,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formKK.nfc_id})}/>
+                Lepas kartu dari KK ini
+              </label>
+            )}
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={simpanKK} disabled={loading} className="btn-heroic" style={{display:"flex",alignItems:"center",gap:8}}>
                 <Save size={18}/> {loading ? "Menyimpan..." : editKKId ? "Simpan Perubahan" : "Simpan"}
@@ -339,7 +418,7 @@ export default function AdminWargaPage(){
                   <div style={{flex:1}}>
                     <div style={{fontWeight:700,fontSize:14,color:"#1a2e1f"}}>{kk.kepala_keluarga}</div>
                     <div style={{fontSize:12,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4}}>
-                      RT {kk.rt} · {jml} jiwa {kk.no_wa&&<Smartphone size={12}/>} {kk.nfc_id&&<CreditCard size={12}/>}
+                      RT {kk.rt||"—"} · {jml} jiwa {kk.no_wa&&<Smartphone size={12}/>} {(kk.nfc_id_hash||kk.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={12}/> kartu terdaftar</span>}
                     </div>
                     {kk.pekerjaan_kepala&&kk.pekerjaan_kepala!=="tidak_bekerja"&&<div style={{fontSize:11,color:"#a8b5a9"}}>{PEKERJAAN.find(p=>p.v===kk.pekerjaan_kepala)?.l||kk.pekerjaan_kepala}</div>}
                   </div>
@@ -366,7 +445,7 @@ export default function AdminWargaPage(){
                     <div style={{fontWeight:800,fontSize:18}}>{activeKKData.kepala_keluarga}</div>
                     <div style={{fontSize:12,opacity:0.75,marginTop:4}}>RT {activeKKData.rt} · {activeKKData.no_kk}</div>
                     {activeKKData.no_wa&&<div style={{fontSize:12,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><Smartphone size={12}/> {activeKKData.no_wa}</div>}
-                    {activeKKData.nfc_id&&<div style={{fontSize:12,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><CreditCard size={12}/> NFC: {activeKKData.nfc_id}</div>}
+                    {(activeKKData.nfc_id_hash||activeKKData.nfc_id)&&<div style={{fontSize:12,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><CreditCard size={12}/> Kartu KK terdaftar</div>}
                     <div style={{fontSize:11,opacity:0.6,marginTop:4,display:"flex",alignItems:"center",gap:6}}><Heart size={12}/> {GOLONGAN_ZAKAT.find(g=>g.v===activeKKData.golongan_zakat)?.l||"—"}</div>
                   </div>
                   <button onClick={()=>{setFormAnggota({...emptyAnggota,kk_id:activeKK});setEditAnggotaId(null);setShowFormAnggota(!showFormAnggota);}}
@@ -388,8 +467,18 @@ export default function AdminWargaPage(){
                     <div><label style={LS}>Hubungan</label><select value={formAnggota.hubungan} onChange={e=>setFormAnggota({...formAnggota,hubungan:e.target.value})} style={IS}>{HUBUNGAN.map(h=><option key={h.v} value={h.v}>{h.l}</option>)}</select></div>
                     <div><label style={LS}>Jenis Kelamin</label><select value={formAnggota.jenis_kelamin} onChange={e=>setFormAnggota({...formAnggota,jenis_kelamin:e.target.value})} style={IS}><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
                     <div><label style={LS}>Pekerjaan</label><select value={formAnggota.pekerjaan} onChange={e=>setFormAnggota({...formAnggota,pekerjaan:e.target.value})} style={IS}>{PEKERJAAN.map(p=><option key={p.v} value={p.v}>{p.l}</option>)}</select></div>
-                    <div><label style={LS}>NFC Card ID</label><input value={formAnggota.nfc_id} onChange={e=>setFormAnggota({...formAnggota,nfc_id:e.target.value})} placeholder="ID chip NFC" style={IS}/></div>
+                    <div><label style={LS}>Kartu NFC anggota (baru)</label><input value={formAnggota.nfc_id} onChange={e=>setFormAnggota({...formAnggota,nfc_id:e.target.value,nfc_lepas:false})} placeholder={editAnggotaId?"Isi hanya bila mengganti kartu":"ID kartu, boleh kosong"} style={IS}/></div>
                   </div>
+                  <p style={{fontSize:12,color:"#6b7c6d",margin:"10px 0 0",lineHeight:1.55}}>
+                    ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
+                  </p>
+                  {editAnggotaId&&(
+                    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#b02a37",marginTop:6,minHeight:44}}>
+                      <input type="checkbox" checked={formAnggota.nfc_lepas}
+                        onChange={e=>setFormAnggota({...formAnggota,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formAnggota.nfc_id})}/>
+                      Lepas kartu dari anggota ini
+                    </label>
+                  )}
                   {formAnggota.tgl_lahir&&isBalita(formAnggota.tgl_lahir)&&formAnggota.hubungan==="anak"&&(
                     <div style={{marginTop:10,padding:"10px 14px",background:"rgba(45,90,64,0.08)",borderRadius:10,fontSize:13,color:"#2d5a40"}}>
                       👶 <strong>Balita terdeteksi!</strong> Otomatis didaftarkan ke Posyandu.
@@ -422,13 +511,13 @@ export default function AdminWargaPage(){
                         <div style={{fontSize:11,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
                           {a.hubungan} · {a.tgl_lahir?hitungUmur(a.tgl_lahir):"—"}
                           {a.pekerjaan&&a.pekerjaan!=="tidak_bekerja"&&` · ${PEKERJAAN.find(p=>p.v===a.pekerjaan)?.l||a.pekerjaan}`}
-                          {a.nfc_id&&<CreditCard size={12}/>}
+                          {(a.nfc_id_hash||a.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={12}/> kartu terdaftar</span>}
                         </div>
                         <div style={{fontSize:11,color:"#2d5a40",fontWeight:600,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Coins size={12}/> {a.saldo_poin||0} poin</div>
                       </div>
                       <div style={{display:"flex",gap:4}}>
                         <button onClick={()=>editAnggota(a)} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#2d5a40"}}><Edit2 size={12}/></button>
-                        <button onClick={()=>hapusAnggota(a.id)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#dc3545"}}><Trash2 size={12}/></button>
+                        <button onClick={()=>hapusAnggota(a)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#dc3545"}}><Trash2 size={12}/></button>
                       </div>
                     </div>
                   );

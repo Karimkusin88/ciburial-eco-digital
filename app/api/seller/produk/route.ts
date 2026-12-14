@@ -10,7 +10,7 @@ function teks(v: unknown, maks: number): string {
 }
 
 export async function POST(req: NextRequest) {
-  const tokoId = tokoDariRequest(req);
+  const tokoId = await tokoDariRequest(req);
   if (!tokoId) return NextResponse.json({ ok: false, error: "Sesi penjual tidak valid." }, { status: 401 });
   const body = await readJson(req);
   const nama = teks(body?.nama, 120);
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const tokoId = tokoDariRequest(req);
+  const tokoId = await tokoDariRequest(req);
   if (!tokoId) return NextResponse.json({ ok: false, error: "Sesi penjual tidak valid." }, { status: 401 });
   const body = await readJson(req);
   const id = parseUuid(body?.id);

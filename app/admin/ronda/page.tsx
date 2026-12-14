@@ -5,10 +5,13 @@ import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 interface Jadwal { id:string; tanggal:string; rt:string; jam_mulai:string; jam_selesai:string; }
-interface Absensi { id:string; jadwal_id:string; kk_id:string; nama:string; waktu_tap:string; metode:string; }
+interface Absensi { id:string; jadwal_id:string; kk_id:string; nama:string; waktu_tap:string; metode:string; anggota_id?:string|null; poin_diberi?:number|null; }
 
 const POIN_RONDA = 30;
-const emptyJadwal = { tanggal:new Date().toISOString().split("T")[0], rt:"RW", jam_mulai:"21:00", jam_selesai:"04:00" };
+function hariWib(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+const emptyJadwal = { tanggal:hariWib(), rt:"RW", jam_mulai:"21:00", jam_selesai:"04:00" };
 
 // ─── RADAR ANIMATION ─────────────────────────────────────────────────────────
 function RadarPing({ active }:{ active:boolean }) {
@@ -109,8 +112,8 @@ export default function AdminRondaPage() {
     const [j, a, kk, ang] = await Promise.all([
       supabase.from("jadwal_ronda").select("*").order("tanggal",{ascending:true}),
       supabase.from("absensi_ronda").select("*").order("waktu_tap",{ascending:false}),
-      supabase.from("keluarga").select("id,kepala_keluarga,rt,nfc_id,no_wa").order("kepala_keluarga"),
-      supabase.from("anggota_kk").select("id,kk_id,nama,nfc_id,saldo_poin").eq("hubungan","kepala"),
+      supabase.from("keluarga").select("id,kepala_keluarga,rt,no_wa").order("kepala_keluarga"),
+      supabase.from("anggota_kk").select("id,kk_id,nama,saldo_poin").eq("hubungan","kepala"),
     ]);
     if (j.data) setJadwal(j.data as Jadwal[]);
     if (a.data) setAbsensi(a.data as Absensi[]);
@@ -174,83 +177,55 @@ export default function AdminRondaPage() {
   }
 
   async function catatAbsensi(kkId:string, metode:string) {
+    // Absensi manual admin lewat API server: jadwal hari ini (WIB) +
+    // dedupe poin kanonis ditegakkan server, penerima disimpan di baris.
     if (!activeJadwal) return showToast("⚠️ Pilih jadwal dulu!", false);
-    const kk = kkList.find(k => k.id===kkId || k.nfc_id===kkId.toUpperCase());
-    const ang = anggotaList.find(a => a.kk_id===(kk?.id||kkId) || a.nfc_id===kkId.toUpperCase());
-    if (!kk && !ang) return showToast("❌ Warga tidak ditemukan!", false);
-
-    const nama = kk?.kepala_keluarga || ang?.nama || "Tidak dikenal";
-    const realKKId = kk?.id || ang?.kk_id;
-
-    // Anti-spam: cek DB
-    const { data:cek } = await supabase.from("absensi_ronda").select("id")
-      .eq("jadwal_id", activeJadwal).eq("kk_id", realKKId).limit(1);
-    if (cek && cek.length > 0) return showToast(`⚠️ ${nama} sudah tercatat!`, false);
-
-    // Catat absensi
-    const { error: errAbsen } = await supabase.from("absensi_ronda").insert({ jadwal_id:activeJadwal, kk_id:realKKId, nama, metode, status:"hadir" });
-    if (errAbsen) return showToast(`❌ Gagal mencatat absensi ${nama}: ${errAbsen.message}`, false);
-
-    // Tambah poin lewat sistem poin resmi (anggota_kk.saldo_poin per orang,
-    // saldo_poin.total_poin turunan KK, riwayat_poin tercatat).
-    let poinOk = false;
-    if (ang?.id) {
-      const { tambahPoin } = await import("@/lib/ecoReward");
-      const hasil = await tambahPoin({
-        anggotaId: ang.id,
-        kkId: realKKId,
-        jumlah: POIN_RONDA,
-        sumber: "ronda",
-        keterangan: `Ronda malam — ${new Date().toLocaleDateString("id-ID")}`
+    try {
+      const res = await fetch("/api/ronda/absensi-admin", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jadwal_id: activeJadwal, kk_id: kkId }),
       });
-      poinOk = hasil.ok;
-      if (!hasil.ok) showToast(`⚠️ ${nama} tercatat hadir, tetapi poin gagal ditambah: ${hasil.msg}`, false);
-    } else {
-      showToast(`⚠️ ${nama} tercatat hadir, tetapi KK ini belum punya anggota kepala — poin belum bisa ditambah. Sinkronkan di menu Warga.`, false);
-    }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Gagal mencatat absensi."}`, false);
+      const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
+      setLastScan({ nama: data.nama, poin: data.poin || 0, waktu });
+      showToast(`✅ ${data.msg}`);
+      fetchAll();
+    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
+  }
 
-    const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" });
-    setLastScan({ nama, poin: poinOk ? POIN_RONDA : 0, waktu });
-    if (poinOk) showToast(`✅ ${nama} tercatat! +${POIN_RONDA} Poin`);
-    fetchAll();
-    }
+  async function absensiNfc(nfcId:string) {
+    // Scan admin memakai API absensi yang sama dengan kiosk: pencarian
+    // kartu (hash) + absensi + poin semua di server.
+    if (!activeJadwal) return showToast("⚠️ Pilih jadwal dulu!", false);
+    try {
+      const res = await fetch("/api/ronda/absensi", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcId, jadwal_id: activeJadwal }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Kartu ditolak."}`, false);
+      const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
+      setLastScan({ nama: data.nama, poin: data.poin || 0, waktu });
+      showToast(data.poin > 0
+        ? `✅ ${data.nama} tercatat! +${data.poin} poin`
+        : `✅ ${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima.`);
+      fetchAll();
+    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
+  }
 
   async function deleteAbsensi(absensiId: string, nama: string, kk_id: string) {
-    if (!confirm(`Hapus absen ${nama}? Poin akan dikurangi.`)) return;
-    
-    // Cari anggota dengan kk_id ini
-    const ang = anggotaList.find(a => a.kk_id === kk_id);
-    
-    // Hapus absensi
-    const { error: delError } = await supabase.from("absensi_ronda").delete().eq("id", absensiId);
-    if (delError) return showToast(`❌ Gagal hapus: ${delError.message}`, false);
-    
-    // Kurangi poin lewat sistem poin resmi dengan jumlah NEGATIF:
-    // anggota_kk.saldo_poin (per orang) berkurang, saldo_poin.total_poin
-    // (turunan KK) ikut berkurang, riwayat_poin tercatat jenis "keluar"
-    // dengan jumlah negatif — sama seperti penambahan poinnya dulu.
-    if (ang?.id) {
-      const { tambahPoin } = await import("@/lib/ecoReward");
-      const hasil = await tambahPoin({
-        anggotaId: ang.id,
-        kkId: kk_id,
-        jumlah: -POIN_RONDA,
-        sumber: "ronda_hapus",
-        keterangan: `Penghapusan absen ronda — ${new Date().toLocaleDateString("id-ID")}`
+    if (!confirm(`Hapus absen ${nama}? Poin yang diberikan absensi ini ditarik dari penerima aslinya sebelum baris dihapus.`)) return;
+    try {
+      const res = await fetch("/api/ronda/absensi-admin", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: absensiId }),
       });
-      if (!hasil.ok) {
-        showToast(`⚠️ Absensi ${nama} terhapus, tetapi pengurangan poin gagal: ${hasil.msg} — periksa saldo KK ini.`, false);
-        fetchAll();
-        return;
-      }
-    } else {
-      showToast(`⚠️ Absensi ${nama} terhapus, tetapi anggota kepala KK tidak ditemukan — poin tidak dikurangi.`, false);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Gagal menghapus absensi."}`, false);
+      showToast(`✅ ${data.msg}`);
       fetchAll();
-      return;
-    }
-
-    showToast(`✅ ${nama} dihapus dari absensi! -${POIN_RONDA} poin`);
-    fetchAll();
+    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
   }
 
   async function startNFC() {
@@ -261,7 +236,7 @@ export default function AdminRondaPage() {
       await ndef.scan();
       setScanning(true);
       ndef.addEventListener("reading", ({serialNumber}:any) => {
-        catatAbsensi(serialNumber.replace(/:/g,"").toUpperCase(), "nfc");
+        absensiNfc(serialNumber.replace(/:/g,"").toUpperCase());
       });
     } catch { showToast("❌ Gagal aktifkan NFC", false); }
   }
@@ -273,7 +248,7 @@ export default function AdminRondaPage() {
 
   const activeAbsensi = absensi.filter(a => a.jadwal_id === activeJadwal);
   const activeJadwalData = jadwal.find(j => j.id === activeJadwal);
-  const hariIni = new Date().toISOString().split("T")[0];
+  const hariIni = hariWib();
   const jadwalHariIni = jadwal.filter(j => j.tanggal === hariIni);
 
   return (
@@ -511,7 +486,7 @@ export default function AdminRondaPage() {
                               <div style={{ width:6, height:6, borderRadius:"50%", background:"#2F8F4E", flexShrink:0 }}/>
                               <div style={{ flex:1 }}>
                                 <div style={{ fontSize:12, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                                <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"e-KTP":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
+                                <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
                               </div>
                               <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700, marginRight:8 }}>+{POIN_RONDA}</div>
                               <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:9, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }} onMouseEnter={e=>(e.currentTarget.style.background="rgba(184,72,48,0.15)")} onMouseLeave={e=>(e.currentTarget.style.background="rgba(184,72,48,0.08)")}>
@@ -573,7 +548,7 @@ export default function AdminRondaPage() {
                         {j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})}
                       </div>
                       <div style={{ fontSize:11, color:"rgba(47,143,78,0.5)", marginTop:2, fontWeight:500 }}>
-                        ⏰ {j.jam_mulai} - {j.jam_selesai} · ✅ {jmlHadir} hadir · 🏆 {jmlHadir*POIN_RONDA} poin
+                        ⏰ {j.jam_mulai} - {j.jam_selesai} · ✅ {jmlHadir} hadir · 🏆 {absensi.filter(a=>a.jadwal_id===j.id).reduce((t,a)=>t+(a.poin_diberi||0),0)} poin tercatat
                       </div>
                     </div>
                     <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>PINDAI →</div>
@@ -592,7 +567,7 @@ export default function AdminRondaPage() {
               <label style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", display:"block", marginBottom:6 }}>JADWAL AKTIF</label>
               <select value={activeJadwal||""} onChange={e=>setActiveJadwal(e.target.value)}
                 style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#2F8F4E", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
-                <option value="">-- PILIH JADWAL RONDA --</option>
+                <option value="">-- PILIH JADWAL RONDA (absensi hanya jadwal hari ini) --</option>
                 {jadwal.map(j => <option key={j.id} value={j.id}>{j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{day:"numeric",month:"long"})} ({absensi.filter(a=>a.jadwal_id===j.id).length} hadir)</option>)}
               </select>
             </div>
@@ -601,7 +576,7 @@ export default function AdminRondaPage() {
               {/* NFC Scanner panel */}
               <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(47,143,78,0.4)":"rgba(47,143,78,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(47,143,78,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
                 <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
-                  {scanning ? "◉ NFC AKTIF — TEMPELKAN e-KTP / KARTU" : "○ PEMINDAI NFC"}
+                  {scanning ? "◉ NFC AKTIF — TEMPELKAN KARTU WARGA" : "○ PEMINDAI NFC"}
                 </div>
 
                 <RadarPing active={scanning}/>
@@ -610,7 +585,7 @@ export default function AdminRondaPage() {
                 {lastScan && (
                   <div style={{ margin:"20px 0", padding:"12px 16px", background:"rgba(79,191,126,0.12)", border:"1px solid rgba(47,143,78,0.2)", borderRadius:12, animation:"slide-in 0.3s ease", boxShadow:"0 2px 6px rgba(47,143,78,0.1)" }}>
                     <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:700, fontSize:16, color:"#2F8F4E" }}>✓ {lastScan.nama}</div>
-                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", marginTop:4, fontWeight:500 }}>+{lastScan.poin} POIN · {lastScan.waktu}</div>
+                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"POIN HARI INI SUDAH DITERIMA"} · {lastScan.waktu}</div>
                   </div>
                 )}
 
@@ -620,7 +595,7 @@ export default function AdminRondaPage() {
                 </button>
 
                 <div style={{ marginTop:12, fontSize:10, color:"rgba(47,143,78,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
-                  e-KTP / kartu NFC · Chrome Android<br/>NFC harus aktif di HP
+                  Kartu Warga · NFC · Chrome Android<br/>NFC harus aktif di HP
                 </div>
               </div>
 
@@ -654,9 +629,9 @@ export default function AdminRondaPage() {
                         <div style={{ width:6, height:6, borderRadius:"50%", background:"#2F8F4E", boxShadow:"0 0 6px rgba(47,143,78,0.5)", flexShrink:0, transition:"all 0.3s ease" }}/>
                         <div style={{ flex:1 }}>
                           <div style={{ fontSize:13, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                          <div style={{ fontSize:10, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"e-KTP/NFC":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
+                          <div style={{ fontSize:10, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
                         </div>
-                        <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700 }}>+{POIN_RONDA}</div>
+                        <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700 }}>{a.poin_diberi==null?"poin di riwayat":a.poin_diberi>0?`+${a.poin_diberi}`:"tanpa poin"}</div>
                         <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} className="btn-heroic"
                           style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:10, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }}
                           onMouseEnter={e => (e.currentTarget.style.background = "rgba(184,72,48,0.15)")}
@@ -669,7 +644,7 @@ export default function AdminRondaPage() {
                   {activeAbsensi.length > 0 && (
                     <div style={{ padding:"10px 16px", borderTop:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between" }}>
                       <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>TOTAL POIN DIBAGI</span>
-                      <span style={{ fontSize:13, color:"#B8943F", fontWeight:700 }}>{activeAbsensi.length*POIN_RONDA} 🏆</span>
+                      <span style={{ fontSize:13, color:"#B8943F", fontWeight:700 }}>{activeAbsensi.reduce((t,a)=>t+(a.poin_diberi||0),0)} 🏆</span>
                     </div>
                   )}
                 </div>

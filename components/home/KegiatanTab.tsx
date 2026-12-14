@@ -63,7 +63,7 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
         }}
       >
         <div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", lineHeight: 1.3 }}>{judul}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#FAF7F1", lineHeight: 1.3 }}>{judul}</div>
           {fotos.length > 1 && (
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
               {cur + 1} / {fotos.length}
@@ -76,7 +76,7 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
             width: 40, height: 40, borderRadius: "50%",
             background: "rgba(255,255,255,0.12)",
             border: "1px solid rgba(255,255,255,0.2)",
-            color: "#fff", cursor: "pointer",
+            color: "#FAF7F1", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
             transition: "background .2s",
           }}
@@ -129,7 +129,7 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
               width: 44, height: 44, borderRadius: "50%",
               background: "rgba(255,255,255,0.12)",
               border: "1px solid rgba(255,255,255,0.2)",
-              color: "#fff", cursor: "pointer",
+              color: "#FAF7F1", cursor: "pointer",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: "background .2s",
             }}
@@ -145,7 +145,7 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
               width: 44, height: 44, borderRadius: "50%",
               background: "rgba(255,255,255,0.12)",
               border: "1px solid rgba(255,255,255,0.2)",
-              color: "#fff", cursor: "pointer",
+              color: "#FAF7F1", cursor: "pointer",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: "background .2s",
             }}
@@ -172,7 +172,7 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
               onClick={() => setCur(i)}
               style={{
                 width: i === cur ? 24 : 8, height: 8, borderRadius: 99,
-                background: i === cur ? "#95D5B2" : "rgba(255,255,255,0.35)",
+                background: i === cur ? "var(--warna-aksi-terang)" : "rgba(255,255,255,0.35)",
                 cursor: "pointer",
                 transition: "all .3s cubic-bezier(.22,1,.36,1)",
               }}
@@ -199,7 +199,7 @@ interface SliderProps {
 function KegiatanSlider({ fotos, judul, onOpenLightbox }: SliderProps) {
   const [act, setAct] = useState(0);
   return (
-    <div style={{ position: "relative", width: "100%", aspectRatio: "4/3", overflow: "hidden", background: "#1A2016", cursor: "zoom-in" }}>
+    <div style={{ position: "relative", width: "100%", aspectRatio: "4/3", overflow: "hidden", background: "var(--warna-pekat)", cursor: "zoom-in" }}>
       <div
         className="hide-scroll"
         onScroll={e => {
@@ -230,7 +230,7 @@ function KegiatanSlider({ fotos, judul, onOpenLightbox }: SliderProps) {
       </div>
       <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 6, background: "rgba(0,0,0,0.5)", padding: "6px 10px", borderRadius: 16, backdropFilter: "blur(4px)" }}>
         {fotos.map((_, idx) => (
-          <div key={idx} style={{ width: 6, height: 6, borderRadius: "50%", background: act === idx ? "#FFF" : "rgba(255,255,255,0.4)", transition: "background .3s", boxShadow: act === idx ? "0 0 8px rgba(255,255,255,0.8)" : "none" }} />
+          <div key={idx} style={{ width: 6, height: 6, borderRadius: "50%", background: act === idx ? "#FAF7F1" : "rgba(255,255,255,0.4)", transition: "background .3s", boxShadow: act === idx ? "0 0 8px rgba(255,255,255,0.8)" : "none" }} />
         ))}
       </div>
       <div style={{ position: "absolute", top: 12, right: 12, background: "rgba(0,0,0,0.5)", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 10, fontWeight: 800, backdropFilter: "blur(4px)", letterSpacing: ".1em" }}>
@@ -250,7 +250,7 @@ function ExpandableText({ text }: { text: string }) {
       <p style={{ 
         fontSize: "clamp(11px, 2.8vw, 13px)", 
         lineHeight: 1.5, 
-        color: "#5A4A40", 
+        color: "var(--warna-teks-lembut)", 
         marginBottom: isLong && !expanded ? 4 : (isLong && expanded ? 8 : 0),
         display: expanded ? "block" : "-webkit-box",
         WebkitLineClamp: expanded ? "unset" : 3,
@@ -263,13 +263,13 @@ function ExpandableText({ text }: { text: string }) {
         <button 
           onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }} 
           style={{ 
-            background: "none", border: "none", color: "#2F8F4E", 
+            background: "none", border: "none", color: "var(--warna-aksi)", 
             fontSize: "clamp(11px, 2.8vw, 12px)", fontWeight: 700, 
             padding: 0, cursor: "pointer", display: "inline-block",
             transition: "color 0.2s"
           }}
-          onMouseEnter={e => e.currentTarget.style.color = "#1C3A2B"}
-          onMouseLeave={e => e.currentTarget.style.color = "#2F8F4E"}
+          onMouseEnter={e => e.currentTarget.style.color = "var(--warna-utama)"}
+          onMouseLeave={e => e.currentTarget.style.color = "var(--warna-aksi)"}
         >
           {expanded ? "Sembunyikan" : "Lihat selengkapnya"}
         </button>
@@ -310,17 +310,17 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
 
         {/* Header */}
         <div style={{ marginBottom: 56, textAlign: "center" }}>
-          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #2F8F4E, #4FBF7E)", borderRadius: "99px", boxShadow: "0 0 16px rgba(47,143,78,.4)", marginBottom: "24px" }} />
-          <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,72px)", fontWeight: 300, background: "linear-gradient(135deg,#1C3A2B,#2F8F4E)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 16 }}>
+          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "var(--warna-aksen)", borderRadius: "99px", marginBottom: "24px" }} />
+          <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,72px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 16 }}>
             Kegiatan<br />Kampung
           </h1>
-          <p style={{ maxWidth: 480, fontSize: 14, lineHeight: 1.8, color: "#5A4A40", fontWeight: 500, margin: "0 auto" }}>Setiap momen yang menghidupkan Ciburial — dari perayaan hingga kemajuan nyata pembangunan desa.</p>
+          <p style={{ maxWidth: 480, fontSize: 14, lineHeight: 1.8, color: "var(--warna-teks-lembut)", fontWeight: 500, margin: "0 auto" }}>Setiap momen yang menghidupkan Ciburial — dari perayaan hingga kemajuan nyata pembangunan desa.</p>
         </div>
 
         {/* Filter */}
         <div style={{ display: "flex", gap: "clamp(8px, 2vw, 12px)", flexWrap: "wrap", marginBottom: 44, justifyContent: "center" }}>
-          {[{ k: "semua", l: "✦ Semua" }, ...Object.entries(KAT_CFG).map(([k, v]) => ({ k, l: v.label }))].map(item => (
-            <button key={item.k} onClick={() => setFKat(item.k)} style={{ padding: "11px 20px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", border: fKat === item.k ? "1.5px solid #2F8F4E" : "1.5px solid rgba(47,143,78,.2)", borderRadius: 10, cursor: "pointer", transition: "all 0.3s cubic-bezier(.22,1,.36,1)", background: fKat === item.k ? "linear-gradient(135deg,#2F8F4E,#4FBF7E)" : "rgba(255,254,249,.9)", color: fKat === item.k ? "#fff" : "#1C3A2B", transform: fKat === item.k ? "translateY(-2px)" : "translateY(0)", boxShadow: fKat === item.k ? "0 8px 16px rgba(47,143,78,.2)" : "0 2px 8px rgba(0,0,0,.04)" }}>
+          {[{ k: "semua", l: "Semua" }, ...Object.entries(KAT_CFG).map(([k, v]) => ({ k, l: v.label }))].map(item => (
+            <button key={item.k} onClick={() => setFKat(item.k)} style={{ padding: "11px 20px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", border: fKat === item.k ? "1.5px solid var(--warna-aksi)" : "1.5px solid var(--warna-garis)", borderRadius: 10, cursor: "pointer", transition: "all 0.3s cubic-bezier(.22,1,.36,1)", background: fKat === item.k ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: fKat === item.k ? "#FAF7F1" : "var(--warna-utama)", transform: fKat === item.k ? "translateY(-2px)" : "translateY(0)", boxShadow: "var(--bayangan-kartu)" }}>
               {item.l}
             </button>
           ))}
@@ -336,15 +336,15 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
         {/* Grid */}
         {!dataLoad && (
           kegFil.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "#5A4A40" }}>
+            <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><CalendarDays size={44} strokeWidth={1.5} /></div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#1C3A2B", marginBottom: 4 }}>Belum ada kegiatan di kategori ini.</div>
-              <div style={{ fontSize: 12, color: "#5A4A40" }}>Admin dapat menambahkan melalui panel admin.</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada kegiatan di kategori ini.</div>
+              <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>Kegiatan berikutnya akan tampil di sini.</div>
             </div>
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 160px),1fr))", gap: "clamp(10px, 2vw, 20px)" }} className="kegiatan-grid">
               {kegFil.map((k) => {
-                const kat = KAT_CFG[k.kategori] || { label: "Lainnya", bg: "rgba(90,74,64,.08)", color: "#5A4A40" };
+                const kat = KAT_CFG[k.kategori] || { label: "Lainnya", bg: "rgba(90,74,64,.08)", color: "var(--warna-teks-lembut)" };
                 const d = new Date(k.tanggal);
                 const fotoList = k.foto ? k.foto.split(',').filter(Boolean) : [];
                 return (
@@ -395,13 +395,13 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 8 }}>
                         <span style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".08em", padding: "clamp(4px, 1vw, 6px) clamp(8px, 2vw, 13px)", borderRadius: 6, background: kat.bg, color: kat.color }}>{kat.label}</span>
                         <div style={{ textAlign: "right", flexShrink: 0 }}>
-                          <div className="fnt" style={{ fontSize: "clamp(20px, 5vw, 28px)", fontWeight: 300, color: "#2F8F4E", lineHeight: 1, marginBottom: 2 }}>{d.getDate()}</div>
-                          <div style={{ fontSize: "clamp(8px, 2vw, 10px)", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#5A4A40" }}>
+                          <div className="fnt" style={{ fontSize: "clamp(20px, 5vw, 28px)", fontWeight: 300, color: "var(--warna-aksi)", lineHeight: 1, marginBottom: 2 }}>{d.getDate()}</div>
+                          <div style={{ fontSize: "clamp(8px, 2vw, 10px)", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-lembut)" }}>
                             {d.toLocaleDateString("id-ID", { month: "short" })} {d.getFullYear()}
                           </div>
                         </div>
                       </div>
-                      <h3 style={{ fontSize: "clamp(13px, 3.5vw, 16px)", fontWeight: 700, color: "#1C3A2B", marginBottom: 6, lineHeight: 1.3 }}>{k.judul}</h3>
+                      <h3 style={{ fontSize: "clamp(13px, 3.5vw, 16px)", fontWeight: 700, color: "var(--warna-utama)", marginBottom: 6, lineHeight: 1.3 }}>{k.judul}</h3>
                       {k.deskripsi && <ExpandableText text={k.deskripsi} />}
                     </div>
                   </div>

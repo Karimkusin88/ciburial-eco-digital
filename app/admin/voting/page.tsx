@@ -191,12 +191,16 @@ export default function AdminVotingPage() {
   }
 
   async function hapus(id:string) {
-    if(!confirm("Anda yakin ingin menghapus agenda ini beserta seluruh riwayat suaranya secara permanen?")) return;
-    const { error: errPilihan } = await supabase.from("pilihan_voting").delete().eq("voting_id",id);
-    if (errPilihan) return showToast("Gagal menghapus kandidat: " + errPilihan.message, "error");
-    const { error: errAgenda } = await supabase.from("voting").delete().eq("id",id);
-    if (errAgenda) return showToast("Kandidat terhapus, tetapi agenda gagal dihapus: " + errAgenda.message, "error");
-    showToast("Agenda dihapus.", "success"); fetchAll();
+    if(!confirm("Anda yakin ingin menghapus agenda ini beserta pilihan dan riwayat pemilihnya secara permanen?")) return;
+    try {
+      const res = await fetch("/api/voting/hapus-agenda", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voting_id: id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(data.error || "Gagal menghapus agenda.", "error");
+      showToast(data.msg || "Agenda dihapus.", "success"); fetchAll();
+    } catch { showToast("Gagal menghubungi server penghapusan agenda.", "error"); }
   }
 
   async function resetVote(id:string) {

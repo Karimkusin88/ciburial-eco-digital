@@ -7,14 +7,16 @@
 //  setor         { kkId, anggotaId?, jenisSampahId, beratKg }
 //  setor_edit    { setorId, jenisSampahId, beratKg, anggotaId?, izinkanMinus? }
 //  setor_hapus   { setorId, anggotaId?, izinkanMinus? }
-//  tukar_setujui { penukaranId, paksaStokKosong? }
+//  tukar_setujui { penukaranId }  (stok sudah direservasi saat permintaan)
 //  tukar_tolak   { penukaranId, alasan? }
 // Saldo resmi per orang (anggota_kk.saldo_poin); saldo KK turunan
 // disinkronkan tiap operasi. Riwayat keluar = negatif, masuk = positif.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
-import { adminFromRequest } from "@/lib/admin-auth";
+import {
+  ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+} from "@/lib/admin-auth";
 import { ubahSaldoAnggota, sinkronSaldoKk, cariKepalaKk } from "@/lib/warga-server";
 
 type Db = ReturnType<typeof getSupabaseAdmin>;
@@ -98,22 +100,88 @@ async function aksiSetor(db: Db, admin: string, body: any, edit: boolean) {
   if (!setorId) return badRequest("Setoran tidak valid.");
   const { data: setor } = await db.from("setor_sampah").select("*").eq("id", setorId).maybeSingle();
   if (!setor) return badRequest("Setoran tidak ditemukan.");
-  const anggotaId = await penerimaSetoran(db, setor, parseUuid(body?.anggotaId));
-  if (!anggotaId) return badRequest("Penerima poin setoran ini tidak ditemukan.");
-  const selisih = poinBaru - (Number(setor.poin_didapat) || 0);
+  const poinLama = Number(setor.poin_didapat) || 0;
+  const penerimaAwal = await penerimaSetoran(db, setor, null);
+  const penerimaBaru = parseUuid(body?.anggotaId) ?? penerimaAwal;
+  if (!penerimaBaru) return badRequest("Penerima poin setoran ini tidak ditemukan.");
+  const izinkanMinus = body?.izinkanMinus === true;
+  const simpanSetor = () => db.from("setor_sampah").update({
+    jenis_sampah_id: jenisId, berat_kg: beratKg, poin_didapat: poinBaru,
+    dicatat_oleh: `Admin ${admin} [anggota:${penerimaBaru}]`,
+  }).eq("id", setorId);
+
+  if (penerimaAwal && penerimaBaru !== penerimaAwal) {
+    // Pindah penerima penuh: tarik poin lama dari penerima awal, beri
+    // poin baru ke penerima baru — dua transaksi riwayat tercatat.
+    const { data: tujuan } = await db.from("anggota_kk")
+      .select("id, kk_id, nama").eq("id", penerimaBaru).maybeSingle();
+    if (!tujuan || tujuan.kk_id !== setor.kk_id) {
+      return badRequest("Penerima baru bukan anggota KK setoran ini.");
+    }
+    let ditarik: Awaited<ReturnType<typeof ubahSaldoAnggota>> | null = null;
+    if (poinLama !== 0) {
+      ditarik = await ubahSaldoAnggota(db, {
+        anggotaId: penerimaAwal, kkId: setor.kk_id, jumlah: -poinLama, sumber: "koreksi_admin",
+        keterangan: ket(admin, `Pindah penerima setoran: ${poinLama} poin ditarik, dialihkan ke ${tujuan.nama}`),
+        izinkanMinus,
+      });
+      if (!ditarik.ok) return hasilKeRespons(ditarik, "");
+    }
+    let diberi: Awaited<ReturnType<typeof ubahSaldoAnggota>> | null = null;
+    if (poinBaru !== 0) {
+      diberi = await ubahSaldoAnggota(db, {
+        anggotaId: penerimaBaru, kkId: setor.kk_id, jumlah: poinBaru, sumber: "koreksi_admin",
+        keterangan: ket(admin, `Pindah penerima setoran: ${beratKg} kg ${jenisRow.nama}, +${poinBaru} poin dari ${ditarik?.nama ?? "penerima awal"}`),
+      });
+      if (!diberi.ok) {
+        if (ditarik?.ok && poinLama !== 0) {
+          await ubahSaldoAnggota(db, {
+            anggotaId: penerimaAwal, kkId: setor.kk_id, jumlah: poinLama, sumber: "koreksi_admin",
+            keterangan: ket(admin, "Pembatalan pindah penerima setoran (gagal memberi poin penerima baru)"),
+            izinkanMinus: true,
+          });
+        }
+        return hasilKeRespons(diberi, "");
+      }
+    }
+    const { error } = await simpanSetor();
+    if (error) {
+      if (diberi?.ok && poinBaru !== 0) {
+        await ubahSaldoAnggota(db, {
+          anggotaId: penerimaBaru, kkId: setor.kk_id, jumlah: -poinBaru, sumber: "koreksi_admin",
+          keterangan: ket(admin, "Pembatalan pindah penerima setoran (gagal menyimpan setoran)"),
+          izinkanMinus: true,
+        });
+      }
+      if (ditarik?.ok && poinLama !== 0) {
+        await ubahSaldoAnggota(db, {
+          anggotaId: penerimaAwal, kkId: setor.kk_id, jumlah: poinLama, sumber: "koreksi_admin",
+          keterangan: ket(admin, "Pembatalan pindah penerima setoran (gagal menyimpan setoran)"),
+          izinkanMinus: true,
+        });
+      }
+      return gagal("Gagal menyimpan perubahan setoran.");
+    }
+    await sinkronSaldoKk(db, setor.kk_id, { hitungKg: true });
+    return NextResponse.json({
+      ok: true,
+      msg: `Setoran diperbarui dan penerima dipindah: ${poinLama} poin ditarik dari ${ditarik?.nama ?? "penerima awal"}, ${poinBaru} poin diberikan ke ${tujuan.nama}.`,
+      saldoBaru: diberi?.saldoBaru, nama: tujuan.nama,
+    });
+  }
+
+  const anggotaId = penerimaBaru;
+  const selisih = poinBaru - poinLama;
   let hasil: Awaited<ReturnType<typeof ubahSaldoAnggota>> | null = null;
   if (selisih !== 0) {
     hasil = await ubahSaldoAnggota(db, {
       anggotaId, kkId: setor.kk_id, jumlah: selisih, sumber: "koreksi_admin",
       keterangan: ket(admin, `Koreksi setoran: ${setor.berat_kg} kg menjadi ${beratKg} kg ${jenisRow.nama} (${selisih > 0 ? "+" : ""}${selisih} poin)`),
-      izinkanMinus: body?.izinkanMinus === true,
+      izinkanMinus,
     });
     if (!hasil.ok) return hasilKeRespons(hasil, "");
   }
-  const { error } = await db.from("setor_sampah").update({
-    jenis_sampah_id: jenisId, berat_kg: beratKg, poin_didapat: poinBaru,
-    dicatat_oleh: `Admin ${admin} [anggota:${anggotaId}]`,
-  }).eq("id", setorId);
+  const { error } = await simpanSetor();
   if (error) {
     if (hasil?.ok && selisih !== 0) {
       await ubahSaldoAnggota(db, {
@@ -140,18 +208,16 @@ async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
   if (!p) return badRequest("Penukaran tidak ditemukan.");
   if (p.status !== "pending") return gagal("Penukaran ini sudah diproses.", 409, "sudah_diproses");
   const poin = Number(p.poin_dipakai) || 0;
+  let hadiah: any = null;
+  if (p.hadiah_id) {
+    const r = await db.from("katalog_hadiah").select("id, nama, stok").eq("id", p.hadiah_id).maybeSingle();
+    hadiah = r.data;
+  }
 
   if (setujui) {
-    let hadiah: any = null;
-    if (p.hadiah_id) {
-      const r = await db.from("katalog_hadiah").select("id, nama, stok").eq("id", p.hadiah_id).maybeSingle();
-      hadiah = r.data;
-    }
-    const stok = hadiah ? Number(hadiah.stok) || 0 : null;
-    if (stok !== null && stok <= 0 && body?.paksaStokKosong !== true) {
-      return gagal(`Stok ${hadiah.nama} habis (0). Setujui tetap tanpa mengurangi stok?`, 409, "stok_kosong");
-    }
-    // Klaim dulu secara kondisional agar tidak diproses dua kali.
+    // Stok sudah direservasi (berkurang 1) saat permintaan dibuat di
+    // /api/tukar-poin/tukar, jadi persetujuan TIDAK mengurangi stok lagi
+    // dan tidak ada gerbang stok kosong: unit permintaan ini sudah dipegang.
     let klaim = await db.from("penukaran_poin")
       .update({ status: "selesai", tgl_selesai: new Date().toISOString() })
       .eq("id", id).eq("status", "pending").select("id").maybeSingle();
@@ -160,28 +226,11 @@ async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
         .update({ status: "selesai" }).eq("id", id).eq("status", "pending").select("id").maybeSingle();
     }
     if (!klaim.data) return gagal("Penukaran ini sudah diproses.", 409, "sudah_diproses");
-    if (hadiah && stok !== null && stok > 0) {
-      let terkurang: unknown = null;
-      let stokKini = stok;
-      for (let coba = 0; coba < 3 && !terkurang && stokKini > 0; coba++) {
-        const r = await db.from("katalog_hadiah")
-          .update({ stok: stokKini - 1 }).eq("id", hadiah.id).eq("stok", stokKini)
-          .select("id").maybeSingle();
-        terkurang = r.data;
-        if (!terkurang) {
-          const segar = await db.from("katalog_hadiah").select("stok").eq("id", hadiah.id).maybeSingle();
-          stokKini = Number(segar.data?.stok) || 0;
-        }
-      }
-      if (!terkurang && body?.paksaStokKosong !== true) {
-        await db.from("penukaran_poin").update({ status: "pending" }).eq("id", id);
-        return gagal(`Stok ${hadiah.nama} baru saja habis.`, 409, "stok_kosong");
-      }
-    }
     return NextResponse.json({ ok: true, msg: `Penukaran disetujui${hadiah ? `: ${hadiah.nama}` : ""}.` });
   }
 
-  // Tolak: kembalikan poin sebagai transaksi masuk tercatat.
+  // Tolak: kembalikan poin sebagai transaksi masuk tercatat, lalu lepas
+  // reservasi stok (+1 kondisional) agar unitnya bisa dipesan warga lain.
   const alasan = teks(body?.alasan, 200);
   let anggotaId = p.anggota_id as string | null;
   if (!anggotaId) anggotaId = (await cariKepalaKk(db, p.kk_id))?.id ?? null;
@@ -197,12 +246,42 @@ async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
     await db.from("penukaran_poin").update({ status: "pending" }).eq("id", id);
     return hasilKeRespons(hasil, "");
   }
-  return hasilKeRespons(hasil, `Penukaran ditolak. ${poin} poin dikembalikan ke ${hasil.nama}.`);
+  let stokKembali = true;
+  if (hadiah && hadiah.stok !== null && hadiah.stok !== undefined) {
+    stokKembali = false;
+    for (let coba = 0; coba < 4 && !stokKembali; coba++) {
+      const segar = await db.from("katalog_hadiah").select("stok").eq("id", hadiah.id).maybeSingle();
+      if (!segar.data || segar.data.stok === null || segar.data.stok === undefined) break;
+      const stokKini = Number(segar.data.stok) || 0;
+      const r = await db.from("katalog_hadiah")
+        .update({ stok: stokKini + 1 }).eq("id", hadiah.id).eq("stok", segar.data.stok)
+        .select("id").maybeSingle();
+      stokKembali = Boolean(r.data);
+    }
+  }
+  return NextResponse.json({
+    ok: true,
+    msg: `Penukaran ditolak. ${poin} poin dikembalikan ke ${hasil.nama}.`,
+    saldoBaru: hasil.saldoBaru, nama: hasil.nama,
+    ...(stokKembali ? {} : { peringatan: `Poin sudah kembali, tetapi stok ${hadiah?.nama ?? "hadiah"} gagal dilepas. Tambahkan stoknya manual di tab Kelola.` }),
+  });
 }
 
 export async function POST(req: NextRequest) {
-  const admin = await adminFromRequest(req);
-  if (!admin) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  // Sesi diselesaikan dengan refresh diam-diam: access token kedaluwarsa
+  // ditukar lewat refresh_token, dan cookie token baru WAJIB ditulis ke
+  // balasan mana pun agar rotasi refresh_token tersimpan di browser.
+  const sesi = await resolveAdminSession(
+    req.cookies.get(ADMIN_COOKIE)?.value,
+    req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
+  );
+  if (!sesi) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  const res = await tanganiPoin(req, sesi.email);
+  if (sesi.tokensBaru) setAdminCookies(res, sesi.tokensBaru);
+  return res;
+}
+
+async function tanganiPoin(req: NextRequest, admin: string) {
   if (!isServiceRoleReady()) return serverError();
   const body = await readJson(req);
   const aksi = teks(body?.aksi, 30) || "tambah";

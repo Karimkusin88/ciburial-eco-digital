@@ -18,15 +18,10 @@ const KAT_COLOR: Record<string, string> = {
   pendidikan: "#5a2d82", lingkungan: "#2d7a40", olahraga: "#8b0000", lainnya: "#6b7c6d",
 };
 
-// Dummy data untuk tampilan awal
-const DUMMY: Kegiatan[] = [
-  { id: "d1", judul: "Posyandu Bulan April", deskripsi: "Pemeriksaan tumbuh kembang balita & ibu hamil", tanggal: new Date(new Date().getFullYear(), new Date().getMonth(), 15).toISOString().split("T")[0], jam_mulai: "08:00", lokasi: "Balai Kampung Ciburial", kategori: "kesehatan", foto_url: "" },
-  { id: "d2", judul: "Rapat Musyawarah Warga", deskripsi: "Pembahasan program bank sampah & Smart PJU fase 2", tanggal: new Date(new Date().getFullYear(), new Date().getMonth(), 20).toISOString().split("T")[0], jam_mulai: "19:30", lokasi: "Mushola Al-Ikhlas RT 01", kategori: "kemasyarakatan", foto_url: "" },
-  { id: "d3", judul: "Pengajian Rutin Mingguan", deskripsi: "Pengajian bersama warga Ciburial setiap Jumat malam", tanggal: new Date(new Date().getFullYear(), new Date().getMonth(), 25).toISOString().split("T")[0], jam_mulai: "20:00", lokasi: "Masjid Baitussalam", kategori: "keagamaan", foto_url: "" },
-];
-
 export default function KalenderPage() {
-  const [kegiatan, setKegiatan] = useState<Kegiatan[]>(DUMMY);
+  // Hanya agenda dari database; tidak ada kegiatan contoh bawaan.
+  const [kegiatan, setKegiatan] = useState<Kegiatan[]>([]);
+  const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">("memuat");
   const [now] = useState(new Date());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
   const [viewYear, setViewYear] = useState(now.getFullYear());
@@ -34,9 +29,11 @@ export default function KalenderPage() {
   const [filterKat, setFilterKat] = useState("semua");
 
   async function fetchData() {
-    if (!isSupabaseReady()) return;
-    const { data } = await supabase.from("kegiatan").select("*").order("tanggal");
-    if (data && data.length > 0) setKegiatan(data as Kegiatan[]);
+    if (!isSupabaseReady()) { setStatusData("gagal"); return; }
+    const { data, error } = await supabase.from("kegiatan").select("*").order("tanggal");
+    if (error) { setStatusData("gagal"); return; }
+    setKegiatan((data ?? []) as Kegiatan[]);
+    setStatusData("ok");
   }
 
   useEffect(() => { fetchData(); }, []);
@@ -162,8 +159,14 @@ export default function KalenderPage() {
             </h3>
 
             {filtered.length === 0 ? (
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(24px, 5vw, 40px)", textAlign: "center", border: "1px solid rgba(45,90,64,0.1)", color: "#a8b5a9" }}>
-                Belum ada kegiatan bulan ini
+              <div role="status" style={{ background: "white", borderRadius: 16, padding: "clamp(24px, 5vw, 40px)", textAlign: "center", border: "1px solid rgba(45,90,64,0.1)", color: "#6b7c6d", lineHeight: 1.6 }}>
+                {statusData === "memuat"
+                  ? "Memuat agenda dari server…"
+                  : statusData === "gagal"
+                    ? "Agenda gagal dimuat dari server. Coba muat ulang halaman ini sebentar lagi."
+                    : kegiatan.length === 0
+                      ? "Belum ada agenda kegiatan yang tercatat."
+                      : "Belum ada kegiatan pada bulan ini."}
               </div>
             ) : filtered.map(k => {
               const color = KAT_COLOR[k.kategori] || "#2d5a40";

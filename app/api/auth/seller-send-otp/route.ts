@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const fonnteKey = process.env.FONNTE_API_KEY;
   if (!fonnteKey) {
     return NextResponse.json(
-      { success: false, message: "Login OTP WA sedang tidak tersedia. Gunakan scan e-KTP atau hubungi admin." },
+      { success: false, message: "Login OTP WA sedang tidak tersedia. Gunakan tempel Kartu Warga atau hubungi admin." },
       { status: 503 }
     );
   }

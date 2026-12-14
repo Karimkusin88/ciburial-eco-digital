@@ -59,9 +59,9 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/sawah.jpeg',
+        width: 606,
+        height: 404,
         alt: 'Ciburial Eco-Digital Village — Kp. Ciburial, Garut',
       },
     ],
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Ciburial Eco-Digital Village',
     description: 'Merawat akar, menumbuhkan harapan. Desa inovatif berbasis kearifan lokal dan Teknologi Tepat Guna.',
-    images: ['/og-image.jpg'],
+    images: ['/sawah.jpeg'],
   },
   alternates: {
     canonical: 'https://www.ciburial.my.id',
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Set data-theme BEFORE hydration to prevent flash of wrong theme */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={`${dmSans.variable} ${cormorant.variable} font-sans antialiased`} style={{ background: 'var(--cr)', color: 'var(--tp)' }}>
+      <body className={`${dmSans.variable} ${cormorant.variable} font-sans antialiased`} style={{ background: 'var(--warna-latar)', color: 'var(--warna-teks)' }}>
         <ThemeProvider>
           {children}
           <FloatingWidgetWrapper />

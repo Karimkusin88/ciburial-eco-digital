@@ -1,16 +1,38 @@
-// lib/ecoReward.ts — helper poin panel admin. Browser TIDAK lagi
-// menyentuh tabel warga: tambah poin lewat POST /api/admin/poin
-// (sesi admin diverifikasi server), pencarian lewat /api/admin/data.
-
+// lib/ecoReward.ts — sumber nilai poin tetap + helper poin panel admin.
+// Browser TIDAK lagi menyentuh tabel warga: tambah poin lewat
+// POST /api/admin/poin (sesi admin diverifikasi server), pencarian
+// lewat /api/admin/data.
+//
+// Hanya sumber yang benar-benar punya jalur pemberian poin yang
+// dicantumkan di sini. Bank sampah TIDAK bertarif tetap: poinnya
+// dihitung dari tarif poin/kg di tabel jenis_sampah (diatur admin),
+// jadi tidak ada angka tetapnya di file ini. Kerja bakti, masjid,
+// dan lapor fasilitas belum punya jalur poin — jangan dijanjikan ke
+// warga sebelum jalurnya ada.
 export const POIN_CONFIG = {
   posyandu: 15,
   ronda: 30,
-  bank_sampah: 20,
-  kerja_bakti: 50,
-  masjid: 5,
   learning_hub: 25,
-  lapor_fasilitas: 20,
-};
+} as const;
+
+// ── Learning Hub ─────────────────────────────────────────────────────
+// Aktivitas resmi yang boleh memberi poin (satu-satunya daftar yang
+// diterima server di POST /api/learning-hub/sesi). Menu AI Asisten
+// tidak termasuk: membuka AI tidak memberi poin.
+export const AKTIVITAS_LEARNING = {
+  ebook: "E-Book Digital",
+  perpus: "Perpustakaan Desa",
+  lab: "Lab Komputer",
+  video: "Video Pembelajaran",
+  dokumen: "Dokumen & PDF",
+  galeri: "Galeri Kegiatan",
+} as const;
+export type AktivitasLearning = keyof typeof AKTIVITAS_LEARNING;
+
+/** Poin per sesi belajar yang diselesaikan (sekali per aktivitas per hari WIB). */
+export const POIN_LEARNING_PER_SESI = POIN_CONFIG.learning_hub;
+/** Plafon poin Learning Hub per warga per hari WIB, ditegakkan di server. */
+export const PLAFON_POIN_LEARNING_HARIAN = 50;
 
 export interface HasilAksiPoin {
   ok: boolean; msg: string; saldoBaru?: number; nama?: string;

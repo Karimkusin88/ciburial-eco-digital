@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
-import { buatTokenSeller, cekOtp, cookieSeller, formatWa } from "@/lib/seller-server";
+import { buatTokenSeller, cekOtp, cookieSeller, formatWa, tokenVersiToko } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "seller-otp-verify", 10, 5 * 60_000)) return tooMany();
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     if (!toko || toko.status !== "aktif") {
       return NextResponse.json({ success: false, message: "Toko tidak ditemukan atau sedang dinonaktifkan." }, { status: 403 });
     }
-    const token = buatTokenSeller(toko.id);
+    const token = buatTokenSeller(toko.id, await tokenVersiToko(toko.id));
     if (!token) return NextResponse.json({ success: false, message: "Layanan sedang tidak tersedia." }, { status: 503 });
     const res = NextResponse.json({ success: true, toko: { id: toko.id, nama_toko: toko.nama_toko } });
     res.cookies.set(cookieSeller(token));

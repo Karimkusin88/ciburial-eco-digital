@@ -2,29 +2,29 @@
 import { useState, useEffect, useRef } from "react";
 import { 
   Shield, CreditCard, CheckCircle, Clock, Users, Calendar, 
-  Scan, Power, X, Sparkles, Moon, Info, ChevronRight, Zap, Edit2, Coins
+  Scan, Power, X, Sparkles, Moon, Info, ChevronRight, Zap, Edit2
 } from "lucide-react";
 
-const POIN_RONDA = 30;
+// Poin ditampilkan dari respons server, bukan angka tetap di layar.
 
 // ─── CARA KERJA ──────────────────────────────────────────────────────────────
 function CaraKerja() {
   const steps = [
     { i: "01", t: "SIAGA PETUGAS", d: "Petugas ronda bersiap di pos dengan perlengkapan patroli.", icon: <Shield size={16} /> },
-    { i: "02", t: "TEMPEL KARTU", d: "Tempelkan e-KTP atau Kartu Warga pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
+    { i: "02", t: "TEMPEL KARTU", d: "Tempelkan Kartu Warga pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
     { i: "03", t: "TERCATAT", d: "Sistem mencatat kehadiran & waktu patroli secara real-time.", icon: <CheckCircle size={16} /> },
-    { i: "04", t: "BONUS POIN", d: "Petugas yang aktif akan mendapatkan poin apresiasi warga.", icon: <Sparkles size={16} /> },
+    { i: "04", t: "POIN RONDA", d: "Petugas yang aktif akan mendapatkan poin apresiasi warga.", icon: <Sparkles size={16} /> },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginTop: 24 }}>
       {steps.map(s => (
         <div key={s.i} className="glass-card" style={{ padding: 18, border: "1px solid rgba(47,143,78,0.12)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-            <div style={{ fontSize: 9, fontWeight: 900, color: "#2F8F4E", opacity: 0.6 }}>LANGKAH {s.i}</div>
-            <div style={{ color: "#2F8F4E", opacity: 0.8 }}>{s.icon}</div>
+            <div style={{ fontSize: 9, fontWeight: 900, color: "var(--warna-aksi)", opacity: 0.6 }}>LANGKAH {s.i}</div>
+            <div style={{ color: "var(--warna-aksi)", opacity: 0.8 }}>{s.icon}</div>
           </div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: "#E8F5EE", marginBottom: 4 }}>{s.t}</div>
-          <div style={{ fontSize: 11, color: "rgba(232,245,238,0.35)", fontWeight: 500, lineHeight: 1.5 }}>{s.d}</div>
+          <div style={{ fontSize: 13, fontWeight: 800, color: "#FAF7F1", marginBottom: 4 }}>{s.t}</div>
+          <div style={{ fontSize: 11, color: "rgba(250,247,241,0.35)", fontWeight: 500, lineHeight: 1.5 }}>{s.d}</div>
         </div>
       ))}
     </div>
@@ -35,7 +35,7 @@ export default function RondaKioskPage() {
   const [jadwal, setJadwal] = useState<any[]>([]);
   const [activeJadwal, setActiveJadwal] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; waktu: string } | null>(null);
+  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; sudah: boolean; waktu: string } | null>(null);
   const [toast, setToast] = useState({ msg: "", ok: true });
   const [jam, setJam] = useState(new Date());
   const [hadir, setHadir] = useState<any[]>([]);
@@ -76,7 +76,7 @@ export default function RondaKioskPage() {
   }, [activeJadwal, lastScan]);
 
   async function catatAbsensi(nfcId: string) {
-    if (!activeJadwal) return showToast("Tidak ada jadwal aktif!", false);
+    if (!activeJadwal) return showToast("Tidak ada jadwal ronda aktif.", false);
     try {
       const res = await fetch("/api/ronda/absensi", {
         method: "POST",
@@ -84,15 +84,18 @@ export default function RondaKioskPage() {
         body: JSON.stringify({ nfc_id: nfcId, jadwal_id: activeJadwal }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return showToast(data.error || "Warga tidak ditemukan!", false);
+      if (!res.ok || !data.ok) return showToast(data.error || "Kartu warga tidak ditemukan.", false);
       const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      setLastScan({ nama: data.nama, poin: data.poin ?? POIN_RONDA, waktu });
-      showToast(`${data.nama} berhasil absen! +${data.poin ?? POIN_RONDA} poin`);
-    } catch { showToast("Koneksi ke server gagal!", false); }
+      const poin = Number(data.poin) || 0;
+      setLastScan({ nama: data.nama, poin, sudah: !!data.poin_sudah_hari_ini, waktu });
+      showToast(data.poin_sudah_hari_ini
+        ? `${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi.`
+        : `${data.nama} tercatat hadir. Poin +${poin}.`);
+    } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
   }
 
   async function startNFC() {
-    if (!("NDEFReader" in window)) return showToast("Browser tidak support NFC. Gunakan Chrome Android.", false);
+    if (!("NDEFReader" in window)) return showToast("Browser ini belum mendukung NFC. Gunakan Chrome Android.", false);
     try {
       const ndef = new (window as any).NDEFReader();
       nfcRef.current = ndef;
@@ -101,7 +104,7 @@ export default function RondaKioskPage() {
       ndef.addEventListener("reading", ({ serialNumber }: any) => {
         catatAbsensi(serialNumber.replace(/:/g, "").toUpperCase());
       });
-    } catch { showToast("Gagal aktifkan NFC", false); }
+    } catch { showToast("Gagal mengaktifkan NFC.", false); }
   }
 
   function stopNFC() {
@@ -109,14 +112,34 @@ export default function RondaKioskPage() {
     setScanning(false);
   }
 
+  // Selesai: kembali ke layar awal (pemindai mati, nama terakhir dibersihkan).
+  function selesai() {
+    stopNFC();
+    setLastScan(null);
+  }
+
+  // Kiosk bersama: nama + poin terakhir hilang sendiri setelah 30 detik,
+  // pemindai yang dibiarkan menyala mati setelah 2 menit tanpa absensi.
+  useEffect(() => {
+    if (!lastScan) return;
+    const t = setTimeout(() => setLastScan(null), 30000);
+    return () => clearTimeout(t);
+  }, [lastScan]);
+  useEffect(() => {
+    if (!scanning) return;
+    const t = setTimeout(() => { stopNFC(); setLastScan(null); }, 120000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanning, lastScan]);
+
   const activeJadwalData = jadwal.find(j => j.id === activeJadwal);
 
   return (
     <div style={{
       minHeight: "100vh", height: "100vh",
-      background: "#060E09",
+      background: "var(--warna-pekat)",
       fontFamily: "'Inter', system-ui, sans-serif",
-      color: "#E8F5EE",
+      color: "#FAF7F1",
       display: "flex",
       flexDirection: "column",
       overflow: "hidden",
@@ -151,7 +174,6 @@ export default function RondaKioskPage() {
         @keyframes fade-in    { from { opacity:0 } to { opacity:1 } }
         @keyframes blink      { 0%,100%{opacity:1} 50%{opacity:0.15} }
         @keyframes scan-sweep { 0%{top:0%} 100%{top:100%} }
-        @keyframes clock-glow { 0%,100%{text-shadow:0 0 60px rgba(47,143,78,0.4)} 50%{text-shadow:0 0 90px rgba(47,143,78,0.7)} }
         @keyframes colon-blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
 
         .ronda-btn { transition: all 0.22s cubic-bezier(.22,1,.36,1); cursor:pointer; border:none; }
@@ -173,7 +195,7 @@ export default function RondaKioskPage() {
           border-radius: 20px;
         }
 
-        select, select option { background:#0A1710 !important; }
+        select, select option { background:var(--warna-pekat) !important; }
         ::-webkit-scrollbar { width:3px; }
         ::-webkit-scrollbar-track { background:transparent; }
         ::-webkit-scrollbar-thumb { background:rgba(47,143,78,0.2); border-radius:2px; }
@@ -198,16 +220,9 @@ export default function RondaKioskPage() {
         .col-scroll { overflow-y: auto; display:flex; flex-direction:column; gap:14px; }
       `}</style>
 
-      {/* ── Ambient blobs ── */}
-      <div style={{ position:"fixed", inset:0, pointerEvents:"none", zIndex:0 }}>
-        <div style={{ position:"absolute", top:"-25%", left:"-15%", width:"65vw", height:"65vw", background:"radial-gradient(ellipse,rgba(47,143,78,0.08) 0%,transparent 68%)", animation:"blob-drift 14s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", bottom:"-20%", right:"-15%", width:"50vw", height:"50vw", background:"radial-gradient(ellipse,rgba(47,143,78,0.05) 0%,transparent 68%)", animation:"blob-drift 18s ease-in-out infinite 3s" }} />
-        <div style={{ position:"absolute", top:"40%", right:"10%", width:"30vw", height:"30vw", background:"radial-gradient(ellipse,rgba(79,191,126,0.04) 0%,transparent 70%)", animation:"blob-drift 22s ease-in-out infinite 6s" }} />
-      </div>
-
       {/* ── Toast ── */}
       {toast.msg && (
-        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background: toast.ok ? "rgba(30,100,55,0.95)" : "rgba(160,40,40,0.95)", color:"#fff", padding:"12px 26px", borderRadius:100, zIndex:9999, fontSize:13, fontWeight:600, letterSpacing:".02em", animation:"slide-up 0.3s ease", backdropFilter:"blur(24px)", border:`1px solid ${toast.ok ? "rgba(79,191,126,0.3)" : "rgba(255,100,100,0.3)"}`, maxWidth:"90vw", textAlign:"center", boxShadow:"0 12px 40px rgba(0,0,0,0.5)", display:"flex", alignItems:"center", gap:10 }}>
+        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background: toast.ok ? "var(--warna-aksi)" : "var(--warna-bahaya)", color:"#FAF7F1", padding:"12px 26px", borderRadius:100, zIndex:9999, fontSize:13, fontWeight:600, letterSpacing:".02em", animation:"slide-up 0.3s ease", backdropFilter:"blur(24px)", border:`1px solid ${toast.ok ? "rgba(79,191,126,0.3)" : "rgba(255,100,100,0.3)"}`, maxWidth:"90vw", textAlign:"center", boxShadow:"0 12px 40px rgba(0,0,0,0.5)", display:"flex", alignItems:"center", gap:10 }}>
           {toast.ok ? <CheckCircle size={18} /> : <Info size={18} />}
           {toast.msg}
         </div>
@@ -219,14 +234,14 @@ export default function RondaKioskPage() {
       <header style={{ position:"relative", zIndex:1, padding:"clamp(12px, 3vw, 18px) clamp(16px, 4vw, 24px) 0", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
         {/* Brand */}
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ background: "rgba(47,143,78,0.15)", width: 44, height: 44, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", color: "#2F8F4E" }}>
+          <div style={{ background: "rgba(47,143,78,0.15)", width: 44, height: 44, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-aksi)" }}>
             <Shield size={28} />
           </div>
           <div>
             <div style={{ fontSize:9, fontWeight:700, letterSpacing:".25em", color:"rgba(47,143,78,0.4)", textTransform:"uppercase" }}>Ciburial Eco-Digital</div>
-            <div style={{ fontSize:"clamp(18px,3vw,22px)", fontWeight:800, color:"#E8F5EE", letterSpacing:"-.04em", lineHeight:1.1, marginTop:3 }}>
-              Ronda<span style={{ color:"#2F8F4E" }}>.</span>
-              <span style={{ fontSize:"clamp(10px,1.5vw,12px)", fontWeight:500, color:"rgba(232,245,238,0.3)", marginLeft:8, letterSpacing:".02em" }}>Kiosk Absensi</span>
+            <div style={{ fontSize:"clamp(18px,3vw,22px)", fontWeight:800, color:"#FAF7F1", letterSpacing:"-.04em", lineHeight:1.1, marginTop:3 }}>
+              Ronda<span style={{ color:"var(--warna-aksi)" }}>.</span>
+              <span style={{ fontSize:"clamp(10px,1.5vw,12px)", fontWeight:500, color:"rgba(250,247,241,0.3)", marginLeft:8, letterSpacing:".02em" }}>Kiosk Absensi</span>
             </div>
           </div>
         </div>
@@ -237,10 +252,10 @@ export default function RondaKioskPage() {
             fontVariantNumeric:"tabular-nums",
             fontSize:"clamp(44px,9vw,82px)",
             fontWeight:900,
-            color:"#2F8F4E",
+            color:"var(--warna-aksi)",
             lineHeight:1,
             letterSpacing:"-.02em",
-            animation:"clock-glow 4s ease-in-out infinite",
+            
           }}>
             {jam.toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }).split(":").map((part, i, arr) => (
               <span key={i}>
@@ -249,7 +264,7 @@ export default function RondaKioskPage() {
               </span>
             ))}
           </div>
-          <div style={{ fontSize:"clamp(11px,1.5vw,13px)", color:"rgba(232,245,238,0.3)", fontWeight:500, marginTop:4, letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <div style={{ fontSize:"clamp(11px,1.5vw,13px)", color:"rgba(250,247,241,0.3)", fontWeight:500, marginTop:4, letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             <Calendar size={14} />
             {jam.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
           </div>
@@ -258,10 +273,10 @@ export default function RondaKioskPage() {
         {/* Status Dot */}
         <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
           <div style={{ display:"flex", alignItems:"center", gap:7 }}>
-            <div style={{ width:7, height:7, borderRadius:"50%", background:"#2F8F4E", boxShadow:"0 0 8px #2F8F4E", animation:"blink 2.5s infinite" }} />
+            <div style={{ width:7, height:7, borderRadius:"50%", background:"var(--warna-aksi)", boxShadow:"0 0 8px var(--warna-aksi)", animation:"blink 2.5s infinite" }} />
             <span style={{ fontSize:10, fontWeight:600, color:"rgba(47,143,78,0.55)", letterSpacing:".1em" }}>LIVE</span>
           </div>
-          <div style={{ fontSize:10, color:"rgba(232,245,238,0.15)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
+          <div style={{ fontSize:10, color:"rgba(250,247,241,0.15)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
             <Users size={12} /> {hadir.length} hadir
           </div>
         </div>
@@ -274,24 +289,24 @@ export default function RondaKioskPage() {
         {activeJadwalData ? (
           <div className="glass-card-green" style={{ padding:"12px 18px", display:"flex", alignItems:"center", gap:12, borderRadius:14 }}>
             <div style={{ flexShrink:0 }}>
-              <Calendar size={18} color="#4FBF7E" />
+              <Calendar size={18} color="var(--warna-aksi-terang)" />
             </div>
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontSize:9, fontWeight:700, letterSpacing:".18em", color:"rgba(47,143,78,0.5)", marginBottom:2 }}>JADWAL AKTIF</div>
-              <div style={{ fontSize:13, fontWeight:700, color:"#4FBF7E", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+              <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-aksi-terang)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                 {activeJadwalData.rt} &nbsp;—&nbsp; {new Date(activeJadwalData.tanggal).toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long" })}
                 &nbsp;·&nbsp; {activeJadwalData.jam_mulai}–{activeJadwalData.jam_selesai}
               </div>
             </div>
             {jadwal.length > 1 && (
               <select value={activeJadwal || ""} onChange={e => setActiveJadwal(e.target.value)}
-                style={{ padding:"6px 10px", borderRadius:8, border:"1px solid rgba(47,143,78,0.25)", fontSize:11, color:"#4FBF7E", outline:"none", fontFamily:"inherit", fontWeight:600, cursor:"pointer", flexShrink:0 }}>
+                style={{ padding:"6px 10px", borderRadius:8, border:"1px solid rgba(47,143,78,0.25)", fontSize:11, color:"var(--warna-aksi-terang)", outline:"none", fontFamily:"inherit", fontWeight:600, cursor:"pointer", flexShrink:0 }}>
                 {jadwal.map(j => <option key={j.id} value={j.id}>{j.rt} · {new Date(j.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short" })}</option>)}
               </select>
             )}
           </div>
         ) : (
-          <div className="glass-card" style={{ padding:"12px 18px", textAlign:"center", fontSize:12, color:"rgba(232,245,238,0.25)", borderRadius:14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <div className="glass-card" style={{ padding:"12px 18px", textAlign:"center", fontSize:12, color:"rgba(250,247,241,0.25)", borderRadius:14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             <Moon size={14} /> Tidak ada jadwal ronda hari ini
           </div>
         )}
@@ -336,23 +351,23 @@ export default function RondaKioskPage() {
                     <div style={{ position:"absolute", left:0, right:0, height:2, background:"linear-gradient(90deg,transparent,rgba(47,143,78,0.7),transparent)", animation:"scan-sweep 1.8s ease-in-out infinite alternate" }} />
                   </div>
                 )}
-                <div style={{ color: scanning ? "#2F8F4E" : "rgba(232,245,238,0.18)", transition: "color 0.5s", position: "relative" }}>
+                <div style={{ color: scanning ? "var(--warna-aksi)" : "rgba(250,247,241,0.18)", transition: "color 0.5s", position: "relative" }}>
                   <Scan size={52} strokeWidth={1.3} />
                 </div>
               </div>
             </div>
 
             {/* Status label */}
-            <div style={{ fontSize:13, fontWeight:600, letterSpacing:".06em", color: scanning ? "#4FBF7E" : "rgba(232,245,238,0.25)", marginBottom:22, transition:"color 0.4s" }}>
-              {scanning ? "Tempelkan e-KTP ke belakang HP..." : "NFC Scanner Belum Aktif"}
+            <div style={{ fontSize:13, fontWeight:600, letterSpacing:".06em", color: scanning ? "var(--warna-aksi-terang)" : "rgba(250,247,241,0.25)", marginBottom:22, transition:"color 0.4s" }}>
+              {scanning ? "Tempelkan Kartu Warga ke belakang HP..." : "Pemindai NFC belum aktif"}
             </div>
 
             {/* CTA Button */}
             <button onClick={scanning ? stopNFC : startNFC} className="ronda-btn"
               style={{
                 width:"100%", maxWidth:260, padding:"15px 24px", borderRadius:14,
-                background: scanning ? "rgba(200,50,50,0.1)" : "linear-gradient(135deg,#166534,#2F8F4E)",
-                color: scanning ? "#FF8A8A" : "#fff",
+                background: scanning ? "var(--warna-bahaya-latar)" : "var(--warna-aksi)",
+                color: scanning ? "var(--warna-bahaya)" : "#FAF7F1",
                 border: scanning ? "1px solid rgba(220,50,50,0.35)" : "1px solid rgba(79,191,126,0.2)",
                 fontSize:13, fontWeight:700, letterSpacing:".08em", fontFamily:"inherit",
                 boxShadow: scanning ? "none" : "0 10px 36px rgba(47,143,78,0.3)",
@@ -362,11 +377,19 @@ export default function RondaKioskPage() {
                 gap: 10,
                 margin: "0 auto"
               }}>
-              {scanning ? <><Power size={18} /> Stop Scanning</> : <><Scan size={18} /> Aktifkan NFC e-KTP</>}
+              {scanning ? <><Power size={18} /> Berhenti Memindai</> : <><Scan size={18} /> Aktifkan Pemindai Kartu</>}
             </button>
 
+            {(scanning || lastScan) && (
+              <button onClick={selesai} className="ronda-btn"
+                style={{ width:"100%", maxWidth:260, minHeight:44, margin:"12px auto 0", padding:"12px 24px", borderRadius:14,
+                  background:"transparent", color:"#FAF7F1", border:"1px solid rgba(250,247,241,0.35)",
+                  fontSize:13, fontWeight:700, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                <CheckCircle size={16} /> Selesai
+              </button>
+            )}
             {!scanning && (
-              <div style={{ marginTop:10, fontSize:10, color:"rgba(232,245,238,0.18)", letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <div style={{ marginTop:10, fontSize:10, color:"rgba(250,247,241,0.18)", letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <Info size={10} /> Chrome Android · NFC harus aktif di pengaturan
               </div>
             )}
@@ -376,15 +399,17 @@ export default function RondaKioskPage() {
           {lastScan && (
             <div className="glass-card-green" style={{ padding:"18px 20px", display:"flex", alignItems:"center", gap:14, animation:"slide-up 0.35s ease" }}>
               <div style={{ width:44, height:44, borderRadius:"50%", background:"rgba(47,143,78,0.2)", border:"1px solid rgba(47,143,78,0.3)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <CheckCircle size={22} color="#4FBF7E" strokeWidth={2.5} />
+                <CheckCircle size={22} color="var(--warna-aksi-terang)" strokeWidth={2.5} />
               </div>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontSize:15, fontWeight:800, color:"#E8F5EE", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{lastScan.nama}</div>
+                <div style={{ fontSize:15, fontWeight:800, color:"#FAF7F1", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{lastScan.nama}</div>
                 <div style={{ fontSize:11, color:"rgba(79,191,126,0.65)", fontWeight:600, marginTop:2, display: "flex", alignItems: "center", gap: 4 }}>
-                  <Zap size={10} /> Berhasil absen · {lastScan.waktu}
+                  <Zap size={10} /> Tercatat hadir · {lastScan.waktu}
                 </div>
               </div>
-              <div style={{ backgroundColor:"rgba(47,143,78,0.2)", padding:"6px 12px", borderRadius:100, fontSize:14, fontWeight:900, color:"#4FBF7E", flexShrink:0 }}>+{lastScan.poin}</div>
+              <div style={{ backgroundColor:"rgba(47,143,78,0.2)", padding:"6px 12px", borderRadius:100, fontSize:13, fontWeight:800, color:"var(--warna-aksi-terang)", flexShrink:0 }}>
+                {lastScan.poin > 0 ? `+${lastScan.poin} poin` : "Poin sudah diterima hari ini"}
+              </div>
             </div>
           )}
 
@@ -396,12 +421,12 @@ export default function RondaKioskPage() {
           {/* Header */}
           <div style={{ padding:"16px 20px", borderBottom:"1px solid rgba(255,255,255,0.05)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Users size={14} color="rgba(232,245,238,0.35)" />
-              <div style={{ fontSize:10, fontWeight:700, letterSpacing:".18em", color:"rgba(232,245,238,0.35)" }}>SUDAH HADIR</div>
+              <Users size={14} color="rgba(250,247,241,0.35)" />
+              <div style={{ fontSize:10, fontWeight:700, letterSpacing:".18em", color:"rgba(250,247,241,0.35)" }}>SUDAH HADIR</div>
             </div>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               {hadir.length > 0 && (
-                <div style={{ fontSize:13, fontWeight:800, color:"#2F8F4E", background:"rgba(47,143,78,0.14)", padding:"4px 12px", borderRadius:100, border:"1px solid rgba(47,143,78,0.2)" }}>
+                <div style={{ fontSize:13, fontWeight:800, color:"var(--warna-aksi)", background:"rgba(47,143,78,0.14)", padding:"4px 12px", borderRadius:100, border:"1px solid rgba(47,143,78,0.2)" }}>
                   {hadir.length} orang
                 </div>
               )}
@@ -415,8 +440,8 @@ export default function RondaKioskPage() {
                 <div style={{ fontSize:40, marginBottom:14, opacity:0.12, display: "flex", justifyContent: "center" }}>
                   <Moon size={40} />
                 </div>
-                <div style={{ fontSize:13, color:"rgba(232,245,238,0.22)", fontWeight:500 }}>Belum ada yang absen</div>
-                <div style={{ fontSize:11, color:"rgba(232,245,238,0.12)", marginTop:6 }}>Tap e-KTP untuk catat kehadiran</div>
+                <div style={{ fontSize:13, color:"rgba(250,247,241,0.22)", fontWeight:500 }}>Belum ada yang absen</div>
+                <div style={{ fontSize:11, color:"rgba(250,247,241,0.12)", marginTop:6 }}>Tempel Kartu Warga untuk catat kehadiran</div>
               </div>
             ) : (
               hadir.map((a, i) => (
@@ -428,26 +453,26 @@ export default function RondaKioskPage() {
                   transition:"background 0.2s",
                 }}>
                   {/* Rank badge */}
-                  <div style={{ width:34, height:34, borderRadius:"50%", background:"rgba(47,143,78,0.1)", border:"1px solid rgba(47,143,78,0.15)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:12, fontWeight:800, color:"#4FBF7E" }}>
+                  <div style={{ width:34, height:34, borderRadius:"50%", background:"rgba(47,143,78,0.1)", border:"1px solid rgba(47,143,78,0.15)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:12, fontWeight:800, color:"var(--warna-aksi-terang)" }}>
                     {(i + 1).toString().padStart(2, "0")}
                   </div>
 
                   {/* Name & meta */}
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:14, fontWeight:700, color:"#E8F5EE", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.nama}</div>
+                    <div style={{ fontSize:14, fontWeight:700, color:"#FAF7F1", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.nama}</div>
                     <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:2 }}>
-                      <span style={{ fontSize:9, fontWeight:700, letterSpacing:".1em", padding:"2px 7px", borderRadius:100, background: a.metode === "nfc" ? "rgba(47,143,78,0.15)" : "rgba(255,255,255,0.07)", color: a.metode === "nfc" ? "#4FBF7E" : "rgba(232,245,238,0.35)", border: a.metode === "nfc" ? "1px solid rgba(47,143,78,0.25)" : "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: 4 }}>
-                        {a.metode === "nfc" ? <><CreditCard size={10}/> e-KTP</> : <><Edit2 size={10}/> Manual</>}
+                      <span style={{ fontSize:9, fontWeight:700, letterSpacing:".1em", padding:"2px 7px", borderRadius:100, background: a.metode === "nfc" ? "rgba(47,143,78,0.15)" : "rgba(255,255,255,0.07)", color: a.metode === "nfc" ? "var(--warna-aksi-terang)" : "rgba(250,247,241,0.35)", border: a.metode === "nfc" ? "1px solid rgba(47,143,78,0.25)" : "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: 4 }}>
+                        {a.metode === "nfc" ? <><CreditCard size={10}/> Kartu Warga</> : <><Edit2 size={10}/> Manual</>}
                       </span>
-                      <span style={{ fontSize:10, color:"rgba(232,245,238,0.28)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
+                      <span style={{ fontSize:10, color:"rgba(250,247,241,0.28)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
                         <Clock size={10} /> {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })}
                       </span>
                     </div>
                   </div>
 
                   {/* Points */}
-                  <div style={{ fontSize:13, fontWeight:900, color:"#2F8F4E", flexShrink:0, display: "flex", alignItems: "center", gap: 4 }}>
-                    <Coins size={14} /> +{POIN_RONDA}
+                  <div style={{ fontSize:12, fontWeight:800, color:"var(--warna-aksi-terang)", flexShrink:0, display: "flex", alignItems: "center", gap: 4 }}>
+                    <CheckCircle size={14} /> Hadir
                   </div>
                 </div>
               ))
@@ -456,7 +481,7 @@ export default function RondaKioskPage() {
 
           {/* Footer watermark */}
           <div style={{ padding:"12px 20px", borderTop:"1px solid rgba(255,255,255,0.04)", textAlign:"center", flexShrink:0 }}>
-            <div style={{ fontSize:9, color:"rgba(232,245,238,0.1)", letterSpacing:".18em", fontWeight:600 }}>
+            <div style={{ fontSize:9, color:"rgba(250,247,241,0.1)", letterSpacing:".18em", fontWeight:600 }}>
               KIOSK ABSENSI · DATA AMAN DI SERVER
             </div>
           </div>

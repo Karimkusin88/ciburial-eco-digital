@@ -6,6 +6,19 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Result = { data: any; error: { message: string } | null; count: number | null };
 
+/** Sesi habis: ke login admin sambil membawa halaman admin saat ini
+ *  sebagai ?next= (divalidasi lagi di halaman login/middleware), agar
+ *  setelah login admin kembali ke halaman yang sedang dibuka. */
+function keLoginAdmin() {
+  const sekarang = window.location.pathname + window.location.search;
+  const bolehNext =
+    sekarang.startsWith("/admin") &&
+    !sekarang.startsWith("/admin/login") &&
+    !sekarang.startsWith("/admin/atur-password");
+  window.location.href =
+    "/admin/login" + (bolehNext ? `?next=${encodeURIComponent(sekarang)}` : "");
+}
+
 class Query implements PromiseLike<Result> {
   private payload: Record<string, unknown>;
   constructor(table: string) {
@@ -49,7 +62,7 @@ class Query implements PromiseLike<Result> {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(this.payload),
     }).then(async (res) => {
-      if (res.status === 401) { window.location.href = "/admin/login"; }
+      if (res.status === 401) keLoginAdmin();
       const j = await res.json().catch(() => null);
       return (j ?? { data: null, error: { message: "Gagal menghubungi server." }, count: null }) as Result;
     }).catch(() => ({ data: null, error: { message: "Gagal menghubungi server." }, count: null }))
@@ -74,9 +87,11 @@ export const supabase: any = {
         form.set("bucket", bucket); form.set("path", path); form.set("file", file);
         if (opts?.upsert) form.set("upsert", "1");
         const res = await fetch("/api/admin/storage", { method: "POST", body: form });
-        if (res.status === 401) window.location.href = "/admin/login";
+        if (res.status === 401) keLoginAdmin();
         const j = await res.json().catch(() => null);
-        return { data: j?.error ? null : { path }, error: j?.error ?? null };
+        // Path final dari server (nama file sudah dibersihkan di
+        // /api/admin/storage); jangan pakai path mentah dari pemanggil.
+        return { data: j?.error ? null : { path: typeof j?.path === "string" && j.path ? j.path : path }, error: j?.error ?? null };
       },
       getPublicUrl: (path: string) => publicUrl(bucket, path),
       remove: async (paths: string[]) => {
@@ -84,6 +99,7 @@ export const supabase: any = {
           method: "DELETE", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ bucket, paths }),
         });
+        if (res.status === 401) keLoginAdmin();
         const j = await res.json().catch(() => null);
         return { data: null, error: j?.error ?? null };
       },

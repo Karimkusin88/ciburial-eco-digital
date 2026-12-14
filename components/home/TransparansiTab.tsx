@@ -2,10 +2,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, CheckCircle, Package, Truck, PartyPopper, XCircle, Search, MapPin, Zap, Eye, ShoppingCart, MessageSquare, Loader, Smartphone, FileText, CreditCard, Lock, ArrowRight, CornerDownRight, AlertCircle, BarChart2, Coins, TrendingUp, TrendingDown, Target, Building, BookOpen, Lightbulb, Wifi, PenTool, Globe, Radio } from "lucide-react";
-import { Transaksi, ALOKASI, fRp, DEF_TX } from "./types";
+import { Transaksi, ALOKASI, fRp } from "./types";
+import { SEABANK_REKENING } from "@/lib/konstanta";
+import { kunciTahunBulan, labelBulan } from "@/lib/angka";
 
 // ─── RAB target tahap 1 ─────────────────────────────────────────────────────
 const RAB_TARGET = 12_955_000;
+
+// Progress RAB hanya menghitung dana yang memang untuk RAB tahap 1,
+// yaitu pemasukan donasi. Pemasukan lain (Marketplace, Bank Sampah,
+// Infak/Sedekah DKM, Lainnya) tetap tampil di total masuk/saldo, tetapi
+// tidak menggelembungkan capaian RAB.
+const KATEGORI_DANA_RAB = new Set([
+  "Donasi Warga", "Donasi Online", "Donasi Institusi", "Donasi Perantau",
+]);
 
 // ─── Warna kategori alokasi ────────────────────────────────────────────────
 const ALOKASI_COLORS = ["#2D5A40","#4A7C59","#B8943F","#1A3A6B","#6B4F3A","#8A7065"];
@@ -16,16 +26,22 @@ const ALOKASI_COLORS = ["#2D5A40","#4A7C59","#B8943F","#1A3A6B","#6B4F3A","#8A70
 function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
   const W = 540, H = 160, PX = 48, PY = 20;
 
-  // Kumpulkan per bulan
+  // Kumpulkan per bulan dengan kunci "YYYY-MM" (label nama bulan saja
+  // ambigu antar-tahun dan urutan sisipnya mengikuti urutan data yang
+  // menurun, sehingga slice(-6) lama menampilkan bulan paling tua).
   const byMonth: Record<string, { masuk: number; keluar: number }> = {};
   transaksi.forEach(t => {
-    const key = new Date(t.tanggal).toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
+    const key = kunciTahunBulan(t.tanggal);
+    if (!key) return;
     if (!byMonth[key]) byMonth[key] = { masuk: 0, keluar: 0 };
     byMonth[key][t.tipe] += t.jumlah;
   });
 
-  // Ambil 6 bulan terakhir, urutkan kronologis
-  const entries = Object.entries(byMonth).slice(-6);
+  // 6 bulan terbaru yang ada datanya, urut kronologis lama → baru.
+  const entries = Object.entries(byMonth)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-6)
+    .map(([kunci, v]) => [labelBulan(kunci), v] as [string, { masuk: number; keluar: number }]);
   if (entries.length < 2) {
     return (
       <div style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", color: "#9A8C85", fontSize: 13 }}>
@@ -107,11 +123,18 @@ function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
 
 // Donut chart – distribusi pengeluaran per kategori RAB
 function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
+  const labelAlokasi = new Set(ALOKASI.map(a => a.label));
   const keluar = ALOKASI.map((a, i) => ({
-    ...a,
+    label: a.label,
     used: transaksi.filter(t => t.tipe === "keluar" && t.kategori === a.label).reduce((s, t) => s + t.jumlah, 0),
     color: ALOKASI_COLORS[i],
   })).filter(a => a.used > 0);
+  // Pengeluaran kategori "Lainnya" (dan kategori tak dikenal) tetap
+  // tampil sebagai satu irisan, bukan hilang dari distribusi.
+  const lainUsed = transaksi
+    .filter(t => t.tipe === "keluar" && !labelAlokasi.has(t.kategori))
+    .reduce((s, t) => s + t.jumlah, 0);
+  if (lainUsed > 0) keluar.push({ label: "Lainnya", used: lainUsed, color: "var(--warna-tanah-lembut)" });
 
   const totalUsed = keluar.reduce((s, a) => s + a.used, 0);
   if (totalUsed === 0) {
@@ -168,23 +191,26 @@ function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
 /* ══════════════════════════ MAIN COMPONENT ════════════════════════════════ */
 
 export default function TransparansiTab() {
-  const [transaksi, setTransaksi] = useState<Transaksi[]>(DEF_TX);
+  // Hanya data database; tidak ada transaksi contoh bawaan.
+  const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
+  const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">("memuat");
   const [live, setLive] = useState(false);
   const [updated, setUpdated] = useState("");
   const [fTipe, setFTipe] = useState<"semua" | "masuk" | "keluar">("semua");
 
   // ── Fetch & real-time subscribe ──────────────────────────────────────────
   const fetchData = useCallback(async () => {
-    if (!isSupabaseReady()) return;
-    const { data } = await supabase
+    if (!isSupabaseReady()) { setStatusData("gagal"); return; }
+    const { data, error } = await supabase
       .from("transaksi")
       .select("*")
       .order("tanggal", { ascending: false });
-    if (data && data.length > 0) {
-      setTransaksi(data as Transaksi[]);
-      setLive(true);
-      setUpdated(new Date().toLocaleTimeString("id-ID"));
-    }
+    if (error) { setStatusData("gagal"); setLive(false); return; }
+    // Kosong dari database berarti memang belum ada transaksi tercatat.
+    setTransaksi((data ?? []) as Transaksi[]);
+    setStatusData("ok");
+    setLive(true);
+    setUpdated(new Date().toLocaleTimeString("id-ID"));
   }, []);
 
   useEffect(() => {
@@ -204,7 +230,10 @@ export default function TransparansiTab() {
   const totMasuk  = transaksi.filter(t => t.tipe === "masuk").reduce((s, t) => s + t.jumlah, 0);
   const totKeluar = transaksi.filter(t => t.tipe === "keluar").reduce((s, t) => s + t.jumlah, 0);
   const saldo     = totMasuk - totKeluar;
-  const pctTarget = Math.min(100, (totMasuk / RAB_TARGET) * 100);
+  const danaRab   = transaksi
+    .filter(t => t.tipe === "masuk" && KATEGORI_DANA_RAB.has(t.kategori))
+    .reduce((s, t) => s + t.jumlah, 0);
+  const pctTarget = Math.min(100, (danaRab / RAB_TARGET) * 100);
   const txFil     = fTipe === "semua" ? transaksi : transaksi.filter(t => t.tipe === fTipe);
 
   // Style helpers - Heroic colors
@@ -223,7 +252,10 @@ export default function TransparansiTab() {
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(79,191,126,.1)", border: "1.5px solid rgba(47,143,78,.2)", borderRadius: 99, padding: "clamp(4px, 1vw, 6px) clamp(12px, 3vw, 16px)", marginBottom: 20 }}>
             <div style={{ width: 8, height: 8, borderRadius: "50%", background: live ? "#2F8F4E" : "#9A8C85", animation: live ? "pulse-glow 2s infinite" : "none", boxShadow: live ? "0 0 12px rgba(47,143,78,.6)" : "none" }} />
             <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 700, color: live ? "#2F8F4E" : "#9A8C85", letterSpacing: ".15em", textTransform: "uppercase" }}>
-              {live ? <><Radio size={12} strokeWidth={2} /> Live · {updated}</> : <div style={{display:"flex", alignItems:"center", gap:6}}><Loader size={14} strokeWidth={2}/> Memuat...</div>}
+              {statusData === "gagal"
+                ? <div style={{display:"flex", alignItems:"center", gap:6}}><AlertCircle size={14} strokeWidth={2}/> Data gagal dimuat</div>
+                : live ? <><Radio size={12} strokeWidth={2} /> Live · {updated}</>
+                : <div style={{display:"flex", alignItems:"center", gap:6}}><Loader size={14} strokeWidth={2}/> Memuat data…</div>}
             </span>
           </div>
           <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #2F8F4E, #4FBF7E)", borderRadius: "99px", boxShadow: "0 0 16px rgba(47,143,78,.4)", marginBottom: "20px" }} />
@@ -234,6 +266,22 @@ export default function TransparansiTab() {
             Setiap rupiah yang masuk dan keluar dicatat secara terbuka dan dapat dipantau oleh seluruh warga. Data diperbarui otomatis secara real-time.
           </p>
         </div>
+
+        {statusData !== "ok" && (
+          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6,
+            background: statusData === "gagal" ? "rgba(184,72,48,.08)" : "rgba(47,143,78,.07)",
+            border: `1.5px solid ${statusData === "gagal" ? "rgba(184,72,48,.3)" : "rgba(47,143,78,.2)"}`,
+            color: statusData === "gagal" ? "#8B3A24" : "#2D5A40" }}>
+            {statusData === "gagal"
+              ? "Data transaksi gagal dimuat dari server, jadi angka di bawah belum bisa dipercaya. Muat ulang halaman ini sebentar lagi."
+              : "Memuat data transaksi dari server…"}
+          </div>
+        )}
+        {statusData === "ok" && transaksi.length === 0 && (
+          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6, background: "rgba(47,143,78,.07)", border: "1.5px solid rgba(47,143,78,.2)", color: "#2D5A40" }}>
+            Belum ada transaksi yang tercatat di database. Angka nol di bawah adalah keadaan sebenarnya, bukan data contoh.
+          </div>
+        )}
 
         {/* KPI Cards - Heroic */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "clamp(8px, 2vw, 18px)", marginBottom: 28 }} className="kpi-grid">
@@ -279,7 +327,7 @@ export default function TransparansiTab() {
             <div>
               <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#2F8F4E", marginBottom: 6 }}><Target size={24} strokeWidth={1.5} />Target RAB Tahap 1 (20 Titik PJU)</div>
               <div style={{ fontSize: 14, color: "#5A4A40", fontWeight: 500 }}>
-                Terkumpul <strong style={{ color: "#2F8F4E" }}>{fRp(totMasuk)}</strong> dari <strong>{fRp(RAB_TARGET)}</strong>
+                Terkumpul dari donasi RAB <strong style={{ color: "#2F8F4E" }}>{fRp(danaRab)}</strong> dari <strong>{fRp(RAB_TARGET)}</strong>
               </div>
             </div>
             <div className="fnt" style={{ fontSize: "clamp(32px,5vw,48px)", fontWeight: 300, color: "#2F8F4E", letterSpacing: "-.02em", lineHeight: 1 }}>
@@ -310,10 +358,10 @@ export default function TransparansiTab() {
           </div>
           
           {/* Sisa target info */}
-          {totMasuk < RAB_TARGET && (
+          {danaRab < RAB_TARGET && (
             <div style={{ padding: "clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,rgba(184,148,63,.1) 0%,rgba(184,148,63,.05) 100%)", border: "1.5px solid rgba(184,148,63,.2)", borderRadius: 12, fontSize: 13, color: "#2F8F4E", fontWeight: 500, display: "flex", alignItems: "center", gap: 10 }}>
               <span><PartyPopper size={16} /></span>
-              <span>Masih butuh <strong>{fRp(RAB_TARGET - totMasuk)}</strong> untuk tahap 1</span>
+              <span>Masih butuh <strong>{fRp(RAB_TARGET - danaRab)}</strong> untuk tahap 1</span>
             </div>
           )}
         </div>
@@ -432,7 +480,7 @@ export default function TransparansiTab() {
                     </tr>
                   ))}
                   {txFil.length === 0 && (
-                    <tr><td colSpan={5} style={{ padding: "clamp(24px, 6vw, 40px)", textAlign: "center", color: "#9A8C85", fontSize: 13 }}>Tidak ada transaksi</td></tr>
+                    <tr><td colSpan={5} style={{ padding: "clamp(24px, 6vw, 40px)", textAlign: "center", color: "#9A8C85", fontSize: 13 }}>{statusData === "memuat" ? "Memuat transaksi…" : statusData === "gagal" ? "Transaksi gagal dimuat. Coba muat ulang halaman." : "Belum ada transaksi tercatat."}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -468,8 +516,8 @@ export default function TransparansiTab() {
                   icon: <Landmark size={24} strokeWidth={1.5} />, 
                   title: "Transfer Bank", 
                   desc: "Rekening resmi untuk donasi melalui perbankan",
-                  detail: "SeaBank: 90135555066\na.n Ubay Rahmat H",
-                  copyText: "90135555066"
+                  detail: `SeaBank: ${SEABANK_REKENING}\na.n Ubay Rahmat H`,
+                  copyText: SEABANK_REKENING
                 },
                 { 
                   icon: <Coins size={24} strokeWidth={1.5} />, 

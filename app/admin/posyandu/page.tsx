@@ -4,7 +4,7 @@ import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
 interface Anak { id:string; nama:string; tgl_lahir:string; jenis_kelamin:string; nama_ibu:string; no_wa_ibu:string; kk_id:string; }
-interface TK { id:string; anak_id:string; tanggal:string; bb_kg:number; tb_cm:number; lila_cm:number; lk_cm:number; status_gizi:string; catatan:string; }
+interface TK { id:string; anak_id:string; tanggal:string; bb_kg:number; tb_cm:number; lila_cm:number; lk_cm:number; status_gizi:string; catatan:string; anggota_id?:string|null; poin_diberi?:number|null; }
 interface Imunisasi { id:string; anak_id:string; jenis:string; usia_bulan:number; tanggal_jadwal:string; tanggal_realisasi:string; status:string; }
 
 const POIN_POSYANDU = 15;
@@ -111,7 +111,7 @@ export default function AdminPosyanduPage(){
   const[tab,setTab]=useState<"daftar"|"scan"|"input"|"imunisasi">("daftar");
   const[scanning,setScanning]=useState(false);
   const[lastScan,setLastScan]=useState<{nama:string;namaAnak:string;poin:number}|null>(null);
-  const[formTK,setFormTK]=useState({anak_id:"",tanggal:new Date().toISOString().split("T")[0],bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});
+  const[formTK,setFormTK]=useState({anak_id:"",tanggal:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date()),bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});
   const[formAnak,setFormAnak]=useState({nama:"",tgl_lahir:"",jenis_kelamin:"L",nama_ibu:"",no_wa_ibu:"",kk_id:""});
   const[showFormAnak,setShowFormAnak]=useState(false);
   const[editAnakId,setEditAnakId]=useState<string|null>(null);
@@ -121,8 +121,6 @@ export default function AdminPosyanduPage(){
   const[toast,setToast]=useState({msg:"",ok:true});
   
   const nfcRef = useRef<any>(null);
-  const ibuListRef = useRef(ibuList);
-  useEffect(() => { ibuListRef.current = ibuList; }, [ibuList]);
 
   function showToast(msg:string,ok=true){setToast({msg,ok});setTimeout(()=>setToast({msg:"",ok:true}),4000);}
 
@@ -133,7 +131,7 @@ export default function AdminPosyanduPage(){
       supabase.from("tumbuh_kembang").select("*").order("tanggal",{ascending:false}),
       supabase.from("imunisasi").select("*").order("usia_bulan"),
       supabase.from("keluarga").select("id,kepala_keluarga,rt").order("kepala_keluarga"),
-      supabase.from("anggota_kk").select("id,kk_id,nama,nfc_id,saldo_poin,no_wa").eq("hubungan","istri"),
+      supabase.from("anggota_kk").select("id,kk_id,nama,saldo_poin,no_wa").eq("hubungan","istri"),
       supabase.from("anggota_kk").select("id,kk_id,nama,tgl_lahir,jenis_kelamin,hubungan").in("hubungan",["anak","cucu"]),
     ]);
     if(a.data)setAnakList(a.data as Anak[]);
@@ -223,47 +221,41 @@ export default function AdminPosyanduPage(){
       setLoading(false);fetchAll();
       return;
     }
-    const{error}=await supabase.from("tumbuh_kembang").insert(payloadTK);
-    if(error){showToast(`❌ ${error.message}`,false);setLoading(false);return;}
-    if(gz.status==="buruk"||gz.status==="kurang")
-      setTimeout(()=>showToast(`🚨 ${anak.nama} — ${gz.label}! Segera rujuk ke bidan!`,false),600);
-    
-    const ibu=ibuList.find(a=>a.kk_id===anak.kk_id);
-    if(ibu){
-      const hariIni=new Date().toISOString().split("T")[0];
-      const{data:cek}=await supabase.from("riwayat_poin").select("id").eq("anggota_id",ibu.id).eq("sumber","posyandu").gte("created_at",`${hariIni}T00:00:00`).lte("created_at",`${hariIni}T23:59:59`).limit(1);
-      if(!cek||cek.length===0){
-        const { tambahPoin } = await import("@/lib/ecoReward");
-        const hasilPoin=await tambahPoin({ anggotaId: ibu.id, kkId: anak.kk_id, jumlah: POIN_POSYANDU, sumber: "posyandu", keterangan: `Posyandu Ceria — ${anak.nama} — ${formTK.tanggal}` });
-        if(hasilPoin.ok)showToast(`💕 Tersimpan! ${gz.label} | Ibu ${ibu.nama} +${POIN_POSYANDU} poin 🎉`);
-        else showToast(`⚠️ Timbangan tersimpan, tetapi poin ibu gagal ditambah: ${hasilPoin.msg}`,false);
-      }else showToast(`💕 Tersimpan! Status: ${gz.label}`);
-    }else showToast(`💕 Tersimpan! Status: ${gz.label}`);
+    // Input manual lewat API admin: poin posyandu dedupe kanonis di
+    // server (sekali per orang per hari WIB, sama dengan kiosk/scan).
+    try {
+      const res = await fetch("/api/posyandu/timbangan-admin", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payloadTK),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) { showToast(`❌ ${data.error || "Gagal menyimpan timbangan."}`, false); setLoading(false); return; }
+      showToast(`💕 ${data.msg}`);
+      if (gz.status==="buruk"||gz.status==="kurang")
+        setTimeout(()=>showToast(`🚨 ${anak.nama} — ${gz.label}! Segera rujuk ke bidan!`,false),600);
+    } catch { showToast("❌ Gagal menghubungi server timbangan.", false); setLoading(false); return; }
     setFormTK({...formTK,bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});
     setLoading(false);fetchAll();
   }
 
   async function nfcAbsensi(nfcId:string){
-    const id=nfcId.replace(/:/g,"").toUpperCase();
-    const currentIbuList = ibuListRef.current;
-    const ibu=currentIbuList.find(a=>a.nfc_id===id);
-    if(!ibu)return showToast(`❌ Kartu tidak terdaftar! (${id})`,false);
-    
-    const anak=anakList.filter(a=>a.kk_id===ibu.kk_id);
-    if(anak.length===0)return showToast(`⚠️ Ibu ${ibu.nama} belum mendaftarkan sekecilnya`,false);
-    
-    const hariIni=new Date().toISOString().split("T")[0];
-    const{data:cek}=await supabase.from("riwayat_poin").select("id").eq("anggota_id",ibu.id).eq("sumber","posyandu").gte("created_at",`${hariIni}T00:00:00`).lte("created_at",`${hariIni}T23:59:59`).limit(1);
-    if(cek&&cek.length>0)return showToast(`⚠️ Ibu ${ibu.nama} sudah pindai kartu hari ini!`,false);
-
-    const { tambahPoin } = await import("@/lib/ecoReward");
-    const hasilPoin=await tambahPoin({ anggotaId: ibu.id, kkId: ibu.kk_id, jumlah: POIN_POSYANDU, sumber: "posyandu", keterangan: `Tap NFC Posyandu Ceria — ${hariIni}` });
-    if(!hasilPoin.ok)return showToast(`❌ Poin gagal ditambah untuk ibu ${ibu.nama}: ${hasilPoin.msg}`,false);
-
-    setLastScan({nama:ibu.nama,namaAnak:anak.map(a=>a.nama).join(", "),poin:POIN_POSYANDU});
-    showToast(`💕 Selamat datang ibu ${ibu.nama}! +${POIN_POSYANDU} poin 🎉`);
-    fetchAll();
-    }
+    // Pencarian kartu + poin kehadiran di server (hash NFC), browser
+    // admin tidak lagi memegang/mencocokkan UID polos.
+    try {
+      const res = await fetch("/api/posyandu/verifikasi", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nfc_id: nfcId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Kartu tidak terdaftar!"}`, false);
+      const namaAnak = (data.anak || []).map((a:any)=>a.nama).join(", ");
+      setLastScan({nama:data.ibu.nama,namaAnak:namaAnak||"belum ada anak terdaftar",poin:data.poin||0});
+      if (!namaAnak) showToast(`⚠️ Ibu ${data.ibu.nama} terverifikasi, tetapi belum mendaftarkan sekecilnya${data.poin?` (+${data.poin} poin kehadiran)`:""}`, false);
+      else if (data.poin > 0) showToast(`💕 Selamat datang ibu ${data.ibu.nama}! +${data.poin} poin 🎉`);
+      else showToast(`💕 Selamat datang ibu ${data.ibu.nama}! Poin posyandu hari ini sudah diterima.`);
+      fetchAll();
+    } catch { showToast("❌ Gagal menghubungi server verifikasi.", false); }
+  }
   async function startNFC(){
     if(!("NDEFReader" in window))return showToast("⚠️ Pakai Chrome Android + aktifkan NFC dulu ya bunda!",false);
     try{
@@ -296,11 +288,17 @@ export default function AdminPosyanduPage(){
     showToast("↩️ Catatan vaksin dibatalkan, kembali terjadwal.");fetchAll();
   }
   async function hapusTK(tk:TK){
-    if(!confirm(`Hapus catatan timbangan ${fmtTgl(tk.tanggal)} (${tk.bb_kg} kg)?`))return;
-    const {error}=await supabase.from("tumbuh_kembang").delete().eq("id",tk.id);
-    if(error)return showToast(`❌ Gagal menghapus timbangan: ${error.message}`,false);
-    if(editTKId===tk.id)setEditTKId(null);
-    showToast("🗑️ Catatan timbangan dihapus.");fetchAll();
+    if(!confirm(`Hapus catatan timbangan ${fmtTgl(tk.tanggal)} (${tk.bb_kg} kg)? Poin yang diberikan catatan ini ditarik dari penerima aslinya.`))return;
+    try {
+      const res = await fetch("/api/posyandu/timbangan-admin", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: tk.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Gagal menghapus timbangan."}`, false);
+      if(editTKId===tk.id)setEditTKId(null);
+      showToast(`🗑️ ${data.msg}`);fetchAll();
+    } catch { showToast("❌ Gagal menghubungi server timbangan.", false); }
   }
   function mulaiUbahTK(tk:TK){
     setEditTKId(tk.id);
@@ -369,7 +367,7 @@ export default function AdminPosyanduPage(){
                 <div style={{background:"#ECFDF5",border:"2px solid #A7F3D0",borderRadius:20,padding:"16px",marginBottom:20,textAlign:"left"}}>
                   <div style={{fontWeight:800,fontSize:16,color:"#064E3B",marginBottom:4}}>💖 Halo, Ibu {lastScan.nama}!</div>
                   <div style={{fontSize:13,color:"#059669",fontWeight:600}}>Data Sekecil: {lastScan.namaAnak}</div>
-                  <div style={{fontSize:15,color:"#10B981",fontWeight:900,marginTop:8}}>+ {lastScan.poin} Poin Sehat 🌟</div>
+                  <div style={{fontSize:15,color:"#10B981",fontWeight:900,marginTop:8}}>{lastScan.poin>0?`+ ${lastScan.poin} Poin Sehat 🌟`:"Poin posyandu hari ini sudah diterima"}</div>
                 </div>
               )}
               <button 

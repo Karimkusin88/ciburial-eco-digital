@@ -1,42 +1,57 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { Home, ShoppingBag, Bot, Images, User } from "lucide-react";
+import { Home, ShoppingBag, LayoutGrid, CalendarDays, Info } from "lucide-react";
 
+/**
+ * Navigasi bawah (HP saja). Label jujur sesuai isi tujuan:
+ * - "Kegiatan" → tab kegiatan (bukan "Galeri")
+ * - "Tentang"  → /tentang, halaman profil kampung (bukan akun warga)
+ * - "Layanan"  → tombol tengah membuka palet layanan warga
+ *   (voting, posyandu, ronda, zakat, aduan, tukar poin, belajar,
+ *   Ciburial AI) supaya layanan utama mudah dijangkau satu ketuk.
+ * Warna lewat token --warna-* (lihat DESAIN-CIBURIAL.md).
+ */
 interface Item {
   key: string;
   label: string;
-  href: string;
+  href?: string;
   icon: React.ReactNode;
-  matchTab?: string; // query param `tab` value
+  matchTab?: string;
   special?: boolean;
 }
 
 export default function BottomNav() {
+  // Semua hooks dipanggil dulu, baru early-return (aturan hooks).
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
   const search = useSearchParams();
   const router = useRouter();
   const activeTab = search?.get("tab");
 
+  if (pathname?.startsWith("/admin")) return null;
+
   const items: Item[] = [
     { key: "home", label: "Beranda", href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
     { key: "market", label: "Produk", href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
-    { key: "ai", label: "AI", href: "/ai", icon: <Bot size={22} strokeWidth={1.7} />, special: true },
-    { key: "galeri", label: "Galeri", href: "/?tab=kegiatan", icon: <Images size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
-    { key: "profil", label: "Profil", href: "/tentang", icon: <User size={20} strokeWidth={1.7} /> },
+    { key: "layanan", label: "Layanan", icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
+    { key: "kegiatan", label: "Kegiatan", href: "/?tab=kegiatan", icon: <CalendarDays size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
+    { key: "tentang", label: "Tentang", href: "/tentang", icon: <Info size={20} strokeWidth={1.7} /> },
   ];
 
   const isActive = (it: Item) => {
-    if (it.key === "ai") return pathname === "/ai";
     if (it.matchTab) return pathname === "/" && activeTab === it.matchTab;
     if (it.key === "home") return pathname === "/" && !activeTab;
-    if (it.key === "profil") return pathname === "/tentang";
+    if (it.key === "tentang") return pathname === "/tentang";
     return false;
   };
 
   const onClick = (e: React.MouseEvent, it: Item) => {
-    // Handle Beranda click - force navigation to clear tab params
+    if (it.key === "layanan") {
+      e.preventDefault();
+      window.dispatchEvent(new Event("ciburial:open-palette"));
+      return;
+    }
+    // Beranda: paksa navigasi bersih dari parameter tab
     if (it.key === "home" && pathname === "/" && activeTab) {
       e.preventDefault();
       router.push("/");
@@ -44,88 +59,104 @@ export default function BottomNav() {
     }
   };
 
+  const itemStyle = (active: boolean, special?: boolean): React.CSSProperties => ({
+    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
+    minHeight: 52, padding: special ? "2px 0" : "6px 0",
+    textDecoration: "none", background: "none", border: "none", cursor: "pointer",
+    fontFamily: "inherit", width: "100%",
+    color: active ? "var(--warna-aksi)" : "var(--warna-teks-samar)",
+    fontWeight: active ? 700 : 500,
+    transition: "color .2s",
+    position: "relative",
+  });
+
   return (
     <>
       <nav
-        aria-label="Bottom navigation"
+        aria-label="Navigasi bawah"
         className="ciburial-bottom-nav"
         style={{
           position: "fixed",
           bottom: 0, left: 0, right: 0,
           zIndex: 45,
           paddingBottom: "env(safe-area-inset-bottom, 0)",
-          background: "rgba(250,248,243,.92)",
+          background: "color-mix(in srgb, var(--warna-latar) 94%, transparent)",
           backdropFilter: "blur(14px)",
-          borderTop: "1px solid var(--bo)",
-          boxShadow: "0 -8px 24px rgba(28,58,43,.08)",
+          borderTop: "1px solid var(--warna-garis)",
+          boxShadow: "0 -4px 20px rgba(28,58,43,.06)",
         }}
       >
         <ul style={{
-          margin: 0, padding: "8px 4px 10px",
+          margin: 0, padding: "6px 4px 8px",
           display: "grid", gridTemplateColumns: "repeat(5, 1fr)",
           listStyle: "none",
         }}>
           {items.map((it) => {
             const active = isActive(it);
-            return (
-              <li key={it.key}>
-                <Link
-                  href={it.href}
-                  onClick={(e) => onClick(e, it)}
-                  aria-current={active ? "page" : undefined}
-                  style={{
-                    display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                    padding: it.special ? "2px 0" : "6px 0",
-                    textDecoration: "none",
-                    color: active ? "var(--accent)" : "var(--tm)",
-                    fontWeight: active ? 700 : 500,
-                    transition: "color .2s",
-                    position: "relative",
+            const isi = (
+              <>
+                <span
+                  style={it.special ? {
+                    width: 44, height: 44, borderRadius: "50%",
+                    background: "var(--warna-utama-pekat)",
+                    color: "#FAF7F1",
+                    display: "inline-flex", alignItems: "center", justifyContent: "center",
+                    boxShadow: "var(--bayangan-kartu)",
+                    transform: "translateY(-6px)",
+                    border: "3px solid var(--warna-latar)",
+                  } : {
+                    display: "inline-flex", alignItems: "center", justifyContent: "center",
                   }}
                 >
-                  <span
-                    style={it.special ? {
-                      width: 44, height: 44, borderRadius: "50%",
-                      background: "linear-gradient(135deg, #2F8F4E 0%, #4FBF7E 100%)",
-                      color: "#fff",
-                      display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      boxShadow: "0 8px 20px rgba(47,143,78,.35)",
-                      transform: active ? "translateY(-4px) scale(1.05)" : "translateY(-4px)",
-                      transition: "transform .25s cubic-bezier(.22,1,.36,1)",
-                      border: "3px solid var(--cr)",
-                    } : {
-                      display: "inline-flex", alignItems: "center", justifyContent: "center",
-                      transition: "transform .25s",
-                      transform: active ? "scale(1.08)" : "scale(1)",
-                    }}
+                  {it.icon}
+                </span>
+                <span style={{ fontSize: 10, letterSpacing: ".04em" }}>
+                  {it.label}
+                </span>
+                {active && !it.special && (
+                  <span style={{
+                    position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
+                    width: 24, height: 2, borderRadius: 99,
+                    background: "var(--warna-aksen)",
+                  }} />
+                )}
+              </>
+            );
+            return (
+              <li key={it.key}>
+                {it.href ? (
+                  <Link
+                    href={it.href}
+                    onClick={(e) => onClick(e, it)}
+                    aria-current={active ? "page" : undefined}
+                    style={itemStyle(active, it.special)}
                   >
-                    {it.icon}
-                  </span>
-                  <span style={{ fontSize: 9.5, letterSpacing: ".05em", textTransform: "uppercase" }}>
-                    {it.label}
-                  </span>
-                  {active && !it.special && (
-                    <span style={{
-                      position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
-                      width: 24, height: 2, borderRadius: 99,
-                      background: "var(--accent)",
-                    }} />
-                  )}
-                </Link>
+                    {isi}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => onClick(e, it)}
+                    aria-label="Buka daftar layanan warga"
+                    style={itemStyle(active, it.special)}
+                  >
+                    {isi}
+                  </button>
+                )}
               </li>
             );
           })}
         </ul>
       </nav>
 
-      {/* Spacer so fixed bottom nav doesn't overlap page content on mobile */}
+      {/* Spacer supaya nav tetap tidak menimpa isi halaman di HP */}
       <div className="ciburial-bottom-nav-spacer" aria-hidden="true" />
 
       <style>{`
         .ciburial-bottom-nav, .ciburial-bottom-nav-spacer { display: none; }
         @media (max-width: 767px) {
           .ciburial-bottom-nav { display: block; }
-          .ciburial-bottom-nav-spacer { display: block; height: calc(72px + env(safe-area-inset-bottom, 0px)); }
+          .ciburial-bottom-nav-spacer { display: block; height: calc(74px + env(safe-area-inset-bottom, 0px)); }
         }
       `}</style>
     </>

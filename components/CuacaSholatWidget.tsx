@@ -2,7 +2,7 @@
 import { useState, useEffect, ReactNode, useRef } from "react";
 import { MapPin, Droplets, Wind, Moon, Sun, CloudSun, Cloud, CloudFog, CloudRain, CloudSnow, CloudLightning, Sunset, Star, Landmark } from "lucide-react";
 
-interface Cuaca { suhu: number; deskripsi: string; icon: ReactNode; kota: string; kelembaban: number; angin: number; }
+interface Cuaca { suhu: number; deskripsi: string; icon: ReactNode; kota: string; kelembaban: number | null; angin: number; }
 interface Sholat { subuh: string; dzuhur: string; ashar: string; maghrib: string; isya: string; }
 
 // Lokasi default Ciburial, Garut
@@ -36,6 +36,7 @@ function hitungSholat(lat: number, lon: number, date: Date): Sholat {
 
 export default function CuacaSholatWidget() {
  const [cuaca, setCuaca] = useState<Cuaca | null>(null);
+ const [cuacaGagal, setCuacaGagal] = useState(false);
  const [sholat, setSholat] = useState<Sholat | null>(null);
  const [now, setNow] = useState(new Date());
  const [loading, setLoading] = useState(true);
@@ -113,8 +114,10 @@ export default function CuacaSholatWidget() {
  const res = await fetch(
  `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current_weather=true&hourly=relativehumidity_2m,windspeed_10m&timezone=Asia%2FJakarta`
  );
+ if (!res.ok) throw new Error("cuaca tidak tersedia");
  const data = await res.json();
  const wc = data.current_weather;
+ if (!wc || typeof wc.temperature !== "number") throw new Error("cuaca tidak tersedia");
  const iconMap: Record<number, ReactNode> = {
  0: <Sun />, 1: <CloudSun />, 2: <CloudSun />, 3: <Cloud />,
  45: <CloudFog />, 48: <CloudFog />, 51: <CloudRain />, 53: <CloudRain />, 55: <CloudRain />,
@@ -127,16 +130,19 @@ export default function CuacaSholatWidget() {
  61: "Hujan Ringan", 63: "Hujan", 65: "Hujan Lebat", 71: "Bersalju", 80: "Hujan Lokal",
  95: "Badai", 96: "Badai Petir", 99: "Badai Besar",
  };
+ const kelembaban = data.hourly?.relativehumidity_2m?.[new Date().getHours()];
  setCuaca({
  suhu: Math.round(wc.temperature),
- deskripsi: descMap[wc.weathercode] || "Cerah",
- icon: iconMap[wc.weathercode] || "️",
+ deskripsi: descMap[wc.weathercode] || "Kondisi tidak diketahui",
+ icon: iconMap[wc.weathercode] || <Cloud />,
  kota: KOTA,
- kelembaban: data.hourly?.relativehumidity_2m?.[new Date().getHours()] || 75,
+ kelembaban: typeof kelembaban === "number" ? kelembaban : null,
  angin: Math.round(wc.windspeed),
  });
  } catch {
- setCuaca({ suhu: 24, deskripsi: "Cerah Berawan", icon: <CloudSun />, kota: KOTA, kelembaban: 75, angin: 8 });
+ // Gagal ambil cuaca: tampilkan apa adanya, jangan karang angka.
+ setCuaca(null);
+ setCuacaGagal(true);
  } finally {
  setLoading(false);
  }
@@ -187,7 +193,11 @@ export default function CuacaSholatWidget() {
  <MapPin size={12} style={{display:"inline", marginRight:4, verticalAlign:"text-bottom"}} /> {KOTA}
  </div>
  {loading ? (
- <div style={{ opacity: 0.5, fontSize: 14 }}>Memuat cuaca...</div>
+ <div style={{ opacity: 0.5, fontSize: 14 }}>Memuat cuaca…</div>
+ ) : cuacaGagal || !cuaca ? (
+ <div style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.9 }}>
+ Cuaca sedang tidak bisa dimuat dari layanan cuaca. Coba lagi nanti; jadwal sholat di samping tetap bisa dipakai.
+ </div>
  ) : cuaca && (
  <>
  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
@@ -198,7 +208,7 @@ export default function CuacaSholatWidget() {
  </div>
  </div>
  <div style={{ display: "flex", gap: 16, fontSize: 11, opacity: 0.75 }}>
- <span><Droplets size={12} style={{display:"inline", marginRight:4}} /> {cuaca.kelembaban}%</span>
+ <span><Droplets size={12} style={{display:"inline", marginRight:4}} /> {cuaca.kelembaban === null ? "—" : `${cuaca.kelembaban}%`}</span>
  <span><Wind size={12} style={{display:"inline", marginRight:4}} /> {cuaca.angin} km/j</span>
  </div>
  <div style={{ marginTop: 10, fontSize: 11, opacity: 0.6 }}>
@@ -211,7 +221,7 @@ export default function CuacaSholatWidget() {
  {/* Jadwal Sholat */}
  <div style={{ background: "#f8faf9", borderRadius: 20, padding: 20, border: "1px solid rgba(45,90,64,0.08)" }}>
  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
- <div style={{ fontSize: 13, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={14} style={{display:"inline", marginRight:6}} /> Jadwal Sholat</div>
+ <div style={{ fontSize: 13, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={14} style={{display:"inline", marginRight:6}} /> Jadwal Sholat <span style={{ fontWeight: 500, color: "#6b7c6d", fontSize: 11 }}>(perkiraan hitung)</span></div>
  {next && (
  <div style={{ background: "rgba(45,90,64,0.1)", borderRadius: 20, padding: "2px 8px", fontSize: 10, color: "#2d5a40", fontWeight: 700 }}>
  {next.nama} {next.waktu}

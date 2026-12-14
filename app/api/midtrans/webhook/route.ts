@@ -1,101 +1,147 @@
-import { NextResponse } from 'next/server';
-import crypto from 'crypto';
-import { getSupabaseAdmin, isServiceRoleReady } from '@/lib/supabase-server';
+// Webhook Midtrans: verifikasi signature SHA512, lalu:
+//  - Pesanan marketplace (MKT-…): pembayaran sah mengubah
+//    orders_marketplace pending -> dibayar (cocok order_id + nominal).
+//    Uang marketplace adalah uang penjual, BUKAN kas kampung, jadi tidak
+//    dicatat ke tabel transaksi. Transaksi kedaluwarsa/batal/ditolak
+//    mengubah pending -> dibatalkan.
+//  - Donasi (selain MKT-…): dicatat ke tabel transaksi (kas kampung),
+//    dedupe per order_id.
+// Semua update dijaga status awalnya sehingga webhook berulang idempoten
+// dan tidak menurunkan status pesanan yang sudah diproses/selesai.
+import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
+import { teks, kolomBelumAda } from "../../pesanan/_pesanan";
 
-// Webhook Midtrans: verifikasi signature, lalu catat pembayaran lunas ke
-// tabel transaksi lewat service role (bukan anon) agar tetap jalan setelah
-// RLS dikunci. Batas: program donasi hanya terbaca bila pengirim pembayaran
-// menyertakannya di custom_field1/2/3, metadata, atau nama item; halaman
-// pembayaran saat ini belum tentu mengisinya, jadi label program bisa kosong.
 export async function POST(req: Request) {
   try {
-    const data = await req.json();
+    const data = await req.json().catch(() => null);
 
-    // Security: Validate Signature Key
-    const serverKey = process.env.MIDTRANS_SERVER_KEY || '';
+    const serverKey = process.env.MIDTRANS_SERVER_KEY || "";
     if (!serverKey) {
-      console.error('Midtrans Webhook: MIDTRANS_SERVER_KEY belum dikonfigurasi');
-      return NextResponse.json({ error: 'Server key belum dikonfigurasi' }, { status: 500 });
+      console.error("Midtrans Webhook: MIDTRANS_SERVER_KEY belum dikonfigurasi");
+      return NextResponse.json({ error: "Server key belum dikonfigurasi" }, { status: 500 });
     }
-    const orderId = typeof data?.order_id === 'string' ? data.order_id : '';
-    const statusCode = typeof data?.status_code === 'string' ? data.status_code : '';
-    const grossAmount = typeof data?.gross_amount === 'string' ? data.gross_amount : '';
-    if (!orderId || !statusCode || !grossAmount || typeof data?.signature_key !== 'string') {
-      return NextResponse.json({ error: 'Payload tidak lengkap' }, { status: 400 });
+    const orderId = typeof data?.order_id === "string" ? data.order_id : "";
+    const statusCode = typeof data?.status_code === "string" ? data.status_code : "";
+    const grossAmount = typeof data?.gross_amount === "string" ? data.gross_amount : "";
+    if (!orderId || !statusCode || !grossAmount || typeof data?.signature_key !== "string") {
+      return NextResponse.json({ error: "Payload tidak lengkap" }, { status: 400 });
     }
-    const verifyString = orderId + statusCode + grossAmount + serverKey;
-    const hash = crypto.createHash('sha512').update(verifyString).digest('hex');
+    const hash = crypto
+      .createHash("sha512")
+      .update(orderId + statusCode + grossAmount + serverKey)
+      .digest("hex");
     const cocok =
       hash.length === data.signature_key.length &&
       crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(data.signature_key));
     if (!cocok) {
-      console.warn('Midtrans Webhook: Invalid Signature');
-      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+      console.warn("Midtrans Webhook: Invalid Signature");
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
-    // Process valid payment status. Capture yang ditahan/ditolak antifraud
-    // (fraud_status challenge/deny) tidak dicatat sebagai uang masuk.
+    const statusTx = teks(data.transaction_status, 30);
+    // Capture yang ditahan/ditolak antifraud bukan uang masuk.
     const lunas =
-      data.transaction_status === 'settlement' ||
-      (data.transaction_status === 'capture' && data.fraud_status !== 'challenge' && data.fraud_status !== 'deny');
-    if (lunas) {
-      if (!isServiceRoleReady()) {
-        // 500 agar Midtrans mengirim ulang setelah env service role beres.
-        console.error('Midtrans Webhook: SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi');
-        return NextResponse.json({ error: 'Service role belum dikonfigurasi' }, { status: 500 });
+      statusTx === "settlement" ||
+      (statusTx === "capture" && data.fraud_status !== "challenge" && data.fraud_status !== "deny");
+    const batal = statusTx === "expire" || statusTx === "cancel" || statusTx === "deny";
+    const isMarketplace = orderId.startsWith("MKT-");
+
+    if (!lunas && !(isMarketplace && batal)) {
+      // pending/challenge/dll: belum ada yang perlu diubah.
+      return NextResponse.json({ status: "success" });
+    }
+    if (!isServiceRoleReady()) {
+      // 500 agar Midtrans mengirim ulang setelah env service role beres.
+      console.error("Midtrans Webhook: SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi");
+      return NextResponse.json({ error: "Service role belum dikonfigurasi" }, { status: 500 });
+    }
+    const db = getSupabaseAdmin();
+    const nominal = parseFloat(grossAmount);
+
+    if (isMarketplace) {
+      const { data: order, error: cariError } = await db
+        .from("orders_marketplace")
+        .select("order_id, status, total_bayar")
+        .eq("order_id", orderId)
+        .limit(1)
+        .maybeSingle();
+      if (cariError) throw cariError;
+      if (!order) {
+        // Pesanan dibuat sebelum token pembayaran, jadi seharusnya ada.
+        // 500 supaya Midtrans mencoba lagi, bukan uang hilang diam-diam.
+        console.error(`Midtrans Webhook: pesanan ${orderId} tidak ditemukan`);
+        return NextResponse.json({ error: "Pesanan tidak ditemukan" }, { status: 500 });
       }
-      const db = getSupabaseAdmin();
-      const isMarketplace = orderId.startsWith('MKT-');
-
-      // Program donasi (bila ada): custom_field/metadata dari halaman
-      // pembayaran, atau nama item pertama sebagai cadangan.
-      const teks = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 120) : '');
-      const program =
-        teks(data.custom_field1) ||
-        teks(data.custom_field2) ||
-        teks(data.custom_field3) ||
-        teks(data.metadata?.program) ||
-        teks(data.metadata?.program_id) ||
-        (!isMarketplace && Array.isArray(data.item_details) ? teks(data.item_details[0]?.name) : '');
-
-      const payload: Record<string, unknown> = {
-        tanggal: new Date().toISOString().split('T')[0],
-        keterangan:
-          `Pembayaran ${isMarketplace ? 'Produk' : 'Donasi'}` +
-          (program && !isMarketplace ? ` program ${program}` : '') +
-          ` (ID: ${orderId}) via ${teks(data.payment_type) || 'Midtrans'}`,
-        kategori: isMarketplace ? 'Marketplace' : 'Donasi Online',
-        tipe: 'masuk',
-        jumlah: parseFloat(grossAmount),
-      };
-
-      // Cek duplikat (webhook bisa terkirim berkali-kali). Escape wildcard
-      // LIKE agar order_id tidak bisa mencocokkan transaksi lain.
-      const pola = `%${orderId.replace(/[%_\\]/g, '\\$&')}%`;
-      const { data: exist, error: cekError } = await db
-        .from('transaksi').select('id').like('keterangan', pola).maybeSingle();
-      if (cekError) throw cekError;
-      if (exist) {
-        console.log(`Auto-Sync Skipped: Transaction ${orderId} already exists`);
-      } else {
-        // Coba simpan label program di kolom program bila kolomnya ada;
-        // bila kolom belum ada, ulangi tanpa kolom itu (program tetap
-        // tertulis di keterangan) — jangan gagal total.
-        let { error } = program && !isMarketplace
-          ? await db.from('transaksi').insert({ ...payload, program })
-          : await db.from('transaksi').insert(payload);
-        if (error && program && !isMarketplace) {
-          console.warn(`Kolom program tampaknya belum ada (${error.message}); simpan tanpa kolom program.`);
-          ({ error } = await db.from('transaksi').insert(payload));
-        }
-        if (error) throw error;
-        console.log(`Auto-Sync Success: Added Rp ${grossAmount} to Supabase`);
+      if (order.status !== "pending") {
+        // Sudah dibayar/diproses/selesai/dibatalkan: webhook ulangan
+        // tidak mengubah apa pun (idempoten, tidak menurunkan status).
+        return NextResponse.json({ status: "success" });
       }
+      if (lunas && Math.abs(Number(order.total_bayar) - nominal) > 0.01) {
+        console.error(
+          `Midtrans Webhook: nominal ${orderId} tidak cocok (webhook ${nominal}, pesanan ${order.total_bayar})`
+        );
+        return NextResponse.json({ status: "success", catatan: "nominal tidak cocok, perlu dicek manual" });
+      }
+      const patch: Record<string, unknown> = lunas
+        ? { status: "dibayar", metode_bayar: teks(data.payment_type, 60) || undefined }
+        : { status: "dibatalkan" };
+      if (patch.metode_bayar === undefined) delete patch.metode_bayar;
+      let { error } = await db
+        .from("orders_marketplace")
+        .update(patch)
+        .eq("order_id", orderId)
+        .eq("status", "pending");
+      if (error && kolomBelumAda(error) && "metode_bayar" in patch) {
+        ({ error } = await db
+          .from("orders_marketplace")
+          .update({ status: patch.status })
+          .eq("order_id", orderId)
+          .eq("status", "pending"));
+      }
+      if (error) throw error;
+      return NextResponse.json({ status: "success" });
     }
 
-    return NextResponse.json({ status: 'success' });
-  } catch (error: any) {
-    console.error('Webhook processing error:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    // Donasi kampung: catat ke kas (transaksi), dedupe per order_id.
+    const program =
+      teks(data.custom_field1, 120) ||
+      teks(data.custom_field2, 120) ||
+      teks(data.custom_field3, 120) ||
+      teks(data.metadata?.program, 120) ||
+      teks(data.metadata?.program_id, 120) ||
+      (Array.isArray(data.item_details) ? teks(data.item_details[0]?.name, 120) : "");
+    const payload: Record<string, unknown> = {
+      tanggal: new Date().toISOString().split("T")[0],
+      keterangan:
+        "Pembayaran Donasi" +
+        (program ? ` program ${program}` : "") +
+        ` (ID: ${orderId}) via ${teks(data.payment_type, 60) || "Midtrans"}`,
+      kategori: "Donasi Online",
+      tipe: "masuk",
+      jumlah: nominal,
+    };
+    const pola = `%${orderId.replace(/[%_\\]/g, "\\$&")}%`;
+    const { data: exist, error: cekError } = await db
+      .from("transaksi")
+      .select("id")
+      .like("keterangan", pola)
+      .maybeSingle();
+    if (cekError) throw cekError;
+    if (!exist) {
+      let { error } = program
+        ? await db.from("transaksi").insert({ ...payload, program })
+        : await db.from("transaksi").insert(payload);
+      if (error && program && kolomBelumAda(error)) {
+        ({ error } = await db.from("transaksi").insert(payload));
+      }
+      if (error) throw error;
+    }
+    return NextResponse.json({ status: "success" });
+  } catch (error) {
+    console.error("Webhook processing error:", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Gagal memproses webhook" }, { status: 500 });
   }
 }

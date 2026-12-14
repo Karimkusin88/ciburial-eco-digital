@@ -1,11 +1,23 @@
 // POST /api/ronda/absensi { nfc_id, jadwal_id }
 // Verifikasi kartu + catat kehadiran + poin ronda, semua di server.
+// Absensi hanya untuk jadwal HARI INI (WIB). Poin ronda kanonis: 30,
+// sekali per orang per hari WIB (kelompok sumber sama dengan jalur
+// admin). Penerima (anggota_id) + jumlah disimpan di baris absensi bila
+// kolomnya ada (supabase/poin-posyandu-ronda.sql).
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { badRequest, notFound, parseNfcId, parseUuid, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
-import { cariWargaByNfc, tambahPoinHarian } from "@/lib/warga-server";
+import {
+  cariWargaByNfc, hariWib, penerimaPoin, tambahPoinHarianDetail, SUMBER_POIN_RONDA,
+} from "@/lib/warga-server";
 
 const POIN_RONDA = 30;
+
+function kolomPenerimaBelumAda(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === "42703" || error.code === "PGRST204" ||
+    /anggota_id|poin_diberi/.test(error.message ?? "");
+}
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "ronda-absensi")) return tooMany();
@@ -17,44 +29,73 @@ export async function POST(req: NextRequest) {
   try {
     const db = getSupabaseAdmin();
     const { data: jadwal } = await db
-      .from("jadwal_ronda").select("id").eq("id", jadwalId).maybeSingle();
+      .from("jadwal_ronda").select("id, tanggal").eq("id", jadwalId).maybeSingle();
     if (!jadwal) return notFound("Jadwal ronda tidak ditemukan.");
+    if (String(jadwal.tanggal).slice(0, 10) !== hariWib()) {
+      return NextResponse.json(
+        { ok: false, error: "Absensi hanya bisa untuk jadwal ronda hari ini." },
+        { status: 403 }
+      );
+    }
 
     const warga = await cariWargaByNfc(db, nfcId);
     if (!warga) return notFound("Kartu tidak terdaftar.");
+    const penerimaId = await penerimaPoin(db, { anggotaId: warga.id, kkId: warga.kk_id });
 
-    const { data: cek } = await db
-      .from("absensi_ronda").select("id")
-      .eq("jadwal_id", jadwalId).eq("kk_id", warga.kk_id).limit(1);
-    if (cek && cek.length > 0) {
+    // Sudah hadir? Per orang: cocokkan penerima; baris lama tanpa
+    // anggota_id dicocokkan lewat KK + nama.
+    let cek = await db.from("absensi_ronda")
+      .select("id, kk_id, nama, anggota_id").eq("jadwal_id", jadwalId);
+    if (cek.error && kolomPenerimaBelumAda(cek.error)) {
+      cek = await db.from("absensi_ronda")
+        .select("id, kk_id, nama").eq("jadwal_id", jadwalId) as typeof cek;
+    }
+    const sudah = (cek.data ?? []).some((a: any) =>
+      (penerimaId && a.anggota_id === penerimaId) ||
+      (!a.anggota_id && a.kk_id === warga.kk_id && a.nama === warga.nama)
+    );
+    if (sudah) {
       return NextResponse.json(
         { ok: false, error: `${warga.nama} sudah tercatat hadir.`, nama: warga.nama },
         { status: 409 }
       );
     }
 
-    const { error } = await db.from("absensi_ronda").insert({
+    const baris = {
       jadwal_id: jadwalId,
       kk_id: warga.kk_id,
       nama: warga.nama,
       metode: "nfc",
       status: "hadir",
-    });
-    if (error) return serverError("Gagal mencatat kehadiran. Coba lagi.");
+    };
+    let simpan = await db.from("absensi_ronda")
+      .insert({ ...baris, anggota_id: penerimaId, poin_diberi: 0 })
+      .select("id").maybeSingle();
+    if (simpan.error && kolomPenerimaBelumAda(simpan.error)) {
+      simpan = await db.from("absensi_ronda").insert(baris).select("id").maybeSingle();
+    }
+    if (simpan.error || !simpan.data) return serverError("Gagal mencatat kehadiran. Coba lagi.");
 
-    let poin = 0;
-    if (warga.sumber === "anggota") {
-      const diberi = await tambahPoinHarian(db, {
-        anggotaId: warga.id,
-        kkId: warga.kk_id,
-        jumlah: POIN_RONDA,
-        sumber: "ronda",
-        keterangan: `Ronda malam — ${new Date().toLocaleDateString("id-ID")}`,
-      });
-      poin = diberi ? POIN_RONDA : 0;
+    const hasilPoin = await tambahPoinHarianDetail(db, {
+      anggotaId: warga.id,
+      kkId: warga.kk_id,
+      jumlah: POIN_RONDA,
+      sumber: "ronda",
+      kelompokSumber: SUMBER_POIN_RONDA,
+      keterangan: `Ronda malam — ${hariWib()}`,
+    });
+    if (hasilPoin.diberi) {
+      await db.from("absensi_ronda")
+        .update({ anggota_id: hasilPoin.anggotaId, poin_diberi: POIN_RONDA })
+        .eq("id", simpan.data.id);
     }
 
-    return NextResponse.json({ ok: true, nama: warga.nama, poin });
+    return NextResponse.json({
+      ok: true,
+      nama: warga.nama,
+      poin: hasilPoin.diberi ? POIN_RONDA : 0,
+      poin_sudah_hari_ini: hasilPoin.sudahHariIni,
+    });
   } catch {
     return serverError();
   }

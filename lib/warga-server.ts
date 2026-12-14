@@ -20,15 +20,36 @@ export interface WargaInternal {
   sumber: "anggota" | "keluarga";
 }
 
-export function hitungUmur(tglLahir: string | null): number {
-  if (!tglLahir) return 0;
-  const lahir = new Date(tglLahir);
-  if (Number.isNaN(lahir.getTime())) return 0;
-  const kini = new Date();
-  let umur = kini.getFullYear() - lahir.getFullYear();
-  const m = kini.getMonth() - lahir.getMonth();
-  if (m < 0 || (m === 0 && kini.getDate() < lahir.getDate())) umur--;
+/** Tanggal hari ini di Asia/Jakarta (YYYY-MM-DD). */
+export function hariWib(kapan: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(kapan);
+}
+
+/** Rentang UTC satu hari WIB, untuk filter created_at (timestamptz). */
+export function rentangHariWib(hari: string): { mulai: string; selesai: string } {
+  return { mulai: `${hari}T00:00:00+07:00`, selesai: `${hari}T23:59:59.999+07:00` };
+}
+
+/**
+ * Umur penuh; null bila tanggal lahir kosong/tidak valid. Pemanggil yang
+ * menegakkan syarat umur (mis. voting 18+) WAJIB membedakan null dari
+ * "belum cukup umur" agar pesannya jujur.
+ */
+export function umurOrNull(tglLahir: string | null | undefined): number | null {
+  if (!tglLahir) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(tglLahir));
+  if (!m) return null;
+  const [ly, lm, ld] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const cek = new Date(Date.UTC(ly, lm - 1, ld));
+  if (cek.getUTCFullYear() !== ly || cek.getUTCMonth() !== lm - 1 || cek.getUTCDate() !== ld) return null;
+  const [ky, km, kd] = hariWib().split("-").map(Number);
+  let umur = ky - ly;
+  if (km < lm || (km === lm && kd < ld)) umur--;
   return umur;
+}
+
+export function hitungUmur(tglLahir: string | null): number {
+  return umurOrNull(tglLahir) ?? 0;
 }
 
 /**
@@ -228,37 +249,132 @@ export async function cariKepalaKk(db: SupabaseClient, kkId: string) {
 }
 
 /**
- * Tambah poin sekali per hari per sumber (pola lama kiosk).
- * Mengembalikan true bila poin benar-benar ditambahkan.
- * Bila anggotaId bukan baris anggota_kk (kartu kepala keluarga lama),
- * poin masuk ke kepala keluarga deterministik KK tersebut.
+ * Kelompok sumber poin harian kanonis. Semua jalur pemberian poin
+ * posyandu (kiosk verifikasi, kiosk timbangan, scan admin, input manual
+ * admin) memakai sumber "posyandu" dan dedupe-nya memeriksa seluruh
+ * nama lama di kelompok ini, supaya satu orang tidak dapat poin posyandu
+ * dua kali dalam satu hari WIB lewat jalur berbeda. Baris penarikan
+ * ("*_hapus", jumlah negatif) ikut dihitung: neto hari itu <= 0 berarti
+ * poin hari itu sudah ditarik dan boleh diberikan lagi.
  */
-export async function tambahPoinHarian(
+export const SUMBER_POIN_POSYANDU = ["posyandu", "posyandu_kunjungan", "posyandu_timbangan", "posyandu_hapus"];
+export const SUMBER_POIN_RONDA = ["ronda", "ronda_hapus"];
+
+/**
+ * Penerima poin sebenarnya: baris anggota_kk pemilik kartu; bila kartu
+ * milik kepala keluarga (baris keluarga), kepala keluarga deterministik
+ * KK tersebut. null bila KK belum punya anggota sama sekali.
+ */
+export async function penerimaPoin(
   db: SupabaseClient,
-  opts: { anggotaId: string; kkId: string; jumlah: number; sumber: string; keterangan: string; sekaliPerHari?: boolean }
-): Promise<boolean> {
-  let anggotaId = opts.anggotaId;
-  const { data: ada } = await db.from("anggota_kk").select("id").eq("id", anggotaId).maybeSingle();
-  if (!ada) {
-    const kepala = await cariKepalaKk(db, opts.kkId);
-    if (!kepala) return false;
-    anggotaId = kepala.id;
+  opts: { anggotaId: string; kkId: string }
+): Promise<string | null> {
+  const { data: ada } = await db.from("anggota_kk").select("id, kk_id").eq("id", opts.anggotaId).maybeSingle();
+  if (ada && ada.kk_id === opts.kkId) return ada.id;
+  const kepala = await cariKepalaKk(db, opts.kkId);
+  return kepala?.id ?? null;
+}
+
+export interface HasilPoinHarian {
+  diberi: boolean;
+  /** anggota_kk penerima sebenarnya (untuk disimpan di catatan asal). */
+  anggotaId: string | null;
+  /** true bila tidak diberi karena sudah dapat hari ini (WIB). */
+  sudahHariIni: boolean;
+}
+
+/**
+ * Tambah poin sekali per orang per hari WIB untuk satu kelompok sumber.
+ * Dedupe kanonis: neto riwayat_poin anggota itu pada kelompok sumber
+ * yang sama di hari WIB berjalan > 0 berarti sudah dapat.
+ */
+export async function tambahPoinHarianDetail(
+  db: SupabaseClient,
+  opts: {
+    anggotaId: string; kkId: string; jumlah: number; sumber: string;
+    keterangan: string; sekaliPerHari?: boolean;
+    /** Kelompok sumber untuk dedupe; bawaan hanya sumber itu sendiri. */
+    kelompokSumber?: string[];
   }
+): Promise<HasilPoinHarian> {
+  const anggotaId = await penerimaPoin(db, opts);
+  if (!anggotaId) return { diberi: false, anggotaId: null, sudahHariIni: false };
   if (opts.sekaliPerHari !== false) {
-    const hariIni = new Date().toISOString().split("T")[0];
-    const { data: cek } = await db
+    const { mulai, selesai } = rentangHariWib(hariWib());
+    const { data: cek, error } = await db
       .from("riwayat_poin")
-      .select("id")
+      .select("jumlah")
       .eq("anggota_id", anggotaId)
-      .eq("sumber", opts.sumber)
-      .gte("created_at", `${hariIni}T00:00:00`)
-      .lte("created_at", `${hariIni}T23:59:59`)
-      .limit(1);
-    if (cek && cek.length > 0) return false;
+      .in("sumber", opts.kelompokSumber ?? [opts.sumber])
+      .gte("created_at", mulai)
+      .lte("created_at", selesai);
+    if (error) return { diberi: false, anggotaId, sudahHariIni: false };
+    const neto = (cek ?? []).reduce((a: number, r: any) => a + (Number(r.jumlah) || 0), 0);
+    if (neto > 0) return { diberi: false, anggotaId, sudahHariIni: true };
   }
   const hasil = await ubahSaldoAnggota(db, {
     anggotaId, kkId: opts.kkId, jumlah: opts.jumlah,
     sumber: opts.sumber, keterangan: opts.keterangan,
   });
-  return hasil.ok;
+  return { diberi: hasil.ok, anggotaId, sudahHariIni: false };
+}
+
+/**
+ * Tambah poin sekali per hari per sumber (pola lama kiosk).
+ * Mengembalikan true bila poin benar-benar ditambahkan.
+ */
+export async function tambahPoinHarian(
+  db: SupabaseClient,
+  opts: { anggotaId: string; kkId: string; jumlah: number; sumber: string; keterangan: string; sekaliPerHari?: boolean; kelompokSumber?: string[] }
+): Promise<boolean> {
+  return (await tambahPoinHarianDetail(db, opts)).diberi;
+}
+
+/**
+ * Identitas pemilih kanonis: kartu anggota = dirinya; kartu KK (keluarga)
+ * = baris anggota kepala keluarga yang sama, supaya kepala keluarga tidak
+ * bisa memilih dua kali (sekali pakai kartu KK, sekali pakai kartu
+ * anggotanya). Bila KK belum punya baris anggota, id keluarga dipakai.
+ * Tanggal lahir mengikuti baris anggota bila kartu KK tidak punya.
+ */
+export async function pemilihKanonis(
+  db: SupabaseClient,
+  warga: WargaInternal
+): Promise<{ id: string; tgl_lahir: string | null }> {
+  if (warga.sumber === "anggota") return { id: warga.id, tgl_lahir: warga.tgl_lahir };
+  const kepala = await cariKepalaKk(db, warga.kk_id);
+  if (!kepala) return { id: warga.id, tgl_lahir: warga.tgl_lahir };
+  const { data } = await db.from("anggota_kk").select("tgl_lahir").eq("id", kepala.id).maybeSingle();
+  return { id: kepala.id, tgl_lahir: warga.tgl_lahir ?? data?.tgl_lahir ?? null };
+}
+
+/**
+ * Penerima poin asal untuk catatan lama yang belum menyimpan anggota_id:
+ * baris riwayat_poin positif pada kelompok sumber itu, KK itu, dan hari
+ * WIB catatan asalnya. Bila keteranganMengandung diisi (mis. nama anak),
+ * hanya baris yang keterangannya memuat teks itu yang dianggap asal —
+ * kunjungan kiosk hari yang sama tidak ikut tertarik saat timbangan
+ * dihapus. Mengembalikan baris terdekat waktunya / terakhir.
+ */
+export async function cariPenerimaPoinAsal(
+  db: SupabaseClient,
+  opts: { kkId: string; kelompokSumber: string[]; tanggalWib: string; keteranganMengandung?: string }
+): Promise<{ anggotaId: string; jumlah: number } | null> {
+  const { mulai, selesai } = rentangHariWib(opts.tanggalWib);
+  const { data, error } = await db
+    .from("riwayat_poin")
+    .select("anggota_id, jumlah, keterangan, created_at")
+    .eq("kk_id", opts.kkId)
+    .in("sumber", opts.kelompokSumber)
+    .gt("jumlah", 0)
+    .gte("created_at", mulai)
+    .lte("created_at", selesai)
+    .order("created_at", { ascending: false });
+  if (error || !data) return null;
+  const cocok = opts.keteranganMengandung
+    ? data.filter((r: any) => String(r.keterangan ?? "").includes(opts.keteranganMengandung!))
+    : data;
+  const baris = cocok[0] as any;
+  if (!baris?.anggota_id) return null;
+  return { anggotaId: baris.anggota_id, jumlah: Number(baris.jumlah) || 0 };
 }

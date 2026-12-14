@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import { ArrowLeft, Store, MapPin, Smartphone, Star, CheckCircle, Package, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Store, MapPin, Star, CheckCircle, Package, ShoppingBag } from "lucide-react";
 import "../../globals.css";
 
 export default function PublicTokoPage() {
@@ -14,9 +14,22 @@ export default function PublicTokoPage() {
 
   useEffect(() => {
     async function fetchToko() {
-      if (!isSupabaseReady() || !id) return;
-      const { data: tData } = await supabase.from("toko").select("*").eq("id", id).single();
-      if (tData) {
+      if (!isSupabaseReady() || !id) { setLoading(false); return; }
+      // Kolom aman saja: nfc_uid/nfc_uid_hash/no_wa/saldo tidak pernah
+      // diambil browser publik. Sumber utama view toko_publik
+      // (supabase/kunci-toko.sql, hanya toko aktif); sebelum SQL itu
+      // dijalankan, fallback ke tabel toko kolom aman yang sama.
+      const kolom = "id,nama_toko,deskripsi,foto_toko,status";
+      let tData: any = null;
+      const view = await supabase.from("toko_publik").select(kolom).eq("id", id).maybeSingle();
+      if (!view.error) {
+        tData = view.data;
+      } else {
+        const tabel = await supabase.from("toko").select(kolom).eq("id", id).maybeSingle();
+        if (!tabel.error) tData = tabel.data;
+      }
+      // Toko nonaktif tidak bisa dibuka lewat tautan langsung.
+      if (tData && tData.status === "aktif") {
         setToko(tData);
         const { data: pData } = await supabase
           .from("produk").select("*").eq("toko_id", id).order("created_at", { ascending: false });
@@ -69,18 +82,9 @@ export default function PublicTokoPage() {
             {toko.nama_toko}
           </span>
 
-          {toko.no_wa ? (
-            <a
-              href={`https://wa.me/62${toko.no_wa.replace(/^0+/, "")}?text=Halo%20kak,%20saya%20dari%20Ciburial%20Eco-Digital`}
-              target="_blank"
-              className="bg-[var(--fo)] text-white text-[13px] font-bold px-4 py-2 rounded-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 shrink-0"
-            >
-              <Smartphone size={14} />
-              Chat
-            </a>
-          ) : (
-            <div className="w-[70px]" />
-          )}
+          {/* Tombol Chat WA dihapus: no_wa penjual tidak lagi dikirim ke
+              browser publik. Spacer menjaga judul tetap di tengah. */}
+          <div className="w-[70px]" />
         </div>
       </header>
 

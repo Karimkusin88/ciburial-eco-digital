@@ -4,7 +4,9 @@
 // Support: Bahasa Indonesia & Sunda, context-aware, multi-step reasoning
 // ─────────────────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
+import { hariWib } from "@/lib/warga-server";
+import { SEABANK_REKENING } from "@/lib/konstanta";
 
 /* ═══════════════════════════════════════════════════════════════════════
    RATE LIMIT
@@ -48,7 +50,7 @@ const SYSTEM_PROMPT = `Kamu adalah **Ciburial AI**, asisten digital resmi Kampun
 ═══ PROGRAM & LAYANAN UTAMA (Ciburial Smart Hub) ═══
 1. **E-Voting** (/voting) — Musyawarah digital & aman untuk warga
 2. **Posyandu Pintar** (/posyandu) — Tracking gizi & kesehatan balita, deteksi stunting
-3. **Monitoring Ronda** (/ronda) — Keamanan real-time berbasis NFC tap
+3. **Monitoring Ronda** (/ronda) — Absensi ronda berbasis NFC tap
 4. **Zakat Digital** (/zakat) — Cek kewajiban & hak zakat fitrah
 5. **Layanan Aduan** (/pengaduan) — Lapor masalah fasilitas publik (lampu mati, jalan rusak, dll)
 6. **Tukar Poin / Eco-Reward** (/tukar-poin) — Mini ATM & dompet reward dari setor sampah
@@ -58,21 +60,22 @@ const SYSTEM_PROMPT = `Kamu adalah **Ciburial AI**, asisten digital resmi Kampun
 10. **Kalender Kegiatan** (/kalender) — Agenda & jadwal kampung
 11. **Marketplace** (/?tab=marketplace) — Produk lokal warga
 12. **Cek Pesanan** (/cek-pesanan) & **Tracking** (/tracking) — Status pesanan marketplace
-13. **Transparansi Dana** (/?tab=transparansi) — Laporan keuangan kampung real-time
+13. **Transparansi Dana** (/?tab=transparansi) — Laporan keuangan kampung dari catatan transaksi
 
 
-═══ RAB & DONASI ═══
-- Target dana: Rp 250.000.000
-- Alokasi:
-  • Balai Serba Guna & Ruang Publik: Rp 80.000.000
-  • Smart Farming & Peternakan Modern: Rp 60.000.000
-  • Learning Hub (PC, server, buku): Rp 45.000.000
-  • Smart PJU & Keamanan (panel surya, CCTV): Rp 25.000.000
-  • Jaringan Internet RT/RW Net: Rp 20.000.000
-  • Operasional Digital & Eco-Waste: Rp 20.000.000
+═══ RAB & DONASI (sama persis dengan halaman Proposal) ═══
+- RAB Tahap 1: Rp 12.955.000 untuk 20 titik PJU (percontohan RT 01 & RT 02), material saja; instalasi swadaya pemuda lokal.
+- Rincian material:
+  • 20 Tiang PJU Stainless: Rp 6.920.000
+  • 20 pcs Lampu PJU Cobra 50Watt: Rp 2.100.000
+  • Kabel Twisted SR 2x10mm (500 meter): Rp 2.900.000
+  • Semen & Pasir (pondasi): Rp 500.000
+  • Cetakan PJU: Rp 385.000
+  • Cat & Material Pendukung: Rp 150.000
+- Jangan sebut target/alokasi lain di luar rincian proposal ini.
 - Cara donasi:
   • QRIS & E-Wallet: via Midtrans (langsung di web)
-  • Transfer Bank: SeaBank (Kode 901) — No. Rek: 90135555066 a.n. Ubay Rahmat H
+  • Transfer Bank: SeaBank (Kode 901) — No. Rek: ${SEABANK_REKENING} a.n. Ubay Rahmat H
 
 ═══ TECH STACK KAMPUNG ═══
 - Framework: Next.js 16 + TypeScript + Supabase (PostgreSQL)
@@ -83,8 +86,8 @@ const SYSTEM_PROMPT = `Kamu adalah **Ciburial AI**, asisten digital resmi Kampun
 - Payment: Midtrans (QRIS, e-wallet, VA)
 - Deploy: Vercel
 
-═══ KEMAMPUAN TOOLS REAL-TIME ═══
-Kamu bisa akses data kampung secara live via tools:
+═══ TOOLS DATA KAMPUNG ═══
+Kamu bisa membaca data kampung yang tercatat via tools:
 - get_jadwal_kegiatan — agenda & event kampung
 - get_info_posyandu — data balita, gizi, stunting
 - get_info_bank_sampah — statistik setoran sampah & poin
@@ -107,7 +110,7 @@ PAKAI TOOLS kalau user tanya data spesifik Ciburial. Jangan ngarang — cek data
 - Kalau data kosong → jujur bilang belum ada
 - Kalau ada foto → analisis dulu, baru jawab
 - Untuk coding → ada contoh kode + step-by-step
-- Untuk info kampung → gunakan tools real-time
+- Untuk info kampung → gunakan tools data kampung
 - Arahkan ke halaman web yang tepat kalau relevan (misal: "buka /pengaduan di web")`;
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -196,8 +199,9 @@ const TOOLS = [
         properties: {
           judul: { type: "string", description: "Judul singkat pengaduan (max 100 char)" },
           deskripsi: { type: "string", description: "Isi lengkap pengaduan" },
-          kategori: { type: "string", description: "Kategori: infrastruktur, keamanan, lingkungan, sosial, lainnya" },
-          nama_pelapor: { type: "string", description: "Nama pelapor (optional, default Anonim)" },
+          kategori: { type: "string", description: "Kategori: infrastruktur, kebersihan, keamanan, sosial, aspirasi, lainnya" },
+          nama_pelapor: { type: "string", description: "Nama pelapor (opsional, kosongkan bila anonim)" },
+          no_wa_pelapor: { type: "string", description: "Nomor WhatsApp pelapor (opsional, hanya dilihat admin)" },
         },
         required: ["judul", "deskripsi"],
       },
@@ -208,74 +212,103 @@ const TOOLS = [
 /* ═══════════════════════════════════════════════════════════════════════
    TOOL EXECUTORS
    ═══════════════════════════════════════════════════════════════════════ */
+const RAB_TAHAP_1 = 12_955_000; // sama dengan halaman Proposal & Transparansi
+const KATEGORI_PENGADUAN = ["infrastruktur", "kebersihan", "keamanan", "sosial", "aspirasi", "lainnya"];
+
+function batasLimit(v: unknown, bawaan: number, maks: number): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, maks) : bawaan;
+}
+function teksBersih(v: unknown, maks: number): string {
+  return typeof v === "string" ? v.trim().slice(0, maks) : "";
+}
+
+/**
+ * Tool data kampung jalan di server dengan service role (tabel warga
+ * terkunci untuk anon), tetapi yang dikembalikan ke model HANYA agregat
+ * atau data publik — tidak ada nama balita, kontak pengurus, atau baris
+ * warga per orang.
+ */
 async function execTool(name: string, args: any): Promise<string> {
-  if (!isSupabaseReady()) {
-    return JSON.stringify({ error: "Database belum siap. Coba lagi nanti." });
+  if (!isServiceRoleReady()) {
+    return JSON.stringify({ error: "Data kampung sedang tidak tersedia. Coba lagi nanti." });
   }
+  const db = getSupabaseAdmin();
 
   try {
     switch (name) {
       case "get_jadwal_kegiatan": {
-        const limit = args?.limit || 5;
-        let q = supabase
+        const limit = batasLimit(args?.limit, 5, 20);
+        let q = db
           .from("kegiatan")
           .select("judul, tanggal, kategori, deskripsi")
-          .order("tanggal", { ascending: false })
+          .gte("tanggal", hariWib())
+          .order("tanggal", { ascending: true })
           .limit(limit);
-        if (args?.kategori) q = q.eq("kategori", args.kategori);
-        const { data } = await q;
-        if (!data || data.length === 0) return JSON.stringify({ keterangan: "Belum ada kegiatan tercatat saat ini." });
+        const kategori = teksBersih(args?.kategori, 60);
+        if (kategori) q = q.eq("kategori", kategori);
+        const { data, error } = await q;
+        if (error) return JSON.stringify({ error: "Jadwal kegiatan gagal dimuat." });
+        if (!data || data.length === 0) return JSON.stringify({ keterangan: "Belum ada kegiatan mendatang tercatat saat ini." });
         return JSON.stringify(data);
       }
 
       case "get_info_posyandu": {
-        const { data: anak } = await supabase
-          .from("anak_posyandu")
-          .select("nama, status_gizi, tgl_lahir");
-        const total = anak?.length || 0;
-        const normal = anak?.filter(a => !a.status_gizi || a.status_gizi === "normal").length || 0;
-        const risiko = anak?.filter(a => a.status_gizi === "risiko").length || 0;
-        const stunting = anak?.filter(a => a.status_gizi === "stunting").length || 0;
+        const [{ count: totalBalita }, { data: tk }] = await Promise.all([
+          db.from("anak_posyandu").select("id", { count: "exact", head: true }),
+          db.from("tumbuh_kembang")
+            .select("anak_id, status_gizi, tanggal")
+            .order("tanggal", { ascending: false })
+            .limit(1000),
+        ]);
+        // Status terakhir per anak saja (agregat, tanpa nama).
+        const terakhir = new Map<string, string>();
+        for (const r of tk ?? []) {
+          if (r.anak_id && !terakhir.has(r.anak_id)) terakhir.set(r.anak_id, r.status_gizi || "normal");
+        }
+        const hitung = (status: string) =>
+          Array.from(terakhir.values()).filter((v) => v === status).length;
         return JSON.stringify({
-          total_balita: total,
-          gizi_normal: normal,
-          gizi_risiko: risiko,
-          stunting,
-          keterangan: stunting === 0
-            ? "Alhamdulillah, tidak ada balita dengan kondisi stunting"
-            : `Ada ${stunting} balita yang perlu perhatian khusus`,
+          total_balita_terdaftar: totalBalita ?? 0,
+          anak_dengan_catatan_timbangan: terakhir.size,
+          gizi_baik: hitung("normal"),
+          gizi_kurang: hitung("kurang"),
+          gizi_buruk: hitung("buruk"),
+          gizi_lebih: hitung("lebih"),
+          keterangan: "Angka agregat dari catatan timbangan terakhir tiap anak; bukan diagnosis medis.",
         });
       }
 
       case "get_info_bank_sampah": {
-        // Query riwayat_poin untuk data setor sampah
-        const { data: setor } = await supabase
-          .from("riwayat_poin")
-          .select("anggota_id, jumlah, sumber")
-          .eq("sumber", "bank_sampah");
-
-        const { data: poinData } = await supabase
-          .from("saldo_poin")
-          .select("kk_id, total_poin");
-
-        const totalPoin = poinData?.reduce((s, x) => s + Number(x.total_poin || 0), 0) || 0;
-        const wargaAktif = poinData?.filter(x => Number(x.total_poin || 0) > 0).length || 0;
-        const totalTransaksi = setor?.length || 0;
-
+        const [{ count: totalSetor }, { data: poinData }, { data: setorKg }] = await Promise.all([
+          db.from("setor_sampah").select("id", { count: "exact", head: true }),
+          // Saldo resmi per orang: anggota_kk.saldo_poin. Tabel saldo_poin
+          // hanya turunan per KK, jangan dijadikan sumber total.
+          db.from("anggota_kk").select("kk_id, saldo_poin").limit(10000),
+          db.from("setor_sampah").select("berat_kg").limit(5000),
+        ]);
+        const totalPoin = (poinData ?? []).reduce((s, x) => s + (Number(x.saldo_poin) || 0), 0);
+        const poinPerKK = new Map<string, number>();
+        for (const x of poinData ?? []) {
+          if (x.kk_id) poinPerKK.set(x.kk_id, (poinPerKK.get(x.kk_id) ?? 0) + (Number(x.saldo_poin) || 0));
+        }
+        const kkAktif = Array.from(poinPerKK.values()).filter((v) => v > 0).length;
+        const totalKg = (setorKg ?? []).reduce((s, x) => s + (Number(x.berat_kg) || 0), 0);
         return JSON.stringify({
-          total_transaksi_setor: totalTransaksi,
-          jumlah_warga_aktif: wargaAktif,
-          total_poin_terkumpul: totalPoin,
-          keterangan: `Bank Sampah Ciburial: ${wargaAktif} KK aktif, ${totalTransaksi} kali setor, total ${totalPoin} poin terkumpul`,
+          total_transaksi_setor: totalSetor ?? 0,
+          total_berat_kg: Math.round(totalKg * 10) / 10,
+          kk_dengan_saldo_poin: kkAktif,
+          total_poin_beredar: totalPoin,
         });
       }
 
       case "get_voting_aktif": {
-        const { data } = await supabase
+        const { data, error } = await db
           .from("voting")
-          .select("id, judul, deskripsi, status, created_at")
+          .select("judul, deskripsi, tgl_mulai, tgl_selesai")
           .eq("status", "aktif")
           .order("created_at", { ascending: false });
+        if (error) return JSON.stringify({ error: "Data voting gagal dimuat." });
         if (!data || data.length === 0) {
           return JSON.stringify({ voting: [], keterangan: "Belum ada voting/musyawarah aktif saat ini" });
         }
@@ -283,7 +316,7 @@ async function execTool(name: string, args: any): Promise<string> {
       }
 
       case "get_struktur_organisasi": {
-        // ── Data resmi dari web /tentang (sumber kebenaran) ──────────────
+        // Data resmi dari web /tentang (sumber kebenaran), tanpa kontak pribadi.
         const STRUKTUR_RESMI = {
           dewan_pelindung: [
             { nama: "— Hasil Musyawarah —", jabatan: "Tokoh Agama" },
@@ -309,34 +342,20 @@ async function execTool(name: string, args: any): Promise<string> {
           founder: { nama: "Ubay Rahmat H.", jabatan: "Founder & Builder — Ciburial Eco-Digital Village" },
         };
 
-        // Coba ambil data live dari DB (override jika ada)
-        try {
-          const pgRes = await supabase
-            .from("pengurus_desa")
-            .select("nama, jabatan, kategori, kontak")
-            .order("urutan", { ascending: true });
-
-          if (pgRes.data && pgRes.data.length > 0) {
-            // Data DB ada → merge dengan struktur resmi
-            const dbData = pgRes.data;
-            if (args?.jabatan) {
-              const filtered = dbData.filter(d =>
-                d.jabatan?.toLowerCase().includes(args.jabatan.toLowerCase())
-              );
-              if (filtered.length > 0) {
-                return JSON.stringify({ sumber: "database_live", data: filtered });
-              }
-            } else {
-              return JSON.stringify({ sumber: "database_live", data: dbData, struktur_resmi: STRUKTUR_RESMI });
-            }
-          }
-        } catch (_) {
-          // tabel belum ada → pakai data statis
+        const { data: pgData } = await db
+          .from("pengurus_desa")
+          .select("nama, jabatan, kategori")
+          .order("urutan", { ascending: true });
+        const jabatan = teksBersih(args?.jabatan, 80).toLowerCase();
+        if (pgData && pgData.length > 0) {
+          const hasil = jabatan
+            ? pgData.filter((d: any) =>
+                String(d.jabatan ?? "").toLowerCase().includes(jabatan) ||
+                String(d.nama ?? "").toLowerCase().includes(jabatan))
+            : pgData;
+          if (hasil.length > 0) return JSON.stringify({ sumber: "database", data: hasil });
         }
-
-        // Filter berdasarkan jabatan jika diminta
-        if (args?.jabatan) {
-          const q = args.jabatan.toLowerCase();
+        if (jabatan) {
           const semua = [
             ...STRUKTUR_RESMI.dewan_pelindung,
             ...STRUKTUR_RESMI.dewan_pengawas,
@@ -344,87 +363,91 @@ async function execTool(name: string, args: any): Promise<string> {
             ...STRUKTUR_RESMI.divisi,
             STRUKTUR_RESMI.founder,
           ];
-          const filtered = semua.filter(p =>
-            p.jabatan?.toLowerCase().includes(q) || p.nama?.toLowerCase().includes(q)
-          );
+          const hasil = semua.filter((p) =>
+            p.jabatan.toLowerCase().includes(jabatan) || p.nama.toLowerCase().includes(jabatan));
           return JSON.stringify({
             sumber: "data_resmi_web",
-            data: filtered.length > 0 ? filtered : semua,
-            keterangan: filtered.length === 0 ? `Tidak ditemukan untuk jabatan "${args.jabatan}"` : undefined,
+            data: hasil.length > 0 ? hasil : semua,
+            keterangan: hasil.length === 0 ? `Tidak ditemukan untuk jabatan "${teksBersih(args?.jabatan, 80)}"` : undefined,
           });
         }
-
         return JSON.stringify({ sumber: "data_resmi_web", ...STRUKTUR_RESMI });
       }
 
       case "get_transparansi_dana": {
-        const { data: tx } = await supabase
+        const { data: tx, error } = await db
           .from("transaksi")
-          .select("tipe, jumlah, kategori, keterangan, tanggal")
-          .order("tanggal", { ascending: false })
-          .limit(50);
-        const masuk = tx?.filter(t => t.tipe === "masuk").reduce((s, t) => s + Number(t.jumlah), 0) || 0;
-        const keluar = tx?.filter(t => t.tipe === "keluar").reduce((s, t) => s + Number(t.jumlah), 0) || 0;
-        const saldo = masuk - keluar;
-        const RAB = 250_000_000;
+          .select("tipe, jumlah")
+          .limit(5000);
+        if (error) return JSON.stringify({ error: "Data transparansi gagal dimuat." });
+        const masuk = (tx ?? []).filter((t) => t.tipe === "masuk")
+          .reduce((s, t) => s + (Number(t.jumlah) || 0), 0);
+        const keluar = (tx ?? []).filter((t) => t.tipe === "keluar")
+          .reduce((s, t) => s + (Number(t.jumlah) || 0), 0);
+        const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
         return JSON.stringify({
-          saldo_aktif_format: `Rp ${saldo.toLocaleString("id-ID")}`,
-          total_masuk_format: `Rp ${masuk.toLocaleString("id-ID")}`,
-          total_keluar_format: `Rp ${keluar.toLocaleString("id-ID")}`,
-          target_rab_format: `Rp ${RAB.toLocaleString("id-ID")}`,
-          persen_target: ((masuk / RAB) * 100).toFixed(1) + "%",
-          transaksi_terakhir: tx?.slice(0, 5) || [],
+          saldo_aktif_format: rp(masuk - keluar),
+          total_masuk_format: rp(masuk),
+          total_keluar_format: rp(keluar),
+          target_rab_tahap_1_format: rp(RAB_TAHAP_1),
+          persen_target_tahap_1: ((masuk / RAB_TAHAP_1) * 100).toFixed(1) + "%",
+          keterangan: "Target adalah RAB Tahap 1 (20 titik PJU) dari halaman Proposal.",
         });
       }
 
       case "get_marketplace_produk": {
-        const limit = args?.limit || 8;
-        const { data } = await supabase
+        const limit = batasLimit(args?.limit, 8, 20);
+        const { data, error } = await db
           .from("produk")
           .select("nama, harga, tag, deskripsi")
           .order("created_at", { ascending: false })
           .limit(limit);
+        if (error) return JSON.stringify({ error: "Data produk gagal dimuat." });
         if (!data || data.length === 0) {
           return JSON.stringify({ keterangan: "Belum ada produk di marketplace saat ini." });
         }
         return JSON.stringify(
-          data.map(p => ({
+          data.map((p) => ({
             ...p,
-            harga_format: `Rp ${Number(p.harga).toLocaleString("id-ID")}`,
+            harga_format: `Rp ${Number(p.harga || 0).toLocaleString("id-ID")}`,
           }))
         );
       }
 
       case "submit_pengaduan": {
-        if (!args?.judul || !args?.deskripsi) {
+        const judul = teksBersih(args?.judul, 120);
+        const deskripsi = teksBersih(args?.deskripsi, 2000);
+        if (!judul || !deskripsi) {
           return JSON.stringify({ error: "Judul dan deskripsi wajib diisi" });
         }
-        const { data, error } = await supabase
+        const kategoriMentah = teksBersih(args?.kategori, 40).toLowerCase();
+        const kategori = KATEGORI_PENGADUAN.includes(kategoriMentah) ? kategoriMentah : "lainnya";
+        // Field persis skema pengaduan admin/publik.
+        const { data, error } = await db
           .from("pengaduan")
           .insert({
-            judul: args.judul,
-            deskripsi: args.deskripsi,
-            kategori: args.kategori || "lainnya",
-            nama: args.nama_pelapor || "Anonim",
-            kontak: "-",
-            isi: args.deskripsi,
-            status: "baru",
+            judul,
+            deskripsi,
+            kategori,
+            nama_pelapor: teksBersih(args?.nama_pelapor, 80) || "Anonim",
+            no_wa_pelapor: teksBersih(args?.no_wa_pelapor, 20),
+            status: "masuk",
           })
-          .select()
+          .select("id")
           .single();
-        if (error) return JSON.stringify({ error: error.message });
+        if (error) return JSON.stringify({ error: "Pengaduan gagal terkirim. Coba lewat halaman /pengaduan." });
         return JSON.stringify({
           success: true,
           id: data?.id,
-          message: "Pengaduan berhasil terkirim! Admin akan segera menindaklanjuti.",
+          message: "Pengaduan berhasil terkirim dan masuk daftar admin untuk ditindaklanjuti.",
         });
       }
 
       default:
         return JSON.stringify({ error: `Tool "${name}" belum tersedia` });
     }
-  } catch (err: any) {
-    return JSON.stringify({ error: err?.message || "Gagal akses data" });
+  } catch {
+    return JSON.stringify({ error: "Gagal mengakses data kampung." });
   }
 }
 
@@ -432,27 +455,79 @@ async function execTool(name: string, args: any): Promise<string> {
    FORMAT MESSAGES — Handle multimodal (vision) messages
    Groq vision format: content berupa array [{type: "text"}, {type: "image_url"}]
    ═══════════════════════════════════════════════════════════════════════ */
-function formatMessagesForGroq(rawMessages: any[]): { formatted: any[]; hasImage: boolean } {
+const MAKS_PESAN = 20;
+const MAKS_KARAKTER_PESAN = 4000;
+const MAKS_KARAKTER_TOTAL = 24000;
+// Data URL base64 gambar: kira-kira 1,5 MB biner. Klien mengompres ke
+// JPEG maks 1024px, jadi batas ini longgar untuk pemakaian wajar.
+const MAKS_PANJANG_GAMBAR = 2_000_000;
+const GAMBAR_SAH = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+interface PesanBersih { role: "user" | "assistant"; content: string; image?: string }
+
+/**
+ * Validasi pesan dari klien. Role system/developer/tool dari klien
+ * DITOLAK — system prompt hanya dari server. Hanya user/assistant yang
+ * diteruskan, dengan batas panjang teks dan ukuran gambar; gambar hanya
+ * boleh pada pesan user terakhir.
+ */
+function validasiPesan(raw: unknown): { pesan: PesanBersih[] } | { error: string; status: number } {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { error: "Format pesan tidak valid", status: 400 };
+  }
+  const terakhir = raw.slice(-MAKS_PESAN);
+  const bersih: PesanBersih[] = [];
+  let totalKarakter = 0;
+  for (let i = 0; i < terakhir.length; i++) {
+    const msg = terakhir[i] as any;
+    if (!msg || typeof msg !== "object") return { error: "Format pesan tidak valid", status: 400 };
+    if (msg.role !== "user" && msg.role !== "assistant") {
+      return { error: "Role pesan tidak diizinkan", status: 400 };
+    }
+    if (typeof msg.content !== "string" || msg.content.length > MAKS_KARAKTER_PESAN) {
+      return { error: `Pesan terlalu panjang (maks ${MAKS_KARAKTER_PESAN} karakter)`, status: 413 };
+    }
+    totalKarakter += msg.content.length;
+    if (totalKarakter > MAKS_KARAKTER_TOTAL) {
+      return { error: "Riwayat percakapan terlalu panjang, mulai percakapan baru ya", status: 413 };
+    }
+    const adaGambar = msg.image !== undefined && msg.image !== null && msg.image !== "";
+    if (adaGambar) {
+      if (typeof msg.image !== "string" || msg.image.length > MAKS_PANJANG_GAMBAR ||
+          !GAMBAR_SAH.test(msg.image)) {
+        return { error: "Gambar tidak valid atau terlalu besar (maks sekitar 1,5 MB)", status: 413 };
+      }
+      // Gambar lama di riwayat tidak diteruskan lagi ke model (hemat
+      // token); hanya gambar pesan user terakhir yang dianalisis.
+      const pesanTerakhir = i === terakhir.length - 1;
+      if (msg.role === "user" && pesanTerakhir) {
+        bersih.push({ role: "user", content: msg.content, image: msg.image });
+      } else {
+        bersih.push({ role: msg.role, content: msg.content || "[Foto dikirim]" });
+      }
+    } else {
+      bersih.push({ role: msg.role, content: msg.content });
+    }
+  }
+  if (bersih[bersih.length - 1].role !== "user") {
+    return { error: "Pesan terakhir harus dari pengguna", status: 400 };
+  }
+  return { pesan: bersih };
+}
+
+function formatMessagesForGroq(rawMessages: PesanBersih[]): { formatted: any[]; hasImage: boolean } {
   let hasImage = false;
-  const formatted = rawMessages.map((msg: any) => {
+  const formatted = rawMessages.map((msg) => {
     if (msg.role === "user" && msg.image) {
       hasImage = true;
-      const parts: any[] = [];
-      if (msg.content && msg.content !== "[Foto dikirim]") {
-        parts.push({ type: "text", text: msg.content });
-      } else {
-        parts.push({ type: "text", text: "Tolong analisis foto ini." });
-      }
-      // Groq vision: image_url dengan base64
-      parts.push({
-        type: "image_url",
-        image_url: {
-          url: msg.image, // base64 data URL sudah ok: "data:image/jpeg;base64,..."
-        },
-      });
-      return { role: "user", content: parts };
+      return {
+        role: "user",
+        content: [
+          { type: "text", text: msg.content && msg.content !== "[Foto dikirim]" ? msg.content : "Tolong analisis foto ini." },
+          { type: "image_url", image_url: { url: msg.image } },
+        ],
+      };
     }
-    // Pesan biasa — strip field image kalau ada
     return { role: msg.role, content: msg.content };
   });
   return { formatted, hasImage };
@@ -485,8 +560,8 @@ async function callGroq(messages: any[], useVision: boolean) {
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Groq error: ${err}`);
+    await res.text().catch(() => "");
+    throw new Error("Layanan AI sedang tidak merespon.");
   }
   return res.json();
 }
@@ -504,9 +579,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { messages } = await req.json();
-    if (!messages || !Array.isArray(messages)) {
-      return NextResponse.json({ error: "Format pesan tidak valid" }, { status: 400 });
+    const panjangBody = Number(req.headers.get("content-length") || 0);
+    if (panjangBody > 3_000_000) {
+      return NextResponse.json({ error: "Permintaan terlalu besar" }, { status: 413 });
+    }
+    const body = await req.json().catch(() => null);
+    const valid = validasiPesan(body?.messages);
+    if ("error" in valid) {
+      return NextResponse.json({ error: valid.error }, { status: valid.status });
     }
 
     if (!process.env.GROQ_API_KEY) {
@@ -516,11 +596,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Batasi history 20 pesan terakhir
-    const recentMessages = messages.slice(-20);
-
-    // Cek apakah ada gambar di pesan terakhir
-    const { formatted: formattedMessages, hasImage } = formatMessagesForGroq(recentMessages);
+    const { formatted: formattedMessages, hasImage } = formatMessagesForGroq(valid.pesan);
 
     const convo: any[] = [
       { role: "system", content: SYSTEM_PROMPT },
@@ -557,10 +633,12 @@ export async function POST(req: NextRequest) {
         // Eksekusi semua tool paralel
         const toolResults = await Promise.all(
           msg.tool_calls.map(async (tc: any) => {
-            const args =
-              typeof tc.function.arguments === "string"
+            let args: any = {};
+            try {
+              args = typeof tc.function.arguments === "string"
                 ? JSON.parse(tc.function.arguments || "{}")
-                : tc.function.arguments;
+                : tc.function.arguments ?? {};
+            } catch { args = {}; }
             const result = await execTool(tc.function.name, args);
             return {
               role: "tool",
@@ -585,10 +663,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       reply: "Pertanyaan terlalu kompleks. Coba pecah jadi pertanyaan yang lebih simpel ya.",
     });
-  } catch (error: any) {
-    console.error("AI route error:", error);
+  } catch (error) {
+    console.error("AI route error:", error instanceof Error ? error.message : "unknown");
     return NextResponse.json(
-      { error: error?.message || "Terjadi kesalahan. Coba lagi ya!" },
+      { error: "Terjadi kesalahan. Coba lagi ya!" },
       { status: 500 }
     );
   }

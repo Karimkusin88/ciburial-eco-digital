@@ -10,7 +10,7 @@ import {
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; }
-interface Pilihan { id: string; voting_id: string; teks: string; jumlah_vote: number; }
+interface Pilihan { id: string; voting_id: string; teks: string; }
 interface Pemilih { nama: string; rt: string; nfc_id: string; }
 
 function parseJudul(str: string) {
@@ -72,7 +72,7 @@ export default function VotingPage() {
   // pernah dimuat ke browser, verifikasi kartu lewat API server.
   useEffect(() => {
     if (!isSupabaseReady()) return;
-    supabase.from("voting").select("*").eq("status", "aktif").order("created_at", { ascending: false })
+    supabase.from("voting").select("id, judul, deskripsi, tgl_mulai, tgl_selesai, status").eq("status", "aktif").order("created_at", { ascending: false })
       .then(({ data }) => { if (data) setVotings(data); });
   }, []);
 
@@ -85,7 +85,7 @@ export default function VotingPage() {
     setKonfirmasi(null);
 
     try {
-      const { data, error } = await supabase.from("pilihan_voting").select("*").eq("voting_id", v.id);
+      const { data, error } = await supabase.from("pilihan_voting").select("id, voting_id, teks").eq("voting_id", v.id);
       if (error) {
         setFetchError(`Supabase Error: ${error.message} (kode: ${error.code})`);
         return;
@@ -153,7 +153,7 @@ export default function VotingPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Gagal menyimpan suara.");
-      showToast("🎉 Suara sah berhasil masuk ke kotak digital!", "success");
+      showToast("🎉 Suara berhasil tercatat. Terima kasih sudah memilih!", "success");
       setKonfirmasi(null);
       setActiveVoting(null);
       setTerverifikasi(null);
@@ -243,7 +243,7 @@ export default function VotingPage() {
               <div style={{ color: "white", flexShrink: 0 }}><Megaphone size={32} /></div>
               <div>
                 <div style={{ fontWeight: 900, fontSize: 16, color: "white", marginBottom: 4 }}>Himbauan Komisi Pemilihan Kampung (KPK)</div>
-                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Gunakan hak pilih Anda sesuai <b>hati nurani</b> — bukan tekanan pihak manapun. Pemilihan ini bersifat <b>LANGSUNG, UMUM, BEBAS & RAHASIA</b>. Suara Anda dijamin aman oleh sistem enkripsi digital.</div>
+                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Gunakan hak pilih Anda sesuai <b>hati nurani</b> — bukan tekanan pihak manapun. Kartu dipakai untuk memeriksa hak pilih; pilihan yang Anda coblos dicatat sebagai hitungan tanpa nama pemilih.</div>
               </div>
             </div>
 
@@ -274,8 +274,8 @@ export default function VotingPage() {
             <div style={{ background: C.darkGreen, borderRadius: 20, padding: "24px 28px", marginTop: 28, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 900, color: C.gold, letterSpacing: "0.1em", marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Sparkles size={14}/> PAPAN PUBLIK</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "white" }}>Tampilkan Hasil Voting Live Real-time</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>Otomatis update</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "white" }}>Lihat Hasil Voting</div>
+                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>Hasil sementara saat agenda berjalan; hasil final tampil setelah agenda ditutup</div>
               </div>
               <a href="/voting/live" target="_blank" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "14px 24px", background: C.gold, color: "#1a2e1f", borderRadius: 14, fontWeight: 900, fontSize: 14, textDecoration: "none", flexShrink: 0, boxShadow: "0 6px 20px rgba(184,148,63,0.4)", transition: "all 0.2s" }}>
                 <div style={{width:8, height:8, background:C.red, borderRadius:"50%", animation:"pulse 1s infinite"}} /> Buka Live Results <ChevronRight size={16} />
@@ -325,13 +325,13 @@ export default function VotingPage() {
               {/* Jaminan keamanan */}
               <div style={{ background: C.darkGreen, borderRadius: 20, padding: "24px 28px" }}>
                 <div style={{ color: C.gold, marginBottom: 12 }}><ShieldCheck size={28} /></div>
-                <div style={{ fontSize: 14, fontWeight: 900, color: C.gold, marginBottom: 12 }}>Pemilihan Digital Tidak Bisa Dimanipulasi</div>
+                <div style={{ fontSize: 14, fontWeight: 900, color: C.gold, marginBottom: 12 }}>Bagaimana Suara Dicatat</div>
                 {[
-                  "Suara direkam langsung ke database terenkripsi",
-                  "Satu warga hanya bisa memilih SATU kali",
-                  "Identitas pemilih tidak terhubung ke pilihan (anonim)",
-                  "Tidak ada admin yang bisa mengubah hasil suara",
-                  "Semua data tersimpan di server terverifikasi",
+                  "Satu orang hanya bisa memilih satu kali per agenda",
+                  "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah",
+                  "Hitungan per pilihan tidak menyimpan nama pemilihnya",
+                  "Hasil sementara dan final bisa dilihat di papan hasil",
+                  "Panitia mengelola agenda lewat panel admin kampung",
                 ].map((s, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
                     <div style={{ color: C.gold, marginTop: 1 }}><CheckCircle size={14} /></div>
@@ -372,7 +372,7 @@ export default function VotingPage() {
               </div>
             </div>
             <div style={{ fontSize: 13, fontWeight: 600, color: scanning ? C.green : C.lightGreen, marginBottom: 20, transition: "color 0.4s", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              {scanning ? <><Info size={18}/> Tempelkan e-KTP ke belakang HP...</> : <><Power size={18}/> NFC Scanner Belum Aktif</>}
+              {scanning ? <><Info size={18}/> Tempelkan Kartu Warga ke belakang HP...</> : <><Power size={18}/> NFC Scanner Belum Aktif</>}
             </div>
             <button onClick={scanning ? stopNFC : startNFC}
               style={{
@@ -385,7 +385,7 @@ export default function VotingPage() {
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
                 margin: "0 auto 12px"
               }}>
-              {scanning ? <><XCircle size={18} /> Stop Scanning</> : <><Scan size={18} /> Aktifkan NFC e-KTP</>}
+              {scanning ? <><XCircle size={18} /> Stop Scanning</> : <><Scan size={18} /> Aktifkan NFC Kartu Warga</>}
             </button>
             <div style={{ marginBottom: 12 }}>
               <button onClick={() => setActiveVoting(null)} style={{ color: C.lightGreen, background: "transparent", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, margin: "0 auto" }}><ArrowLeft size={14}/> Kembali ke Daftar Agenda</button>
@@ -399,7 +399,7 @@ export default function VotingPage() {
             `}</style>
 
             <div style={{ marginTop: 24, fontSize: 12, color: C.lightGreen, background: C.cream, borderRadius: 12, padding: "12px 16px", fontWeight: 600, lineHeight: 1.6 }}>
-              🔒 Identitas Anda digunakan <b>hanya</b> untuk pengecekan Hak Pilih (anti coblos ganda). Suara Anda terekam secara anonim dan tidak dapat dilacak.
+              Identitas Anda digunakan untuk pengecekan hak pilih (anti coblos ganda). Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.
             </div>
           </div>
         )}

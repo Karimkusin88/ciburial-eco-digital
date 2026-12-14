@@ -1,24 +1,35 @@
 // GET /api/komunitas/ringkasan — agregat publik Denyut Nadi Ciburial.
 // Hanya hitungan; tidak ada nama, tanggal lahir, atau baris warga yang
 // keluar dari server.
+//
+// Satu sumber angka (A16), sama dengan dashboard admin:
+// - jiwa/laki/perempuan dari anggota_kk (gender dinormalisasi lib/angka;
+//   yang tidak pasti = belumTercatat, tidak ditebak)
+// - sampah dari setor_sampah (bukan saldo turunan KK); grafik tepat
+//   6 bulan kalender terakhir, kronologis, bulan kosong = 0
+// - gizi dari timbangan TERAKHIR tiap anak di tumbuh_kembang; anak yang
+//   belum pernah ditimbang dihitung terpisah, bukan "normal"
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, serverError } from "@/lib/api-guard";
+import { hitungGender, deretEnamBulan } from "@/lib/angka";
 
 export async function GET(req: NextRequest) {
   if (rateLimited(req, "komunitas", 60)) return tooMany();
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
-    const sejak = new Date(Date.now() - 180 * 864e5).toISOString().split("T")[0];
-    const [kkRes, angRes, spRes, anakRes, sampahRes] = await Promise.all([
+    const [kkRes, angRes, anakRes, tkRes, sampahRes] = await Promise.all([
       db.from("keluarga").select("id", { count: "exact", head: true }),
-      db.from("anggota_kk").select("tgl_lahir, hubungan, jenis_kelamin"),
-      db.from("saldo_poin").select("total_setor_kg"),
-      db.from("anak_posyandu").select("status_gizi"),
-      db.from("setor_sampah").select("tanggal, berat_kg").gte("tanggal", sejak),
+      db.from("anggota_kk").select("tgl_lahir, hubungan, jenis_kelamin").limit(10000),
+      db.from("anak_posyandu").select("id").limit(10000),
+      db.from("tumbuh_kembang").select("anak_id, status_gizi, tanggal")
+        .order("tanggal", { ascending: false }).limit(10000),
+      db.from("setor_sampah").select("tanggal, berat_kg").limit(10000),
     ]);
-    if (kkRes.error || angRes.error) return serverError();
+    if (kkRes.error || angRes.error || anakRes.error || tkRes.error || sampahRes.error) {
+      return serverError();
+    }
 
     const angs = angRes.data ?? [];
     const now = new Date();
@@ -29,41 +40,53 @@ export async function GET(req: NextRequest) {
       const a = now.getFullYear() - d.getFullYear();
       return now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate()) ? a - 1 : a;
     };
-    const isP = (a: any) =>
-      a.jenis_kelamin
-        ? ["perempuan", "P", "p"].includes(a.jenis_kelamin)
-        : ["istri", "mertua", "nenek"].includes(a.hubungan);
-    const perempuan = angs.filter(isP).length;
+    const { laki, perempuan, belumTercatat } = hitungGender(angs);
     const balita = angs.filter((a: any) => { const u = umur(a.tgl_lahir); return u >= 0 && u <= 5; }).length;
     const lansia = angs.filter((a: any) => umur(a.tgl_lahir) >= 60).length;
-    const totKg = (spRes.data ?? []).reduce((s: number, x: any) => s + Number(x.total_setor_kg ?? 0), 0);
 
-    const anakRows = anakRes.data ?? [];
-    const anakNormal = anakRows.filter((a: any) => !a.status_gizi || a.status_gizi === "normal").length;
-    const anakRisiko = anakRows.filter((a: any) => a.status_gizi === "risiko").length;
-    const anakStunting = anakRows.filter((a: any) => a.status_gizi === "stunting").length;
+    // Sampah: total semua setoran + deret 6 bulan terakhir dari tabel yang sama.
+    const setor = sampahRes.data ?? [];
+    const totKg = setor.reduce((s: number, x: any) => s + (Number(x.berat_kg) || 0), 0);
+    const deret = deretEnamBulan(setor, (s: any) => s.tanggal, (s: any) => Number(s.berat_kg) || 0, now);
+    const sampah6Kg = deret.reduce((s, b) => s + b.total, 0);
 
-    const byBulan = new Map<string, number>();
-    for (const s of sampahRes.data ?? []) {
-      const b = new Date((s as any).tanggal).toLocaleDateString("id-ID", { month: "short" });
-      byBulan.set(b, (byBulan.get(b) ?? 0) + Number((s as any).berat_kg ?? 0));
+    // Gizi: status timbangan terakhir per anak. Nilai lama
+    // "risiko"/"stunting" dipetakan ke kurang/buruk; kosong tidak
+    // dihitung normal.
+    const anakIds = new Set((anakRes.data ?? []).map((a: any) => a.id));
+    const terakhir = new Map<string, string>();
+    for (const r of tkRes.data ?? []) {
+      if (r.anak_id && anakIds.has(r.anak_id) && !terakhir.has(r.anak_id)) {
+        terakhir.set(r.anak_id, String(r.status_gizi ?? "").trim().toLowerCase());
+      }
     }
-    const entries = Array.from(byBulan.entries()).slice(-6);
+    const hitung = (...status: string[]) =>
+      Array.from(terakhir.values()).filter((v) => status.includes(v)).length;
+    const anakNormal = hitung("normal");
+    const anakRisiko = hitung("kurang", "risiko");
+    const anakStunting = hitung("buruk", "stunting");
+    const anakLebih = hitung("lebih");
+    const anakBelumDitimbang = Math.max(0, anakIds.size - terakhir.size);
 
     return NextResponse.json({
       ok: true,
       kk: kkRes.count ?? 0,
       jiwa: angs.length,
-      laki: angs.length - perempuan,
+      laki,
       perempuan,
+      belumTercatat,
       balita,
       lansia,
       totKg,
+      sampah6Kg,
+      anakTotal: anakIds.size,
       anakNormal,
       anakRisiko,
       anakStunting,
-      sampahKg: entries.length ? entries.map(([, v]) => v) : [0, 0, 0, 0, 0, 0],
-      sampahLbl: entries.length ? entries.map(([b]) => b) : ["", "", "", "", "", ""],
+      anakLebih,
+      anakBelumDitimbang,
+      sampahKg: deret.map((b) => b.total),
+      sampahLbl: deret.map((b) => b.label),
     });
   } catch {
     return serverError();

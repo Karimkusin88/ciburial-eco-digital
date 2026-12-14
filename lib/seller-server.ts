@@ -3,6 +3,7 @@
 // Menggantikan seller_session localStorage lama yang bisa dipalsukan.
 import { createHmac, timingSafeEqual, randomInt } from "crypto";
 import type { NextRequest } from "next/server";
+import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 
 if (typeof window !== "undefined") throw new Error("seller-server hanya server.");
 
@@ -13,26 +14,90 @@ function secret(): string | null {
   return process.env.SUPABASE_SERVICE_ROLE_KEY || null;
 }
 
-export function buatTokenSeller(tokoId: string): string | null {
+/**
+ * Token sesi menandatangani token_versi toko (kolom toko.token_versi,
+ * supabase/seller-token.sql). Admin menonaktifkan toko menaikkan versi,
+ * sehingga token lama langsung tidak berlaku walau belum kedaluwarsa.
+ * Sebelum SQL dijalankan kolomnya belum ada: versi dianggap 1 di semua
+ * jalur (buat + verifikasi), jadi kode tetap jalan apa adanya.
+ * Token lama format 3 bagian (tanpa versi) dibaca sebagai versi 1.
+ */
+function versiSah(v: unknown): number {
+  const n = Math.trunc(Number(v));
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
+export function buatTokenSeller(tokoId: string, tokenVersi: unknown = 1): string | null {
   const s = secret();
   if (!s) return null;
   const exp = Date.now() + UMUR_MS;
-  const payload = `${tokoId}.${exp}`;
+  const payload = `${tokoId}.${exp}.${versiSah(tokenVersi)}`;
   const sig = createHmac("sha256", s).update(payload).digest("hex");
   return `${payload}.${sig}`;
 }
 
-export function tokoDariRequest(req: NextRequest): string | null {
+/** token_versi toko saat ini; 1 bila kolom belum ada / gagal dibaca. */
+export async function tokenVersiToko(tokoId: string): Promise<number> {
+  if (!isServiceRoleReady()) return 1;
+  try {
+    const { data, error } = await getSupabaseAdmin()
+      .from("toko").select("token_versi").eq("id", tokoId).maybeSingle();
+    if (error || !data) return 1; // kolom belum ada (SQL belum jalan): versi 1
+    return versiSah((data as { token_versi?: unknown }).token_versi);
+  } catch {
+    return 1;
+  }
+}
+
+/**
+ * Id toko dari cookie sesi, atau null. Selain tanda tangan + kedaluwarsa,
+ * status toko dicek ulang ke DB tiap permintaan: toko yang dinonaktifkan
+ * admin (status != 'aktif') atau token_versi-nya sudah dinaikkan tidak
+ * bisa memakai token lama. Kolom token_versi belum ada = versi 1.
+ */
+export async function tokoDariRequest(req: NextRequest): Promise<string | null> {
   const s = secret();
   const token = req.cookies.get(SELLER_COOKIE)?.value;
   if (!s || !token) return null;
-  const [tokoId, expStr, sig] = token.split(".");
+  const bagian = token.split(".");
+  let tokoId = "", expStr = "", versiToken = 1, sig = "", payload = "";
+  if (bagian.length === 4) {
+    [tokoId, expStr, , sig] = bagian;
+    versiToken = versiSah(bagian[2]);
+    payload = `${tokoId}.${expStr}.${bagian[2]}`;
+    if (String(versiToken) !== bagian[2]) return null;
+  } else if (bagian.length === 3) {
+    // Token lama sebelum token_versi: versi 1.
+    [tokoId, expStr, sig] = bagian;
+    payload = `${tokoId}.${expStr}`;
+  } else return null;
   if (!tokoId || !expStr || !sig) return null;
-  if (Number(expStr) < Date.now()) return null;
-  const expect = createHmac("sha256", s).update(`${tokoId}.${expStr}`).digest("hex");
+  if (!(Number(expStr) >= Date.now())) return null;
+  const expect = createHmac("sha256", s).update(payload).digest("hex");
   const a = Buffer.from(sig), b = Buffer.from(expect);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  return tokoId;
+
+  // Tanpa service role route pemanggil membalas 503; jangan loloskan data.
+  if (!isServiceRoleReady()) return tokoId;
+  try {
+    const db = getSupabaseAdmin();
+    const lengkap = await db.from("toko")
+      .select("status, token_versi").eq("id", tokoId).maybeSingle();
+    if (!lengkap.error) {
+      const toko = lengkap.data as { status?: string; token_versi?: unknown } | null;
+      if (!toko || toko.status !== "aktif") return null;
+      if (versiSah(toko.token_versi) !== versiToken) return null;
+      return tokoId;
+    }
+    // Kemungkinan kolom token_versi belum ada (SQL belum dijalankan):
+    // cek status saja, versi dianggap 1.
+    const dasar = await db.from("toko")
+      .select("status").eq("id", tokoId).maybeSingle();
+    if (dasar.error || !dasar.data || dasar.data.status !== "aktif") return null;
+    return versiToken === 1 ? tokoId : null;
+  } catch {
+    return null; // gagal cek = tutup, bukan lolos
+  }
 }
 
 export function cookieSeller(token: string) {

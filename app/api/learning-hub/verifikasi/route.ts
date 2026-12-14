@@ -3,11 +3,11 @@
 // Balas id/nama/kk_id/saldo poin untuk sesi kiosk; tanpa NIK/no WA/tgl lahir.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
+import { badRequest, notFound, parseNfcId, rateLimitedKartu, readJson, serverError, tooMany } from "@/lib/api-guard";
 import { cariWargaByNfc } from "@/lib/warga-server";
 
 export async function POST(req: NextRequest) {
-  if (rateLimited(req, "learning-verifikasi")) return tooMany();
+  if (await rateLimitedKartu(req, "learning-verifikasi")) return tooMany();
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   if (!nfcId) return badRequest("Kartu tidak valid.");

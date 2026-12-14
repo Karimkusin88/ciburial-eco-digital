@@ -8,10 +8,15 @@ interface KK { id:string; kepala_keluarga:string; rt:string; golongan_zakat:stri
 interface Anggota { id:string; kk_id:string; nama:string; hubungan:string; is_yatim:boolean; }
 interface AmbilZakat { id:string; kk_id:string; tipe:string; jumlah:number; tahun?:number; tgl_ambil:string; keluarga:{kepala_keluarga:string;rt?:string}; }
 
-const HARGA_BERAS = 15000;
-const TAHUN_INI = new Date().getFullYear();
+// Selaras lib/zakat-server.ts: kewajiban 2,5 kg atau Rp40.000 per jiwa.
+const KEWAJIBAN_KG_PER_JIWA = 2.5;
+const KEWAJIBAN_UANG_PER_JIWA = 40000;
+function hariWib(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+const TAHUN_INI = Number(hariWib().slice(0, 4));
 
-const emptyForm = { id: "", kk_id:"", tahun:TAHUN_INI, jumlah_jiwa:1, jenis:"beras", nominal_kg:0, nominal_uang:0, infaq_uang:0, tgl_bayar:new Date().toISOString().split("T")[0] };
+const emptyForm = { id: "", kk_id:"", tahun:TAHUN_INI, jumlah_jiwa:1, jenis:"beras", nominal_kg:0, nominal_uang:0, infaq_uang:0, tgl_bayar:hariWib() };
 
 const LS={fontSize:11,fontWeight:700 as const,color:"#6b7c6d",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
 const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
@@ -68,8 +73,8 @@ export default function AdminZakatV2Page(){
   useEffect(()=>{fetchAll();},[]);
 
   function hitungZakat(){
-    if(form.jenis==="beras")return{kg:form.jumlah_jiwa*2.5,uang:form.jumlah_jiwa*2.5*HARGA_BERAS};
-    return{kg:0,uang:form.jumlah_jiwa*40000};
+    if(form.jenis==="beras")return{kg:form.jumlah_jiwa*KEWAJIBAN_KG_PER_JIWA,uang:0};
+    return{kg:0,uang:form.jumlah_jiwa*KEWAJIBAN_UANG_PER_JIWA};
   }
 
   async function simpan(){
@@ -119,7 +124,7 @@ export default function AdminZakatV2Page(){
   // --- DATA KALKULASI ---
   const zakatTahunIni = zakatList.filter(z=>z.tahun===tahunFilter);
   const totalKgMasuk = zakatTahunIni.filter(z=>z.jenis==="beras").reduce((s,z)=>s+Number(z.nominal_kg),0);
-  const totalUangZakat = zakatTahunIni.reduce((s,z)=>s+Number(z.nominal_uang),0);
+  const totalUangZakat = zakatTahunIni.filter(z=>z.jenis==="uang").reduce((s,z)=>s+Number(z.nominal_uang),0);
   const totalInfaq = zakatTahunIni.reduce((s,z)=>s+Number(z.infaq_uang||0),0);
   
   const mustahiqList = kkList.filter(k=> k.golongan_zakat==="mustahiq");
@@ -205,12 +210,12 @@ export default function AdminZakatV2Page(){
                    <div style={{fontSize:12, fontWeight:800, color:"#999", marginBottom:8}}>KEMAJUAN PENYALURAN BERAS {tahunFilter}</div>
                    <div style={{fontSize:32, fontWeight:900, color:"#2d5a40", marginBottom:12}}>{progressAmbil.toFixed(1)}%</div>
                    <div style={{height:12, background:"#f0f0f0", borderRadius:99, overflow:"hidden"}}>
-                      <div style={{height:"100%", width:`${progressAmbil}%`, background:"linear-gradient(90deg, #2d5a40, #4fbf7e)", borderRadius:99}}/>
+                      <div style={{height:"100%", width:`${Math.min(100, progressAmbil)}%`, background:"linear-gradient(90deg, #2d5a40, #4fbf7e)", borderRadius:99}}/>
                    </div>
-                   <div style={{marginTop:12, fontSize:11, color:"#777"}}>{totalKgKeluar.toFixed(1)}kg disalurkan dari {totalKgTargetDistribusi.toFixed(1)}kg target.</div>
+                   <div style={{marginTop:12, fontSize:11, color:"#777"}}>{totalKgKeluar.toFixed(1)}kg disalurkan dari {totalKgTargetDistribusi.toFixed(1)}kg target jatah mustahiq{progressAmbil > 100 ? " — penyaluran melebihi target jatah, periksa catatan pengambilan" : ""}.</div>
                 </div>
                 <MiniBarChart label={`Beras ${tahunFilter} (kg)`} masuk={totalKgMasuk} keluar={totalKgKeluar} unit="kg" />
-                <MiniBarChart label={`Uang Infaq ${tahunFilter} (Rp)`} masuk={totalInfaq} keluar={totalUangKeluar} unit="" />
+                <MiniBarChart label={`Uang masuk (zakat uang + infaq) vs santunan keluar ${tahunFilter} (Rp)`} masuk={totalUangZakat + totalInfaq} keluar={totalUangKeluar} unit="" />
              </div>
 
              <div style={{background:"white",borderRadius:20,border:"1px solid rgba(0,0,0,0.05)",overflow:"hidden"}}>

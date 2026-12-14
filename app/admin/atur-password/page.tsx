@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Halaman atur password dari undangan Supabase Auth.
-// access_token dibaca dari hash URL, disimpan hanya di memori halaman ini
-// (tidak localStorage, tidak ditampilkan), hash langsung dibersihkan dari
-// bilah alamat. Password diganti di server lewat /api/admin/atur-password.
+// Halaman atur password dari tautan undangan/pemulihan Supabase Auth.
+// Hanya tautan bertipe invite/recovery yang diterima; access_token
+// dibaca dari hash URL, disimpan hanya di memori halaman ini (tidak
+// localStorage, tidak ditampilkan), hash langsung dibersihkan dari
+// bilah alamat. Password diganti di server lewat /api/admin/atur-password,
+// yang memeriksa ulang tipe tautan dan klaim tokennya.
 export default function AturPasswordPage() {
   const tokenRef = useRef<string>("");
+  const typeRef = useRef<string>("");
   const [siap, setSiap] = useState(false);
   const [tautanRusak, setTautanRusak] = useState(false);
   const [password, setPassword] = useState("");
@@ -18,8 +21,15 @@ export default function AturPasswordPage() {
     const hash = window.location.hash.replace(/^#/, "");
     const params = new URLSearchParams(hash);
     const token = params.get("access_token") ?? "";
-    if (token) tokenRef.current = token;
-    else setTautanRusak(true);
+    const type = params.get("type") ?? "";
+    if (token && (type === "invite" || type === "recovery")) {
+      tokenRef.current = token;
+      typeRef.current = type;
+    } else {
+      // Tanpa token, atau token bukan dari tautan undangan/pemulihan
+      // (mis. sisa sesi login biasa): jangan tampilkan formulir.
+      setTautanRusak(true);
+    }
     // Bersihkan token dari bilah alamat/history tampilan.
     window.history.replaceState(null, "", window.location.pathname);
     setSiap(true);
@@ -34,7 +44,7 @@ export default function AturPasswordPage() {
     try {
       const res = await fetch("/api/admin/atur-password", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ access_token: tokenRef.current, password }),
+        body: JSON.stringify({ access_token: tokenRef.current, type: typeRef.current, password }),
       });
       const j = await res.json().catch(() => null);
       if (res.ok && j?.ok) { window.location.href = "/admin/login"; return; }
@@ -45,34 +55,39 @@ export default function AturPasswordPage() {
   }
 
   const input: React.CSSProperties = {
-    width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid #d8d2c4",
-    fontSize: 15, marginBottom: 12, boxSizing: "border-box", background: "#fff",
+    width: "100%", minHeight: 48, padding: "13px 14px", borderRadius: 12,
+    border: "1px solid var(--warna-garis)", fontSize: 15, marginBottom: 12,
+    boxSizing: "border-box", background: "var(--warna-permukaan)",
+    color: "var(--warna-teks)", fontFamily: "inherit",
   };
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-      background: "#f5f0e8", fontFamily: "'Inter','DM Sans',system-ui,sans-serif", padding: 24 }}>
-      <div style={{ width: "100%", maxWidth: 400, background: "#fff", borderRadius: 24,
-        padding: "40px 36px", boxShadow: "0 20px 50px rgba(26,46,31,.12)", color: "#1a2e1f" }}>
-        <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".2em", color: "#2d5a40", marginBottom: 12 }}>
+      background: "var(--warna-latar)", padding: 24 }}>
+      <div style={{ width: "100%", maxWidth: 400, background: "var(--warna-permukaan)",
+        border: "1px solid var(--warna-garis)", borderRadius: "var(--radius-kartu)",
+        padding: "36px 32px", boxShadow: "var(--bayangan-kartu)", color: "var(--warna-teks)" }}>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: "var(--warna-utama-sedang)", marginBottom: 10 }}>
           PANEL ADMIN CIBURIAL
         </div>
-        <h1 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 900 }}>Atur Password Admin</h1>
+        <h1 style={{ margin: "0 0 8px", fontSize: 24, fontWeight: 800, color: "var(--warna-utama)" }}>Atur password admin</h1>
         {!siap ? (
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "#4a5a4e" }}>Memeriksa tautan undangan…</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>Memeriksa tautan undangan…</p>
         ) : tautanRusak ? (
           <>
-            <p style={{ margin: "0 0 16px", fontSize: 14, lineHeight: 1.7, color: "#4a5a4e" }}>
-              Tautan undangan tidak ditemukan, tidak valid, atau sudah kedaluwarsa.
-              Minta undangan baru ke pengelola, lalu buka tautan terbarunya.
+            <p style={{ margin: "0 0 16px", fontSize: 14, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
+              Tautan ini tidak bisa dipakai untuk mengatur password — mungkin sudah
+              kedaluwarsa, sudah pernah dibuka, atau bukan tautan undangan.
+              Minta undangan baru ke pengelola, lalu buka tautan terbarunya sekali saja.
             </p>
-            <a href="/admin/login" style={{ fontSize: 14, fontWeight: 800, color: "#2d5a40" }}>
+            <a href="/admin/login" style={{ fontSize: 14, fontWeight: 800, color: "var(--warna-aksi)", display: "inline-flex", alignItems: "center", minHeight: 44 }}>
               Ke halaman masuk admin
             </a>
           </>
         ) : (
           <>
-            <p style={{ margin: "0 0 24px", fontSize: 14, lineHeight: 1.7, color: "#4a5a4e" }}>
-              Buat password baru untuk akun admin Anda, minimal 8 karakter.
+            <p style={{ margin: "0 0 24px", fontSize: 14, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
+              Buat password untuk akun adminmu, minimal 8 karakter. Setelah tersimpan,
+              kamu akan diarahkan ke halaman masuk.
             </p>
             <form onSubmit={simpan}>
               <input style={input} type="password" required autoComplete="new-password"
@@ -81,11 +96,11 @@ export default function AturPasswordPage() {
               <input style={input} type="password" required autoComplete="new-password"
                 placeholder="Ulangi password baru" value={konfirmasi}
                 onChange={(e) => setKonfirmasi(e.target.value)} />
-              {err && <p style={{ color: "#8B2020", fontSize: 13, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
-              <button type="submit" disabled={loading} style={{ width: "100%", padding: "14px", border: 0,
-                borderRadius: 12, background: "#2d5a40", color: "#fff", fontSize: 15, fontWeight: 800,
+              {err && <p role="alert" style={{ color: "var(--warna-bahaya)", fontSize: 13, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
+              <button type="submit" disabled={loading} style={{ width: "100%", minHeight: 48, padding: "14px", border: 0,
+                borderRadius: 12, background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 15, fontWeight: 800,
                 cursor: loading ? "wait" : "pointer" }}>
-                {loading ? "Menyimpan…" : "Simpan Password"}
+                {loading ? "Menyimpan…" : "Simpan password"}
               </button>
             </form>
           </>

@@ -2,11 +2,11 @@
 // Balas status zakat keluarga pemilik kartu saja, tanpa id KK/NIK/no WA.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
+import { badRequest, notFound, parseNfcId, rateLimitedKartu, readJson, serverError, tooMany } from "@/lib/api-guard";
 import { statusZakatByNfc } from "@/lib/zakat-server";
 
 export async function POST(req: NextRequest) {
-  if (rateLimited(req, "zakat-verifikasi")) return tooMany();
+  if (await rateLimitedKartu(req, "zakat-verifikasi")) return tooMany();
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   if (!nfcId) return badRequest("Kartu tidak valid.");

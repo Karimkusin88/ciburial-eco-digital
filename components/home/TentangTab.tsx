@@ -6,10 +6,11 @@ import { useState, useEffect } from "react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 import CommunityDashboard from "@/components/home/CommunityDashboard";
-import { Transaksi, DEF_TX } from "./types";
+import { Transaksi } from "./types";
 import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
 import { playSound } from "@/lib/sound";
+import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
 
 
 interface TentangTabProps {
@@ -22,7 +23,7 @@ interface TentangTabProps {
 // Array struktur organisasi telah dipindah ke app/tentang/page.tsx
 
 
-export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF_TX, onPaymentSuccess }: TentangTabProps) {
+export default function TentangTab({ onNavigate, testimoni = [], onPaymentSuccess }: TentangTabProps) {
     const [loadingDonasi, setLoadingDonasi] = useState(false);
     const [totalJiwa, setTotalJiwa] = useState<number | null>(null);
     const [pengurusDb, setPengurusDb] = useState<any[]>([]);
@@ -30,11 +31,6 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
     const [expandedDonation, setExpandedDonation] = useState<string | null>(null);
     const [selectedDonationMethod, setSelectedDonationMethod] = useState<string | null>(null);
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
-
-    // Calculate saldo from transaksi
-    const totMasuk = transaksi.filter(t => t.tipe === "masuk").reduce((s, t) => s + t.jumlah, 0);
-    const totKeluar = transaksi.filter(t => t.tipe === "keluar").reduce((s, t) => s + t.jumlah, 0);
-    const saldo = totMasuk - totKeluar;
 
     useEffect(() => {
         if (!isSupabaseReady()) return;
@@ -51,21 +47,20 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
     }, []);
 
     const bayarDonasi = async () => {
-        const raw = window.prompt("Berapa nominal donasi yang ingin disalurkan? (Contoh: 50000)\nMinimal: Rp 5.000", "50000");
+        const raw = window.prompt(`Berapa nominal donasi yang ingin disalurkan? (Contoh: 50000)\nMinimal: Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`, "50000");
         if (!raw) return;
         const qty = parseInt(raw.replace(/[^0-9]/g, ''), 10);
-        if (isNaN(qty) || qty < 5000) {
-            alert("Nominal tidak valid atau kurang dari minimal Rp 5.000");
+        if (isNaN(qty) || qty < DONASI_MINIMUM) {
+            alert(`Nominal tidak valid atau kurang dari minimal Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`);
             return;
         }
         setLoadingDonasi(true);
-        const orderId = `DONASI-${Date.now()}`;
         try {
             const res = await fetch("/api/midtrans/tokenize", {
                 method: "POST",
                 headers: { "Content-type": "application/json" },
                 body: JSON.stringify({
-                    order_id: orderId,
+                    jenis: "donasi",
                     gross_amount: qty,
                     item_details: [{ id: "dn-custom", price: qty, quantity: 1, name: "Donasi Ciburial Eco-Digital" }]
                 })
@@ -75,7 +70,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
                 (window as any).snap.pay(data.token, {
                     onSuccess: function (r: any) {
                         alert("Donasi sukses diterima! Dana langsung terdata di transparansi.");
-                        if (onPaymentSuccess) onPaymentSuccess(qty, false, orderId, r.payment_type || "Midtrans");
+                        if (onPaymentSuccess) onPaymentSuccess(qty, false, data.order_id || r.order_id || "", r.payment_type || "Midtrans");
                     },
                     onPending: function (r: any) { alert("Menunggu status pembayaran donasi."); },
                     onError: function (r: any) { alert("Pembayaran gagal."); }
@@ -550,7 +545,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                                     {[
                                         { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Donasi Instan via Midtrans" },
-                                        { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: "90135555066", an: "Ubay Rahmat H", ket: "SeaBank (901)" },
+                                        { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
                                         { id: "evm", icon: <Coins size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
                                         { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
                                     ].map((m, i) => {
@@ -708,7 +703,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = DEF
 
                                 <div style={{ background: "#F8FAFC", border: "1.5px solid #E2E8F0", borderRadius: 12, padding: 16, marginBottom: 16 }}>
                                     <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#059669", marginBottom: 6 }}>Nomor Rekening (SeaBank)</div>
-                                    <div style={{ fontSize: 18, fontWeight: 800, color: "#1E293B", fontFamily: "monospace", letterSpacing: "1.5px" }}>90135555066</div>
+                                    <div style={{ fontSize: 18, fontWeight: 800, color: "#1E293B", fontFamily: "monospace", letterSpacing: "1.5px" }}>{SEABANK_REKENING}</div>
 
                                     <div style={{ height: "1px", background: "#E2E8F0", margin: "12px 0" }}></div>
 

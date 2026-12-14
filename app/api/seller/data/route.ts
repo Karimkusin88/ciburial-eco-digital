@@ -1,26 +1,73 @@
 // GET /api/seller/data — toko + produk + pesanan milik penjual yang
-// sedang login (cookie sesi). Pesanan hanya toko sendiri; pembeli hanya
-// nama + no WA untuk keperluan konfirmasi pesanan penjual itu sendiri.
+// sedang login (cookie sesi). Pesanan hanya toko sendiri.
+// Nama/WA pembeli dibaca dari kolom kanonis nama_pembeli + no_wa
+// (guest_name/guest_phone pensiun). total_penjualan dihitung server dari
+// pesanan dibayar/diproses/selesai (harga barang, tanpa ongkir) — bukan
+// kolom saldo toko yang tidak pernah diperbarui siapa pun.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { serverError } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
+import { parseItems, kolomBelumAda } from "../../pesanan/_pesanan";
+
+const KOLOM_DASAR =
+  "id, order_id, status, created_at, total_harga, ongkos_kirim, total_bayar, items, catatan, nama_pembeli, no_wa, alamat, metode_kirim, metode_bayar, no_resi";
+const KOLOM_LENGKAP = `${KOLOM_DASAR}, desa, kecamatan, kode_pos`;
 
 export async function GET(req: NextRequest) {
-  const tokoId = tokoDariRequest(req);
+  const tokoId = await tokoDariRequest(req);
   if (!tokoId) return NextResponse.json({ ok: false, error: "Sesi penjual tidak valid." }, { status: 401 });
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
-    const [{ data: toko }, { data: produk }, { data: pesanan }] = await Promise.all([
+    const [{ data: toko }, { data: produk }] = await Promise.all([
       db.from("toko").select("id, nama_toko, deskripsi, foto_toko, status").eq("id", tokoId).maybeSingle(),
       db.from("produk").select("*").eq("toko_id", tokoId).order("created_at", { ascending: false }),
-      db.from("orders_marketplace")
-        .select("id, status, created_at, total_harga, items, catatan, guest_name, guest_phone, pembeli(nama, no_wa)")
-        .eq("toko_id", tokoId).order("created_at", { ascending: false }).limit(200),
     ]);
     if (!toko) return NextResponse.json({ ok: false, error: "Toko tidak ditemukan." }, { status: 404 });
-    return NextResponse.json({ ok: true, toko, produk: produk ?? [], pesanan: pesanan ?? [] });
+
+    let pesanan: Record<string, unknown>[] | null = null;
+    const lengkap = await db
+      .from("orders_marketplace")
+      .select(KOLOM_LENGKAP)
+      .eq("toko_id", tokoId)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (lengkap.error && kolomBelumAda(lengkap.error)) {
+      // desa/kecamatan/kode_pos belum ada di skema live.
+      const dasar = await db
+        .from("orders_marketplace")
+        .select(KOLOM_DASAR)
+        .eq("toko_id", tokoId)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (dasar.error) return serverError();
+      pesanan = dasar.data;
+    } else if (lengkap.error) {
+      return serverError();
+    } else {
+      pesanan = lengkap.data;
+    }
+
+    const { data: penjualan, error: penjualanError } = await db
+      .from("orders_marketplace")
+      .select("total_harga")
+      .eq("toko_id", tokoId)
+      .in("status", ["dibayar", "diproses", "selesai"])
+      .limit(10000);
+    if (penjualanError) return serverError();
+    const totalPenjualan = (penjualan ?? []).reduce(
+      (s, o) => s + (Number(o.total_harga) || 0),
+      0
+    );
+
+    return NextResponse.json({
+      ok: true,
+      toko,
+      produk: produk ?? [],
+      pesanan: (pesanan ?? []).map((o) => ({ ...o, items: parseItems(o.items) })),
+      total_penjualan: totalPenjualan,
+    });
   } catch {
     return serverError();
   }

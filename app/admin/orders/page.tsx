@@ -17,7 +17,9 @@ interface Order {
   nama_pembeli?: string | null;
   no_wa?: string | null;
   alamat?: string | null;
+  desa?: string | null;
   kecamatan?: string | null;
+  kode_pos?: string | null;
   catatan?: string | null;
   metode_kirim?: string | null;
   metode_bayar?: string | null;
@@ -32,14 +34,25 @@ interface Order {
 
 interface Barang { nama: string; qty: number; harga: number | null }
 
+// Satu kosakata status di semua tempat (filter, ubah, WA, CSV):
+// pending / dibayar / diproses / selesai / dibatalkan.
+// Status lama "dikirim" di data lama dibaca sebagai "diproses" dan
+// ikut termigrasi begitu pesanan itu disimpan ulang dari halaman ini.
 const STATUS_OPTIONS = [
-  { v: "pending", l: "⏳ Menunggu", warna: "#B97A1B" },
-  { v: "dibayar", l: "✅ Dibayar", warna: "#2F8F4E" },
-  { v: "diproses", l: "📦 Diproses", warna: "#0066CC" },
-  { v: "dikirim", l: "🚚 Dikirim", warna: "#6366F1" },
-  { v: "selesai", l: "🎉 Selesai", warna: "#2F8F4E" },
-  { v: "dibatalkan", l: "❌ Dibatalkan", warna: "#B8472F" },
+  { v: "pending", l: "Menunggu bayar", warna: "#B97A1B" },
+  { v: "dibayar", l: "Dibayar", warna: "#2F8F4E" },
+  { v: "diproses", l: "Diproses", warna: "#3A5A6B" },
+  { v: "selesai", l: "Selesai", warna: "#2F8F4E" },
+  { v: "dibatalkan", l: "Dibatalkan", warna: "#B8472F" },
 ];
+
+function statusNormal(v: unknown): string {
+  const st = teks(v);
+  return st === "dikirim" ? "diproses" : st;
+}
+function labelStatus(v: unknown): string {
+  return STATUS_OPTIONS.find((x) => x.v === statusNormal(v))?.l || teks(v) || "—";
+}
 
 function angka(v: unknown): number {
   const n = Number(v);
@@ -143,7 +156,7 @@ export default function AdminOrdersPage() {
   /** Simpan status + resi dalam satu ubahan; toast sukses hanya bila server ok. */
   async function simpanPesanan(order: Order) {
     if (menyimpan) return;
-    const statusBaru = statusInput || teks(order.status) || "pending";
+    const statusBaru = statusInput || statusNormal(order.status) || "pending";
     const resiBaru = resiInput.trim();
     const patch: Record<string, string | null> = { status: statusBaru };
     if (resiBaru !== teks(order.no_resi)) patch.no_resi = resiBaru || null;
@@ -170,25 +183,22 @@ export default function AdminOrdersPage() {
       tampilToast("gagal", "Nomor WhatsApp pembeli tidak valid.");
       return;
     }
-    const label = STATUS_OPTIONS.find((s) => s.v === order.status)?.l || teks(order.status);
     const barang = parseBarang(order.items);
     const baris = [
-      `Halo ${teks(order.nama_pembeli) || "Kak"}! 👋`,
+      `Halo ${teks(order.nama_pembeli) || "Kak"}, ini kabar pesananmu di Marketplace Ciburial.`,
       "",
-      "STATUS PESANAN ANDA",
-      "====================",
-      label,
       `Nomor pesanan: ${teks(order.order_id)}`,
+      `Status: ${labelStatus(order.status)}`,
       ...(barang.length
-        ? ["", "Barang:", ...barang.map((b) => `- ${b.nama} ×${b.qty}`)]
+        ? ["", "Barang:", ...barang.map((b) => `- ${b.nama} x${b.qty}`)]
         : []),
       `Total bayar: ${fRp(order.total_bayar)}`,
-      order.no_resi ? `Nomor resi: ${order.no_resi}` : "Nomor resi: belum ada",
+      ...(order.no_resi ? [`Nomor resi: ${order.no_resi}`] : []),
       "",
-      "Lacak pesanan di https://www.ciburial.my.id/tracking",
-      "Masukkan nomor pesanan di atas, atau cek lewat https://www.ciburial.my.id/cek-pesanan dengan nomor WhatsApp Anda.",
+      "Cek status pesananmu di https://www.ciburial.my.id/cek-pesanan",
+      `Masukkan nomor pesanan ${teks(order.order_id)} dan nomor WhatsApp yang kamu pakai saat memesan.`,
       "",
-      "Terima kasih telah berbelanja di Toko Ciburial.",
+      "Terima kasih sudah belanja produk warga Ciburial.",
     ];
     const tautan = `https://wa.me/${nomor}?text=${encodeURIComponent(baris.join("\n"))}`;
     const jendela = window.open(tautan, "_blank", "noopener,noreferrer");
@@ -197,7 +207,7 @@ export default function AdminOrdersPage() {
   }
 
   const filtered = orders.filter((o) => {
-    if (filterStatus !== "semua" && o.status !== filterStatus) return false;
+    if (filterStatus !== "semua" && statusNormal(o.status) !== filterStatus) return false;
     const q = cari.trim().toLowerCase();
     if (!q) return true;
     return [o.order_id, o.nama_pembeli, o.no_wa, o.no_resi]
@@ -207,16 +217,16 @@ export default function AdminOrdersPage() {
   function unduhCsv() {
     const kolom = [
       "Nomor Pesanan", "Tanggal", "Nama Pembeli", "Nomor WhatsApp", "Alamat",
-      "Kecamatan", "Catatan", "Metode Kirim", "Metode Bayar", "Barang",
+      "Desa", "Kecamatan", "Kode Pos", "Catatan", "Metode Kirim", "Metode Bayar", "Barang",
       "Total Harga", "Ongkos Kirim", "Total Bayar", "Status", "Nomor Resi",
     ];
     const sel = (v: unknown) => `"${teks(v).replace(/"/g, '""')}"`;
     const baris = filtered.map((o) => [
       o.order_id, tanggal(o.created_at), o.nama_pembeli, o.no_wa, o.alamat,
-      o.kecamatan, o.catatan, o.metode_kirim, o.metode_bayar,
+      o.desa, o.kecamatan, o.kode_pos, o.catatan, o.metode_kirim, o.metode_bayar,
       parseBarang(o.items).map((b) => `${b.nama} x${b.qty}`).join("; "),
       angka(o.total_harga), angka(o.ongkos_kirim), angka(o.total_bayar),
-      STATUS_OPTIONS.find((s) => s.v === o.status)?.l.replace(/^\S+\s/, "") || teks(o.status),
+      labelStatus(o.status),
       o.no_resi,
     ].map(sel).join(","));
     const isi = "\uFEFF" + [kolom.map(sel).join(","), ...baris].join("\r\n");
@@ -232,7 +242,7 @@ export default function AdminOrdersPage() {
   if (loading) {
     return (
       <div className="admin-page heroic-bg" style={{ minHeight: "100vh" }}>
-        <p style={{ fontSize: 18, padding: 24 }}>⏳ Memuat pesanan…</p>
+        <p style={{ fontSize: 18, padding: 24 }}>Memuat pesanan…</p>
       </div>
     );
   }
@@ -241,7 +251,7 @@ export default function AdminOrdersPage() {
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 16px 96px" }}>
         <h1 style={{ margin: "8px 0 4px", color: "#1C3A2B", fontSize: 28, fontWeight: 800 }}>
-          📋 Kelola Pesanan
+          Kelola Pesanan
         </h1>
         <p style={{ margin: "0 0 20px", fontSize: 14, color: "#6b7c6d" }}>
           Pesanan toko warga. Ketuk Detail untuk melihat barang, alamat, dan catatan pembeli.
@@ -261,7 +271,7 @@ export default function AdminOrdersPage() {
           <button type="button" onClick={unduhCsv} disabled={filtered.length === 0}
             style={{ ...tombol, minHeight: 48, background: filtered.length ? "#1C3A2B" : "#9db3a4",
               color: "#fff", border: "none", cursor: filtered.length ? "pointer" : "not-allowed" }}>
-            ⬇️ Unduh CSV ({filtered.length})
+            Unduh CSV ({filtered.length})
           </button>
         </div>
 
@@ -282,13 +292,12 @@ export default function AdminOrdersPage() {
         {/* Ringkasan */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 24 }}>
           {[
-            { label: "Total Pesanan", val: orders.length, icon: "📊" },
-            { label: "Menunggu", val: orders.filter((o) => o.status === "pending").length, icon: "⏳" },
-            { label: "Dalam Proses", val: orders.filter((o) => o.status === "diproses").length, icon: "📦" },
-            { label: "Selesai", val: orders.filter((o) => o.status === "selesai").length, icon: "🎉" },
+            { label: "Total Pesanan", val: orders.length, icon: "" },
+            { label: "Menunggu", val: orders.filter((o) => o.status === "pending").length, icon: "" },
+            { label: "Dalam Proses", val: orders.filter((o) => o.status === "diproses").length, icon: "" },
+            { label: "Selesai", val: orders.filter((o) => o.status === "selesai").length, icon: "" },
           ].map((stat) => (
             <div key={stat.label} style={{ background: "white", borderRadius: 14, padding: 16, border: "1.5px solid rgba(47,143,78,.12)" }}>
-              <div style={{ fontSize: 26, marginBottom: 6 }}>{stat.icon}</div>
               <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 4 }}>{stat.label}</div>
               <div style={{ fontSize: 24, fontWeight: 800, color: "#1C3A2B" }}>{stat.val}</div>
             </div>
@@ -299,7 +308,6 @@ export default function AdminOrdersPage() {
         <div className="card-heroic">
           {filtered.length === 0 ? (
             <div style={{ padding: 48, textAlign: "center" }}>
-              <div style={{ fontSize: 44, marginBottom: 12 }}>📭</div>
               <div style={{ fontSize: 16, color: "#6b7c6d" }}>
                 {orders.length === 0 ? "Belum ada pesanan" : "Tidak ada pesanan yang cocok"}
               </div>
@@ -319,7 +327,7 @@ export default function AdminOrdersPage() {
                 </thead>
                 <tbody>
                   {filtered.map((order) => {
-                    const info = STATUS_OPTIONS.find((s) => s.v === order.status);
+                    const info = STATUS_OPTIONS.find((s) => s.v === statusNormal(order.status));
                     const warna = info?.warna || "#6b7c6d";
                     const sedangUbah = editingOrder === order.id;
                     const detailTerbuka = detailId === order.id;
@@ -345,7 +353,7 @@ export default function AdminOrdersPage() {
                           </td>
                           <td style={{ padding: "12px 14px" }}>
                             {sedangUbah ? (
-                              <select value={statusInput || teks(order.status)}
+                              <select value={statusInput || statusNormal(order.status)}
                                 aria-label="Status pesanan"
                                 onChange={(e) => setStatusInput(e.target.value)}
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
@@ -358,7 +366,7 @@ export default function AdminOrdersPage() {
                               <span style={{ display: "inline-block", padding: "6px 12px", borderRadius: 8,
                                 background: `${warna}15`, color: warna, fontSize: 13, fontWeight: 700,
                                 border: `1.5px solid ${warna}40`, whiteSpace: "nowrap" }}>
-                                {info?.l || teks(order.status) || "—"}
+                                {labelStatus(order.status)}
                               </span>
                             )}
                           </td>
@@ -409,15 +417,15 @@ export default function AdminOrdersPage() {
                                     onClick={() => {
                                       setEditingOrder(order.id);
                                       setResiInput(teks(order.no_resi));
-                                      setStatusInput(teks(order.status) || "pending");
+                                      setStatusInput(statusNormal(order.status) || "pending");
                                     }}
                                     style={{ ...tombol, background: "rgba(47,143,78,.08)", color: "#2F8F4E",
                                       border: "1.5px solid rgba(47,143,78,.25)" }}>
-                                    ✏️ Ubah
+                                    Ubah
                                   </button>
                                   <button type="button" onClick={() => kirimWa(order)}
                                     style={{ ...tombol, background: "#1FA855", color: "#fff", border: "none" }}>
-                                    💬 WhatsApp
+                                    WhatsApp
                                   </button>
                                 </>
                               )}
@@ -475,7 +483,9 @@ export default function AdminOrdersPage() {
                                     )}
                                   </div>
                                   <div>Alamat: {teks(order.alamat) || "—"}</div>
+                                  {teks(order.desa) && <div>Desa: {teks(order.desa)}</div>}
                                   {teks(order.kecamatan) && <div>Kecamatan: {teks(order.kecamatan)}</div>}
+                                  {teks(order.kode_pos) && <div>Kode pos: {teks(order.kode_pos)}</div>}
                                   <div>Catatan: {teks(order.catatan) || "—"}</div>
                                   {teks(order.metode_kirim) && <div>Metode kirim: {teks(order.metode_kirim)}</div>}
                                   {teks(order.metode_bayar) && <div>Metode bayar: {teks(order.metode_bayar)}</div>}
@@ -503,7 +513,7 @@ export default function AdminOrdersPage() {
             background: toast.jenis === "sukses" ? "#1C3A2B" : "#8B2020", color: "#fff",
             borderRadius: 14, padding: "10px 10px 10px 18px",
             boxShadow: "0 16px 40px rgba(0,0,0,.25)", fontSize: 14, fontWeight: 700 }}>
-          <span style={{ flex: 1 }}>{toast.jenis === "sukses" ? "✅ " : "⚠️ "}{toast.pesan}</span>
+          <span style={{ flex: 1 }}>{""}{toast.pesan}</span>
           <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setToast(null)}
             style={{ minWidth: 44, minHeight: 44, border: "none", borderRadius: 10,
               background: "rgba(255,255,255,.15)", color: "#fff", fontSize: 16, cursor: "pointer" }}>

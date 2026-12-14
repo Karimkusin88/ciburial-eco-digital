@@ -5,7 +5,7 @@ import { badRequest, readJson, serverError } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
-  const tokoId = tokoDariRequest(req);
+  const tokoId = await tokoDariRequest(req);
   if (!tokoId) return NextResponse.json({ ok: false, error: "Sesi penjual tidak valid." }, { status: 401 });
   const body = await readJson(req);
   const nama = typeof body?.nama_toko === "string" ? body.nama_toko.trim().slice(0, 120) : "";

@@ -1,49 +1,72 @@
 /* Aturan bersama panel admin: menu, target sentuh, tampilan HP.
-   Diimpor layout admin, berlaku semua halaman admin. */
+   Diimpor layout admin, berlaku semua halaman admin.
+   Warna lewat token --warna-* (DESAIN-CIBURIAL.md) — tenang,
+   kartu permukaan krem, target sentuh ≥44px. */
 
 .admin-nav-top {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px clamp(14px, 4vw, 28px);
-  background: #1c3a2b; color: #faf8f3;
+  background: var(--warna-utama-pekat); color: #FAF7F1;
 }
 .admin-nav-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .admin-nav-brand strong { display: block; font-size: 16px; line-height: 1.15; }
 .admin-nav-brand small {
-  display: block; font-size: 11px; color: rgba(250, 248, 243, 0.65);
+  display: block; font-size: 11px; color: rgba(250, 247, 241, 0.65);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw;
 }
 .admin-nav-logo {
   width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-  background: linear-gradient(135deg, #2f8f4e, #4fbf7e);
+  background: var(--warna-utama-sedang); color: #FAF7F1;
+  border: 1px solid rgba(250, 247, 241, 0.25);
   display: flex; align-items: center; justify-content: center; font-size: 18px;
 }
 .admin-nav-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .admin-nav-btn {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px;
-  border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.06); color: #faf8f3;
+  border-radius: 10px; border: 1px solid rgba(250, 247, 241, 0.25);
+  background: rgba(250, 247, 241, 0.06); color: #FAF7F1;
   font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
 }
-.admin-nav-btn-keluar { background: rgba(139, 32, 32, 0.35); }
+.admin-nav-btn-keluar { background: rgba(156, 50, 38, 0.35); }
 
 .admin-nav-menu {
   display: flex; gap: 6px; flex-wrap: wrap;
   padding: 8px clamp(14px, 4vw, 28px);
-  background: #f5f0e8; border-bottom: 1px solid rgba(45, 90, 64, 0.14);
+  background: var(--warna-permukaan-lembut);
+  border-bottom: 1px solid var(--warna-garis);
 }
 .admin-nav-item {
   min-height: 44px; display: inline-flex; align-items: center; gap: 7px;
   padding: 0 14px; border-radius: 999px; text-decoration: none;
-  color: #33503d; font-size: 13px; font-weight: 700; white-space: nowrap;
+  color: var(--warna-utama-sedang); font-size: 13px; font-weight: 700; white-space: nowrap;
   border: 1px solid transparent;
 }
-.admin-nav-item:hover { background: rgba(47, 143, 78, 0.1); }
-.admin-nav-item.aktif { background: #2d5a40; color: #fff; }
+.admin-nav-item:hover { background: var(--warna-sukses-latar); }
+.admin-nav-item.aktif { background: var(--warna-utama-pekat); color: #FAF7F1; }
+
+/* Kartu admin tenang — pakai untuk panel/ringkasan baru */
+.admin-kartu {
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-kartu);
+  color: var(--warna-teks);
+  padding: clamp(16px, 3vw, 24px);
+}
 
 /* Target sentuh layak di semua halaman admin */
 .admin-page button, .admin-page a { min-height: 44px; }
 .admin-page input, .admin-page select, .admin-page textarea {
   min-height: 44px; font-size: 16px; max-width: 100%;
+  border: 1px solid var(--warna-garis);
+  border-radius: 10px;
+  background: var(--warna-permukaan);
+  color: var(--warna-teks);
+}
+.admin-page input:focus, .admin-page select:focus, .admin-page textarea:focus {
+  border-color: var(--warna-aksi);
+  box-shadow: 0 0 0 3px var(--warna-sukses-latar);
+  outline: none;
 }
 .admin-page img { max-width: 100%; }
 
@@ -53,13 +76,14 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
     flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
     padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(28, 58, 43, 0.97); border-bottom: none;
-    border-top: 1px solid rgba(79, 191, 126, 0.35);
+    background: var(--warna-utama-pekat); border-bottom: none;
+    border-top: 1px solid rgba(250, 247, 241, 0.18);
     scrollbar-width: none;
   }
   .admin-nav-menu::-webkit-scrollbar { display: none; }
-  .admin-nav-item { color: #dcebe0; padding: 0 12px; }
-  .admin-nav-item.aktif { background: #4fbf7e; color: #10241a; }
+  .admin-nav-item { color: #DCE9DF; padding: 0 12px; }
+  .admin-nav-item:hover { background: rgba(250, 247, 241, 0.1); }
+  .admin-nav-item.aktif { background: #FAF7F1; color: var(--warna-utama-pekat); }
   .admin-shell { padding-bottom: 72px; }
 
   /* Grid dua kolom (dan kartu lebar) jadi satu kolom di HP.
@@ -83,4 +107,23 @@
 }
 @media (min-width: 1024px) {
   .admin-page .pintu-modul { grid-template-columns: repeat(4, 1fr) !important; }
+}
+/* Kartu pintu: tenang & target sentuh besar. Gaya inline halaman
+   lama tetap menang bila ada; ini fondasi untuk markup baru. */
+.admin-page .pintu-modul > a,
+.admin-page .pintu-modul > button {
+  min-height: 44px;
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-kartu);
+  color: var(--warna-teks);
+  text-decoration: none;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.admin-page .pintu-modul > a:hover,
+.admin-page .pintu-modul > button:hover {
+  border-color: var(--warna-utama-lembut);
+  box-shadow: var(--bayangan-angkat);
+  transform: translateY(-2px);
 }

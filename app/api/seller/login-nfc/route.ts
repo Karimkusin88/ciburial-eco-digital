@@ -2,12 +2,12 @@
 // hash nfc_uid_hash lebih dulu, fallback nfc_uid polos + isi hash.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { rateLimited, tooMany, badRequest, serverError, parseNfcId, readJson } from "@/lib/api-guard";
+import { rateLimitedKartu, tooMany, badRequest, serverError, parseNfcId, readJson } from "@/lib/api-guard";
 import { hashNfcId, varianNfcLama } from "@/lib/nfc-hash";
-import { buatTokenSeller, cookieSeller } from "@/lib/seller-server";
+import { buatTokenSeller, cookieSeller, tokenVersiToko } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
-  if (rateLimited(req, "seller-nfc", 10)) return tooMany();
+  if (await rateLimitedKartu(req, "seller-nfc", 10)) return tooMany();
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   if (!nfcId) return badRequest("ID kartu tidak valid.");
@@ -31,12 +31,12 @@ export async function POST(req: NextRequest) {
       }
     }
     if (!toko) {
-      return NextResponse.json({ ok: false, error: "e-KTP tidak terdaftar sebagai penjual. Hubungi admin." }, { status: 404 });
+      return NextResponse.json({ ok: false, error: "Kartu Warga tidak terdaftar sebagai penjual. Hubungi admin." }, { status: 404 });
     }
     if (toko.status !== "aktif") {
       return NextResponse.json({ ok: false, error: "Toko Anda sedang dinonaktifkan." }, { status: 403 });
     }
-    const token = buatTokenSeller(toko.id);
+    const token = buatTokenSeller(toko.id, await tokenVersiToko(toko.id));
     if (!token) return serverError();
     const res = NextResponse.json({ ok: true, toko: { id: toko.id, nama_toko: toko.nama_toko } });
     res.cookies.set(cookieSeller(token));

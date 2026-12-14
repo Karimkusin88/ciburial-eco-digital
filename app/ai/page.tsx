@@ -8,8 +8,19 @@ interface Message {
   image?: string; // base64 data URL
 }
 
-function renderMarkdown(text: string): string {
+function escapeHtml(text: string): string {
   return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderMarkdown(text: string): string {
+  // Escape dulu: HTML mentah dari model/pengguna tidak pernah dirender,
+  // yang boleh jadi markup hanya pola markdown di bawah ini.
+  return escapeHtml(text)
     .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
     .replace(/`([^`]+)`/g, '<code style="background:rgba(45,90,64,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.88em;color:#2F8F4E">$1</code>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -723,6 +734,7 @@ export default function AIPage() {
                 : "Tanya apapun tentang Ciburial, coding, atau pertanian..."
               }
               rows={1}
+              maxLength={4000}
               style={{
                 width: "100%", background: "none",
                 border: "none", outline: "none",

@@ -6,9 +6,8 @@ import {
   Coins, Recycle, User, CheckCircle, X, ChevronRight, Zap
 } from "lucide-react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import { ATM_ITEMS } from "@/lib/katalog-poin";
 
-interface Hadiah { id?: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number; }
+interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number | null; aktif?: boolean | null; }
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
 
 
@@ -22,7 +21,9 @@ const KAT_MAP: Record<string, { l: string; i: React.ReactNode }> = {
 };
 
 export default function TukarPoinPage() {
+  // Katalog hanya dari database; tidak ada katalog bawaan di kode.
   const [hadiahList, setHadiahList] = useState<Hadiah[]>([]);
+  const [statusKatalog, setStatusKatalog] = useState<"memuat" | "ok" | "gagal">("memuat");
   const [selectedKK, setSelectedKK] = useState<{ nama: string; rt: string; nfc_id: string } | null>(null);
   const [saldo, setSaldo] = useState<Saldo | null>(null);
   const [riwayat, setRiwayat] = useState<any[]>([]);
@@ -41,37 +42,25 @@ export default function TukarPoinPage() {
   }
 
   async function fetchHadiah() {
-    if (!isSupabaseReady()) {
-      setHadiahList(ATM_ITEMS);
-      return;
+    if (!isSupabaseReady()) { setStatusKatalog("gagal"); return; }
+    // Toleran bila kolom aktif belum ada di tabel katalog_hadiah.
+    let r = await supabase.from("katalog_hadiah")
+      .select("id, nama, kategori, poin_dibutuhkan, stok, aktif")
+      .eq("aktif", true).order("poin_dibutuhkan");
+    if (r.error && /aktif/i.test(r.error.message)) {
+      r = await supabase.from("katalog_hadiah")
+        .select("id, nama, kategori, poin_dibutuhkan, stok")
+        .order("poin_dibutuhkan") as typeof r;
     }
-    const { data } = await supabase.from("katalog_hadiah").select("*").eq("aktif", true).order("poin_dibutuhkan");
-    const dbHadiah = data ? (data as Hadiah[]) : [];
-    
-    // Gabung DB dengan ATM_ITEMS, hapus duplikat (termasuk yang namanya mirip)
-    const existingNames = dbHadiah.map((h) => h.nama.toLowerCase().replace(/\s+/g, ''));
-    const combined = [...dbHadiah];
-    
-    for (const item of ATM_ITEMS) {
-      const normalized = item.nama.toLowerCase().replace(/\s+/g, '');
-      if (!existingNames.includes(normalized)) {
-        combined.push(item);
-        existingNames.push(normalized);
-      }
-    }
-    
-    // Filter manual untuk membuang duplikat jika di DB ada yang double
-    const uniqueList: Hadiah[] = [];
-    const seenNames = new Set();
-    for (const item of combined) {
-      const normalized = item.nama.toLowerCase().replace(/\s+/g, '');
-      if (!seenNames.has(normalized)) {
-        uniqueList.push(item);
-        seenNames.add(normalized);
-      }
-    }
-
-    setHadiahList(uniqueList.sort((a, b) => a.poin_dibutuhkan - b.poin_dibutuhkan));
+    if (r.error) { setStatusKatalog("gagal"); return; }
+    const daftar = ((r.data ?? []) as Hadiah[])
+      .filter((h) => h.aktif !== false && Number(h.poin_dibutuhkan) > 0);
+    setHadiahList(daftar);
+    setStatusKatalog("ok");
+    // Tab awal mengikuti kategori pertama yang benar-benar ada di DB.
+    setTab((prev) => (prev === "riwayat" || daftar.some((h) => h.kategori === prev)
+      ? prev
+      : daftar[0]?.kategori ?? "riwayat"));
   }
 
   async function muatDataKartu(nfcId: string) {
@@ -93,7 +82,7 @@ export default function TukarPoinPage() {
     const data = await muatDataKartu(id);
     if (!data) return showToast("Kartu tidak terdaftar!", "error");
     setSelectedKK({ nama: data.nama, rt: data.rt, nfc_id: id });
-    showToast(`Halo ${data.nama}! Selamat datang di ATM Poin.`);
+    showToast(`Halo ${data.nama}! Ini saldo poin kamu sendiri.`);
   }
 
   async function startNFC() {
@@ -103,7 +92,7 @@ export default function TukarPoinPage() {
       nfcRef.current = ndef;
       await ndef.scan();
       setScanning(true);
-      showToast("📡 NFC siap! Silakan tempelkan kartu Warga/e-KTP...");
+      showToast("📡 NFC siap! Tempelkan Kartu Warga kamu…");
       ndef.addEventListener("reading", ({ serialNumber }: any) => nfcAbsensi(serialNumber));
     } catch { 
       showToast("Gagal aktifkan NFC", "error");
@@ -118,24 +107,27 @@ export default function TukarPoinPage() {
   }
 
   async function requestTukar(h: Hadiah) {
-    if (!selectedKK) return showToast("Tap e-KTP / Kartu Warga dulu!", "error");
+    if (!selectedKK) return showToast("Tap Kartu Warga kamu dulu!", "error");
     if (!saldo || saldo.total_poin < h.poin_dibutuhkan) return showToast("Poin tidak cukup!", "error");
     setLoading(true);
     try {
       const res = await fetch("/api/tukar-poin/tukar", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nfc_id: selectedKK.nfc_id, hadiah_id: h.id, nama: h.nama }),
+        body: JSON.stringify({ nfc_id: selectedKK.nfc_id, hadiah_id: h.id }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {
-        showToast(data?.error || "Gagal mencatat transaksi, silakan coba lagi.", "error");
+        showToast(data?.error || "Permintaan belum tercatat, silakan coba lagi.", "error");
+        fetchHadiah();
       } else {
-        showToast(`Transaksi ${h.nama} berhasil diproses!`);
+        // Belum selesai: permintaan menunggu persetujuan pengurus.
+        showToast(data.pesan || `Permintaan ${h.nama} terkirim, menunggu persetujuan pengurus.`);
         setSaldo({ total_poin: data.saldo_poin || 0, total_setor_kg: data.total_setor_kg || 0 });
         setRiwayat(data.riwayat || []);
+        fetchHadiah();
       }
     } catch {
-      showToast("Gagal mencatat transaksi, silakan coba lagi.", "error");
+      showToast("Permintaan belum tercatat, silakan coba lagi.", "error");
     }
     setConfirm(null);
     setLoading(false);
@@ -153,17 +145,23 @@ export default function TukarPoinPage() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(28,58,43,0.6)", backdropFilter: "blur(8px)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: "white", border: "1px solid rgba(47,143,78,0.2)", borderRadius: 24, padding: "40px 32px", maxWidth: 420, width: "100%", textAlign: "center", color: "#1C3A2B", boxShadow: "0 20px 60px rgba(47,143,78,0.15)" }}>
             <div style={{ fontSize: 48, marginBottom: 16, display: "flex", justifyContent: "center", color: "#B8943F" }}>{KAT_MAP[confirm.kategori]?.i ? <div style={{transform: "scale(2.5)"}}>{KAT_MAP[confirm.kategori].i}</div> : <Gift size={48} />}</div>
-            <h3 style={{ margin: "0 0 12px", fontSize: 22, fontWeight: 900 }}>Konfirmasi Transaksi</h3>
+            <h3 style={{ margin: "0 0 12px", fontSize: 22, fontWeight: 900 }}>Konfirmasi Penukaran</h3>
             <p style={{ color: "#2D5A40", margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>{confirm.nama}</p>
             <div style={{ background: "rgba(47,143,78,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(47,143,78,0.1)" }}>
               <p style={{ color: "#1C3A2B", fontWeight: 900, fontSize: 32, margin: "0 0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Coins size={28}/> -{confirm.poin_dibutuhkan}</p>
               <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin Eco-Digital</p>
             </div>
-            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", fontWeight: 600 }}>Sisa Saldo Poin: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong></p>
+            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 12px", fontWeight: 600 }}>Sisa poin kamu: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong></p>
+            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", lineHeight: 1.6 }}>
+              Poin langsung dipotong dan stok dipesan untuk kamu, tetapi hadiah <strong>belum bisa diambil</strong>:
+              permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui,
+              ambil hadiahnya ke pengurus dengan membawa Kartu Warga yang sama.
+              Bila ditolak, poin dan stok dikembalikan.
+            </p>
             <div style={{ display: "flex", gap: 12 }}>
               <button onClick={() => setConfirm(null)} style={{ flex: 1, padding: "16px", borderRadius: 14, border: "2px solid rgba(28,58,43,0.15)", background: "transparent", color: "#1C3A2B", fontSize: 14, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><X size={16}/> Batal</button>
               <button onClick={() => requestTukar(confirm)} disabled={loading} style={{ flex: 2, padding: "16px", borderRadius: 14, border: "none", background: "linear-gradient(135deg, #2F8F4E, #4FBF7E)", color: "white", fontSize: 14, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", boxShadow: "0 8px 24px rgba(47,143,78,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                {loading ? "Memproses..." : <><CheckCircle size={18}/> TUKAR SEKARANG</>}
+                {loading ? "Mengirim permintaan…" : <><CheckCircle size={18}/> KIRIM PERMINTAAN</>}
               </button>
             </div>
           </div>
@@ -191,7 +189,7 @@ export default function TukarPoinPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
             {/* Kolom Kiri: NFC Tap Area */}
             <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRight: "1px solid rgba(47,143,78,0.1)", paddingRight: 24 }}>
-               <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>Identitas Kartu Keluarga</label>
+               <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>Kartu Warga Kamu</label>
                
                {/* NFC Anim */}
                <div style={{ position:"relative", width:120, height:120, margin:"0 auto 24px" }}>
@@ -216,7 +214,7 @@ export default function TukarPoinPage() {
                </div>
 
                <div style={{ fontSize:13, fontWeight:600, letterSpacing:".02em", color: scanning ? "#2F8F4E" : "#4A7C59", marginBottom:16, transition:"color 0.4s", textAlign: "center" }}>
-                 {scanning ? "Tempelkan e-KTP ke HP..." : "Tap NFC Belum Aktif"}
+                 {scanning ? "Tempelkan Kartu Warga ke HP…" : "Tap NFC Belum Aktif"}
                </div>
 
                <button onClick={scanning ? stopNFC : startNFC} 
@@ -228,7 +226,7 @@ export default function TukarPoinPage() {
                    fontSize:13, fontWeight:800, cursor: "pointer",
                    boxShadow: scanning ? "none" : "0 8px 24px rgba(47,143,78,0.25)",
                  }}>
-                 {scanning ? "Stop Scanning" : "Aktifkan NFC e-KTP"}
+                 {scanning ? "Stop Scanning" : "Aktifkan NFC Kartu Warga"}
                </button>
 
                {/* Manual Input Fallback */}
@@ -245,16 +243,16 @@ export default function TukarPoinPage() {
             {selectedKK ? (
               <div style={{ animation: "slideIn 0.4s ease" }}>
                 <div style={{ background: "linear-gradient(135deg, rgba(47,143,78,0.08), rgba(79,191,126,0.03))", padding: "20px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", marginBottom: 16 }}>
-                  <div style={{ fontSize: 11, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><User size={12}/> NAMA KEPALA KELUARGA</div>
+                  <div style={{ fontSize: 11, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><User size={12}/> NAMA PEMILIK KARTU</div>
                   <div style={{ fontSize: 24, fontWeight: 900, color: "#1C3A2B", lineHeight: 1.2 }}>{selectedKK.nama}</div>
                   <div style={{ fontSize: 13, color: "#4A7C59", fontWeight: 600, marginTop: 4 }}>Warga RT {selectedKK.rt}</div>
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                   <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Coins size={10}/> SALDO POIN</div>
+                    <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Coins size={10}/> SALDO POIN KAMU</div>
                     <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#2F8F4E", lineHeight: 1 }}>{saldo?.total_poin?.toLocaleString("id-ID") || 0}</div>
-                    <div style={{ fontSize: 11, color: "#6B7C6D", fontWeight: 600, marginTop: 6 }}>≈ Rp {((saldo?.total_poin || 0) * 100).toLocaleString("id-ID")}</div>
+                    <div style={{ fontSize: 11, color: "#6B7C6D", fontWeight: 600, marginTop: 6 }}>Milik kamu sendiri, bukan gabungan keluarga</div>
                   </div>
                   <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
                     <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Recycle size={10}/> KONTRIBUSI</div>
@@ -266,7 +264,7 @@ export default function TukarPoinPage() {
             ) : (
               <div style={{ padding: "40px 20px", textAlign: "center", background: "#FAF8F3", border: "2px dashed rgba(47,143,78,0.2)", borderRadius: 16, color: "rgba(47,143,78,0.6)", fontSize: 14, fontWeight: 700, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
                 <Info size={32} />
-                <p>Tap e-KTP di samping<br/>untuk membuka ATM Poin</p>
+                <p>Tap Kartu Warga kamu di samping<br/>untuk melihat saldo poinmu</p>
               </div>
             )}
             </div>          </div>
@@ -274,12 +272,15 @@ export default function TukarPoinPage() {
 
         {/* Tab Navigation */}
         <div className="hide-scroll" style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 16, marginBottom: 24 }}>
-          {Object.entries(KAT_MAP).map(([key, val]) => (
+          {[...new Set(hadiahList.map((h) => h.kategori)), "riwayat"].map((key) => {
+            const val = KAT_MAP[key] ?? { l: key, i: <Gift size={18} /> };
+            return (
             <button key={key} onClick={() => setTab(key)} 
               style={{ padding: "14px 20px", borderRadius: 99, fontSize: 13, fontWeight: 800, border: `1.5px solid ${tab === key ? "#2F8F4E" : "rgba(47,143,78,0.15)"}`, cursor: "pointer", background: tab === key ? "linear-gradient(135deg, #2F8F4E, #4FBF7E)" : "white", color: tab === key ? "white" : "#2D5A40", whiteSpace: "nowrap", transition: "all 0.3s", display: "flex", alignItems: "center", gap: 8, boxShadow: tab === key ? "0 8px 24px rgba(47,143,78,0.25)" : "0 2px 8px rgba(0,0,0,0.02)" }}>
               {val.i} {val.l}
             </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* Catalog List */}
@@ -287,7 +288,8 @@ export default function TukarPoinPage() {
           <div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(250px,1fr))", gap: 16 }}>
               {hadiahList.filter(h => h.kategori === tab).map(h => {
-                const cukup = saldo && saldo.total_poin >= h.poin_dibutuhkan;
+                const stokAda = h.stok !== null && h.stok !== undefined && Number(h.stok) > 0;
+                const cukup = stokAda && saldo && saldo.total_poin >= h.poin_dibutuhkan;
                 return (
                   <div key={h.id || h.nama} style={{ background: "white", borderRadius: 20, padding: 24, border: `1.5px solid ${cukup ? "rgba(47,143,78,0.3)" : "rgba(47,143,78,0.08)"}`, boxShadow: cukup ? "0 10px 30px rgba(47,143,78,0.1)" : "0 4px 12px rgba(0,0,0,0.03)", transition: "transform 0.3s" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
@@ -299,18 +301,28 @@ export default function TukarPoinPage() {
                       </div>
                     </div>
                     <div style={{ fontWeight: 800, fontSize: 16, color: "#1C3A2B", marginBottom: 8, lineHeight: 1.4 }}>{h.nama}</div>
-                    <div style={{ fontSize: 12, color: "#6B7280", marginBottom: 20, fontWeight: 600 }}>Setara Rp {(h.poin_dibutuhkan * 100).toLocaleString("id-ID")}</div>
-                    <button onClick={() => { if (!selectedKK) return showToast("Tap e-KTP dulu di Kiosk!", "error"); if (cukup) setConfirm(h); else showToast("Poin tidak cukup!", "error"); }}
+                    <div style={{ fontSize: 12, color: stokAda ? "#6B7280" : "#B8472F", marginBottom: 20, fontWeight: 700 }}>
+                      {h.stok === null || h.stok === undefined
+                        ? "Stok belum diatur pengurus"
+                        : stokAda ? `Stok tersedia: ${h.stok}` : "Stok habis"}
+                    </div>
+                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tap Kartu Warga kamu dulu!", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
                       style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2F8F4E, #4FBF7E)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(47,143,78,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                      {cukup ? <><Zap size={16}/> TUKAR POIN</> : "POIN KURANG"}
+                      {!stokAda ? "STOK HABIS" : cukup ? <><Zap size={16}/> TUKAR POIN</> : selectedKK ? "POIN KURANG" : "TAP KARTU DULU"}
                     </button>
                   </div>
                 );
               })}
             </div>
             {hadiahList.filter(h => h.kategori === tab).length === 0 && (
-              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700 }}>
-                Katalog belum tersedia untuk kategori ini.
+              <div role="status" style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, lineHeight: 1.6 }}>
+                {statusKatalog === "memuat"
+                  ? "Memuat katalog hadiah dari server…"
+                  : statusKatalog === "gagal"
+                    ? "Katalog hadiah gagal dimuat dari server. Coba muat ulang halaman ini sebentar lagi."
+                    : hadiahList.length === 0
+                      ? "Belum ada hadiah yang tersedia. Pengurus belum mengisi katalog hadiah."
+                      : "Belum ada hadiah pada kategori ini."}
               </div>
             )}
           </div>
@@ -321,7 +333,7 @@ export default function TukarPoinPage() {
           <div>
             {!selectedKK ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-                <Info size={32} /> Tap e-KTP dulu untuk lihat riwayat
+<Info size={32} /> Tap Kartu Warga kamu dulu untuk melihat riwayat penukaranmu
               </div>
             ) : riwayat.length === 0 ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
@@ -340,14 +352,25 @@ export default function TukarPoinPage() {
                         <div style={{ fontWeight: 800, fontSize: 15, color: "#1C3A2B", marginBottom: 4 }}>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</div>
                         <div style={{ fontSize: 12, color: "#6B7C6D", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
                       </div>
-                      <div style={{ background: SC[r.status] + "15", color: SC[r.status], border: `1px solid ${SC[r.status]}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.05em", display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ background: (SC[r.status] || "#6B7C6D") + "15", color: SC[r.status] || "#6B7C6D", border: `1px solid ${(SC[r.status] || "#6B7C6D")}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, letterSpacing: "0.03em", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                         {r.status === 'selesai' ? <CheckCircle size={12}/> : r.status === 'pending' ? <History size={12}/> : <Info size={12}/>}
-                        {r.status}
+                        {r.status === 'pending' ? "Menunggu persetujuan"
+                          : r.status === 'selesai' ? "Disetujui"
+                          : r.status === 'ditolak' ? "Ditolak — poin dikembalikan"
+                          : r.status}
                       </div>
                     </div>
                   );
                 })}
               </div>
+            )}
+            {selectedKK && riwayat.length > 0 && (
+              <p style={{ fontSize: 13, color: "#4A7C59", lineHeight: 1.6, marginTop: 16 }}>
+                Status <strong>Menunggu persetujuan</strong> berarti permintaanmu sudah tercatat dan stoknya dipesan,
+                tetapi hadiah belum bisa diambil. Setelah status berubah menjadi <strong>Disetujui</strong>,
+                ambil hadiahnya ke pengurus bank sampah dengan membawa Kartu Warga yang sama.
+                Bila <strong>Ditolak</strong>, poinmu dikembalikan ke saldo.
+              </p>
             )}
           </div>
         )}

@@ -3,22 +3,20 @@ import { useState, useEffect } from "react";
 import { Newspaper, User } from "lucide-react";
 import Image from "next/image";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import { Testimoni, DEF_TESTIMONI } from "@/components/home/types";
+import { Testimoni } from "@/components/home/types";
 
 export default function InfoHarianPage() {
-  const [testimoni, setTestimoni] = useState<Testimoni[]>(DEF_TESTIMONI);
-  const [dataLoad, setDataLoad] = useState(false);
+  // Tanpa data contoh: mulai kosong, isi hanya dari database.
+  const [testimoni, setTestimoni] = useState<Testimoni[]>([]);
+  const [dataLoad, setDataLoad] = useState(true);
+  const [dataGagal, setDataGagal] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseReady()) return;
+    if (!isSupabaseReady()) { setDataLoad(false); setDataGagal(true); return; }
     (async () => {
-      setDataLoad(true);
-      try {
-        const { data } = await supabase.from("testimoni").select("*").order("created_at", { ascending: false });
-        if (data && data.length > 0) setTestimoni(data as Testimoni[]);
-      } catch (e) {
-        // Table might not exist yet
-      }
+      const { data, error } = await supabase.from("testimoni").select("*").order("created_at", { ascending: false });
+      setDataGagal(Boolean(error));
+      setTestimoni((data ?? []) as Testimoni[]);
       setDataLoad(false);
     })();
   }, []);
@@ -87,7 +85,17 @@ export default function InfoHarianPage() {
           ))}
         </div>
         
-        {testimoni.length === 0 && !dataLoad && (
+        {dataLoad && (
+           <div role="status" style={{ textAlign: "center", padding: "clamp(24px, 5vw, 40px) clamp(16px, 4vw, 20px)", color: "var(--tm)", fontSize: 14, fontWeight: 500 }}>
+             Memuat info harian…
+           </div>
+        )}
+        {!dataLoad && dataGagal && (
+           <div role="alert" style={{ textAlign: "center", padding: "clamp(24px, 5vw, 40px) clamp(16px, 4vw, 20px)", color: "var(--warna-peringatan)", fontSize: 14, fontWeight: 600 }}>
+             Info harian gagal dimuat. Coba muat ulang halaman.
+           </div>
+        )}
+        {testimoni.length === 0 && !dataLoad && !dataGagal && (
            <div style={{ textAlign: "center", padding: "clamp(24px, 5vw, 40px) clamp(16px, 4vw, 20px)", color: "var(--tm)", fontSize: 14, fontWeight: 500 }}>
              Belum ada info harian / liputan yang tersedia saat ini.
            </div>

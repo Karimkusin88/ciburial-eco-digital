@@ -2,11 +2,12 @@
 // Balas hanya nama + RT + status hak pilih. Tanpa NIK/no KK/no WA/tgl lahir.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { badRequest, notFound, parseNfcId, parseUuid, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
-import { cariWargaByNfc, hitungUmur } from "@/lib/warga-server";
+import { badRequest, notFound, parseNfcId, parseUuid, rateLimitedKartu, readJson, serverError, tooMany } from "@/lib/api-guard";
+import { cariWargaByNfc } from "@/lib/warga-server";
+import { agendaTerbuka, hakPilih, sudahMemilih } from "../pemilih";
 
 export async function POST(req: NextRequest) {
-  if (rateLimited(req, "voting-verifikasi")) return tooMany();
+  if (await rateLimitedKartu(req, "voting-verifikasi")) return tooMany();
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   const votingId = parseUuid(body?.voting_id);
@@ -15,24 +16,20 @@ export async function POST(req: NextRequest) {
   try {
     const db = getSupabaseAdmin();
     const { data: voting } = await db
-      .from("voting").select("id, status").eq("id", votingId).maybeSingle();
-    if (!voting || voting.status !== "aktif") return notFound("Agenda pemilihan tidak aktif.");
+      .from("voting").select("id, status, tgl_mulai, tgl_selesai").eq("id", votingId).maybeSingle();
+    const terbuka = agendaTerbuka(voting);
+    if (!terbuka.ok) return NextResponse.json({ ok: false, error: terbuka.error }, { status: terbuka.status });
 
     const warga = await cariWargaByNfc(db, nfcId);
     if (!warga) return notFound("Kartu tidak terdaftar.");
-    if (hitungUmur(warga.tgl_lahir) < 18) {
-      return NextResponse.json({ ok: false, error: "Usia pemilih belum 18 tahun." }, { status: 403 });
-    }
-
-    const { data: sudah } = await db
-      .from("vote_record").select("id")
-      .eq("voting_id", votingId).eq("ip_address", warga.id).limit(1);
+    const hak = await hakPilih(db, warga);
+    if (!hak.ok) return NextResponse.json({ ok: false, error: hak.error }, { status: hak.status });
 
     return NextResponse.json({
       ok: true,
       nama: warga.nama,
       rt: warga.rt,
-      sudah_memilih: Boolean(sudah && sudah.length > 0),
+      sudah_memilih: await sudahMemilih(db, votingId, hak.pemilihId, warga.id),
     });
   } catch {
     return serverError();

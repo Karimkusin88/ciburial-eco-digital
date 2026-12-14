@@ -10,7 +10,7 @@ const TIPE: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const tokoId = tokoDariRequest(req);
+  const tokoId = await tokoDariRequest(req);
   if (!tokoId) return NextResponse.json({ ok: false, error: "Sesi penjual tidak valid." }, { status: 401 });
   if (!isServiceRoleReady()) return serverError();
   try {

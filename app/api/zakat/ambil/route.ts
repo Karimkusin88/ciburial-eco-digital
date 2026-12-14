@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
-import { statusZakatByNfc, TAHUN_INI } from "@/lib/zakat-server";
+import { statusZakatByNfc, tahunIniWib } from "@/lib/zakat-server";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "zakat-ambil")) return tooMany();
@@ -13,6 +13,10 @@ export async function POST(req: NextRequest) {
   const tipe = body?.tipe;
   if (!nfcId || (tipe !== "zakat_beras" && tipe !== "santunan_uang")) {
     return badRequest("Data pengambilan tidak valid.");
+  }
+  // Penyerahan hanya dicatat setelah amil menegaskan di layar kiosk.
+  if (body?.konfirmasi_amil !== true) {
+    return badRequest("Konfirmasi amil wajib ditegaskan sebelum penyerahan dicatat.");
   }
 
   try {
@@ -41,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     const { error } = await db.from("pengambilan_zakat").insert({
       kk_id: status.kk_id,
-      tahun: TAHUN_INI,
+      tahun: tahunIniWib(),
       tipe,
       jumlah,
     });
