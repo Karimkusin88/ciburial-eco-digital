@@ -1,12 +1,12 @@
 import React from "react";
 
 /* Keluarga ikon art gambar tangan Ciburial (model ilustrasi Kiva):
-   garis tangan tidak sempurna, isi warna datar palet hijau/amber/
-   terracotta/sage/krem. Pengganti satu keluarga untuk semua ikon
+   simpel dan polos, garis hijau tua, satu aksen kuning/hijau muda,
+   tanpa detail berlebihan. Pengganti satu keluarga untuk semua ikon
    situs; nama dan props mengikuti pemakaian lama (size, className,
    style, color) supaya tidak ada fungsi yang patah. */
-const G = "#178A4C", GT = "#0E4D2E", A = "#E4B95C", T = "#C96F4A", SG = "#7FC79B", KR = "#FFF6E3";
-const L = { stroke: GT, strokeWidth: 2.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const G = "#2E9E5B", GT = "#0E4D2E", A = "#F2B33D", T = "#E9A13B", SG = "#8FD0A8", KR = "#FFF6E3";
+const L = { stroke: GT, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const N = { fill: "none", ...L };
 
 const ISI: Record<string, React.ReactNode> = {
@@ -21,7 +21,7 @@ const ISI: Record<string, React.ReactNode> = {
   Banknote: (<><path d="M6.5 14.5c11.5-1 23.5.8 35-.5v20c-11.5 1.2-23.5-.6-35 .5Z" fill={SG} {...L} /><circle cx="24" cy="24" r="6" fill={KR} {...L} /><path d="M24 20.5v7M21.8 22.3c1-1 3.5-1 4.5.2M21.8 26c1 1 3.5 1 4.5-.2" {...N} strokeWidth={2} /></>),
   BarChart2: (<><path d="M9 7.5c.5 11-.3 21.5.5 32.5 10 .6 20.5-.4 30.5.3" {...N} /><path d="M16 33V23M24.5 33V15.5M33 33V20" stroke={G} strokeWidth="5.5" strokeLinecap="round" /><path d="M16 33V23M33 33V20" stroke={A} strokeWidth="5.5" strokeLinecap="round" strokeDasharray="0 100" /></>),
   Book: (<><path d="M13 8.5c7.5-.8 15.5.5 22.5-.3v31c-7 .8-15-.5-22.5.3Z" fill={T} {...L} /><path d="M13 8.5v31M18 15.5c4.5-.5 9 .3 13.5-.3M18 22c4.5-.5 9 .3 13.5-.3" {...N} stroke={KR} /></>),
-  BookOpen: (<><path d="M10.5 9.5c4-1 8.5-.8 12.5.5v31c-4-1.3-8.5-1.5-12.5-.5Z" fill={T} {...L} /><path d="M25 10c4-1.3 8.5-1.5 12.5-.5v31c-4-1-8.5-.8-12.5.5Z" fill={A} {...L} /><path d="M14.5 16.5c2 .2 4 0 5.5-.5M28.5 16c2 .5 4 .7 5.5.5" {...N} stroke={KR} /></>),
+  BookOpen: (<><path d="M11 12c4-1 9-1 13 1v24c-4-2-9-2-13-1Z" fill={KR} {...L} /><path d="M37 12c-4-1-9-1-13 1v24c4-2 9-2 13-1Z" fill={A} {...L} /></>),
   Bookmark: (<><path d="M14 7.5c6.5-.6 13.5.5 20-.3v33l-10-7.5-10 7.8Z" fill={A} {...L} /></>),
   Bot: (<><path d="M11 17.5c8.5-.8 17.5.5 26-.3v19c-8.5.8-17.5-.5-26 .3Z" fill={SG} {...L} /><path d="M24 17v-6M24 11c2-1.5 4.5-1.8 6.5-.5" {...N} /><circle cx="31.5" cy="10" r="2.4" fill={A} {...L} /><circle cx="18" cy="25" r="2.4" fill={GT} /><circle cx="30" cy="25" r="2.4" fill={GT} /><path d="M19 31.5c3.3.6 6.7-.4 10 .2" {...N} /></>),
   Building: (<><path d="M13 41V9.5c7-.8 14.5.5 21.5-.3V41M8 41.5c10.5-.8 21.5.5 32-.3" {...N} /><path d="M13 9.5c7-.8 14.5.5 21.5-.3V41H13Z" fill={KR} {...L} /><path d="M19 16h4M26 16h4M19 23h4M26 23h4M19 30h4M26 30h4" stroke={G} strokeWidth="3.4" strokeLinecap="round" /></>),
@@ -39,7 +39,7 @@ const ISI: Record<string, React.ReactNode> = {
   CloudRain: (<><path d="M16 29c-5 0-8.5-3.8-8-8.5.5-4.3 4.3-7.3 8.8-7C18.5 9.3 24 6.8 29.5 8.3c4.8 1.3 7.8 5.5 7.3 10.5 3.3 1 5.3 4 4.8 7.3-.5 3.3-3.8 5.3-7.5 5.2" fill={KR} {...L} /><path d="M16 35.5l-2 6M25 35.5l-2 6M34 35.5l-2 6" stroke={G} strokeWidth="3.6" strokeLinecap="round" fill="none" /></>),
   CloudSnow: (<><path d="M16 29c-5 0-8.5-3.8-8-8.5.5-4.3 4.3-7.3 8.8-7C18.5 9.3 24 6.8 29.5 8.3c4.8 1.3 7.8 5.5 7.3 10.5 3.3 1 5.3 4 4.8 7.3-.5 3.3-3.8 5.3-7.5 5.2" fill={KR} {...L} /><circle cx="16" cy="38" r="2.2" fill={SG} /><circle cx="25" cy="41" r="2.2" fill={SG} /><circle cx="34" cy="38" r="2.2" fill={SG} /></>),
   CloudSun: (<><circle cx="33" cy="14" r="6" fill={A} {...L} /><path d="M33 4v3M42 8l-2 2.5M44 15h-3.5" stroke={A} strokeWidth="3.4" strokeLinecap="round" fill="none" /><path d="M14.5 38c-5.3-.3-9-4.3-8.5-9.3.5-4.5 4.3-7.8 8.8-7.8 1.7-5.5 7-8.8 12.5-7.5 5 1.2 8.3 5.8 7.8 11 3.5 1 5.5 4.3 4.8 7.8-.7 3.5-4 5.8-7.8 5.7Z" fill={KR} {...L} /></>),
-  Coins: (<><path d="M18.5 19.5c5.8-.3 10.5 4.2 10.3 10-.2 5.5-4.8 10-10.5 9.8-5.5-.2-9.8-4.8-9.5-10.3.2-5.5 4.2-9.3 9.7-9.5Z" fill={A} {...L} /><path d="M32.5 7.8c5.8-.3 10.3 4.2 10 9.8-.2 5.5-4.8 9.8-10.3 9.5-5.5-.2-9.5-4.8-9.3-10.3.3-5.3 4-8.8 9.6-9Z" fill={SG} {...L} /><path d="M32.3 12.3l1.7 3.7 4 .7-3 2.8.8 4-3.6-2-3.5 2 .7-4-3-2.9 4-.6Z" fill={KR} stroke={GT} strokeWidth="1.8" strokeLinejoin="round" /></>),
+  Coins: (<><circle cx="24" cy="24" r="15" fill={A} {...L} /><path d="M24 15l2.8 6 6.5.8-4.8 4.5 1.3 6.4L24 29.5l-5.8 3.2 1.3-6.4-4.8-4.5 6.5-.8Z" fill={KR} stroke={GT} strokeWidth="2.2" strokeLinejoin="round" /></>),
   CornerDownRight: (<><path d="M13 9.5c.5 8-.3 15.5.5 23 7.5.6 15-.4 22.5.3M27.5 23.5c3 3.2 6 6.5 9 9.8-3 3-6.2 6-9.5 9" {...N} strokeWidth={3.8} /></>),
   CreditCard: (<><path d="M6.5 13.5c11.5-1 23.5.8 35-.5v21c-11.5 1.2-23.5-.6-35 .5Z" fill={SG} {...L} /><path d="M6.5 20.5c11.5-1 23.5.8 35-.5v6c-11.5 1.2-23.5-.6-35 .5Z" fill={GT} /><path d="M12 31.5h9" stroke={KR} strokeWidth="3.4" strokeLinecap="round" /></>),
   Droplets: (<><path d="M17 7.5c4.5 6 8.5 10.8 8.3 16-.2 5-4 8.5-8.8 8.3-4.5-.2-7.8-3.8-7.5-8.5.3-5 4-9.8 8-15.8Z" fill={SG} {...L} /><path d="M33.5 18.5c3.5 4.8 6.5 8.5 6.3 12.5-.2 4-3.3 6.8-7 6.5-3.5-.2-6-3-5.8-6.8.3-4 3.3-7.8 6.5-12.2Z" fill={G} {...L} /></>),
@@ -52,9 +52,9 @@ const ISI: Record<string, React.ReactNode> = {
   Globe: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={SG} {...L} /><path d="M8.5 24c10 .7 21-.5 31 .3M24 7.8c-4.5 5-6.5 10.5-6.3 16.2.2 5.8 2.5 11.3 6.8 16M24 7.8c4.5 5 6.5 10.5 6.3 16.2-.2 5.8-2.5 11.3-6.8 16" {...N} strokeWidth={2.2} /></>),
   GraduationCap: (<><path d="M24 13 43 21.5 24 30 5 21.5Z" fill={GT} {...L} /><path d="M14 25.5V35c6.5 3.5 13.5 3.8 20 .3v-9.8M43 21.5V33" {...N} /><circle cx="43" cy="35.5" r="2.6" fill={A} {...L} /></>),
   Hammer: (<><path d="M29 6.5c5.5 1 10 4.8 12 10l-6.5 3.5-4.8-5.8-5.2 4.3-4.8-5.7Z" fill={SG} {...L} /><path d="M24.5 18.5 10 39.5a3.5 3.5 0 0 0 5.5 4L29 24" fill={T} {...L} /></>),
-  HandCoins: (<><path d="M7 31.5c6-1 12 .5 18-.3l7.5-1.2c3-.5 5.5 1.8 5.3 4.8-.3 3.5-3.5 5.5-7.3 5.7H16c-3.5 0-6.8-1.8-9-4.5Z" fill={KR} {...L} /><circle cx="27" cy="15" r="8.5" fill={A} {...L} /><path d="M27 10.5v9M24.3 12.8c1.2-1.3 4.2-1.3 5.5.2M24.3 17.5c1.2 1.3 4.2 1.3 5.5-.2" {...N} strokeWidth={2.2} /></>),
-  HandHeart: (<><path d="M7 34.5c6.5-1 13 .5 19.5-.3l6-1c3-.5 5.5 1.8 5.3 4.8-.3 3.3-3.3 5.3-7 5.5H15.5C12 43.5 8.8 41.8 7 39Z" fill={KR} {...L} /><path d="M24.5 29.5C18 25 13.5 20.8 14 15.8c.3-4.5 5-6.3 7.8-3.8 1.3 1.2 2.2 2.8 2.7 4 .6-1.5 1.7-3 3.5-4.2 3.8-2.5 8.5.3 8 5-.5 6-5.8 10-11.5 12.7Z" fill={T} {...L} /></>),
-  Heart: (<><path d="M24.5 42.5C15 36 8 29.5 8.5 20.5 9 13 16.5 10 21 14c1.8 1.6 3 3.8 3.5 5.5.8-2 2.2-4.2 4.5-5.8 5-3.5 11.5.5 11 7.3-.6 8.8-8 15-15.5 21.5Z" fill={T} {...L} /><path d="M15 17.5c-1.8 1.2-2.8 3-2.6 5" {...N} stroke={KR} /></>),
+  HandCoins: (<><circle cx="24" cy="16" r="9" fill={A} {...L} /><path d="M24 12v8" stroke={GT} strokeWidth="2.6" strokeLinecap="round" /><path d="M8 34c5 5 10 7.5 16 7.5S35 39 40 34Z" fill={G} {...L} /></>),
+  HandHeart: (<><path d="M24 31C17.5 26 13.5 21.5 14 16.5c.4-4.8 5.3-6.8 8.3-4 1.2 1.1 2 2.5 2.5 3.8.5-1.5 1.6-3 3.3-4C31.5 10 36 12.8 35.5 17.5 35 23.5 30 27.5 24 31Z" fill={A} {...L} /><path d="M8 37c5 4 10.5 6 16 6s11-2 16-6Z" fill={G} {...L} /></>),
+  Heart: (<><path d="M24 40C16 34 11 29 11.5 22 12 16.5 17.5 14 21 17c1.5 1.3 2.5 3 3 4.5.6-1.7 1.8-3.5 3.8-4.8C32 14 37 17 36.5 22.5 36 29.5 30.5 34.5 24 40Z" fill={A} {...L} /><path d="M14 10l-2-3M24 8V4M34 10l2-3" {...N} strokeWidth={2.6} /></>),
   History: (<><path d="M10.5 15.5A16 16 0 1 1 8 27" {...N} strokeWidth={3.6} /><path d="M9.5 8.5v8h8" {...N} strokeWidth={3.6} /><path d="M24 16.5c.3 3.5-.2 6.8.2 10.3 3 .8 5.8 1.8 8.5 3.2" {...N} strokeWidth={3.4} /></>),
   Home: (<><path d="M7.5 23 24 8.5 40.5 23" {...N} strokeWidth={4} /><path d="M12.5 20.5V40h23V20.5" fill={KR} {...L} /><path d="M19.5 40V29.5h9V40" fill={T} {...L} /></>),
   Image: (<><path d="M8.5 10.5c10.3-.9 21 .6 31-.4v27.5c-10.3.9-21-.6-31 .4Z" fill={KR} {...L} /><circle cx="17.5" cy="19" r="3.5" fill={A} {...L} /><path d="M9 35.5 20 24.5l7 6.5 5.5-4.5 7 6.5" fill={SG} {...L} /></>),
@@ -75,7 +75,7 @@ const ISI: Record<string, React.ReactNode> = {
   LogOut: (<><path d="M28 9.5h9.5v29H28M19.5 15.5l-8 8.5 8 8.5M12 24h19" {...N} strokeWidth={3.8} /></>),
   Mail: (<><path d="M6.5 13.5c11.5-1 23.5.8 35-.5v21c-11.5 1.2-23.5-.6-35 .5Z" fill={KR} {...L} /><path d="M7.5 15 24 27.5 40.5 14.5" {...N} /></>),
   MapPin: (<><path d="M24 42.5C15.5 33.5 11 27 11.3 19.8 11.6 12.8 17 7.8 24.3 8c7 .2 12.3 5.5 12.2 12.5-.2 7-5 13.5-12.5 22Z" fill={T} {...L} /><circle cx="24" cy="20" r="5" fill={KR} {...L} /></>),
-  Megaphone: (<><path d="M9 20.5v9.5l22.5 9.5c.8-9 .5-19-.5-28.5Z" fill={A} {...L} /><path d="M14.5 31.5c.3 2.8.2 5-.3 7.5a4 4 0 0 0 8 .5c.3-2.3.2-4.5-.3-6.8" fill={T} {...L} /><path d="M37.5 18.5c2.3 4 2.5 9 .3 13.5" stroke={G} strokeWidth="3.8" strokeLinecap="round" fill="none" /></>),
+  Megaphone: (<><path d="M10 21v8l20 8V13Z" fill={A} {...L} /><path d="M15 30v7a3.5 3.5 0 0 0 7 0v-4" {...N} /><path d="M36 19c2 3.5 2 7.5 0 11" stroke={G} strokeWidth="3.6" strokeLinecap="round" fill="none" /></>),
   MessageSquare: (<><path d="M8.5 10.5c10.3-.9 21 .6 31-.4v24c-10.3.9-21-.6-31 .4Z" fill={KR} {...L} /><path d="M15 34.5v8l10-8" fill={KR} {...L} /><path d="M15 19h18M15 26h12" stroke={G} strokeWidth="3.2" strokeLinecap="round" /></>),
   Mic: (<><path d="M24 6.5c4-.2 7 3 6.8 7.3v10c-.2 4-3.3 7-7.3 6.8-3.8-.2-6.5-3.3-6.3-7.3v-10C17.5 9.3 20 6.8 24 6.5Z" fill={T} {...L} /><path d="M11.5 22.5c.3 7.5 5.8 12.8 12.8 12.5 6.8-.3 12-5.8 12.2-12.5M24 35.5V42M16.5 42.5c5-.5 10.5.4 15.5-.3" {...N} strokeWidth={3.4} /></>),
   Monitor: (<><path d="M7.5 10.5c11-.9 22.5.6 33-.4v23c-11 .9-22.5-.6-33 .4Z" fill={SG} {...L} /><path d="M24 33.5V40M15.5 41.5c5.7-.6 11.8.4 17.5-.3" {...N} strokeWidth={3.6} /></>),
@@ -108,7 +108,7 @@ const ISI: Record<string, React.ReactNode> = {
   Smile: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={A} {...L} /><circle cx="17.5" cy="20" r="2" fill={GT} /><circle cx="30.5" cy="20" r="2" fill={GT} /><path d="M16.5 28.5c4.5 4 10.5 4.3 15 .3" {...N} strokeWidth={3.4} /></>),
   Soup: (<><path d="M7 24.5c11.3-1 22.7.7 34-.4-1 9.5-7.8 15.8-17.3 15.5C14.5 39.3 8 33.5 7 24.5Z" fill={T} {...L} /><path d="M17 17.5c-2-2.8 2-4.5 0-7.5M25 17.5c-2-2.8 2-4.5 0-7.5M33 17.5c-2-2.8 2-4.5 0-7.5" stroke={SG} strokeWidth="3.4" strokeLinecap="round" fill="none" /></>),
   Sparkles: (<><path d="M20 7.5l2.3 9.2L31.5 19l-9.2 2.3L20 30.5l-2.3-9.2L8.5 19l9.2-2.3Z" fill={A} {...L} /><path d="M36.5 26.5l1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5Z" fill={SG} {...L} /></>),
-  Sprout: (<><path d="M23.5 43c.8-6 .4-11 1.2-16.5" {...N} /><path d="M24.5 28.5C18 29 11.5 24 10 15.5c7-1 13 3.5 14.5 13Z" fill={SG} {...L} /><path d="M25 25c1-8 6.5-13 14.5-14 .5 8-5 14-14.5 14Z" fill={G} {...L} /><path d="M11 44.5c8-1.2 17 .8 25.5-.5" stroke={T} strokeWidth="3.4" strokeLinecap="round" fill="none" /></>),
+  Sprout: (<><path d="M24 42c0-6 0-10 1-15" {...N} /><path d="M25 28c-6 0-11-4-12-11 6 0 11 4 12 11Z" fill={G} {...L} /><path d="M25 25c1-7 6-11 12-11 0 7-5 11-12 11Z" fill={A} {...L} /></>),
   Square: (<><path d="M11 11.5c8.7-.7 17.8.5 26.5-.3v26.5c-8.7.7-17.8-.5-26.5.3Z" fill={KR} {...L} /></>),
   Star: (<><path d="M24.3 6.5l5.2 11.3 12.3 1.7-9 8.5 2.2 12.2-10.8-6-10.7 6 2.2-12.2-9-8.5 12.3-1.7Z" fill={A} {...L} /></>),
   Stethoscope: (<><path d="M13 8.5v11c0 6 4.5 10 10.5 9.8 5.8-.2 9.8-4.3 9.8-10V8.5" {...N} strokeWidth={3.6} /><circle cx="13" cy="8.5" r="3" fill={T} {...L} /><circle cx="33.3" cy="8.5" r="3" fill={T} {...L} /><path d="M23.5 29.5v4.3c0 4 3 6.8 7 6.5" {...N} strokeWidth={3.6} /><circle cx="34.5" cy="38.5" r="4.5" fill={SG} {...L} /></>),
@@ -130,7 +130,7 @@ const ISI: Record<string, React.ReactNode> = {
   UserPlus: (<><circle cx="20" cy="16.5" r="8" fill={A} {...L} /><path d="M6.5 41c1.5-7 6.5-11 13.3-11 5 .2 9.3 2.8 11.7 7.3" fill={SG} {...L} /><path d="M36.5 29.5v12M30.5 35.5h12" {...N} stroke={G} strokeWidth={4} /></>),
   Users: (<><circle cx="18" cy="16.5" r="7.5" fill={A} {...L} /><path d="M5.5 40.5c1.5-7 6.3-10.8 12.8-10.5 6.3.2 11 4.3 12.2 10.5" fill={SG} {...L} /><circle cx="34.5" cy="18" r="6" fill={T} {...L} /><path d="M33.5 29.8c5 .5 8.8 4 10 10.2" fill={KR} {...L} /></>),
   Video: (<><path d="M8.5 14.5c8-.7 16.5.5 24-.3v19.5c-8 .7-16.5-.5-24 .3Z" fill={SG} {...L} /><path d="M32.5 22.5 42 16v16.5l-9.5-6.3Z" fill={T} {...L} /></>),
-  Vote: (<><path d="M8.5 23.5c10.3-.9 21 .6 31-.4v17c-10.3.9-21-.6-31 .4Z" fill={G} {...L} /><path d="M15.5 23.5c5.7-.5 11.8.4 17.5-.3" {...N} stroke={KR} strokeWidth={3.6} /><path d="M19.5 7.5h10l-2 15.5h-6Z" fill={KR} {...L} /><path d="M21.5 31.5l2.8 2.8 5.2-5.8" {...N} stroke={KR} strokeWidth={3.4} /></>),
+  Vote: (<><rect x="10" y="24" width="28" height="15" rx="3" fill={G} {...L} /><path d="M19 24l2-13h7l-1 13" fill={KR} {...L} /><path d="M17 31.5h14" stroke={KR} strokeWidth="3.4" strokeLinecap="round" /></>),
   Wallet: (<><path d="M9.5 13.5c10.3-.9 21 .6 31-.4v24c-10.3.9-21-.6-31 .4Z" fill={T} {...L} /><path d="M9.5 17.5c3-3.5 7.5-5 12-4.5" {...N} /><path d="M28.5 24.5h12v8h-12Z" fill={KR} {...L} /><circle cx="33.5" cy="28.5" r="1.9" fill={GT} /></>),
   Wheat: (<><path d="M24 43.5c.3-11-.3-21.5.3-32.5" {...N} /><path d="M24.3 20c-5.5.5-9.8-2.8-10.5-8.5 5.5-.5 9.8 2.8 10.5 8.5ZM24.3 20c5.5.5 9.8-2.8 10.5-8.5-5.5-.5-9.8 2.8-10.5 8.5ZM24.3 29.5c-5.5.5-9.8-2.8-10.5-8.5 5.5-.5 9.8 2.8 10.5 8.5ZM24.3 29.5c5.5.5 9.8-2.8 10.5-8.5-5.5-.5-9.8 2.8-10.5 8.5Z" fill={A} {...L} /></>),
   Wifi: (<><path d="M7.5 18.5C17 9.5 31 9.3 40.5 18M13 25.5c6.8-6 15.5-6.2 22.3-.3M18.5 32.3c3.5-2.8 7.8-3 11.3-.3" {...N} stroke={G} strokeWidth={4} /><circle cx="24" cy="39" r="2.8" fill={T} /></>),

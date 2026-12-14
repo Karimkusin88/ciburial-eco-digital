@@ -13,25 +13,25 @@ import { playSound } from "@/lib/sound";
 import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
 
 
-/* Ikon art gambar tangan (model ilustrasi Kiva): garis tangan tidak
-   sempurna, isi warna datar sedikit bergeser dari garisnya, palet
-   Ciburial hijau/amber/terracotta/sage/krem. Gambar SVG sendiri. */
+/* Ikon art gambar tangan model Kiva: simpel, lucu, natural.
+   Satu bentuk polos, garis hijau tua, satu aksen kuning/hijau
+   muda, tanpa detail berlebihan. Gambar SVG sendiri. */
 function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
-    const g = "#178A4C", gt = "#0E4D2E", a = "#E4B95C", t = "#C96F4A", sg = "#7FC79B", kr = "#FFF6E3";
-    const garis = { stroke: gt, strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+    const g = "#2E9E5B", gt = "#0E4D2E", a = "#F2B33D", kr = "#FFF6E3";
+    const garis = { stroke: gt, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
     const isi: Record<string, React.ReactNode> = {
-        tunas: (<><path d="M23.5 43c.8-6 .4-11 1.2-16.5" fill="none" {...garis} /><path d="M24.5 28.5C18 29 11.5 24 10 15.5c7-1 13 3.5 14.5 13Z" fill={sg} {...garis} /><path d="M25 25c1-8 6.5-13 14.5-14 .5 8-5 14-14.5 14Z" fill={g} {...garis} /><path d="M11 44.5c8-1.2 17 .8 25.5-.5" fill="none" stroke={t} strokeWidth="3.4" strokeLinecap="round" /></>),
-        daur: (<><path d="M13.5 19.5C17 12 27 9.5 34 14l4.5 4" fill="none" stroke={g} strokeWidth="4.6" strokeLinecap="round" /><path d="M39.5 7.5c.3 3.8.2 7-.5 10.5-3.5-.8-6.8-1-10.2-.8" fill="none" stroke={g} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M34.5 31C31 38.5 21 41 14 36.5L9.5 32.5" fill="none" stroke={a} strokeWidth="4.6" strokeLinecap="round" /><path d="M8.5 42.5c-.3-3.8-.2-7 .5-10.5 3.5.8 6.8 1 10.2.8" fill="none" stroke={a} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></>),
-        buku: (<><path d="M10.5 9.5c4-1 8.5-.8 12.5.5v31c-4-1.3-8.5-1.5-12.5-.5Z" fill={t} {...garis} /><path d="M25 10c4-1.3 8.5-1.5 12.5-.5v31c-4-1-8.5-.8-12.5.5Z" fill={a} {...garis} /><path d="M14.5 16.5c2 .2 4 0 5.5-.5M14.5 22.5c2 .2 4 0 5.5-.5M28.5 16c2 .5 4 .7 5.5.5M28.5 22c2 .5 4 .7 5.5.5" fill="none" stroke={kr} strokeWidth="2.6" strokeLinecap="round" /></>),
-        hati: (<><path d="M24.5 42.5C15 36 8 29.5 8.5 20.5 9 13 16.5 10 21 14c1.8 1.6 3 3.8 3.5 5.5.8-2 2.2-4.2 4.5-5.8 5-3.5 11.5.5 11 7.3-.6 8.8-8 15-15.5 21.5Z" fill={a} {...garis} /><path d="M15 17.5c-1.8 1.2-2.8 3-2.6 5" fill="none" stroke={kr} strokeWidth="2.8" strokeLinecap="round" /></>),
-        suara: (<><path d="M9 23.5c10-1 21 .8 30.5-.5v17c-10 1.2-20.5-.6-30.5.5Z" fill={g} {...garis} /><path d="M15.5 22.5c5.5-.8 11.5.4 17-.3" fill="none" {...garis} strokeWidth={3.4} /><path d="M19.5 7c3.2-.6 6.8-.4 10 .3l-1.8 13.5c-2 .6-4.2.5-6.2-.2Z" fill={kr} {...garis} /><path d="M17.5 32.5c1.6 1.8 3 3.2 4.2 4.3 2.8-3 5.8-5.8 8.8-8.3" fill="none" stroke={kr} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></>),
-        sehat: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={t} {...garis} /><path d="M24.2 15.5c.3 6-.2 12 .3 18M15.5 24.2c6-.3 12 .2 17.5-.3" fill="none" stroke={kr} strokeWidth="5.4" strokeLinecap="round" /></>),
-        ronda: (<><path d="M24.5 5.5c4.8 2.4 9.8 4.2 14.8 5.5.5 7.5-.3 14-3.8 19.5-2.8 4.5-6.8 8-11.5 10.5-4.5-2.8-8.3-6.5-10.8-11C10.5 24.5 9.8 18 10.5 11c4.8-1.5 9.5-3.3 14-5.5Z" fill={gt} {...garis} /><path d="M31.5 15c-4.8 1-7.5 5.5-6.5 10 .8 4 4.3 6.8 8.5 7-2.8 2.3-7 2.5-10.2.5-4.5-2.8-5.5-9-2.3-13.3 2.5-3.3 6.8-4.8 10.5-4.2Z" fill={a} /></>),
-        zakat: (<><path d="M8.5 29.5c4.5 6.5 10 10 15.8 10.2 5.5.2 11-3.2 15.2-9.7l-3.8-5.8c-3.2 3.8-7 5.8-11.5 5.8s-8.5-2.2-11.8-6Z" fill={t} {...garis} /><path d="M24.5 7.8c4.8.3 8.3 4 8 8.7-.3 4.5-4.2 7.8-8.8 7.5-4.5-.3-7.8-4-7.5-8.5.3-4.5 3.8-8 8.3-7.7Z" fill={a} {...garis} /><path d="M24.3 12c.2 3.5-.2 7 .2 10.5M20.8 14.3c1.5-1.3 5.8-1.2 7 .3M20.8 19.3c1.5-1.3 5.8-1.2 7 .3" fill="none" stroke={gt} strokeWidth="2.2" strokeLinecap="round" /></>),
-        aduan: (<><path d="M9 20.5v9.5l22.5 9.5c.8-9 .5-19-.5-28.5Z" fill={a} {...garis} /><path d="M14.5 31.5c.3 2.8.2 5-.3 7.5a4 4 0 0 0 8 .5c.3-2.3.2-4.5-.3-6.8" fill={t} {...garis} /><path d="M37.5 18.5c2.3 4 2.5 9 .3 13.5" fill="none" stroke={g} strokeWidth="3.8" strokeLinecap="round" /></>),
-        poin: (<><path d="M18.5 19.5c5.8-.3 10.5 4.2 10.3 10-.2 5.5-4.8 10-10.5 9.8-5.5-.2-9.8-4.8-9.5-10.3.2-5.5 4.2-9.3 9.7-9.5Z" fill={a} {...garis} /><path d="M32.5 7.8c5.8-.3 10.3 4.2 10 9.8-.2 5.5-4.8 9.8-10.3 9.5-5.5-.2-9.5-4.8-9.3-10.3.3-5.3 4-8.8 9.6-9Z" fill={sg} {...garis} /><path d="M32.3 12.3l1.7 3.7 4 .7-3 2.8.8 4-3.6-2-3.5 2 .7-4-3-2.9 4-.6Z" fill={kr} stroke={gt} strokeWidth="1.8" strokeLinejoin="round" /></>),
-        kas: (<><path d="M12 8.5c8-1 17 .5 25-.3v32.5c-8.3.8-17-.7-25 .3Z" fill={kr} {...garis} /><path d="M17.5 16.5c4.5-.5 9.5.3 14-.3M17.5 23.5c4.5-.5 9.5.3 14-.3M17.5 30.5c2.8-.3 5.5.2 8-.2" fill="none" stroke={g} strokeWidth="3.2" strokeLinecap="round" /><path d="M33.5 28.5c3.8.2 6.5 3.2 6.3 7-.2 3.5-3.2 6.3-7 6-3.5-.2-6-3.2-5.8-6.8.3-3.5 3-6.5 6.5-6.2Z" fill={a} {...garis} /></>),
-        tukar: (<><path d="M9.5 18.5c10-1 20.5.8 30-.5l-3.8 19.5a4.5 4.5 0 0 1-4.5 3.5H17.8a4.5 4.5 0 0 1-4.5-3.8Z" fill={t} {...garis} /><path d="M17.5 18.3c2.3-3.5 4.7-6.8 7.2-9.8 2.3 3.2 4.5 6.5 6.8 9.8" fill="none" {...garis} strokeWidth={3.6} /><path d="M18.5 27.5c4-.5 8.5.3 12.5-.3" fill="none" stroke={kr} strokeWidth="3.6" strokeLinecap="round" /></>),
+        tunas: (<><path d="M24 42c0-6 0-10 1-15" fill="none" {...garis} /><path d="M25 28c-6 0-11-4-12-11 6 0 11 4 12 11Z" fill={g} {...garis} /><path d="M25 25c1-7 6-11 12-11 0 7-5 11-12 11Z" fill={a} {...garis} /></>),
+        daur: (<><path d="M14 20c3-6 10-9 16-6l4 3" fill="none" stroke={g} strokeWidth="4.5" strokeLinecap="round" /><path d="M35 9l-1 9-9-1" fill="none" stroke={g} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M34 29c-3 6-10 9-16 6l-4-3" fill="none" stroke={a} strokeWidth="4.5" strokeLinecap="round" /><path d="M13 40l1-9 9 1" fill="none" stroke={a} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></>),
+        buku: (<><path d="M11 12c4-1 9-1 13 1v24c-4-2-9-2-13-1Z" fill={kr} {...garis} /><path d="M37 12c-4-1-9-1-13 1v24c4-2 9-2 13-1Z" fill={a} {...garis} /></>),
+        hati: (<><path d="M24 40C16 34 11 29 11.5 22 12 16.5 17.5 14 21 17c1.5 1.3 2.5 3 3 4.5.6-1.7 1.8-3.5 3.8-4.8C32 14 37 17 36.5 22.5 36 29.5 30.5 34.5 24 40Z" fill={a} {...garis} /><path d="M14 10l-2-3M24 8V4M34 10l2-3" fill="none" {...garis} strokeWidth={2.6} /></>),
+        suara: (<><rect x="10" y="24" width="28" height="15" rx="3" fill={g} {...garis} /><path d="M19 24l2-13h7l-1 13" fill={kr} {...garis} /><path d="M17 31.5h14" stroke={kr} strokeWidth="3.4" strokeLinecap="round" /></>),
+        sehat: (<><circle cx="24" cy="24" r="15" fill={kr} {...garis} /><path d="M24 16v16M16 24h16" stroke={g} strokeWidth="5.5" strokeLinecap="round" fill="none" /></>),
+        ronda: (<><path d="M24 7l13 4c0 12-5 21-13 27C16 32 11 23 11 11Z" fill={g} {...garis} /><path d="M30 16c-4 1-6.5 4.5-5.5 8.5.8 3.5 4 5.8 7.5 5.8-2.5 2-6.3 2-9 0-4-3-4.5-8.8-1.5-12.3C24 15.8 27.5 15 30 16Z" fill={a} /></>),
+        zakat: (<><circle cx="24" cy="15" r="8" fill={a} {...garis} /><path d="M24 11v8" stroke={gt} strokeWidth="2.6" strokeLinecap="round" /><path d="M9 31c4 6 9 9 15 9s11-3 15-9Z" fill={g} {...garis} /></>),
+        aduan: (<><path d="M10 21v8l20 8V13Z" fill={a} {...garis} /><path d="M15 30v7a3.5 3.5 0 0 0 7 0v-4" fill="none" {...garis} /><path d="M36 19c2 3.5 2 7.5 0 11" fill="none" stroke={g} strokeWidth="3.6" strokeLinecap="round" /></>),
+        poin: (<><circle cx="24" cy="24" r="15" fill={a} {...garis} /><path d="M24 15l2.8 6 6.5.8-4.8 4.5 1.3 6.4L24 29.5l-5.8 3.2 1.3-6.4-4.8-4.5 6.5-.8Z" fill={kr} stroke={gt} strokeWidth="2.2" strokeLinejoin="round" /></>),
+        kas: (<><rect x="13" y="8" width="22" height="32" rx="3" fill={kr} {...garis} /><path d="M19 17h11M19 24h11M19 31h7" stroke={g} strokeWidth="3.4" strokeLinecap="round" /></>),
+        tukar: (<><path d="M10 20h28l-3 18H13Z" fill={a} {...garis} /><path d="M18 20c1.5-5 3.5-8 6-10 2.5 2 4.5 5 6 10" fill="none" {...garis} /></>),
     };
     return (
         <svg width={ukuran} height={ukuran} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -40,34 +40,46 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
     );
 }
 
-/* Diagram alur sirkular rasa Kiva: simpul diam di tempat, panah
-   melengkung antar simpul tergambar bergantian mengikuti alur
-   setor sampah -> jadi poin -> tukar kebutuhan -> kas tercatat,
-   foto kampung di tengah berganti halus berkala. Tidak lebay. */
+/* Diagram alur organik rasa Kiva: kartu label dan ikon bergantian
+   mengelilingi, jarak tidak kaku, bukan lingkaran sempurna.
+   Panah melengkung pendek hijau pucat muncul bergantian mengikuti
+   alur setor sampah -> jadi poin -> tukar kebutuhan -> kas
+   tercatat, simpul diam, foto di bawah tengah. Tidak lebay. */
 function AlurSirkular() {
     const simpul = [
-        { label: "Warga menyetor sampah", ikon: "daur", x: "50%", y: "4%" },
-        { label: "Jadi poin", ikon: "poin", x: "96%", y: "50%" },
-        { label: "Tukar kebutuhan", ikon: "tukar", x: "50%", y: "96%" },
-        { label: "Kas tercatat", ikon: "kas", x: "4%", y: "50%" },
+        { label: "Warga menyetor sampah", ikon: "daur", labelX: "54%", labelY: "8%", ikonX: "47%", ikonY: "24%" },
+        { label: "Jadi poin", ikon: "poin", labelX: "85%", labelY: "53%", ikonX: "72%", ikonY: "35%" },
+        { label: "Tukar kebutuhan", ikon: "tukar", labelX: "50%", labelY: "91%", ikonX: "69%", ikonY: "71%" },
+        { label: "Kas tercatat", ikon: "kas", labelX: "14%", labelY: "50%", ikonX: "25%", ikonY: "70%" },
+    ];
+    const panah = [
+        { d: "M54 20 C60 21 64 25 66.5 30", mata: "63,26.5 68.5,32 61.5,32.5" },
+        { d: "M82 60 C80 65 77 68 74.5 69.5", mata: "78.5,65 72.5,70.5 79.5,72" },
+        { d: "M63 76 C54 82 42 82 32 76", mata: "38.5,72.5 30.5,76.5 38.5,80.5" },
+        { d: "M18 42 C22 30 32 20 41 15", mata: "34.5,14 43.5,13.5 39.5,20.5" },
     ];
     const foto = ["/padi.jpeg", "/sawah.jpeg", "/anyaman-bambu.jpg"];
     return (
         <div className="sirkular" role="img" aria-label="Alur berputar: warga menyetor sampah, jadi poin, tukar kebutuhan, kas tercatat, kembali ke warga">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(255,253,248,.35)" strokeWidth="0.7" strokeDasharray="2.4 2.2" />
-                {[0, 90, 180, 270].map((deg, i) => (
-                    <g key={deg} transform={`rotate(${deg} 50 50)`}>
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d="M65.4 12 A41 41 0 0 1 88 34.6" fill="none" stroke="#FFE9A8" strokeWidth="1.6" strokeLinecap="round" />
-                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d="M84.6 28.6 L89.6 36.4 L81.4 35.2 Z" fill="#FFE9A8" />
+                {panah.map((p, i) => (
+                    <g key={p.d}>
+                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth="1.9" strokeLinecap="round" />
+                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="rgba(255,255,255,.75)" />
                     </g>
                 ))}
             </svg>
             {simpul.map((n, i) => (
-                <div key={n.label} className="sirkular-simpul" style={{ left: n.x, top: n.y }} aria-hidden="true">
-                    <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
-                        <div className="sirkular-ikon"><IkonArt jenis={n.ikon} ukuran={34} /></div>
-                        <div className="sirkular-kartu">{n.label}</div>
+                <div key={n.label} aria-hidden="true">
+                    <div className="sirkular-simpul" style={{ left: n.labelX, top: n.labelY }}>
+                        <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
+                            <div className="sirkular-kartu">{n.label}</div>
+                        </div>
+                    </div>
+                    <div className="sirkular-simpul" style={{ left: n.ikonX, top: n.ikonY }}>
+                        <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
+                            <div className="sirkular-ikon"><IkonArt jenis={n.ikon} ukuran={32} /></div>
+                        </div>
                     </div>
                 </div>
             ))}
@@ -341,8 +353,8 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
 
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
                                             <div style={{
-                                                width: "clamp(32px, 8vw, 44px)", height: "clamp(32px, 8vw, 44px)", borderRadius: "clamp(6px, 1.5vw, 10px)",
-                                                background: `${item.color}10`,
+                                                width: "clamp(40px, 9vw, 52px)", height: "clamp(40px, 9vw, 52px)", borderRadius: "50%",
+                                                background: "#F7EEDD",
                                                 display: "flex", alignItems: "center", justifyContent: "center",
                                                 boxShadow: `0 6px 16px ${item.color}15`,
                                                 color: item.color,

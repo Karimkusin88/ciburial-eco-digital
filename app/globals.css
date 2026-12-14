@@ -1058,25 +1058,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 /* Chip kategori berikon ilustrasi (model chip Kiva, gambar sendiri) */
 .chip-art{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(8,61,35,.22);border:1px solid rgba(255,255,255,.65);}
 .chip-art svg{flex-shrink:0;}
-/* Diagram alur sirkular rasa Kiva: simpul diam, panah tergambar
-   bergantian mengikuti alur, foto tengah berganti halus. */
+/* Diagram alur organik rasa Kiva: label dan ikon bergantian tidak
+   simetris, panah pendek pucat tergambar bergantian mengikuti
+   alur, foto di bawah tengah berganti halus. */
 .sirkular{position:relative;width:min(88vw,460px);aspect-ratio:1;margin:0 auto;}
 .sirkular-svg{position:absolute;inset:0;width:100%;height:100%;}
-.sirkular-panah{stroke-dasharray:33;stroke-dashoffset:33;opacity:0;animation:sirkularPanah 12s ease-in-out infinite;animation-fill-mode:backwards;}
+.sirkular-panah{stroke-dasharray:100;stroke-dashoffset:100;opacity:0;animation:sirkularPanah 12s ease-in-out infinite;animation-fill-mode:backwards;}
 .sirkular-mata{opacity:0;animation:sirkularMata 12s ease-in-out infinite;animation-fill-mode:backwards;}
 .sirkular-simpul{position:absolute;transform:translate(-50%,-50%);}
 .sirkular-simpul-isi{display:flex;flex-direction:column;align-items:center;gap:6px;animation:sirkularSorot 12s ease-in-out infinite;animation-fill-mode:backwards;}
 .sirkular-kartu{background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:14px;padding:8px 12px;font-size:12px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 6px 18px rgba(8,61,35,.28);max-width:128px;}
-.sirkular-ikon{width:52px;height:52px;border-radius:16px;background:#FFFDF8;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(8,61,35,.28);border:2px solid rgba(14,77,46,.12);}
-.sirkular-tengah{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #FFFDF8;box-shadow:0 14px 34px rgba(8,61,35,.35);}
+.sirkular-ikon{width:56px;height:56px;border-radius:50%;background:#F7EEDD;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(8,61,35,.22);}
+.sirkular-tengah{position:absolute;left:47%;top:58%;transform:translate(-50%,-50%);width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #FFFDF8;box-shadow:0 14px 34px rgba(8,61,35,.35);}
 .sirkular-tengah img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;animation:sirkularFoto 18s ease-in-out infinite;}
-@keyframes sirkularPanah{0%{stroke-dashoffset:33;opacity:0}3%{opacity:1}18%{stroke-dashoffset:0;opacity:1}82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes sirkularPanah{0%{stroke-dashoffset:100;opacity:0}3%{opacity:1}18%{stroke-dashoffset:0;opacity:1}82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
 @keyframes sirkularMata{0%,15%{opacity:0}21%,82%{opacity:1}92%,100%{opacity:0}}
 @keyframes sirkularSorot{0%,100%{transform:scale(1)}6%{transform:scale(1.07)}16%{transform:scale(1)}}
 @keyframes sirkularFoto{0%{opacity:1}33%{opacity:1}42%{opacity:0}92%{opacity:0}100%{opacity:1}}
 @media (max-width:480px){
   .sirkular-kartu{font-size:10.5px;padding:6px 8px;max-width:96px;border-radius:11px;}
-  .sirkular-ikon{width:42px;height:42px;border-radius:13px;}
+  .sirkular-ikon{width:44px;height:44px;}
 }
 @media (prefers-reduced-motion:reduce){
   .sirkular-panah{animation:none;stroke-dashoffset:0;opacity:1;}
