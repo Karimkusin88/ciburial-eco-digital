@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "@/components/ui/IkonTangan";
 
 // Laporan warga lewat /api/pengaduan (server). Daftar publik tidak
 // pernah memuat nama/nomor WA pelapor; yang tampil judul, isi, status,

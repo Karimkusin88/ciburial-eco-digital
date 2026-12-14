@@ -4,7 +4,7 @@ import {
   Smartphone, Mail, Lock, User, CheckCircle, XCircle, 
   ArrowLeft, LogIn, UserPlus, Sparkles, Home, Globe, 
   Scan, Info, AlertCircle, Leaf, PartyPopper
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 
 interface AuthUser { id: string; nama: string; kk_id: string; saldo_poin: number; nfc_id?: string; tipe: "warga" | "external" }
 interface AuthProps { onLogin: (u: AuthUser) => void; showToast: (m: string, ok?: boolean) => void }

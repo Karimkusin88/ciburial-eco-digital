@@ -5,7 +5,7 @@ import {
   Image as ImageIcon, Search, Bookmark, CheckCircle, 
   LogOut, ArrowLeft, Inbox, Monitor, ChevronRight, 
   Sparkles, Leaf, Globe, Info
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { AKTIVITAS_LEARNING, PLAFON_POIN_LEARNING_HARIAN, POIN_LEARNING_PER_SESI, type AktivitasLearning } from "@/lib/ecoReward";
 

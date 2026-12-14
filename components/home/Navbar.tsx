@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { TabType, TABS } from "./types";
-import { CalendarDays, Newspaper, Info, Bot, Search } from "lucide-react";
+import { CalendarDays, Newspaper, Info, Bot, Search } from "@/components/ui/IkonTangan";
 
 interface NavbarProps {
   tab: TabType;

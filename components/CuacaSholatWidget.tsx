@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, ReactNode, useRef } from "react";
-import { MapPin, Droplets, Wind, Moon, Sun, CloudSun, Cloud, CloudFog, CloudRain, CloudSnow, CloudLightning, Sunset, Star, Landmark } from "lucide-react";
+import { MapPin, Droplets, Wind, Moon, Sun, CloudSun, Cloud, CloudFog, CloudRain, CloudSnow, CloudLightning, Sunset, Star, Landmark } from "@/components/ui/IkonTangan";
 
 interface Cuaca { suhu: number; deskripsi: string; icon: ReactNode; kota: string; kelembaban: number | null; angin: number; }
 interface Sholat { subuh: string; dzuhur: string; ashar: string; maghrib: string; isya: string; }

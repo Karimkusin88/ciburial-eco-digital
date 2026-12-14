@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { Home, ShoppingBag, LayoutGrid, CalendarDays, Info } from "lucide-react";
+import { Home, ShoppingBag, LayoutGrid, CalendarDays, Info } from "@/components/ui/IkonTangan";
 
 /**
  * Navigasi bawah (HP saja). Label jujur sesuai isi tujuan:

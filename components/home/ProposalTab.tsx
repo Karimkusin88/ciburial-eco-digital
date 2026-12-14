@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ALOKASI, Transaksi } from "./types";
 import { fRp } from "./types";
 import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
-import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Heart, Smartphone, Search, MapPin, Globe } from "lucide-react";
+import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
   transaksi: Transaksi[];

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Landmark, Home, User, HandHeart, Zap, FileText, Coins, Building, Monitor, Wheat } from "lucide-react";
+import { Landmark, Home, User, HandHeart, Zap, FileText, Coins, Building, Monitor, Wheat } from "@/components/ui/IkonTangan";
 import Image from "next/image";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 

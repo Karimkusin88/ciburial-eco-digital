@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Newspaper, User } from "lucide-react";
+import { Newspaper, User } from "@/components/ui/IkonTangan";
 import Image from "next/image";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { Testimoni } from "@/components/home/types";

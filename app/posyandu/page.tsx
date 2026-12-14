@@ -5,7 +5,7 @@ import {
   ChevronRight, Save, User, UserCheck, Sparkles, 
   LayoutDashboard, LogOut, ArrowLeft, PartyPopper, Smile, 
   Smartphone, CreditCard, Scale, X
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 
 // Poin ditampilkan dari respons server, bukan angka tetap di layar.
 

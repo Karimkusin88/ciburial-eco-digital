@@ -5,7 +5,7 @@
 // ditampilkan setelah server mengonfirmasi tersimpan.
 import { useState, use } from "react";
 import Link from "next/link";
-import { Star, CheckCircle, ArrowLeft } from "lucide-react";
+import { Star, CheckCircle, ArrowLeft } from "@/components/ui/IkonTangan";
 
 interface Item {
   id: string;

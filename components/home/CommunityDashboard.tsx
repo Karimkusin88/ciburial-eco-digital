@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Users, Recycle, Coins } from "lucide-react";
+import { Users, Recycle, Coins } from "@/components/ui/IkonTangan";
 
 /* Strip statistik ringkas model Kiva: satu baris terang,
    3 angka berjajar dengan ikon kecil.

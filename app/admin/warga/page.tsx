@@ -5,7 +5,7 @@ import {
   CheckCircle, Trash2, Edit2, Baby, Heart, Info, AlertCircle, Save, 
   Building, Swords, Store, ShoppingCart, Wheat, Hammer, Anchor, Book, 
   GraduationCap, FileText, PenTool, UserCheck, Smile, UserPlus, Coins
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { unduhCsv } from "@/lib/angka";

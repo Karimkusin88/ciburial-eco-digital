@@ -5,7 +5,7 @@ import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
   Megaphone, HandCoins, BookOpen, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
   Package, Sparkles,
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 
 interface CommandItem {
   id: string;

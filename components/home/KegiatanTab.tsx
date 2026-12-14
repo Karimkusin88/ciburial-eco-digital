@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Kegiatan, KAT_CFG } from "./types";
-import { CalendarDays, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { CalendarDays, X, ChevronLeft, ChevronRight, ZoomIn } from "@/components/ui/IkonTangan";
 
 /* ─── LIGHTBOX ─── */
 interface LightboxProps {

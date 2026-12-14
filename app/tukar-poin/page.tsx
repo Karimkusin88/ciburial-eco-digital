@@ -4,7 +4,7 @@ import {
   Banknote, Smartphone, CreditCard, ShoppingCart, Package, 
   History, Gift, ArrowLeft, Scan, Power, Info, 
   Coins, Recycle, User, CheckCircle, X, ChevronRight, Zap
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number | null; aktif?: boolean | null; }

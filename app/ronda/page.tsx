@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   Shield, CreditCard, CheckCircle, Clock, Users, Calendar, 
   Scan, Power, X, Sparkles, Moon, Info, ChevronRight, Zap, Edit2
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 
 // Poin ditampilkan dari respons server, bukan angka tetap di layar.
 

@@ -8,7 +8,7 @@ import {
   Home, Recycle, Coins, Baby, Landmark, ArrowUpCircle, ArrowDownCircle, 
   LogOut, ExternalLink, Mail, Trash2, Plus, ShieldCheck, FileText, 
   Image as ImageIcon, Package, Book, Info, AlertTriangle, ChevronRight, Save, Send, Sparkles
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { formatRupiah, formatBertanda, poinBertanda, hitungGender, deretEnamBulan, unduhCsv } from "@/lib/angka";
 import "./admin-styles-heroic.css";

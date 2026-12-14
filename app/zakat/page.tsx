@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   HandHeart, Landmark, CheckCircle, AlertTriangle, Scan, 
   Power, X, Info, Coins, Wheat, History, ArrowRight, User
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 
 
 // ─── COMPONENT: RADAR ANIMATION ──────────────────────────────────────────────

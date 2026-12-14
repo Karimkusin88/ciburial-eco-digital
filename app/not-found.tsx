@@ -1,4 +1,5 @@
 "use client";
+import { Leaf } from "@/components/ui/IkonTangan";
 
 export default function NotFound() {
   return (
@@ -12,7 +13,7 @@ export default function NotFound() {
       padding: "24px",
     }}>
       <div style={{ textAlign: "center", maxWidth: 440 }}>
-        <div style={{ fontSize: 72, marginBottom: 16 }}>🌿</div>
+        <div style={{ fontSize: 72, marginBottom: 16 }}><Leaf size={72} /></div>
         <h1 style={{
           fontFamily: "'Cormorant Garamond', serif",
           fontSize: "clamp(48px, 10vw, 80px)",

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Book, PlaySquare, FileText, Image as ImageIcon, Laptop, CheckCircle, XCircle, Trash2, Edit2, Upload, Folder, Save, Smartphone, Users } from "lucide-react";
+import { Book, PlaySquare, FileText, Image as ImageIcon, Laptop, CheckCircle, XCircle, Trash2, Edit2, Upload, Folder, Save, Smartphone, Users } from "@/components/ui/IkonTangan";
 import Image from "next/image";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";

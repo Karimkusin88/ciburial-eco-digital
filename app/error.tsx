@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle } from "@/components/ui/IkonTangan";
 
 export default function GlobalError({
   error,
@@ -18,7 +19,7 @@ export default function GlobalError({
       padding: "24px",
     }}>
       <div style={{ textAlign: "center", maxWidth: 440 }}>
-        <div style={{ fontSize: 56, marginBottom: 16 }}>⚠️</div>
+        <div style={{ fontSize: 56, marginBottom: 16 }}><AlertTriangle size={56} /></div>
         <h1 style={{
           fontFamily: "'Cormorant Garamond', serif",
           fontSize: 36,

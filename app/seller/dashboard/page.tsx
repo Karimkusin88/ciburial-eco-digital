@@ -5,7 +5,7 @@ import {
   Store, Package, ShoppingBag, LogOut, Plus, Edit2, 
   Trash2, Wallet, CheckCircle, Clock, X, Image as ImageIcon,
   Upload, Loader2, Settings
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import "../../globals.css";
 
 export default function SellerDashboard() {

@@ -1,5 +1,5 @@
 import React from "react";
-import { Landmark, Lightbulb, Recycle, Lamp, Leaf, Sprout } from "lucide-react";
+import { Landmark, Lightbulb, Recycle, Lamp, Leaf, Sprout } from "@/components/ui/IkonTangan";
 
 // Shared types & data for the home page components
 

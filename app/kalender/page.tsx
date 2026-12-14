@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { CalendarDays, MapPin, ArrowLeft, ChevronLeft, ChevronRight, Clock, Info } from "lucide-react";
+import { CalendarDays, MapPin, ArrowLeft, ChevronLeft, ChevronRight, Clock, Info } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Kegiatan { id: string; judul: string; deskripsi: string; tanggal: string; jam_mulai: string; lokasi: string; kategori: string; foto_url?: string; foto?: string; }

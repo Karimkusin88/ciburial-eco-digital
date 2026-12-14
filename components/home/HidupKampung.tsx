@@ -1,5 +1,5 @@
 "use client";
-import { Recycle, Users, Wallet } from "lucide-react";
+import { Recycle, Users, Wallet } from "@/components/ui/IkonTangan";
 import Reveal from "@/components/ui/Reveal";
 import { Transaksi, fRp } from "./types";
 import { FOTO_MASJID, FOTO_MASJID_ALT } from "@/lib/foto-kampung";

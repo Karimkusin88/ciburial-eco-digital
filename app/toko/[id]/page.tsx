@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import { ArrowLeft, Store, MapPin, Star, CheckCircle, Package, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Store, MapPin, Star, CheckCircle, Package, ShoppingBag } from "@/components/ui/IkonTangan";
 import "../../globals.css";
 
 export default function PublicTokoPage() {

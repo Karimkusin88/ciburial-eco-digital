@@ -4,7 +4,7 @@ import {
   Signal, Vote, Scale, Trophy, Inbox, User, 
   Leaf, CheckCircle, Smartphone, Mail, Lock, 
   Megaphone, Clock
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; status: string; }

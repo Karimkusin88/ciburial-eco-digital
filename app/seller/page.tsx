@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CreditCard, Store, AlertTriangle, Smartphone, User } from "lucide-react";
+import { ArrowLeft, CreditCard, Store, AlertTriangle, Smartphone, User } from "@/components/ui/IkonTangan";
 import "../globals.css";
 
 export default function SellerLoginPage() {

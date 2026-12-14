@@ -6,7 +6,7 @@ import {
   Mail, MapPin, ShieldCheck, AlertCircle, Quote, Megaphone, 
   ClipboardList, Inbox, Scale, User, Image as ImageIcon, Sparkles,
   History, RefreshCw
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; }

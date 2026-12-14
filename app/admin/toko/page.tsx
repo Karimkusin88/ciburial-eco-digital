@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   Store, Plus, X, Edit2, Trash2, Smartphone, 
   CreditCard, CheckCircle, Save, AlertCircle, ShoppingCart
-} from "lucide-react";
+} from "@/components/ui/IkonTangan";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 

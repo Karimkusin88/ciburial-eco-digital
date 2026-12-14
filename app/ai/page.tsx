@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { Mic, Square, Send, Lock, AlertCircle, Trash2, ImagePlus, Camera, X } from "lucide-react";
+import { Mic, Square, Send, Lock, AlertCircle, Trash2, ImagePlus, Camera, X } from "@/components/ui/IkonTangan";
 
 interface Message {
   role: "user" | "assistant";

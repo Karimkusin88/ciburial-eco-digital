@@ -1,6 +1,6 @@
 "use client";
 import { TabType, TABS } from "./types";
-import { CalendarDays, Newspaper, Info, Bot, Heart } from "lucide-react";
+import { CalendarDays, Newspaper, Info, Bot, Heart } from "@/components/ui/IkonTangan";
 
 interface FooterProps {
   onNavigate: (t: TabType) => void;
