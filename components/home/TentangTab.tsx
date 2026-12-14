@@ -102,12 +102,12 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                     <img src={FOTO_HERO} alt={FOTO_HERO_ALT} />
                 </div>
                 <div className="kiva-hero-isi">
-                    <p className="kiva-hero-tempat">RW 08 · Hanjuang, Garut</p>
-                    <h1 className="fnt">Warga nyata,<br /><span className="kiva-coret">kampung</span> yang tercatat.</h1>
-                    <p className="kiva-hero-kalimat">Kas, kegiatan, dan hasil bumi warga — terbuka, dari masjid Al Husain.</p>
+                    <p className="kiva-hero-tempat">RW 08, Desa Hanjuang, Bungbulang, Garut</p>
+                    <h1 className="fnt">Kampung Ciburial</h1>
+                    <p className="kiva-hero-kalimat">Layanan warga, kas kampung, dan hasil bumi RW 08.</p>
                     <button type="button" className="kiva-tombol-putih"
                         onClick={() => document.getElementById("layanan-warga")?.scrollIntoView({ behavior: "smooth" })}>
-                        Lihat layanan warga
+                        Lihat layanan
                     </button>
                 </div>
             </section>
@@ -132,7 +132,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                         {[
                             {
                                 title: "Pemungutan Suara",
-                                desc: "Musyawarah warga, pilihan tetap rahasia",
+                                desc: "Pemungutan suara warga",
                                 icon: <Vote strokeWidth={1.5} className="hub-icon" />,
                                 link: "/voting",
                                 color: "#2F8F4E",
@@ -163,16 +163,16 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                                 icon: <HandHeart strokeWidth={1.5} className="hub-icon" />,
                                 link: "/zakat",
                                 color: "#AC8A4E",
-                                tag: "DKM / SOSIAL",
+                                tag: "DKM",
                                 comingSoon: false
                             },
                             {
                                 title: "Pengaduan Warga",
-                                desc: "Sampaikan masalah kampung, nama pelapor dijaga",
+                                desc: "Laporan warga kepada pengurus",
                                 icon: <Megaphone strokeWidth={1.5} className="hub-icon" />,
                                 link: "/pengaduan",
                                 color: "#2D5A40",
-                                tag: "RESPONS CEPAT",
+                                tag: "PENGADUAN",
                                 comingSoon: false
                             },
                             {
@@ -300,17 +300,17 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                         <div style={{ borderRadius: 28, overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))" }}>
                             <div className="donasi-panel-dark" style={{ background: "var(--fo)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
                                 <div className="dl" />
-                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Dukung kegiatan<br />Kampung Ciburial</h2>
+                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Kas kampung</h2>
                                 <p style={{ fontSize: "clamp(12px,2.5vw,13px)", lineHeight: 1.75, color: "rgba(250,248,243,.5)", marginBottom: 28 }}>
-                                    Tercatat di kas terbuka.
+                                    Bantuan untuk kegiatan kampung dicatat di kas.
                                 </p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                                     {[
-                                        { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Donasi Instan via Midtrans" },
-                                        { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
-                                        { id: "evm", icon: <Coins size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
+                                        { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Midtrans" },
+                                        { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "SeaBank", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
+                                        { id: "evm", icon: <Coins size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Jaringan EVM", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
+                                        { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "PayPal", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (
@@ -367,12 +367,12 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                                         onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(79,191,126,.25)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(79,191,126,.6)"; }}
                                         onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(79,191,126,.15)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(79,191,126,.4)"; }}
                                     >
-                                        Lihat Transparansi Dana →
+                                        Lihat kas kampung
                                     </button>
                                 </div>
                             </div>
                             <div className="donasi-panel-light" style={{ background: "linear-gradient(135deg,rgba(47,143,78,.05) 0%,rgba(79,191,126,.05) 100%)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: 20 }}>Doa untuk Donatur</div>
+                                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: 20 }}>Doa</div>
                                 <p dir="rtl" className="fnt" style={{ fontSize: "clamp(18px,4vw,27px)", lineHeight: 1.9, color: "#1C3A2B", fontWeight: 400, marginBottom: 22 }}>
                                     رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
                                 </p>
@@ -511,13 +511,13 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                         {/* Body */}
                         <div style={{ padding: "clamp(28px, 7vw, 50px) clamp(16px, 4vw, 40px) clamp(20px, 5vw, 40px)" }}>
                             <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>Cerita awal</div>
-                            <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 300, color: "#1C3A2B", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Dari Pelosok Garut Menuju Masa Depan</h3>
+                            <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 300, color: "#1C3A2B", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Tentang situs ini</h3>
 
                             <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5A4A40", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
-                                <p style={{ margin: 0 }}>Semua berawal dari satu pertanyaan sederhana: kenapa potensi lokal yang begitu besar justru tertinggal oleh perkembangan zaman?</p>
-                                <p style={{ margin: 0 }}>Kami tidak menunggu jawaban. Kami mulai membangun.</p>
-                                <p style={{ margin: 0 }}><strong>Ciburial Eco-Digital</strong> hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.</p>
-                                <p style={{ margin: 0 }}>Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari desa — oleh mereka yang berani memulai.</p>
+                                <p style={{ margin: 0 }}>Situs ini dibuat untuk keperluan warga RW 08.</p>
+                                <p style={{ margin: 0 }}>Kas, kegiatan, dan layanan kampung dicatat di satu tempat.</p>
+                                <p style={{ margin: 0 }}>Pengurus dan warga dapat melihat catatan yang sama.</p>
+                                
                                 <div style={{ background: "linear-gradient(135deg,rgba(47,143,78,.08),rgba(47,143,78,.03))", padding: "clamp(10px, 3vw, 16px) clamp(12px, 3.5vw, 20px)", borderRadius: "clamp(8px, 2vw, 12px)", borderLeft: "3px solid #2F8F4E", fontStyle: "italic", fontWeight: 500, color: "#1C3A2B", marginTop: "clamp(4px, 1.5vw, 8px)" }}>
                                     &ldquo;Start small. Build real. Create impact.&rdquo;
                                 </div>

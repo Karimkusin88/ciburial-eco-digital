@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, Leaf, MapPin, Recycle, Users, Wallet, ArrowRight } from "lucide-react";
+import { CalendarDays, MapPin, Recycle, Users, Wallet, ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { Kegiatan, Produk, TabType, Transaksi, fRp } from "./types";
 import { FOTO_MASJID, FOTO_MASJID_ALT, FOTO_TANPA_FOTO } from "@/lib/foto-kampung";
@@ -35,10 +35,10 @@ export default function HidupKampung({
   const saldo = transaksi.reduce((s, t) => s + (t.tipe === "masuk" ? t.jumlah : -t.jumlah), 0);
 
   const angka = [
-    { icon: <Users size={20} strokeWidth={1.6} />, nilai: jiwa === null ? "…" : jiwa.toLocaleString("id-ID"), label: "jiwa tercatat" },
-    { icon: <Recycle size={20} strokeWidth={1.6} />, nilai: sampahKg === null ? "…" : `${sampahKg.toLocaleString("id-ID")} kg`, label: "bank sampah terkumpul" },
-    { icon: <Wallet size={20} strokeWidth={1.6} />, nilai: transaksi.length ? fRp(saldo) : "—", label: "saldo kas terbuka" },
-    { icon: <CalendarDays size={20} strokeWidth={1.6} />, nilai: kegiatan.length ? kegiatan.length.toLocaleString("id-ID") : "—", label: "kegiatan tercatat" },
+    { icon: <Users size={20} strokeWidth={1.6} />, nilai: jiwa === null ? "…" : jiwa.toLocaleString("id-ID"), label: "jiwa" },
+    { icon: <Recycle size={20} strokeWidth={1.6} />, nilai: sampahKg === null ? "…" : `${sampahKg.toLocaleString("id-ID")} kg`, label: "bank sampah" },
+    { icon: <Wallet size={20} strokeWidth={1.6} />, nilai: transaksi.length ? fRp(saldo) : "—", label: "saldo kas" },
+    { icon: <CalendarDays size={20} strokeWidth={1.6} />, nilai: kegiatan.length ? kegiatan.length.toLocaleString("id-ID") : "—", label: "kegiatan" },
   ];
 
   return (
@@ -62,7 +62,7 @@ export default function HidupKampung({
           <div className="kiva-judul-baris">
             <h2 className="fnt">Hasil bumi warga</h2>
             <button type="button" className="kiva-tautan" onClick={() => onNavigate("marketplace")}>
-              Semua produk <ArrowRight size={15} />
+              Lihat produk <ArrowRight size={15} />
             </button>
           </div>
           {hasilBumi.length ? (
@@ -99,7 +99,7 @@ export default function HidupKampung({
           <div className="kiva-judul-baris">
             <h2 className="fnt">Kabar kampung</h2>
             <button type="button" className="kiva-tautan" onClick={() => onNavigate("kegiatan")}>
-              Semua kegiatan <ArrowRight size={15} />
+              Lihat kabar <ArrowRight size={15} />
             </button>
           </div>
           {kabar.length ? (
@@ -125,7 +125,7 @@ export default function HidupKampung({
               ))}
             </div>
           ) : (
-            <p className="kiva-kosong">Belum ada kegiatan tercatat.</p>
+            <p className="kiva-kosong">Belum ada kabar.</p>
           )}
         </div>
       </section>
@@ -142,9 +142,9 @@ export default function HidupKampung({
           </Reveal>
           <Reveal delay={90}>
             <div className="kiva-masjid-isi">
-              <h2 className="fnt">Berawal dari masjid <span className="kiva-coret kiva-coret-emas">Al Husain</span></h2>
-              <p>Di sinilah warga berkumpul. Kas dibuka, suara dijaga, kerja bersama dicatat.</p>
-              <p className="kiva-masjid-tanda"><Leaf size={16} /> Yang dikerjakan di kampung, tercatat untuk kampung.</p>
+              <h2 className="fnt">Masjid Al Husain</h2>
+              <p>Masjid Al Husain adalah tempat warga RW 08 berkumpul dan bermusyawarah.</p>
+              
             </div>
           </Reveal>
         </div>
