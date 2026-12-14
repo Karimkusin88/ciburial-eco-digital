@@ -21,15 +21,14 @@ export default function Footer({ onNavigate }: FooterProps) {
         {/* Brand */}
         <div>
           <div className="fnt" style={{ fontSize: 20, fontWeight: 300, color: "var(--cr)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
-          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--go)", marginBottom: 8 }}>RW 08 · Hanjuang, Garut</div>
-          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>Kampung di Desa Hanjuang, Bungbulang. Gotong royong warga dicatat rapi, kas dibuka apa adanya.</p>
+
         </div>
 
         {/* Lokasi */}
         <div>
           <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>Lokasi</h4>
           <p style={{ fontSize: BODY_SIZE, lineHeight: 1.7, color: MUTED_COLOR, margin: 0 }}>
-            Kp Ciburial<br />
+            RW 08<br />
             Desa Hanjuang, Kec. Bungbulang<br />
             Kab. Garut 44165
           </p>
@@ -115,7 +114,7 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div style={{ borderTop: "1px solid rgba(255,255,255,.05)", padding: "clamp(12px, 3vw, 20px) clamp(12px, 3vw, 24px)", maxWidth: 1320, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <p style={{ fontSize: 10, fontWeight: 600, color: "rgba(250,248,243,.35)", letterSpacing: ".06em", textTransform: "uppercase", margin: 0, lineHeight: 1.4 }}>
-            © {new Date().getFullYear()} Kampung Ciburial RW 08
+            © {new Date().getFullYear()} Ciburial
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 400, color: "rgba(250,248,243,.55)", lineHeight: 1.4 }}>
             Dibangun oleh <strong style={{ color: "var(--cw)", fontWeight: 700 }}>Ubay Rahmat</strong>

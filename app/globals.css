@@ -1514,12 +1514,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 }
 /* Strip angka pucat */
 .kiva-angka{background:#EFF3EA;border-bottom:1px solid var(--warna-garis)}
-.kiva-angka-dalam{max-width:1180px;margin:0 auto;padding:26px clamp(20px,5vw,56px);display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.kiva-angka-dalam{max-width:1180px;margin:0 auto;padding:26px clamp(20px,5vw,56px);display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .kiva-angka-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .kiva-angka-ikon{color:var(--warna-aksi);margin-bottom:6px}
 .kiva-angka-item strong{font-size:clamp(21px,3vw,30px);font-weight:800;color:var(--warna-utama);font-variant-numeric:tabular-nums;line-height:1.15}
 .kiva-angka-item small{font-size:13px;color:var(--warna-teks-lembut)}
-@media(max-width:760px){.kiva-angka-dalam{grid-template-columns:1fr 1fr}}
+
 /* Seksi + kartu cerita */
 .kiva-seksi{background:var(--warna-latar);padding:clamp(48px,7vw,84px) clamp(20px,5vw,56px)}
 .kiva-seksi-pucat{background:#EFF3EA}

@@ -75,7 +75,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
                 <Info size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Tentang</div>
-                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Kampung Ciburial</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil kampung</div>
                 </div>
               </a>
             </div>
@@ -149,7 +149,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
           {[
             { href: "/kalender", icon: <CalendarDays size={16} strokeWidth={1.5} />, title: "Kalender Kegiatan", sub: "Agenda & jadwal" },
             { href: "/info-harian", icon: <Newspaper size={16} strokeWidth={1.5} />, title: "Info Harian", sub: "Liputan terbaru" },
-            { href: "/tentang", icon: <Info size={16} strokeWidth={1.5} />, title: "Tentang", sub: "Profil Ciburial" },
+            { href: "/tentang", icon: <Info size={16} strokeWidth={1.5} />, title: "Tentang", sub: "Profil kampung" },
           ].map((item, i, arr) => (
             <a key={i} href={item.href} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", textDecoration: "none", borderBottom: i < arr.length - 1 ? "1px solid rgba(229,224,216,.5)" : "none" }}>
               {item.icon}
