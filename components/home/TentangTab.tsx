@@ -12,6 +12,7 @@ import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
 import { playSound } from "@/lib/sound";
 import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
+import { FOTO_HERO, FOTO_HERO_ALT } from "@/lib/foto-kampung";
 
 
 interface TentangTabProps {
@@ -91,33 +92,23 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
     return (
         <div className="pi">
 
-            {/* HERO — foto sawah sebagai struktur, judul menimpa tepi foto.
-                Sengaja bukan pola template: tanpa chip pill, tanpa dua
-                tombol sejajar, tanpa strip kata. */}
-            <section className="hidup-hero">
-                <div className="hidup-hero-foto">
+            {/* HERO rasa Kiva, jiwa Ciburial: judul serif hangat,
+                satu kalimat, satu tombol. Foto dokumenter terang di
+                kanan, gradasi hijau masjid dari kiri. Kata sesingkat
+                versi pertama. */}
+            <section className="kiva-hero">
+                <div className="kiva-hero-foto" aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/padi.jpeg" alt="Bulir padi basah embun di sawah Hanjuang" />
-                    <p className="hidup-hero-keterangan">Sawah Hanjuang · <b>RW 08</b></p>
-                    <p className="hidup-hero-tepi" aria-hidden="true">Masjid Al Husain — pusat kampung</p>
+                    <img src={FOTO_HERO} alt={FOTO_HERO_ALT} />
                 </div>
-                <div className="hidup-hero-bawah">
-                    <h1 className="fnt hidup-hero-judul">
-                        <span>Kampung</span> Ciburial
-                        <em>gotong royong yang tercatat rapi.</em>
-                    </h1>
-                    <div className="hidup-hero-baris">
-                        <p>Kas, kegiatan, dan hasil bumi warga RW 08, tercatat terbuka dari masjid <strong>Al Husain</strong>.</p>
-                        <div className="hidup-hero-aksi">
-                            <button type="button" className="hidup-tombol-utama"
-                                onClick={() => document.getElementById("layanan-warga")?.scrollIntoView({ behavior: "smooth" })}>
-                                Lihat layanan warga
-                            </button>
-                            <button type="button" className="hidup-tombol-cerita" onClick={() => setShowStory(true)}>
-                                Cerita kampung
-                            </button>
-                        </div>
-                    </div>
+                <div className="kiva-hero-isi">
+                    <p className="kiva-hero-tempat">RW 08 · Hanjuang, Garut</p>
+                    <h1 className="fnt">Warga nyata,<br /><span className="kiva-coret">kampung</span> yang tercatat.</h1>
+                    <p className="kiva-hero-kalimat">Kas, kegiatan, dan hasil bumi warga — terbuka, dari masjid Al Husain.</p>
+                    <button type="button" className="kiva-tombol-putih"
+                        onClick={() => document.getElementById("layanan-warga")?.scrollIntoView({ behavior: "smooth" })}>
+                        Lihat layanan warga
+                    </button>
                 </div>
             </section>
 
@@ -132,8 +123,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ textAlign: "left", marginBottom: 32, maxWidth: 720 }}>
-                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(47,143,78,0.1)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>LAYANAN WARGA</span>
-                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 300, color: "#1C3A2B", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Layanan untuk warga RW 08</h2>
+                            <h2 className="fnt" style={{ fontSize: "clamp(28px,4.5vw,42px)", fontWeight: 560, color: "#1C3A2B", margin: 0, letterSpacing: "-.02em" }}>Layanan warga</h2>
                             
                         </div>
                     </Reveal>
@@ -223,7 +213,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                                         position: "relative",
                                         overflow: "hidden",
                                         opacity: item.comingSoon ? 0.7 : 1,
-                                        borderRadius: "clamp(10px, 2vw, 14px)"
+                                        borderRadius: 20
                                     }}>
                                         {/* Decorative Gradient Background on Hover */}
                                         <div className="hover-gradient" style={{
@@ -402,11 +392,9 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                     <div className="dlc" style={{ marginBottom: "clamp(32px, 5vw, 48px)" }} />
                     <div style={{ textAlign: "center", marginBottom: "clamp(32px, 6vw, 56px)" }}>
                         <h2 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 300, color: "var(--fo)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 16 }}>
-                            Lokasi <span style={{ color: "var(--accent)" }}>Kampung Kami</span>
+                            Ciburial, Hanjuang
                         </h2>
-                        <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
-                            Desa Hanjuang, Bungbulang, Garut.
-                        </p>
+
                     </div>
 
                     <Reveal>
