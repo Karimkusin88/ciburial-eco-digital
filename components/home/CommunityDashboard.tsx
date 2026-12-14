@@ -1,11 +1,15 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Users, Recycle, Coins, Heart } from "lucide-react";
+import { Users, Recycle, Coins } from "lucide-react";
 
 /* Strip statistik ringkas model Kiva: satu baris terang,
-   4 item berjajar dengan ikon kecil.
+   3 angka berjajar dengan ikon kecil.
    Angka hanya dari agregat server /api/komunitas/ringkasan;
    browser tidak menyentuh tabel warga. Kosong/gagal tampil "—". */
+
+// Sementara: data warga belum diinput, jumlah jiwa ditampilkan tetap.
+// Ganti angka ini, atau hapus dan pakai d?.jiwa lagi bila data sudah lengkap.
+const JIWA_SEMENTARA = 473;
 
 interface D {
   jiwa: number;
@@ -50,10 +54,9 @@ export default function CommunityDashboard() {
 
   // Hanya angka terpenting kampung di strip; sisanya tidak ditampilkan.
   const fakta = [
-    { icon: <Users size={17} strokeWidth={2} />, teks: `${angka(d?.jiwa)} jiwa warga` },
+    { icon: <Users size={17} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
     { icon: <Recycle size={17} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
     { icon: <Coins size={17} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
-    { icon: <Heart size={17} strokeWidth={2} fill="#E4B95C" color="#B98A2E" />, teks: "Support Ciburial" },
   ];
 
   return (
@@ -85,21 +88,22 @@ export default function CommunityDashboard() {
 
       <style>{`
         .strip-fakta{
-          display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-          column-gap:clamp(18px,4vw,44px);row-gap:10px;
+          display:grid;grid-template-columns:repeat(3,1fr);
+          align-items:center;justify-items:center;
+          column-gap:clamp(12px,3vw,32px);
+          max-width:900px;margin:0 auto;
         }
         .strip-fakta-item{
-          display:inline-flex;align-items:center;gap:8px;
-          font-size:clamp(13px,2vw,15px);font-weight:600;
+          display:inline-flex;align-items:center;justify-content:center;gap:8px;
+          font-size:clamp(13px,2vw,15px);font-weight:600;text-align:center;
           color:var(--warna-utama);white-space:nowrap;
         }
         @media(max-width:640px){
-          .strip-fakta{
-            display:grid;grid-template-columns:1fr 1fr;
-            justify-items:start;column-gap:14px;row-gap:12px;
-            max-width:420px;margin:0 auto;
+          .strip-fakta{column-gap:8px}
+          .strip-fakta-item{
+            flex-direction:column;gap:4px;
+            white-space:normal;font-size:12px;line-height:1.35;
           }
-          .strip-fakta-item{white-space:normal;font-size:13px}
         }
       `}</style>
     </section>
