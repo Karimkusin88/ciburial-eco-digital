@@ -40,23 +40,23 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
     );
 }
 
-/* Diagram alur organik rasa Kiva: kartu label dan ikon bergantian
-   mengelilingi, jarak tidak kaku, bukan lingkaran sempurna.
-   Panah melengkung pendek hijau pucat muncul bergantian mengikuti
-   alur setor sampah -> jadi poin -> tukar kebutuhan -> kas
-   tercatat, simpul diam, foto di bawah tengah. Tidak lebay. */
+/* Diagram alur mengikuti geometri Kiva (bedah 14 Des 2026):
+   4 kartu label di titik mata angin, simetri cermin vertikal,
+   3 ikon stiker putih + foto bulat di dalam cincin tak terlihat,
+   panah melengkung pendek tebal hijau pucat muncul bergantian
+   searah jarum jam. Teratur tapi organik, simpul diam. */
 function AlurSirkular() {
     const simpul = [
-        { label: "Warga menyetor sampah", ikon: "daur", labelX: "54%", labelY: "8%", ikonX: "47%", ikonY: "24%" },
-        { label: "Jadi poin", ikon: "poin", labelX: "85%", labelY: "53%", ikonX: "72%", ikonY: "35%" },
-        { label: "Tukar kebutuhan", ikon: "tukar", labelX: "50%", labelY: "91%", ikonX: "69%", ikonY: "71%" },
-        { label: "Kas tercatat", ikon: "kas", labelX: "14%", labelY: "50%", ikonX: "25%", ikonY: "70%" },
+        { label: "Warga menyetor sampah", ikon: "daur", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "29%", lebar: "36%" },
+        { label: "Jadi poin", ikon: "poin", labelX: "85%", labelY: "45%", ikonX: "64%", ikonY: "42%", lebar: "28%" },
+        { label: "Tukar kebutuhan", ikon: null, labelX: "50%", labelY: "90%", ikonX: "50%", ikonY: "66%", lebar: "36%" },
+        { label: "Kas tercatat", ikon: "kas", labelX: "15%", labelY: "45%", ikonX: "36%", ikonY: "42%", lebar: "28%" },
     ];
     const panah = [
-        { d: "M54 20 C60 21 64 25 66.5 30", mata: "63,26.5 68.5,32 61.5,32.5" },
-        { d: "M82 60 C80 65 77 68 74.5 69.5", mata: "78.5,65 72.5,70.5 79.5,72" },
-        { d: "M63 76 C54 82 42 82 32 76", mata: "38.5,72.5 30.5,76.5 38.5,80.5" },
-        { d: "M18 42 C22 30 32 20 41 15", mata: "34.5,14 43.5,13.5 39.5,20.5" },
+        { d: "M57 25 C60 27 62 30 63 34", mata: "62.5,33 68,38.5 60.5,38", putih: false },
+        { d: "M68 52 C67 58 64 62 60 64.5", mata: "67,60 60,66 68.5,66.5", putih: false },
+        { d: "M40 64.5 C36 62 33 58 32 52.5", mata: "33,57 30,49.5 37.5,52", putih: true },
+        { d: "M37 34 C38 30 40 27 43 25", mata: "37.5,30.5 45,24 45.5,32", putih: false },
     ];
     const foto = ["/padi.jpeg", "/sawah.jpeg", "/anyaman-bambu.jpg"];
     return (
@@ -64,23 +64,25 @@ function AlurSirkular() {
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 {panah.map((p, i) => (
                     <g key={p.d}>
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth="1.9" strokeLinecap="round" />
-                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="rgba(255,255,255,.75)" />
+                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke={p.putih ? "rgba(255,255,255,.95)" : "rgba(190,232,205,.75)"} strokeWidth="2.7" strokeLinecap="round" />
+                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill={p.putih ? "rgba(255,255,255,.95)" : "rgba(190,232,205,.85)"} />
                     </g>
                 ))}
             </svg>
             {simpul.map((n, i) => (
                 <div key={n.label} aria-hidden="true">
-                    <div className="sirkular-simpul" style={{ left: n.labelX, top: n.labelY }}>
+                    <div className="sirkular-simpul" style={{ left: n.labelX, top: n.labelY, width: n.lebar }}>
                         <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
                             <div className="sirkular-kartu">{n.label}</div>
                         </div>
                     </div>
-                    <div className="sirkular-simpul" style={{ left: n.ikonX, top: n.ikonY }}>
-                        <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
-                            <div className="sirkular-ikon"><IkonArt jenis={n.ikon} ukuran={32} /></div>
+                    {n.ikon && (
+                        <div className="sirkular-simpul" style={{ left: n.ikonX, top: n.ikonY }}>
+                            <div className="sirkular-simpul-isi" style={{ animationDelay: `${i * 3}s` }}>
+                                <div className="sirkular-ikon"><IkonArt jenis={n.ikon} ukuran={40} /></div>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             ))}
             <div className="sirkular-tengah" aria-hidden="true">
