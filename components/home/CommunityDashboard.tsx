@@ -149,9 +149,7 @@ export default function CommunityDashboard() {
             </span>
           </div>
           <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 600, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Denyut Nadi Ciburial</h2>
-          <p style={{ color: "var(--warna-teks-lembut)", fontSize: 13, maxWidth: 420, margin: "0 auto", lineHeight: 1.6, fontWeight: 500 }}>
-            Angka kampung dari catatan warga, diperbarui otomatis setiap 30 detik.
-          </p>
+
         </div>
 
         {gagal && (
@@ -236,9 +234,7 @@ export default function CommunityDashboard() {
           </div>
         </div>
 
-        <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "var(--warna-teks-samar)", letterSpacing: "0.05em" }}>
-          Catatan Kampung Ciburial RW 08 · diperbarui tiap 30 detik
-        </div>
+
       </div>
 
       <style>{`

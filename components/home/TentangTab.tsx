@@ -107,27 +107,16 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                         <em>gotong royong yang tercatat rapi.</em>
                     </h1>
                     <div className="hidup-hero-baris">
-                        <p>
-                            Pagi dimulai dari sawah dan masjid <strong>Al Husain</strong>. Kas, kegiatan,
-                            bank sampah, posyandu, sampai hasil bumi warga RW 08 dicatat di sini,
-                            terbuka untuk dilihat bersama.
-                        </p>
+                        <p>Kas, kegiatan, dan hasil bumi warga RW 08, tercatat terbuka dari masjid <strong>Al Husain</strong>.</p>
                         <div className="hidup-hero-aksi">
                             <button type="button" className="hidup-tombol-utama"
                                 onClick={() => document.getElementById("layanan-warga")?.scrollIntoView({ behavior: "smooth" })}>
                                 Lihat layanan warga
                             </button>
                             <button type="button" className="hidup-tombol-cerita" onClick={() => setShowStory(true)}>
-                                Baca cerita kampung ini
+                                Cerita kampung
                             </button>
                         </div>
-                    </div>
-                    <div className="hidup-catatan">
-                        <span>Catatan kampung</span>
-                        <p>
-                            Kas dibuka apa adanya, suara warga dijaga, kerja bersama tidak hilang
-                            begitu saja. Yang dikerjakan di kampung, tercatat untuk kampung.
-                        </p>
                     </div>
                 </div>
             </section>
@@ -145,7 +134,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                         <div style={{ textAlign: "left", marginBottom: 32, maxWidth: 720 }}>
                             <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(47,143,78,0.1)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>LAYANAN WARGA</span>
                             <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 300, color: "#1C3A2B", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Layanan untuk warga RW 08</h2>
-                            <p style={{ color: "#5A4A40", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: 0, fontWeight: 500, lineHeight: 1.6 }}>Pilih layanan yang dibutuhkan. Semua catatan warga tersimpan rapi dan bisa ditindaklanjuti pengurus.</p>
+                            
                         </div>
                     </Reveal>
 
@@ -323,7 +312,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                                 <div className="dl" />
                                 <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Dukung kegiatan<br />Kampung Ciburial</h2>
                                 <p style={{ fontSize: "clamp(12px,2.5vw,13px)", lineHeight: 1.75, color: "rgba(250,248,243,.5)", marginBottom: 28 }}>
-                                    Bantuan dipakai untuk kebutuhan kampung yang tercatat di kas terbuka, dari lampu jalan sampai ruang belajar warga.
+                                    Tercatat di kas terbuka.
                                 </p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
@@ -416,7 +405,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                             Lokasi <span style={{ color: "var(--accent)" }}>Kampung Kami</span>
                         </h2>
                         <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
-                            Kampung Ciburial berada di Desa Hanjuang, Kecamatan Bungbulang. Silakan datang dan lihat langsung kegiatan warga RW 08.
+                            Desa Hanjuang, Bungbulang, Garut.
                         </p>
                     </div>
 

@@ -32,10 +32,10 @@ export default function HidupKampung({
   const saldo = transaksi.reduce((s, t) => s + (t.tipe === "masuk" ? t.jumlah : -t.jumlah), 0);
 
   const denyut = [
-    { icon: <CalendarDays size={18} strokeWidth={1.6} />, label: hariIni, nilai: kabar[0] ? kabar[0].judul : "Belum ada agenda tercatat", sub: kabar[0] ? fmtTgl(kabar[0].tanggal) : "Agenda warga akan tampil di sini" },
-    { icon: <Users size={18} strokeWidth={1.6} />, label: "Warga tercatat", nilai: jiwa === null ? "Memuat…" : `${jiwa} jiwa`, sub: "RW 08, Desa Hanjuang" },
-    { icon: <Recycle size={18} strokeWidth={1.6} />, label: "Bank sampah", nilai: sampahKg === null ? "Memuat…" : `${sampahKg.toLocaleString("id-ID")} kg terkumpul`, sub: "Setoran warga tercatat" },
-    { icon: <Wallet size={18} strokeWidth={1.6} />, label: "Kas terbuka", nilai: transaksi.length ? fRp(saldo) : "Belum ada catatan", sub: "Saldo dari catatan kas warga" },
+    { icon: <CalendarDays size={18} strokeWidth={1.6} />, label: hariIni, nilai: kabar[0] ? kabar[0].judul : "Belum ada agenda", sub: kabar[0] ? fmtTgl(kabar[0].tanggal) : "" },
+    { icon: <Users size={18} strokeWidth={1.6} />, label: "Warga tercatat", nilai: jiwa === null ? "Memuat…" : `${jiwa} jiwa` },
+    { icon: <Recycle size={18} strokeWidth={1.6} />, label: "Bank sampah", nilai: sampahKg === null ? "Memuat…" : `${sampahKg.toLocaleString("id-ID")} kg terkumpul` },
+    { icon: <Wallet size={18} strokeWidth={1.6} />, label: "Kas terbuka", nilai: transaksi.length ? fRp(saldo) : "Belum ada catatan" },
   ];
 
   return (
@@ -65,7 +65,7 @@ export default function HidupKampung({
             <div className="hidup-judul-baris">
               <div>
                 <h2 className="fnt">Kabar dari kampung</h2>
-                <p>Kegiatan warga yang akan datang dan yang baru berjalan.</p>
+                
               </div>
               <button type="button" className="hidup-tautan" onClick={() => onNavigate("kegiatan")}>
                 Semua kegiatan <ArrowRight size={15} />
@@ -97,14 +97,14 @@ export default function HidupKampung({
               ))}
             </div>
           ) : (
-            <p className="hidup-kosong">Belum ada kegiatan yang tercatat. Begitu pengurus mencatat agenda warga, kabarnya tampil di sini.</p>
+            <p className="hidup-kosong">Belum ada kegiatan tercatat.</p>
           )}
 
           <Reveal>
             <div className="hidup-judul-baris hidup-judul-baris-atas">
               <div>
                 <h2 className="fnt">Hasil bumi warga</h2>
-                <p>Yang dibuat dan ditanam tetangga sendiri, dijual apa adanya.</p>
+                
               </div>
               <button type="button" className="hidup-tautan" onClick={() => onNavigate("marketplace")}>
                 Lihat marketplace <ArrowRight size={15} />
@@ -133,7 +133,7 @@ export default function HidupKampung({
               ))}
             </div>
           ) : (
-            <p className="hidup-kosong">Belum ada produk warga yang tampil. Produk pertama dari tetangga akan muncul di sini.</p>
+            <p className="hidup-kosong">Belum ada produk warga.</p>
           )}
         </div>
       </section>
@@ -145,9 +145,9 @@ export default function HidupKampung({
           <figure className="hidup-pita-isi">
             <MapPin size={18} strokeWidth={1.6} />
             <blockquote className="fnt">
-              Yang dikerjakan di kampung, tercatat untuk kampung. Kas dibuka, suara dijaga, tetangga saling menopang.
+              Yang dikerjakan di kampung, tercatat untuk kampung.
             </blockquote>
-            <figcaption>RW 08 · Desa Hanjuang · Bungbulang, Garut — berpusat di masjid Al Husain</figcaption>
+            <figcaption>Masjid Al Husain · RW 08</figcaption>
           </figure>
         </Reveal>
       </section>
