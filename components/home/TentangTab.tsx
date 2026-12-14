@@ -103,7 +103,7 @@ export default function TentangTab({ onNavigate, testimoni = [], transaksi = [],
                 </div>
                 <div className="hidup-hero-bawah">
                     <h1 className="fnt hidup-hero-judul">
-                        Kampung Ciburial
+                        <span>Kampung</span> Ciburial
                         <em>gotong royong yang tercatat rapi.</em>
                     </h1>
                     <div className="hidup-hero-baris">
