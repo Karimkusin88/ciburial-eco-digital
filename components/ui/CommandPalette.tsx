@@ -74,14 +74,14 @@ export default function CommandPalette() {
     { id: "transparansi", group: "Halaman", title: "Transparansi Dana", subtitle: "Keuangan real-time", icon: <Wallet size={16} strokeWidth={1.7} />, action: () => go("/?tab=transparansi") },
     { id: "marketplace", group: "Halaman", title: "Marketplace", subtitle: "Produk warga", icon: <ShoppingBag size={16} strokeWidth={1.7} />, action: () => go("/?tab=marketplace") },
 
-    // Layanan Warga
-    { id: "voting", group: "Layanan Warga", title: "Pemungutan Suara", subtitle: "Musyawarah warga", icon: <Vote size={16} strokeWidth={1.7} />, action: () => go("/voting") },
-    { id: "posyandu", group: "Layanan Warga", title: "Posyandu", subtitle: "Gizi dan imunisasi balita", icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
-    { id: "ronda", group: "Layanan Warga", title: "Ronda Malam", subtitle: "Jadwal dan absensi ronda", icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
-    { id: "zakat", group: "Layanan Warga", title: "Zakat", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
-    { id: "pengaduan", group: "Layanan Warga", title: "Pengaduan Warga", subtitle: "Lapor fasilitas publik", icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
-    { id: "tukar-poin", group: "Layanan Warga", title: "Tukar Poin", subtitle: "Saldo dan hadiah poin", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
-    { id: "learning", group: "Layanan Warga", title: "Ruang Belajar", subtitle: "Buku dan video belajar", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
+    // Layanan Smart Hub
+    { id: "voting", group: "Smart Hub", title: "E-Voting", subtitle: "Musyawarah digital", icon: <Vote size={16} strokeWidth={1.7} />, action: () => go("/voting") },
+    { id: "posyandu", group: "Smart Hub", title: "Posyandu Pintar", subtitle: "Tracking gizi balita", icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
+    { id: "ronda", group: "Smart Hub", title: "Monitoring Ronda", subtitle: "Keamanan NFC", icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
+    { id: "zakat", group: "Smart Hub", title: "Zakat Digital", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
+    { id: "pengaduan", group: "Smart Hub", title: "Layanan Aduan", subtitle: "Lapor fasilitas publik", icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
+    { id: "tukar-poin", group: "Smart Hub", title: "Tukar Poin", subtitle: "Dompet reward", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
+    { id: "learning", group: "Smart Hub", title: "Learning Hub", subtitle: "E-Perpus & video pelatihan", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
 
     // Info warga
     { id: "kalender", group: "Info Warga", title: "Kalender Kegiatan", subtitle: "Agenda kampung", icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/kalender") },
@@ -92,7 +92,7 @@ export default function CommandPalette() {
     { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status pesanan marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
 
     // AI
-    { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Tanya soal layanan kampung", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
+    { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa — BETA", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
 
     // Aksi
     {

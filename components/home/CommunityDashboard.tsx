@@ -148,8 +148,10 @@ export default function CommunityDashboard() {
               {live ? <><Radio size={10} strokeWidth={2} /> Diperbarui {d.updated}</> : gagal ? "Data belum bisa dimuat" : <><Loader size={10} strokeWidth={2} /> Memuat…</>}
             </span>
           </div>
-          <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 600, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Data kampung</h2>
-
+          <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 600, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Denyut Nadi Ciburial</h2>
+          <p style={{ color: "var(--warna-teks-lembut)", fontSize: 13, maxWidth: 420, margin: "0 auto", lineHeight: 1.6, fontWeight: 500 }}>
+            Angka kampung dari catatan warga, diperbarui otomatis setiap 30 detik.
+          </p>
         </div>
 
         {gagal && (
@@ -163,7 +165,7 @@ export default function CommunityDashboard() {
           {([
             { icon: <Home size={22} strokeWidth={1.5} />, val: d.kk,                                               suffix: "",    decimals: 0, label: "KK", color: "var(--warna-aksi)" },
             { icon: <Users size={22} strokeWidth={1.5} />, val: d.jiwa,                                             suffix: "",    decimals: 0, label: "Jiwa",     color: "var(--warna-aksi-terang)" },
-            { icon: <Recycle size={22} strokeWidth={1.5} />, val: d.totKg,                                          suffix: "kg", decimals: 0, label: "Bank sampah",color: "var(--warna-aksi)" },
+            { icon: <Recycle size={22} strokeWidth={1.5} />, val: d.totKg,                                          suffix: "kg", decimals: 0, label: "Sampah terkumpul",color: "var(--warna-aksi)" },
             { icon: <Baby size={22} strokeWidth={1.5} />, val: d.anakTotal,        suffix: "",    decimals: 0, label: "Anak Posyandu",  color: "var(--warna-aksen)" },
           ] as const).map((s, i) => (
             <div key={i} style={{ minWidth: 0, overflow: "hidden", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)", borderRadius: 12, padding: "clamp(12px, 3vw, 20px) clamp(6px, 1.5vw, 12px)", textAlign: "center", transition: "all 0.35s cubic-bezier(.22,1,.36,1)" }}>
@@ -234,7 +236,9 @@ export default function CommunityDashboard() {
           </div>
         </div>
 
-
+        <div style={{ textAlign: "center", marginTop: 32, fontSize: 11, color: "var(--warna-teks-samar)", letterSpacing: "0.05em" }}>
+          Catatan Kampung Ciburial RW 08 · diperbarui tiap 30 detik
+        </div>
       </div>
 
       <style>{`
