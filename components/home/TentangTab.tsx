@@ -152,16 +152,6 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             <section className="hero-section hero-kiva latar-hijau-kiva">
                 <div className="hero-kiva-grid">
                     <div className="hero-content hero-kiva-teks">
-                        <div className="hero-badge-baris" style={{ marginBottom: 22, display: "flex", alignItems: "center", gap: 10 }}>
-                            <span style={{
-                                fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase",
-                                color: "#FFFDF8", padding: "6px 12px", borderRadius: 99,
-                                border: "1px solid rgba(255,253,248,.45)", background: "rgba(14,77,46,.35)",
-                            }}>
-                                Kp. Ciburial, Garut — Est. 2026
-                            </span>
-                        </div>
-
                         <h1 className="fnt hero-title" style={{
                             fontWeight: 480, lineHeight: 1.02, color: "#FFFDF8", letterSpacing: "-.01em",
                             marginBottom: 4, fontSize: "clamp(44px,6vw,76px)",

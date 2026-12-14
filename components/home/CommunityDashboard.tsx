@@ -1,19 +1,16 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Home, Users, Recycle, Coins, Baby } from "lucide-react";
+import { Users, Recycle, Coins, Heart } from "lucide-react";
 
-/* Denyut Nadi Ciburial — strip statistik ringkas model Kiva:
-   satu baris terang, 4 fakta kampung berjajar dengan ikon kecil.
+/* Strip statistik ringkas model Kiva: satu baris terang,
+   4 item berjajar dengan ikon kecil.
    Angka hanya dari agregat server /api/komunitas/ringkasan;
    browser tidak menyentuh tabel warga. Kosong/gagal tampil "—". */
 
 interface D {
-  kk: number;
   jiwa: number;
   totKg: number;
   saldoKas: number;
-  anakTotal: number;
-  updated: string;
 }
 
 export default function CommunityDashboard() {
@@ -26,12 +23,9 @@ export default function CommunityDashboard() {
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) throw new Error("ringkasan gagal");
       setD({
-        kk: data.kk ?? 0,
         jiwa: data.jiwa ?? 0,
         totKg: data.totKg ?? 0,
         saldoKas: data.saldoKas ?? 0,
-        anakTotal: data.anakTotal ?? 0,
-        updated: new Date().toLocaleTimeString("id-ID"),
       });
       setGagal(false);
     } catch (e) {
@@ -57,16 +51,15 @@ export default function CommunityDashboard() {
   // Hanya angka terpenting kampung di strip; sisanya tidak ditampilkan.
   const fakta = [
     { icon: <Users size={17} strokeWidth={2} />, teks: `${angka(d?.jiwa)} jiwa warga` },
-    { icon: <Home size={17} strokeWidth={2} />, teks: `${angka(d?.kk)} KK tercatat` },
     { icon: <Recycle size={17} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
     { icon: <Coins size={17} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
-    { icon: <Baby size={17} strokeWidth={2} />, teks: `${angka(d?.anakTotal)} anak posyandu` },
+    { icon: <Heart size={17} strokeWidth={2} fill="#E4B95C" color="#B98A2E" />, teks: "Support Ciburial" },
   ];
 
   return (
     <section
       id="content-start"
-      aria-label="Denyut Nadi Ciburial"
+      aria-label="Data kampung"
       style={{
         background: "var(--warna-permukaan-lembut)",
         borderBottom: "1px solid var(--warna-garis)",
@@ -74,21 +67,6 @@ export default function CommunityDashboard() {
       }}
     >
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(18px,3vw,26px) clamp(12px,3vw,32px)" }}>
-        <h2
-          className="fnt"
-          style={{
-            margin: "0 0 14px",
-            textAlign: "center",
-            fontSize: "clamp(22px,3.5vw,32px)",
-            fontWeight: 560,
-            color: "var(--warna-utama)",
-            lineHeight: 1.1,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Denyut Nadi Ciburial
-        </h2>
-
         <div className="strip-fakta">
           {fakta.map((f) => (
             <span key={f.teks} className="strip-fakta-item">
@@ -98,13 +76,11 @@ export default function CommunityDashboard() {
           ))}
         </div>
 
-        <div style={{ textAlign: "center", marginTop: 12, fontSize: 11, color: "var(--warna-teks-samar)" }}>
-          {gagal
-            ? "Data kampung belum bisa dimuat — coba muat ulang halaman ini."
-            : d
-              ? `Diperbarui ${d.updated} · otomatis tiap 30 detik`
-              : "Memuat data kampung…"}
-        </div>
+        {gagal && (
+          <div style={{ textAlign: "center", marginTop: 12, fontSize: 11, color: "var(--warna-teks-samar)" }}>
+            Data kampung belum bisa dimuat — coba muat ulang halaman ini.
+          </div>
+        )}
       </div>
 
       <style>{`
