@@ -1,10 +1,9 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { DM_Sans, Cormorant_Garamond } from 'next/font/google'
+import { DM_Sans, Fraunces } from 'next/font/google'
 import Script from 'next/script'
 import { Suspense } from 'react'
 import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
-import ThemeProvider, { themeInitScript } from '@/components/ui/ThemeProvider'
 import CommandPalette from '@/components/ui/CommandPalette'
 import BottomNav from '@/components/ui/BottomNav'
 
@@ -16,11 +15,12 @@ const dmSans = DM_Sans({
   display: 'swap',
 })
 
-// Font serif untuk heading dekoratif
-const cormorant = Cormorant_Garamond({ 
-  subsets: ['latin'], 
+// Font serif hangat berwibawa untuk judul utama (gaya editorial Kiva).
+// Nama variabel lama dipertahankan supaya CSS/admin ikut sinkron.
+const cormorant = Fraunces({
+  subsets: ['latin'],
   variable: '--font-cormorant',
-  weight: ['300', '400', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
   display: 'swap',
 })
@@ -75,7 +75,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://www.ciburial.my.id',
   },
-  themeColor: '#1C3A2B',
+  themeColor: '#178A4C',
+  colorScheme: 'light',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -85,13 +86,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
-      <head>
-        {/* Set data-theme BEFORE hydration to prevent flash of wrong theme */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
+    <html lang="id">
       <body className={`${dmSans.variable} ${cormorant.variable} font-sans antialiased`} style={{ background: 'var(--warna-latar)', color: 'var(--warna-teks)' }}>
-        <ThemeProvider>
           {children}
           <FloatingWidgetWrapper />
           <Suspense fallback={null}>
@@ -100,7 +96,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense fallback={null}>
             <BottomNav />
           </Suspense>
-        </ThemeProvider>
         <Script 
           src={process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === "true" ? "https://app.midtrans.com/snap/snap.js" : "https://app.sandbox.midtrans.com/snap/snap.js"}
           data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}

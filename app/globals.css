@@ -10,34 +10,38 @@
    Halaman BARU wajib memakai token --warna-*, bukan hex liar.
    ════════════════════════════════════════════════════════════ */
 :root{
+  color-scheme:light; /* situs selalu terang, mode gelap dibuang 14 Des 2026 */
   /* Hijau masjid — jangkar identitas */
-  --warna-utama:#1C3A2B;          /* judul, header, permukaan pekat */
-  --warna-utama-pekat:#1C3A2B;    /* selalu gelap di kedua mode (bg + teks krem) */
-  --warna-utama-sedang:#2D5A40;   /* sub-judul, keadaan aktif */
-  --warna-utama-lembut:#4E7D5E;   /* ikon, garis hijau halus */
-  --warna-aksi:#2E7D4F;           /* tombol utama, tautan, aktif */
-  --warna-aksi-terang:#6FAF87;    /* aksen hijau muda, grafik */
-  --warna-aksi-gelap:#1F5C38;     /* hover tombol utama */
+  --warna-utama:#173D29;          /* judul, header, permukaan pekat */
+  --warna-utama-pekat:#0E4D2E;    /* hijau tua tombol/panel (bg + teks krem) */
+  --warna-utama-sedang:#1F6B43;   /* sub-judul, keadaan aktif */
+  --warna-utama-lembut:#5E9B74;   /* ikon, garis hijau halus */
+  --warna-hijau-kiva:#178A4C;     /* hijau cerah hero/panel (model Kiva) */
+  --warna-hijau-kiva-terang:#1E9E57;
+  --warna-hijau-kiva-gelap:#0E4D2E; /* tombol & teks di atas hijau cerah */
+  --warna-aksi:#178A4C;           /* tombol utama, tautan, aktif */
+  --warna-aksi-terang:#7FC79B;    /* aksen hijau muda, grafik */
+  --warna-aksi-gelap:#0E4D2E;     /* hover tombol utama */
   /* Krem hangat — latar & permukaan */
-  --warna-latar:#FAF7F1;
+  --warna-latar:#FAF6EC;
   --warna-permukaan:#FFFDF8;      /* kartu */
-  --warna-permukaan-lembut:#F1ECE1; /* panel, chip, hover */
-  --warna-pekat:#1E2A23;          /* footer, panel gelap */
+  --warna-permukaan-lembut:#F3EDDD; /* panel, chip, hover */
+  --warna-pekat:#10281C;          /* footer, panel gelap */
   /* Emas tanah — aksen, secukupnya (dekorasi & teks besar saja) */
-  --warna-aksen:#AC8A4E;
-  --warna-aksen-terang:#C9A961;
-  --warna-tanah:#66543F;
-  --warna-tanah-lembut:#9C8B76;
+  --warna-aksen:#C08A2D;
+  --warna-aksen-terang:#E4B95C;
+  --warna-tanah:#6B5138;
+  --warna-tanah-lembut:#A58B6D;
   /* Tinta hijau-hitam */
-  --warna-teks:#16211B;
-  --warna-teks-lembut:#4E5B52;
-  --warna-teks-samar:#6E7A70;
-  --warna-garis:#E3DCCF;
+  --warna-teks:#17251D;
+  --warna-teks-lembut:#4C5B50;
+  --warna-teks-samar:#71806F;
+  --warna-garis:#E6DCC8;
   /* Status — harmonis, bukan neon/pink */
-  --warna-sukses:#1E6B3C;      --warna-sukses-latar:#E7F1E9;
-  --warna-peringatan:#8A6219;  --warna-peringatan-latar:#F7EEDD;
-  --warna-bahaya:#9C3226;      --warna-bahaya-latar:#F9ECE8;
-  --warna-info:#3A5A6B;        --warna-info-latar:#E7EDF0;
+  --warna-sukses:#147A42;      --warna-sukses-latar:#E4F2E6;
+  --warna-peringatan:#96660F;  --warna-peringatan-latar:#FAF0D7;
+  --warna-bahaya:#B23A2A;      --warna-bahaya-latar:#FAE9E2;
+  --warna-info:#3E6B5E;        --warna-info-latar:#E6EFEA;
   /* Bayangan & radius bersama — tenang, tidak norak */
   --bayangan-kartu:0 1px 2px rgba(28,58,43,.05),0 8px 24px rgba(28,58,43,.06);
   --bayangan-angkat:0 2px 4px rgba(28,58,43,.06),0 16px 40px rgba(28,58,43,.10);
@@ -56,7 +60,7 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--cr);color:var(--tp);font-family:var(--font-dm-sans,'DM Sans'),sans-serif;scroll-behavior:smooth;position:relative;}
 body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 20% 50%,rgba(46,125,79,.03) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(172,138,78,.025) 0%,transparent 50%);pointer-events:none;z-index:-1;}
-.fnt{font-family:var(--font-cormorant,'Cormorant Garamond'),serif;}
+.fnt{font-family:var(--font-cormorant,'Fraunces'),Georgia,serif;}
 .font-sans{font-family:var(--font-dm-sans,'DM Sans'),sans-serif;}
 
 /* ─── HIDE VERCEL TOOLBAR ─── */
@@ -860,369 +864,11 @@ vercel-toolbar,
   }
 }
 
-
-
-/* ──────────────────────────────────────────────────────────── */
-/*  DARK MODE — Moonlight Eco Theme                             */
-/*  Activated via <html data-theme="dark">                      */
-/* ──────────────────────────────────────────────────────────── */
-[data-theme="dark"]{
-  /* Mode gelap: hutan malam — token semantik saja yang diganti;
-     variabel lama mengikuti lewat pemetaan di :root. */
-  --warna-utama:#DCE9DF;
-  --warna-utama-pekat:#1C3A2B; /* tetap gelap: bg header/footer + teks krem */
-  --warna-utama-sedang:#A9CBB4;
-  --warna-utama-lembut:#7FA98C;
-  --warna-aksi:#6FB98C;
-  --warna-aksi-terang:#93C7A8;
-  --warna-aksi-gelap:#4E9A6E;
-  --warna-latar:#0E1713;
-  --warna-permukaan:#18231D;
-  --warna-permukaan-lembut:#14201A;
-  --warna-pekat:#0B120E;
-  --warna-aksen:#C9A961;
-  --warna-aksen-terang:#DCC084;
-  --warna-tanah:#A68F74;
-  --warna-tanah-lembut:#7E6F5E;
-  --warna-teks:#F0EEE6;
-  --warna-teks-lembut:#C2C8BC;
-  --warna-teks-samar:#8E978C;
-  --warna-garis:#2A3830;
-  --warna-sukses:#8FD0A6;      --warna-sukses-latar:#14301F;
-  --warna-peringatan:#E3C078;  --warna-peringatan-latar:#33270F;
-  --warna-bahaya:#E8A294;      --warna-bahaya-latar:#381A14;
-  --warna-info:#9DBECC;        --warna-info-latar:#16262E;
-  --bayangan-kartu:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35);
-  --bayangan-angkat:0 2px 4px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.45);
-  /* Alias lama khusus dark (dipertahankan agar tak ada yang pecah) */
-  --green-text:#93C7A8;
-  --green-bg:rgba(111,185,140,.12);
-  --green-border:rgba(111,185,140,.25);
-  --green-glow:rgba(111,185,140,.3);
-}
-
-[data-theme="dark"] body{
-  background:var(--cr) !important;
-  color:var(--tp);
-}
-
-/* Adjust background radial-gradient overlay for dark mode */
-[data-theme="dark"] body::before{
-  background:
-    radial-gradient(circle at 20% 50%, rgba(94,208,137,.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(232,196,119,.04) 0%, transparent 50%);
-}
-
-/* Navbar glass surface on dark */
-[data-theme="dark"] .ng{
-  background:rgba(14,24,20,.92) !important;
-  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
-}
-
-/* Mobile menu surface */
-[data-theme="dark"] .mob{
-  background:rgba(14,24,20,.96) !important;
-  box-shadow:0 8px 32px rgba(0,0,0,.5);
-}
-
-/* Dropdown surfaces */
-[data-theme="dark"] .drop-menu{
-  background:rgba(20,34,33,.98);
-  border-color:rgba(94,208,137,.15);
-  box-shadow:0 16px 48px rgba(0,0,0,.5);
-}
-
-/* Inputs in dark */
-[data-theme="dark"] .fi{
-  background:rgba(20,34,33,.5);
-  border-color:var(--bo);
-}
-[data-theme="dark"] .fi:focus{
-  background:rgba(20,34,33,.8);
-  border-color:var(--accent);
-  box-shadow:0 0 0 4px rgba(94,208,137,.18), inset 0 0 0 1px rgba(94,208,137,.15);
-}
-
-/* Skeleton shimmer on dark */
-[data-theme="dark"] .sk{
-  background:linear-gradient(90deg, #1A2A26 25%, #22332E 50%, #1A2A26 75%);
-  background-size:800px;
-}
-
-/* Tables on dark */
-[data-theme="dark"] .tbl th{
-  background:rgba(94,208,137,.05);
-  border-bottom-color:rgba(94,208,137,.18);
-}
-[data-theme="dark"] .tbl tr:hover td{
-  background:rgba(94,208,137,.05);
-}
-
-/* Scrollbar on dark */
-[data-theme="dark"] ::-webkit-scrollbar-track{ background:rgba(232,196,119,.04); }
-
-/* Button glow tweak */
-[data-theme="dark"] .btn-heroic{
-  background:var(--warna-aksi-gelap);
-  box-shadow:var(--bayangan-kartu);
-}
-
-/* Badges */
-[data-theme="dark"] .badge-heroic{
-  background:linear-gradient(135deg,rgba(94,208,137,.12) 0%,rgba(127,223,163,.08) 100%);
-  border-color:rgba(94,208,137,.28);
-  color:var(--accent-light);
-}
-
-/* Divider line for deco */
-[data-theme="dark"] .dl{ background:var(--warna-aksen) !important; }
-
-/* ─── DARK MODE: Cards & Sections ─── */
-[data-theme="dark"] .card-heroic,
-[data-theme="dark"] .div-card,
-[data-theme="dark"] .keg-card,
-[data-theme="dark"] .visi-card,
-[data-theme="dark"] .rv{
-  background:linear-gradient(135deg,rgba(26,42,38,.9),rgba(20,34,33,.8)) !important;
-  border-color:rgba(94,208,137,.2) !important;
-}
-[data-theme="dark"] .card-heroic:hover,
-[data-theme="dark"] .div-card:hover,
-[data-theme="dark"] .keg-card:hover,
-[data-theme="dark"] .visi-card:hover,
-[data-theme="dark"] .rv:hover{
-  background:linear-gradient(135deg,rgba(32,50,45,.95),rgba(26,42,38,.9)) !important;
-  border-color:rgba(94,208,137,.35) !important;
-  box-shadow:0 16px 48px rgba(0,0,0,.4), 0 0 20px rgba(94,208,137,.1) !important;
-}
-
-/* ─── DARK MODE: Section backgrounds ─── */
-[data-theme="dark"] .pi,
-[data-theme="dark"] .sec,
-[data-theme="dark"] .visi-section,
-[data-theme="dark"] section:not(.hero-section){
-  /* Soften default section background on dark; skip hero (keeps image) */
-  background:linear-gradient(135deg,rgba(14,24,20,.5) 0%,rgba(20,34,33,.8) 100%) !important;
-}
-
-/* ─── DARK MODE: Hero section — image is inline, keep titles readable ─── */
-/* Hero title & subtitle must stay white/sage over photo — no gradient text */
-[data-theme="dark"] .hero-section .hero-title,
-[data-theme="dark"] .hero-section h1.fnt{
-  background:none !important;
-  -webkit-background-clip:initial !important;
-  -webkit-text-fill-color:#FFFFFF !important;
-  color:#FFFFFF !important;
-  background-clip:initial !important;
-}
-[data-theme="dark"] .hero-section h2.fnt,
-[data-theme="dark"] .hero-section .hero-sub{
-  background:none !important;
-  -webkit-background-clip:initial !important;
-  -webkit-text-fill-color:#95D5B2 !important;
-  color:#95D5B2 !important;
-  background-clip:initial !important;
-}
-[data-theme="dark"] .hero-section p{
-  color:rgba(255,255,255,.75) !important;
-}
-
-/* ─── DARK MODE: Marquee strip — readable on dark ─── */
-[data-theme="dark"] .marquee-section{
-  background:linear-gradient(90deg,#0E1814,#142221,#0E1814) !important;
-  border-top:1px solid rgba(94,208,137,.12);
-  border-bottom:1px solid rgba(94,208,137,.12);
-}
-[data-theme="dark"] .marquee-section .mq span{
-  color:rgba(200,220,210,.55) !important;
-}
-[data-theme="dark"] .marquee-section .mq span span{
-  color:rgba(94,208,137,.75) !important;
-}
-
-/* ─── DARK MODE: Donasi section panels ─── */
-/* Left panel uses var(--fo) which inverts to light in dark — force deep card look */
-[data-theme="dark"] .donasi-panel-dark{
-  background:linear-gradient(135deg,#142221 0%,#0E1814 100%) !important;
-  border:1px solid rgba(94,208,137,.15);
-}
-[data-theme="dark"] .donasi-panel-dark h2,
-[data-theme="dark"] .donasi-panel-dark h2.fnt{
-  color:#F2F0EA !important;
-  background:linear-gradient(135deg,#7FDFA3,#5ED089) !important;
-  -webkit-background-clip:text !important;
-  -webkit-text-fill-color:transparent !important;
-  background-clip:text !important;
-}
-/* Right panel (doa) — tone down to match card surfaces */
-[data-theme="dark"] .donasi-panel-light{
-  background:linear-gradient(135deg,rgba(26,42,38,.9) 0%,rgba(20,34,33,.8) 100%) !important;
-  border:1px solid rgba(94,208,137,.12);
-}
-[data-theme="dark"] .donasi-panel-light p,
-[data-theme="dark"] .donasi-panel-light .fnt{
-  color:#E8F2EC !important;
-  -webkit-text-fill-color:initial !important;
-  background:none !important;
-}
-
-/* ─── DARK MODE: Text colors ─── */
-[data-theme="dark"] h1, 
-[data-theme="dark"] h2, 
-[data-theme="dark"] h3, 
-[data-theme="dark"] h4{
-  color:#F2F0EA !important;
-}
-[data-theme="dark"] h1.fnt, 
-[data-theme="dark"] h2.fnt, 
-[data-theme="dark"] h3.fnt{
-  background:linear-gradient(135deg,#7FDFA3,#5ED089) !important;
-  -webkit-background-clip:text !important;
-  -webkit-text-fill-color:transparent !important;
-  background-clip:text !important;
-}
-[data-theme="dark"] p{
-  color:#C5C0B4 !important;
-}
-
-/* ─── DARK MODE: Green text that was #1C3A2B or #2F8F4E ─── */
-[data-theme="dark"] [style*="color: #1C3A2B"],
-[data-theme="dark"] [style*="color:#1C3A2B"],
-[data-theme="dark"] [style*="color: rgb(28, 58, 43)"]{
-  color:#E8F2EC !important;
-}
-[data-theme="dark"] [style*="color: #2F8F4E"],
-[data-theme="dark"] [style*="color:#2F8F4E"],
-[data-theme="dark"] [style*="color: rgb(47, 143, 78)"]{
-  color:var(--warna-aksi) !important;
-}
-
-/* ─── DARK MODE: Backgrounds that use green gradients ─── */
-[data-theme="dark"] [style*="background: linear-gradient(135deg,rgba(255,254,249"],
-[data-theme="dark"] [style*="background:linear-gradient(135deg,rgba(255,254,249"],
-[data-theme="dark"] [style*="background: linear-gradient(135deg,rgba(250,248,243"]{
-  background:linear-gradient(135deg,rgba(26,42,38,.9),rgba(20,34,33,.8)) !important;
-}
-
-/* ─── DARK MODE: KPI & Stats cards ─── */
-[data-theme="dark"] .kpi-grid > div,
-[data-theme="dark"] .alokasi-grid > div,
-[data-theme="dark"] .donasi-grid > div,
-[data-theme="dark"] .chart-grid > div{
-  background:linear-gradient(135deg,rgba(26,42,38,.95),rgba(20,34,33,.85)) !important;
-  border-color:rgba(94,208,137,.2) !important;
-}
-
-/* ─── DARK MODE: Product cards ─── */
-[data-theme="dark"] .produk-grid > div{
-  background:rgba(26,42,38,.95) !important;
-  border-color:rgba(94,208,137,.15) !important;
-}
-[data-theme="dark"] .produk-grid > div:hover{
-  border-color:rgba(94,208,137,.3) !important;
-  box-shadow:0 12px 32px rgba(0,0,0,.4) !important;
-}
-
-/* ─── DARK MODE: Kegiatan cards ─── */
-[data-theme="dark"] .kegiatan-grid > div{
-  background:linear-gradient(135deg,rgba(26,42,38,.95),rgba(20,34,33,.85)) !important;
-  border-color:rgba(94,208,137,.15) !important;
-}
-
-/* ─── DARK MODE: Pengurus cards ─── */
-[data-theme="dark"] .pengurus-grid > div > div:last-child{
-  background:linear-gradient(135deg,rgba(61,168,102,1),rgba(47,143,78,1)) !important;
-}
-
-/* ─── DARK MODE: Divisi cards ─── */
-[data-theme="dark"] .divisi-grid > div{
-  background:linear-gradient(135deg,rgba(26,42,38,.95),rgba(20,34,33,.85)) !important;
-  border-color:rgba(94,208,137,.2) !important;
-}
-
-/* ─── DARK MODE: Footer ─── */
-[data-theme="dark"] footer{
-  background:#0A0F0D !important;
-  border-top-color:rgba(94,208,137,.1) !important;
-}
-
-/* ─── DARK MODE: Bottom Nav ─── */
-[data-theme="dark"] .ciburial-bottom-nav{
-  background:rgba(14,24,20,.95) !important;
-  border-top-color:rgba(94,208,137,.15) !important;
-  box-shadow:0 -8px 24px rgba(0,0,0,.4) !important;
-}
-
-/* ─── DARK MODE: Modals & Overlays ─── */
-[data-theme="dark"] [style*="background: white"],
-[data-theme="dark"] [style*="background:white"],
-[data-theme="dark"] [style*="background: #FFF"],
-[data-theme="dark"] [style*="background:#FFF"]{
-  background:rgba(26,42,38,.98) !important;
-}
-
-/* ─── DARK MODE: Inputs & Forms ─── */
-[data-theme="dark"] input,
-[data-theme="dark"] textarea,
-[data-theme="dark"] select{
-  background:rgba(20,34,33,.8) !important;
-  border-color:rgba(94,208,137,.2) !important;
-  color:#F2F0EA !important;
-}
-[data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder{
-  color:#8A8678 !important;
-}
-[data-theme="dark"] input:focus,
-[data-theme="dark"] textarea:focus,
-[data-theme="dark"] select:focus{
-  border-color:#5ED089 !important;
-  box-shadow:0 0 0 3px rgba(94,208,137,.2) !important;
-}
-
-/* ─── DARK MODE: Buttons ─── */
-[data-theme="dark"] button{
-  color:#F2F0EA;
-}
-[data-theme="dark"] button[style*="background: linear-gradient(135deg,#2F8F4E"],
-[data-theme="dark"] button[style*="background:linear-gradient(135deg,#2F8F4E"]{
-  background:var(--warna-aksi-gelap) !important;
-}
-
-/* ─── DARK MODE: Progress bars ─── */
-[data-theme="dark"] .pg{
-  background:rgba(94,208,137,.1) !important;
-}
-[data-theme="dark"] .pgf{
-  background:var(--warna-aksi) !important;
-}
-
-/* ─── DARK MODE: Tags & Badges ─── */
-[data-theme="dark"] .tag-heroic{
-  background:linear-gradient(135deg,rgba(94,208,137,.15) 0%,rgba(127,223,163,.1) 100%) !important;
-  border-color:rgba(94,208,137,.3) !important;
-  color:#7FDFA3 !important;
-}
-
-/* ─── DARK MODE: Borders that use green ─── */
-[data-theme="dark"] [style*="border: 1.5px solid rgba(47,143,78"],
-[data-theme="dark"] [style*="border:1.5px solid rgba(47,143,78"]{
-  border-color:rgba(94,208,137,.25) !important;
-}
-
-/* ─── DARK MODE: Box shadows ─── */
-[data-theme="dark"] [style*="box-shadow: 0"]{
-  box-shadow:0 8px 24px rgba(0,0,0,.4) !important;
-}
-
 /* Theme toggle hover affordance */
 .theme-toggle-btn:hover{
   border-color:var(--accent) !important;
   color:var(--accent) !important;
   box-shadow:0 0 0 4px rgba(47,143,78,.1);
-}
-[data-theme="dark"] .theme-toggle-btn:hover{
-  box-shadow:0 0 0 4px rgba(94,208,137,.15);
 }
 
 /* Smooth color transitions when switching theme */
@@ -1298,7 +944,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 /* ════════════════════════════════════════════════════════════
    KOMPONEN BERSAMA TENANG + UTILITAS MARKETPLACE (.mp-*)
    Dipakai paket halaman berikutnya; lihat DESAIN-CIBURIAL.md.
-   Semua warna lewat token --warna-* (otomatis mode gelap).
+   Semua warna lewat token --warna-* (situs selalu terang).
    ════════════════════════════════════════════════════════════ */
 
 /* Kartu umum */
@@ -1384,3 +1030,54 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 
 .mp-harga{font-size:17px;font-weight:800;color:var(--warna-utama);}
 .mp-nama{font-size:14px;font-weight:650;}
+
+
+/* ════════════════════════════════════════════════════════════
+   HIJAU KIVA + SIRKULAR + CHIP ILUSTRASI (14 Des 2026)
+   Poin visual dari tangkapan layar Ubay: hijau cerah bertekstur
+   halus, serif hangat, animasi lingkaran alur, chip berikon art.
+   Urutan/isi beranda tidak berubah.
+   ════════════════════════════════════════════════════════════ */
+.latar-hijau-kiva{
+  background-color:var(--warna-hijau-kiva);
+  background-image:
+    radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.6px),
+    radial-gradient(rgba(8,61,35,.20) 1px, transparent 1.6px),
+    radial-gradient(120% 90% at 85% 0%, var(--warna-hijau-kiva-terang) 0%, transparent 55%),
+    linear-gradient(160deg, var(--warna-hijau-kiva-terang) 0%, var(--warna-hijau-kiva) 45%, #12703E 100%);
+  background-size:22px 22px, 30px 30px, 100% 100%, 100% 100%;
+  background-position:0 0, 11px 15px, 0 0, 0 0;
+}
+.hero-kiva{padding:clamp(40px,6vw,84px) clamp(16px,4vw,48px) clamp(48px,6vw,88px);}
+.hero-kiva::before,.hero-kiva::after{display:none;}
+.hero-kiva-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;position:relative;z-index:2;}
+.hero-kiva-teks{text-align:left;}
+@media (max-width:860px){
+  .hero-kiva-grid{grid-template-columns:1fr;gap:36px;}
+  .hero-kiva-teks{text-align:center;}
+  .hero-kiva-teks .hero-badge-baris,.hero-kiva-teks .hero-chip-baris,.hero-kiva-teks .hero-cta-baris{justify-content:center !important;}
+  .hero-kiva-teks .hero-divider{margin-left:auto !important;margin-right:auto !important;}
+  .hero-kiva-teks p{margin-left:auto !important;margin-right:auto !important;}
+}
+/* Chip kategori berikon ilustrasi (model chip Kiva, gambar sendiri) */
+.chip-art{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(8,61,35,.22);border:1px solid rgba(255,255,255,.65);}
+.chip-art svg{flex-shrink:0;}
+/* Diagram alur sirkular berputar pelan */
+.sirkular{position:relative;width:min(88vw,460px);aspect-ratio:1;margin:0 auto;}
+.sirkular-cincin{position:absolute;inset:9%;border-radius:50%;border:2px dashed rgba(255,253,248,.55);}
+.sirkular-putar{position:absolute;inset:0;animation:sirkularPutar 44s linear infinite;}
+.sirkular-simpul{position:absolute;transform:translate(-50%,-50%);}
+.sirkular-simpul-isi{animation:sirkularPutarBalik 44s linear infinite;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.sirkular-kartu{background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:14px;padding:8px 12px;font-size:12px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 6px 18px rgba(8,61,35,.28);max-width:128px;}
+.sirkular-ikon{width:52px;height:52px;border-radius:16px;background:#FFFDF8;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(8,61,35,.28);border:2px solid rgba(14,77,46,.12);}
+.sirkular-tengah{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #FFFDF8;box-shadow:0 14px 34px rgba(8,61,35,.35);}
+.sirkular-tengah img{width:100%;height:100%;object-fit:cover;display:block;}
+@keyframes sirkularPutar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes sirkularPutarBalik{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@media (max-width:480px){
+  .sirkular-kartu{font-size:10.5px;padding:6px 8px;max-width:96px;border-radius:11px;}
+  .sirkular-ikon{width:42px;height:42px;border-radius:13px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .sirkular-putar,.sirkular-simpul-isi{animation:none;}
+}

@@ -4,9 +4,8 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
   Megaphone, HandCoins, BookOpen, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
-  Sun, Moon, Package, Sparkles,
+  Package, Sparkles,
 } from "lucide-react";
-import { useTheme } from "./ThemeProvider";
 
 interface CommandItem {
   id: string;
@@ -26,7 +25,6 @@ export default function CommandPalette() {
   const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const { theme, toggle } = useTheme();
   // Palet layanan publik: mati total di panel admin
   // (Ctrl+K dan event pembuka tidak bereaksi di sana).
   const diAdmin = pathname?.startsWith("/admin") ?? false;
@@ -94,17 +92,7 @@ export default function CommandPalette() {
     // AI
     { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa — BETA", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
 
-    // Aksi
-    {
-      id: "theme-toggle",
-      group: "Aksi",
-      title: theme === "dark" ? "Ubah ke Mode Terang" : "Ubah ke Mode Gelap",
-      subtitle: "Toggle tema tampilan",
-      icon: theme === "dark" ? <Sun size={16} strokeWidth={1.7} /> : <Moon size={16} strokeWidth={1.7} />,
-      action: () => { toggle(); setOpen(false); },
-      keywords: "dark mode light theme tema",
-    },
-  ], [go, theme, toggle]);
+  ], [go]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();

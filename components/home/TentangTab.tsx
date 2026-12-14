@@ -1,5 +1,5 @@
 "use client";
-import { Vote, Stethoscope, ShieldCheck, HandHeart, Megaphone, HandCoins, BookOpen, Smartphone, Landmark, Search, Lightbulb, Globe, AlertCircle, CheckCircle, FileText, Coins } from "lucide-react";
+import { BookOpen, Smartphone, Landmark, Lightbulb, AlertCircle, Coins } from "lucide-react";
 import Image from "next/image";
 import { TabType, Testimoni } from "./types";
 import { useState, useEffect } from "react";
@@ -11,6 +11,67 @@ import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
 import { playSound } from "@/lib/sound";
 import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
+
+
+/* Ikon ilustrasi berwarna gambar sendiri (model chip art Kiva,
+   palet Ciburial: hijau, amber, terracotta, sage, krem). */
+function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
+    const g = "#178A4C", gt = "#0E4D2E", a = "#E4B95C", t = "#C96F4A", sg = "#7FC79B", kr = "#FFF6E3";
+    const isi: Record<string, React.ReactNode> = {
+        tunas: (<><path d="M24 42V26" stroke={gt} strokeWidth="4" strokeLinecap="round" /><path d="M24 28C24 18 17 12 7 12c0 10 6 16 17 16Z" fill={sg} /><path d="M24 24c0-10 7-16 17-16 0 10-6 16-17 16Z" fill={g} /><path d="M12 44h24" stroke={t} strokeWidth="4" strokeLinecap="round" /></>),
+        daur: (<><path d="M14 18a13 13 0 0 1 21-5l4 4" fill="none" stroke={g} strokeWidth="5" strokeLinecap="round" /><path d="M40 8v10H30" fill="none" stroke={g} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M34 32a13 13 0 0 1-21 5l-4-4" fill="none" stroke={a} strokeWidth="5" strokeLinecap="round" /><path d="M8 42V32h10" fill="none" stroke={a} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></>),
+        buku: (<><path d="M10 8h13v34H10z" fill={t} /><path d="M25 8h13v34H25z" fill={a} /><path d="M14 15h5M14 21h5M29 15h5M29 21h5" stroke={kr} strokeWidth="3" strokeLinecap="round" /></>),
+        hati: (<><path d="M24 42S7 31 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 13-17 24-17 24Z" fill={a} stroke={gt} strokeWidth="3" strokeLinejoin="round" /></>),
+        suara: (<><rect x="8" y="22" width="32" height="20" rx="4" fill={g} /><rect x="15" y="18" width="18" height="5" rx="2.5" fill={gt} /><path d="M19 6h10l-2 12h-6Z" fill={kr} stroke={gt} strokeWidth="2.5" strokeLinejoin="round" /><path d="M18 33l4 4 8-8" fill="none" stroke={kr} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></>),
+        sehat: (<><circle cx="24" cy="24" r="17" fill={t} /><path d="M24 15v18M15 24h18" stroke={kr} strokeWidth="6" strokeLinecap="round" /></>),
+        ronda: (<><path d="M24 5l15 6v12c0 10-6.5 16.5-15 20C15.5 39.5 9 33 9 23V11Z" fill={gt} /><path d="M31 15a9 9 0 1 0 4 13 11 11 0 0 1-4-13Z" fill={a} /></>),
+        zakat: (<><path d="M8 30c5 7 11 10 16 10s11-3 16-10l-4-6c-3 4-7 6-12 6s-9-2-12-6Z" fill={t} /><circle cx="24" cy="16" r="9" fill={a} stroke={gt} strokeWidth="3" /><path d="M24 11v10M20.5 13.5c1-1.4 6-1.4 7 0M20.5 18.5c1 1.4 6 1.4 7 0" stroke={gt} strokeWidth="2.4" fill="none" strokeLinecap="round" /></>),
+        aduan: (<><path d="M8 20v10l24 10V10Z" fill={a} /><path d="M14 32v7a4 4 0 0 0 8 0v-5" fill={t} /><path d="M38 18a8 8 0 0 1 0 14" fill="none" stroke={g} strokeWidth="4" strokeLinecap="round" /></>),
+        poin: (<><circle cx="18" cy="30" r="11" fill={a} stroke={gt} strokeWidth="3" /><circle cx="32" cy="18" r="11" fill={sg} stroke={gt} strokeWidth="3" /><path d="M32 12l1.8 3.8 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6Z" fill={kr} /></>),
+        kas: (<><rect x="11" y="7" width="26" height="34" rx="4" fill={kr} stroke={gt} strokeWidth="3" /><path d="M17 16h14M17 23h14M17 30h8" stroke={g} strokeWidth="3.5" strokeLinecap="round" /><circle cx="33" cy="34" r="7" fill={a} stroke={gt} strokeWidth="2.5" /></>),
+        tukar: (<><path d="M9 18h30l-4 20a4 4 0 0 1-4 3H17a4 4 0 0 1-4-3Z" fill={t} /><path d="M17 18l7-10 7 10" fill="none" stroke={gt} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d="M18 27h12" stroke={kr} strokeWidth="4" strokeLinecap="round" /></>),
+    };
+    return (
+        <svg width={ukuran} height={ukuran} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            {isi[jenis] ?? isi.hati}
+        </svg>
+    );
+}
+
+/* Diagram alur sirkular berputar pelan (model lingkaran Kiva):
+   setor sampah -> jadi poin -> tukar kebutuhan -> kas tercatat. */
+function AlurSirkular() {
+    const simpul = [
+        { label: "Warga menyetor sampah", ikon: "daur", x: "50%", y: "4%" },
+        { label: "Jadi poin", ikon: "poin", x: "96%", y: "50%" },
+        { label: "Tukar kebutuhan", ikon: "tukar", x: "50%", y: "96%" },
+        { label: "Kas tercatat", ikon: "kas", x: "4%", y: "50%" },
+    ];
+    return (
+        <div className="sirkular" role="img" aria-label="Alur berputar: warga menyetor sampah, jadi poin, tukar kebutuhan, kas tercatat, kembali ke warga">
+            <svg className="sirkular-putar" viewBox="0 0 100 100" aria-hidden="true" style={{ width: "100%", height: "100%" }}>
+                <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(255,253,248,.55)" strokeWidth="0.7" strokeDasharray="2.4 2.2" />
+                {[45, 135, 225, 315].map((deg) => (
+                    <path key={deg} d="M50 7.2 L53.4 12.6 L46.6 12.6 Z" fill="#FFE9A8" transform={`rotate(${deg} 50 50)`} />
+                ))}
+            </svg>
+            <div className="sirkular-putar" aria-hidden="true">
+                {simpul.map((n) => (
+                    <div key={n.label} className="sirkular-simpul" style={{ left: n.x, top: n.y }}>
+                        <div className="sirkular-simpul-isi">
+                            <div className="sirkular-ikon"><IkonArt jenis={n.ikon} ukuran={34} /></div>
+                            <div className="sirkular-kartu">{n.label}</div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div className="sirkular-tengah">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/padi.jpeg" alt="" />
+            </div>
+        </div>
+    );
+}
 
 
 interface TentangTabProps {
@@ -87,265 +148,110 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
     return (
         <div className="pi">
 
-            {/* HERO - ELEGANT EDITION */}
-            <section
-                className="hero-section"
-                style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    minHeight: "clamp(400px, 75vh, 800px)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundImage: "url('/padi.jpeg')",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    backgroundAttachment: "fixed",
-                }}
-            >
-                {/* Overlay - lebih gelap dan dramatis */}
-                <div style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: "linear-gradient(170deg, rgba(15,35,25,0.72) 0%, rgba(27,67,50,0.78) 50%, rgba(10,28,18,0.90) 100%)",
-                    zIndex: 1,
-                }} />
-
-                {/* Grain texture - kesan premium */}
-                <div style={{
-                    position: "absolute",
-                    inset: 0,
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E")`,
-                    opacity: 0.4,
-                    zIndex: 1,
-                }} />
-
-                <div className="hero-content" style={{ position: "relative", zIndex: 2, maxWidth: 900, width: "100%", textAlign: "center", padding: "0 clamp(12px, 3vw, 24px)" }}>
-
-                    {/* Badge - lebih minimalis */}
-                    <div style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                        <div style={{ width: 24, height: 1, background: "rgba(149,213,178,0.5)" }} />
-                        <span style={{
-                            fontSize: 9,
-                            fontWeight: 600,
-                            letterSpacing: ".15em",
-                            textTransform: "uppercase",
-                            color: "#95D5B2",
-                            padding: "5px 10px",
-                            borderRadius: 99,
-                            border: "1px solid rgba(149,213,178,0.25)",
-                            background: "rgba(149,213,178,0.08)",
-                        }}>
-                            Kp. Ciburial, Garut — Est. 2026
-                        </span>
-                        <div style={{ width: 24, height: 1, background: "rgba(149,213,178,0.5)" }} />
-                    </div>
-
-                    {/* Main Title */}
-                    <h1
-                        className="fnt hero-title"
-                        style={{
-                            fontWeight: 200,
-                            lineHeight: 0.92,
-                            color: "#FFFFFF",
-                            letterSpacing: "-.04em",
-                            marginBottom: 6,
-                            fontSize: "clamp(72px,15vw,180px)",
-                            textShadow: "0 8px 40px rgba(0,0,0,0.3)",
-                        }}
-                    >
-                        Ciburial
-                    </h1>
-
-                    {/* Subtitle */}
-                    <h2
-                        className="fnt hero-sub"
-                        style={{
-                            fontWeight: 400,
-                            fontStyle: "italic",
-                            color: "#95D5B2", // hijau sage
-                            letterSpacing: "-.01em",
-                            marginBottom: 0,
-                            fontSize: "clamp(24px,5.5vw,56px)",
-                            textShadow: "0 4px 16px rgba(0,0,0,0.2)",
-                        }}
-                    >
-                        Eco-Digital Village
-                    </h2>
-
-                    {/* Divider */}
-                    <div style={{
-                        height: 1,
-                        background: "linear-gradient(90deg, transparent, rgba(149,213,178,0.6) 25%, rgba(149,213,178,0.8) 50%, rgba(149,213,178,0.6) 75%, transparent)",
-                        margin: "20px auto",
-                        maxWidth: 140,
-                    }} />
-
-                    {/* Tagline - italic, clean */}
-                    <p
-                        className="fnt"
-                        style={{
-                            fontSize: "clamp(12px,1.8vw,18px)",
-                            fontWeight: 300,
-                            fontStyle: "italic",
-                            color: "rgba(255,255,255,0.75)",
-                            letterSpacing: ".01em",
-                            lineHeight: 1.6,
-                            marginBottom: 12,
-                            maxWidth: 500,
-                            margin: "0 auto 12px",
-                        }}
-                    >
-                        Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
-                    </p>
-
-                    {/* Description */}
-                    <p style={{
-                        maxWidth: 520,
-                        fontSize: "clamp(12px,1.6vw,15px)",
-                        fontWeight: 400,
-                        lineHeight: 1.8,
-                        color: "rgba(255,255,255,0.7)",
-                        margin: "0 auto 20px",
-                    }}>
-                        Memutus rantai ketertinggalan dengan{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>digitalisasi hasil bumi</strong>,{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>ekosistem sirkular</strong>, dan{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>generasi muda yang melek teknologi</strong>.
-                    </p>
-
-                    {/* Tags - kurangi jadi 4, hapus yang kurang penting */}
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginBottom: 28 }}>
-                        {["Pertanian Organik", "Eco-Waste", "Learning Hub", "Kas Transparan"].map(tag => (
-                            <span
-                                key={tag}
-                                style={{
-                                    padding: "5px 10px",
-                                    fontSize: 10,
-                                    fontWeight: 500,
-                                    borderRadius: 99,
-                                    color: "rgba(255,255,255,0.85)",
-                                    background: "rgba(255,255,255,0.08)",
-                                    border: "1px solid rgba(255,255,255,0.15)",
-                                    backdropFilter: "blur(4px)",
-                                }}
-                            >
-                                {tag}
+            {/* HERO — hijau Kiva bertekstur, serif hangat, alur sirkular */}
+            <section className="hero-section hero-kiva latar-hijau-kiva">
+                <div className="hero-kiva-grid">
+                    <div className="hero-content hero-kiva-teks">
+                        <div className="hero-badge-baris" style={{ marginBottom: 22, display: "flex", alignItems: "center", gap: 10 }}>
+                            <span style={{
+                                fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase",
+                                color: "#FFFDF8", padding: "6px 12px", borderRadius: 99,
+                                border: "1px solid rgba(255,253,248,.45)", background: "rgba(14,77,46,.35)",
+                            }}>
+                                Kp. Ciburial, Garut — Est. 2026
                             </span>
-                        ))}
+                        </div>
+
+                        <h1 className="fnt hero-title" style={{
+                            fontWeight: 560, lineHeight: 0.98, color: "#FFFDF8", letterSpacing: "-.015em",
+                            marginBottom: 4, fontSize: "clamp(60px,8.5vw,112px)",
+                        }}>
+                            Ciburial
+                        </h1>
+                        <h2 className="fnt hero-sub" style={{
+                            fontWeight: 500, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
+                            marginBottom: 0, fontSize: "clamp(28px,4.2vw,48px)", lineHeight: 1.1,
+                        }}>
+                            Eco-Digital Village
+                        </h2>
+
+                        <div className="hero-divider" style={{
+                            height: 3, width: 64, borderRadius: 99, background: "#E4B95C", margin: "24px 0",
+                        }} />
+
+                        <p className="fnt" style={{
+                            fontSize: "clamp(16px,2vw,20px)", fontWeight: 500, fontStyle: "italic",
+                            color: "rgba(255,253,248,.94)", lineHeight: 1.55, maxWidth: 520, marginBottom: 12,
+                        }}>
+                            Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
+                        </p>
+                        <p style={{
+                            maxWidth: 520, fontSize: "clamp(13px,1.6vw,15px)", fontWeight: 500,
+                            lineHeight: 1.8, color: "rgba(255,253,248,.88)", marginBottom: 24,
+                        }}>
+                            Memutus rantai ketertinggalan dengan{" "}
+                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>digitalisasi hasil bumi</strong>,{" "}
+                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>ekosistem sirkular</strong>, dan{" "}
+                            <strong style={{ color: "#FFE9A8", fontWeight: 700 }}>generasi muda yang melek teknologi</strong>.
+                        </p>
+
+                        <div className="hero-chip-baris" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
+                            {[
+                                { label: "Pertanian Organik", ikon: "tunas" },
+                                { label: "Eco-Waste", ikon: "daur" },
+                                { label: "Learning Hub", ikon: "buku" },
+                                { label: "Kas Transparan", ikon: "hati" },
+                            ].map((chip) => (
+                                <span key={chip.label} className="chip-art">
+                                    <IkonArt jenis={chip.ikon} ukuran={24} /> {chip.label}
+                                </span>
+                            ))}
+                        </div>
+
+                        <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                            <button
+                                onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
+                                style={{
+                                    minHeight: 48, padding: "13px 30px", fontSize: 12, fontWeight: 800,
+                                    letterSpacing: ".08em", textTransform: "uppercase", border: "none",
+                                    borderRadius: 99, background: "var(--warna-hijau-kiva-gelap)", color: "#FFFDF8",
+                                    cursor: "pointer", boxShadow: "0 8px 22px rgba(8,61,35,.35)",
+                                    transition: "transform .25s ease, background .25s ease",
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; }}
+                                onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; }}
+                            >
+                                Jelajahi
+                            </button>
+                            <button
+                                onClick={() => setShowStory(true)}
+                                style={{
+                                    minHeight: 48, padding: "13px 30px", fontSize: 12, fontWeight: 800,
+                                    letterSpacing: ".08em", textTransform: "uppercase",
+                                    border: "1.5px solid rgba(255,253,248,.7)", borderRadius: 99,
+                                    background: "transparent", color: "#FFFDF8", cursor: "pointer",
+                                    display: "inline-flex", alignItems: "center", gap: 7,
+                                    transition: "transform .25s ease, background .25s ease",
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.background = "rgba(255,253,248,.14)"; }}
+                                onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.background = "transparent"; }}
+                            >
+                                <BookOpen size={15} /> Story
+                            </button>
+                        </div>
                     </div>
 
-                    {/* CTA Buttons */}
-                    <div style={{ display: "flex", justifyContent: "center", gap: "clamp(6px, 2vw, 10px)", width: "100%", padding: "0 8px" }}>
-                        <button
-                            className="btn-heroic"
-                            onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
-                            style={{
-                                flex: "1 1 auto",
-                                maxWidth: 180,
-                                padding: "clamp(10px, 2.5vw, 13px) clamp(8px, 2vw, 28px)",
-                                fontSize: "clamp(9px, 2.5vw, 11px)",
-                                fontWeight: 700,
-                                letterSpacing: ".08em",
-                                textTransform: "uppercase",
-                                border: "none",
-                                borderRadius: 6,
-                                background: "#95D5B2", // sage green
-                                color: "#1B4332",
-                                cursor: "pointer",
-                                boxShadow: "0 6px 20px rgba(149,213,178,0.25)",
-                                transition: "all .35s cubic-bezier(.22,1,.36,1)",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis"
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.transform = "translateY(-3px)";
-                                e.currentTarget.style.boxShadow = "0 12px 32px rgba(149,213,178,0.35)";
-                                e.currentTarget.style.background = "#b0e0c8";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.transform = "translateY(0)";
-                                e.currentTarget.style.boxShadow = "0 6px 20px rgba(149,213,178,0.25)";
-                                e.currentTarget.style.background = "#95D5B2";
-                            }}
-                        >
-                            Jelajahi
-                        </button>
-
-                        <button
-                            onClick={() => setShowStory(true)}
-                            style={{
-                                flex: "1 1 auto",
-                                maxWidth: 180,
-                                padding: "clamp(10px, 2.5vw, 13px) clamp(8px, 2vw, 28px)",
-                                fontSize: "clamp(9px, 2.5vw, 11px)",
-                                fontWeight: 700,
-                                letterSpacing: ".08em",
-                                textTransform: "uppercase",
-                                border: "1px solid rgba(255,255,255,0.25)",
-                                borderRadius: 6,
-                                background: "rgba(255,255,255,0.08)",
-                                color: "rgba(255,255,255,0.9)",
-                                cursor: "pointer",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                backdropFilter: "blur(12px)",
-                                transition: "all .35s cubic-bezier(.22,1,.36,1)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                gap: 6,
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.transform = "translateY(-3px)";
-                                e.currentTarget.style.background = "rgba(255,255,255,0.15)";
-                                e.currentTarget.style.borderColor = "rgba(255,255,255,0.4)";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.transform = "translateY(0)";
-                                e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                                e.currentTarget.style.borderColor = "rgba(255,255,255,0.25)";
-                            }}
-                        >
-                            <BookOpen size={14} style={{ display: "inline", marginRight: 4 }} /> Story
-                        </button>
-                    </div>
+                    <AlurSirkular />
                 </div>
-
-                {/* Scroll Indicator - CSS arrow, bukan emoji */}
-                <div style={{
-                    position: "absolute",
-                    bottom: 36,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    zIndex: 2,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 6,
-                    animation: "scrollBounce 2.5s ease-in-out infinite",
-                }}>
-                    <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", letterSpacing: ".2em", textTransform: "uppercase", fontFamily: "sans-serif" }}>scroll</span>
-                    <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, rgba(149,213,178,0.6), transparent)" }} />
-                </div>
-
-                <style>{`
- @keyframes scrollBounce {
- 0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
- 50% { transform: translateX(-50%) translateY(8px); opacity: 0.5; }
- }
- `}</style>
             </section>
 
             {/* MARQUEE - fix jadi 2x bukan 4x */}
-            <div id="content-start" className="marquee-section" style={{ background: "var(--fo)", overflow: "hidden", padding: "10px 0" }}>
+            <div id="content-start" className="marquee-section" style={{ background: "var(--warna-hijau-kiva-gelap)", overflow: "hidden", padding: "10px 0" }}>
                 <div className="mq" style={{ display: "flex", whiteSpace: "nowrap", width: "max-content" }}>
                     {[...Array(2)].map((_, i) => ( // 2x
-                        <span key={i} style={{ display: "flex", alignItems: "center", gap: 24, padding: "0 clamp(16px, 4vw, 24px)", color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 600, letterSpacing: ".2em", textTransform: "uppercase" }}>
+                        <span key={i} style={{ display: "flex", alignItems: "center", gap: 24, padding: "0 clamp(16px, 4vw, 24px)", color: "rgba(250,246,236,0.78)", fontSize: 10, fontWeight: 600, letterSpacing: ".2em", textTransform: "uppercase" }}>
                             {["Mandiri", "Berkelanjutan", "Inovatif", "Transparan", "Eco-Digital", "Gotong Royong", "Quantum Leap"].map((w, j) => (
-                                <span key={j}>{w}{j < 6 && <span style={{ color: "rgba(149,213,178,0.5)", margin: "0 10px" }}></span>}</span>
+                                <span key={j}>{w}{j < 6 && <span style={{ color: "#E4B95C", margin: "0 10px" }}></span>}</span>
                             ))}
                         </span>
                     ))}
@@ -355,13 +261,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             <CommunityDashboard />
 
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
-            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "linear-gradient(180deg, rgba(232,245,238,0.5) 0%, #FAF8F3 100%)" }}>
+            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "linear-gradient(180deg, rgba(228,242,230,0.65) 0%, #FAF6EC 100%)" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ textAlign: "center", marginBottom: 32 }}>
-                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(47,143,78,0.1)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>DIGITAL TRANSFORMATION</span>
-                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 300, color: "#1C3A2B", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Ciburial Smart Hub</h2>
-                            <p style={{ color: "#5A4A40", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis teknologi.</p>
+                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(23,138,76,0.1)", color: "#178A4C", border: "1px solid rgba(23,138,76,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>DIGITAL TRANSFORMATION</span>
+                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 560, color: "#173D29", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Ciburial Smart Hub</h2>
+                            <p style={{ color: "#5C4A38", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis teknologi.</p>
                         </div>
                     </Reveal>
 
@@ -370,63 +276,63 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             {
                                 title: "E-Voting",
                                 desc: "Musyawarah digital & aman",
-                                icon: <Vote strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="suara" ukuran={32} />,
                                 link: "/voting",
-                                color: "#2F8F4E",
+                                color: "#178A4C",
                                 tag: "MUSYAWARAH",
                                 comingSoon: false
                             },
                             {
                                 title: "Posyandu Pintar",
                                 desc: "Tracking gizi & kesehatan balita",
-                                icon: <Stethoscope strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="sehat" ukuran={32} />,
                                 link: "/posyandu",
-                                color: "#8B2020",
+                                color: "#C4533A",
                                 tag: "KESEHATAN",
                                 comingSoon: false
                             },
                             {
                                 title: "Monitoring Ronda",
                                 desc: "Keamanan real-time berbasis E-KTP",
-                                icon: <ShieldCheck strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="ronda" ukuran={32} />,
                                 link: "/ronda",
-                                color: "#1C3A2B",
+                                color: "#0E4D2E",
                                 tag: "KEAMANAN",
                                 comingSoon: false
                             },
                             {
                                 title: "Zakat Digital",
                                 desc: "Cek kewajiban & hak Zakat",
-                                icon: <HandHeart strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="zakat" ukuran={32} />,
                                 link: "/zakat",
-                                color: "#B8943F",
+                                color: "#A9761F",
                                 tag: "DKM / SOSIAL",
                                 comingSoon: false
                             },
                             {
                                 title: "Layanan Aduan",
                                 desc: "Lapor masalah fasilitas publik",
-                                icon: <Megaphone strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="aduan" ukuran={32} />,
                                 link: "/pengaduan",
-                                color: "#2D5A40",
+                                color: "#3E6B5E",
                                 tag: "RESPONS CEPAT",
                                 comingSoon: false
                             },
                             {
                                 title: "Tukar Poin",
                                 desc: "Mini ATM & dompet reward untuk semua layanan",
-                                icon: <HandCoins strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="poin" ukuran={32} />,
                                 link: "/tukar-poin",
-                                color: "#B8943F",
+                                color: "#A9761F",
                                 tag: "ECO-REWARD",
                                 comingSoon: false
                             },
                             {
                                 title: "Learning Hub",
                                 desc: "E-Perpus, Lab Komputer & video pelatihan digital",
-                                icon: <BookOpen strokeWidth={1.5} className="hub-icon" />,
+                                icon: <IkonArt jenis="buku" ukuran={32} />,
                                 link: "/learning-hub",
-                                color: "#2563EB",
+                                color: "#3E6B5E",
                                 tag: "PENDIDIKAN",
                                 comingSoon: false
                             }
@@ -482,7 +388,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
 
                                         <div style={{ minHeight: 0 }}>
                                             <h3 style={{ fontSize: "clamp(12px, 3vw, 14px)", fontWeight: 700, color: "#1C3A2B", marginBottom: 2, lineHeight: 1.2 }}>{item.title}</h3>
-                                            <p style={{ fontSize: "clamp(10px, 2.5vw, 11px)", color: "#5A4A40", lineHeight: 1.4, fontWeight: 500 }}>{item.desc}</p>
+                                            <p style={{ fontSize: "clamp(10px, 2.5vw, 11px)", color: "#5C4A38", lineHeight: 1.4, fontWeight: 500 }}>{item.desc}</p>
                                         </div>
 
                                         {!item.comingSoon && (
@@ -515,7 +421,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
  .hub-card-link:hover .card-heroic {
  transform: translateY(-8px);
  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
- border-color: rgba(47,143,78,0.2);
+ border-color: rgba(23,138,76,0.2);
  }
  .hub-card-link:hover .arrow {
  transform: translateX(4px);
@@ -535,10 +441,10 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ borderRadius: 28, overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))" }}>
-                            <div className="donasi-panel-dark" style={{ background: "var(--fo)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
+                            <div className="donasi-panel-dark latar-hijau-kiva" style={{ padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
                                 <div className="dl" />
-                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Donasi Kemakmuran<br />Kampung Ciburial</h2>
-                                <p style={{ fontSize: "clamp(12px,2.5vw,13px)", lineHeight: 1.75, color: "rgba(250,248,243,.5)", marginBottom: 28 }}>
+                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 560, color: "#FFFDF8", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Donasi Kemakmuran<br />Kampung Ciburial</h2>
+                                <p style={{ fontSize: "clamp(12px,2.5vw,13px)", lineHeight: 1.75, color: "rgba(255,253,248,.9)", marginBottom: 28 }}>
                                     Dukung inisiatif Balai Warga, Smart Farming, Learning Hub, Smart PJU, dan Internet Desa untuk masa depan Ciburial.
                                 </p>
 
@@ -564,7 +470,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                                     <span style={{ fontSize: 28 }}>{m.icon}</span>
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontSize: 14, fontWeight: 800, color: "var(--cr)" }}>{m.l}</div>
-                                                        <div style={{ fontSize: 11, color: "rgba(250,248,243,.5)" }}>{m.s}</div>
+                                                        <div style={{ fontSize: 11, color: "rgba(255,253,248,.9)" }}>{m.s}</div>
                                                     </div>
                                                     {m.id !== "midtrans" && (
                                                         <span style={{ fontSize: 12, color: "var(--cr)", transform: isExp ? "rotate(180deg)" : "rotate(0)", transition: "transform .3s" }}>▼</span>
@@ -574,13 +480,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                                 {/* Inline Details */}
                                                 {isExp && m.rek && (
                                                     <div style={{ background: "white", padding: "clamp(16px, 4vw, 20px)", color: "#000" }}>
-                                                        <div style={{ background: "#F1F5F9", padding: "clamp(12px, 3vw, 16px)", borderRadius: 12, border: "1px solid #E2E8F0" }}>
-                                                            <div style={{ fontSize: 9, fontWeight: 800, color: "#059669", marginBottom: 4 }}>{m.id === "bank" ? "NOMOR REKENING" : "WALLET ADDRESS"}</div>
+                                                        <div style={{ background: "#F3EDDD", padding: "clamp(12px, 3vw, 16px)", borderRadius: 12, border: "1px solid #E6DCC8" }}>
+                                                            <div style={{ fontSize: 9, fontWeight: 800, color: "#147A42", marginBottom: 4 }}>{m.id === "bank" ? "NOMOR REKENING" : "WALLET ADDRESS"}</div>
                                                             <div style={{ fontSize: m.id === "bank" ? 22 : 11, fontWeight: 900, fontFamily: "monospace", wordBreak: "break-all", color: "#000" }}>{m.rek}</div>
-                                                            <div style={{ fontSize: 9, fontWeight: 800, color: "#64748B", marginTop: 10, marginBottom: 2 }}>{m.id === "bank" ? "ATAS NAMA" : "NETWORK"}</div>
+                                                            <div style={{ fontSize: 9, fontWeight: 800, color: "#71806F", marginTop: 10, marginBottom: 2 }}>{m.id === "bank" ? "ATAS NAMA" : "NETWORK"}</div>
                                                             <div style={{ fontSize: 14, fontWeight: 700, color: "#000" }}>{m.an}</div>
                                                         </div>
-                                                        <div style={{ marginTop: 12, fontSize: 11, color: "#166534", background: "#F0FDF4", padding: "8px 12px", borderRadius: 8, border: "1px solid #BBF7D0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                                        <div style={{ marginTop: 12, fontSize: 11, color: "#0E4D2E", background: "#E4F2E6", padding: "8px 12px", borderRadius: 8, border: "1px solid #BFE6CC", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                                             <span> {m.ket}</span>
                                                             <button
                                                                 onClick={(e) => {
@@ -588,7 +494,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                                                     navigator.clipboard.writeText(m.rek!);
                                                                     alert(" Copied!");
                                                                 }}
-                                                                style={{ background: "#2F8F4E", border: "none", color: "white", padding: "4px 10px", borderRadius: 6, fontSize: 10, fontWeight: 700, cursor: "pointer" }}
+                                                                style={{ background: "#178A4C", border: "none", color: "white", padding: "4px 10px", borderRadius: 6, fontSize: 10, fontWeight: 700, cursor: "pointer" }}
                                                             >
                                                                 SALIN
                                                             </button>
@@ -600,23 +506,23 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     })}
                                 </div>
                                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-                                    <button onClick={() => onNavigate("transparansi")} style={{ padding: "11px 22px", borderRadius: 99, fontSize: 11, fontWeight: 700, letterSpacing: ".09em", textTransform: "uppercase", border: "1.5px solid rgba(79,191,126,.4)", background: "rgba(79,191,126,.15)", color: "var(--cr)", cursor: "pointer", transition: "all .2s" }}
-                                        onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(79,191,126,.25)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(79,191,126,.6)"; }}
-                                        onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(79,191,126,.15)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(79,191,126,.4)"; }}
+                                    <button onClick={() => onNavigate("transparansi")} style={{ padding: "11px 22px", borderRadius: 99, fontSize: 11, fontWeight: 700, letterSpacing: ".09em", textTransform: "uppercase", border: "1.5px solid rgba(127,199,155,.4)", background: "rgba(127,199,155,.15)", color: "var(--cr)", cursor: "pointer", transition: "all .2s" }}
+                                        onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,199,155,.25)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(127,199,155,.6)"; }}
+                                        onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,199,155,.15)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(127,199,155,.4)"; }}
                                     >
                                         Lihat Transparansi Dana →
                                     </button>
                                 </div>
                             </div>
-                            <div className="donasi-panel-light" style={{ background: "linear-gradient(135deg,rgba(47,143,78,.05) 0%,rgba(79,191,126,.05) 100%)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: 20 }}>Doa untuk Donatur</div>
+                            <div className="donasi-panel-light" style={{ background: "linear-gradient(135deg,rgba(23,138,76,.05) 0%,rgba(127,199,155,.05) 100%)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#178A4C", marginBottom: 20 }}>Doa untuk Donatur</div>
                                 <p dir="rtl" className="fnt" style={{ fontSize: "clamp(18px,4vw,27px)", lineHeight: 1.9, color: "#1C3A2B", fontWeight: 400, marginBottom: 22 }}>
                                     رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
                                 </p>
-                                <p style={{ fontSize: 13, fontStyle: "italic", lineHeight: 1.85, color: "#5A4A40", marginBottom: 14 }}>
+                                <p style={{ fontSize: 13, fontStyle: "italic", lineHeight: 1.85, color: "#5C4A38", marginBottom: 14 }}>
                                     &quot;Ya Tuhan kami, berilah mereka kebaikan di dunia dan di akhirat, serta lindungilah dari siksa neraka.&quot;
                                 </p>
-                                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#2F8F4E", opacity: .65 }}>QS. Al-Baqarah: 201</span>
+                                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#178A4C", opacity: .65 }}>QS. Al-Baqarah: 201</span>
                             </div>
                         </div>
                     </Reveal>
@@ -628,7 +534,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <div className="dlc" style={{ marginBottom: "clamp(32px, 5vw, 48px)" }} />
                     <div style={{ textAlign: "center", marginBottom: "clamp(32px, 6vw, 56px)" }}>
-                        <h2 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 300, color: "var(--fo)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 16 }}>
+                        <h2 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 16 }}>
                             Lokasi <span style={{ color: "var(--accent)" }}>Kampung Kami</span>
                         </h2>
                         <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
@@ -638,7 +544,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
 
                     <Reveal>
                         <div style={{ borderRadius: 28, overflow: "hidden", border: "1px solid var(--bo)", background: "var(--cr)", padding: 8 }}>
-                            <div style={{ borderRadius: 20, overflow: "hidden", height: "clamp(300px, 50vh, 500px)", position: "relative", background: "#e5e3df" }}>
+                            <div style={{ borderRadius: 20, overflow: "hidden", height: "clamp(300px, 50vh, 500px)", position: "relative", background: "#E6DCC8" }}>
                                 <iframe 
                                     src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1978.0147851712545!2d107.5959689!3d-7.4619804!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6621005a35f463%3A0xe17822ac9dd7c049!2sKp%20ciburial!5e0!3m2!1sid!2sid!4v1781097649864!5m2!1sid!2sid" 
                                     width="100%" 
@@ -671,11 +577,11 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             overflowY: "auto",
                             background: "#FFFFFF",
                             borderRadius: "20px",
-                            border: "2px solid #2F8F4E",
+                            border: "2px solid #178A4C",
                             boxShadow: "0 25px 50px -12px rgba(0,0,0,0.4)",
                             padding: "24px",
                             zIndex: 10001,
-                            color: "#1A1410",
+                            color: "#17251D",
                             visibility: selectedDonationMethod ? "visible" : "hidden",
                             opacity: selectedDonationMethod ? 1 : 0,
                             transition: "opacity 0.3s ease"
@@ -685,7 +591,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         {/* Close Button */}
                         <button
                             onClick={() => setSelectedDonationMethod(null)}
-                            style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: "50%", background: "#F0FDF4", border: "1px solid #DCFCE7", color: "#166534", fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold" }}
+                            style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: "50%", background: "#E4F2E6", border: "1px solid #E4F2E6", color: "#0E4D2E", fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold" }}
                         >
                             X
                         </button>
@@ -701,26 +607,26 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     </div>
                                 </div>
 
-                                <div style={{ background: "#F8FAFC", border: "1.5px solid #E2E8F0", borderRadius: 12, padding: 16, marginBottom: 16 }}>
-                                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#059669", marginBottom: 6 }}>Nomor Rekening (SeaBank)</div>
-                                    <div style={{ fontSize: 18, fontWeight: 800, color: "#1E293B", fontFamily: "monospace", letterSpacing: "1.5px" }}>{SEABANK_REKENING}</div>
+                                <div style={{ background: "#FFFDF8", border: "1.5px solid #E6DCC8", borderRadius: 12, padding: 16, marginBottom: 16 }}>
+                                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#147A42", marginBottom: 6 }}>Nomor Rekening (SeaBank)</div>
+                                    <div style={{ fontSize: 18, fontWeight: 800, color: "#17251D", fontFamily: "monospace", letterSpacing: "1.5px" }}>{SEABANK_REKENING}</div>
 
-                                    <div style={{ height: "1px", background: "#E2E8F0", margin: "12px 0" }}></div>
+                                    <div style={{ height: "1px", background: "#E6DCC8", margin: "12px 0" }}></div>
 
-                                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#64748B", marginBottom: 4 }}>Atas Nama</div>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: "#1E293B" }}>Ubay Rahmat H</div>
+                                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#71806F", marginBottom: 4 }}>Atas Nama</div>
+                                    <div style={{ fontSize: 14, fontWeight: 700, color: "#17251D" }}>Ubay Rahmat H</div>
                                 </div>
 
-                                <div style={{ fontSize: 11, color: "#166534", background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 8, padding: 10, display: "flex", gap: 8, alignItems: "center" }}>
+                                <div style={{ fontSize: 11, color: "#0E4D2E", background: "#E4F2E6", border: "1px solid #BFE6CC", borderRadius: 8, padding: 10, display: "flex", gap: 8, alignItems: "center" }}>
                                     <span><Lightbulb size={16} strokeWidth={1.5} /></span>
                                     <span>SeaBank (Kode: 901) • Transfer sesama/e-wallet gratis.</span>
                                 </div>
                             </div>
                         ) : (
-                            <div style={{ padding: "clamp(16px, 4vw, 20px)", textAlign: "center", color: "#66463F", background: "#FFF5F0", borderRadius: 12, border: "1px solid #FFDDD0" }}>
+                            <div style={{ padding: "clamp(16px, 4vw, 20px)", textAlign: "center", color: "#6B4A3A", background: "#FAE9E2", borderRadius: 12, border: "1px solid #F3D9CC" }}>
                                 <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}><AlertCircle size={14} style={{ display: "inline", marginRight: 4 }} /> Invalid Method</div>
-                                <div style={{ fontSize: 11, color: "#8B6B63" }}>Method: <code style={{ background: "#FFE8DC", padding: "2px 6px", borderRadius: 4 }}>{selectedDonationMethod}</code></div>
-                                <div style={{ fontSize: 10, marginTop: 8, color: "#A0837B" }}>Expected: "bank"</div>
+                                <div style={{ fontSize: 11, color: "#9A7A68" }}>Method: <code style={{ background: "#FAE9E2", padding: "2px 6px", borderRadius: 4 }}>{selectedDonationMethod}</code></div>
+                                <div style={{ fontSize: 10, marginTop: 8, color: "#A58B6D" }}>Expected: "bank"</div>
                             </div>
                         )}
                     </div>
@@ -735,37 +641,37 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             {/* STORY MODAL */}
             {showStory && (
                 <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(20px, 5vw, 80px) clamp(12px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
-                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 500, width: "100%", border: "1px solid rgba(47,143,78,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
+                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 500, width: "100%", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
 
                         {/* Header / Cover */}
-                        <div style={{ height: "clamp(100px, 20vw, 160px)", background: "linear-gradient(135deg,#1C3A2B 0%,#2F8F4E 100%)", position: "relative", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
+                        <div style={{ height: "clamp(100px, 20vw, 160px)", background: "linear-gradient(135deg,#1C3A2B 0%,#178A4C 100%)", position: "relative", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
                             <div style={{ position: "absolute", top: "clamp(12px, 3vw, 20px)", right: "clamp(12px, 3vw, 20px)" }}>
                                 <button onClick={() => setShowStory(false)} style={{ width: "clamp(28px, 7vw, 36px)", height: "clamp(28px, 7vw, 36px)", borderRadius: "50%", background: "rgba(255,255,255,.2)", border: "none", color: "white", fontSize: "clamp(14px, 3.5vw, 18px)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,.4)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,.2)"}>X</button>
                             </div>
-                            <div style={{ position: "absolute", bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid #FFFEF9", boxShadow: "0 8px 24px rgba(28,58,43,.15)" }}>
-                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#4FBF7E;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
+                            <div style={{ position: "absolute", bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid #FFFDF8", boxShadow: "0 8px 24px rgba(28,58,43,.15)" }}>
+                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
                             </div>
                         </div>
 
                         {/* Body */}
                         <div style={{ padding: "clamp(28px, 7vw, 50px) clamp(16px, 4vw, 40px) clamp(20px, 5vw, 40px)" }}>
-                            <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>The Origin Story</div>
-                            <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 300, color: "#1C3A2B", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Dari Pelosok Garut Menuju Masa Depan</h3>
+                            <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#178A4C", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>The Origin Story</div>
+                            <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 560, color: "#173D29", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Dari Pelosok Garut Menuju Masa Depan</h3>
 
-                            <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5A4A40", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
+                            <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5C4A38", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <p style={{ margin: 0 }}>Semua berawal dari satu pertanyaan sederhana: kenapa potensi lokal yang begitu besar justru tertinggal oleh perkembangan zaman?</p>
                                 <p style={{ margin: 0 }}>Kami tidak menunggu jawaban. Kami mulai membangun.</p>
                                 <p style={{ margin: 0 }}><strong>Ciburial Eco-Digital</strong> hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.</p>
                                 <p style={{ margin: 0 }}>Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari desa — oleh mereka yang berani memulai.</p>
-                                <div style={{ background: "linear-gradient(135deg,rgba(47,143,78,.08),rgba(47,143,78,.03))", padding: "clamp(10px, 3vw, 16px) clamp(12px, 3.5vw, 20px)", borderRadius: "clamp(8px, 2vw, 12px)", borderLeft: "3px solid #2F8F4E", fontStyle: "italic", fontWeight: 500, color: "#1C3A2B", marginTop: "clamp(4px, 1.5vw, 8px)" }}>
+                                <div style={{ background: "linear-gradient(135deg,rgba(23,138,76,.08),rgba(23,138,76,.03))", padding: "clamp(10px, 3vw, 16px) clamp(12px, 3.5vw, 20px)", borderRadius: "clamp(8px, 2vw, 12px)", borderLeft: "3px solid #178A4C", fontStyle: "italic", fontWeight: 500, color: "#1C3A2B", marginTop: "clamp(4px, 1.5vw, 8px)" }}>
                                     &ldquo;Start small. Build real. Create impact.&rdquo;
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: "clamp(16px, 5vw, 32px)", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", borderTop: "1px solid rgba(47,143,78,.1)", paddingTop: "clamp(14px, 4vw, 24px)" }}>
+                            <div style={{ marginTop: "clamp(16px, 5vw, 32px)", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", borderTop: "1px solid rgba(23,138,76,.1)", paddingTop: "clamp(14px, 4vw, 24px)" }}>
                                 <div>
-                                    <div style={{ fontSize: "clamp(12px, 3.5vw, 15px)", fontWeight: 800, color: "#1A1410" }}>Ubay Rahmat H.</div>
-                                    <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, color: "#2F8F4E", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>Founder & Builder</div>
+                                    <div style={{ fontSize: "clamp(12px, 3.5vw, 15px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
+                                    <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, color: "#178A4C", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>Founder & Builder</div>
                                 </div>
                                 <div style={{ marginLeft: "auto" }}>
                                     <span className="fnt" style={{ fontSize: "clamp(20px, 6vw, 32px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>

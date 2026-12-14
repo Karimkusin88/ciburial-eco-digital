@@ -263,10 +263,10 @@ export default function AdminVotingPage() {
             {/* Tipe Selector */}
             <div style={{display:"flex",gap:16,marginBottom:32}}>
               <div onClick={()=>{if(editId)return;setTipe("PEMILU");if(opsi.length===2&&opsi[0].teks==="") setOpsi([{id:1,teks:"Kandidat 1",foto:""},{id:2,teks:"Kandidat 2",foto:""}]);}} 
-                   style={{flex:1,padding:"24px",borderRadius:24,border:`2px solid ${tipe==="PEMILU"?"#3B82F6":"#E2E8F0"}`,background:tipe==="PEMILU"?"#EFF6FF":"white",cursor:"pointer",transition:"all 0.2s",boxShadow:tipe==="PEMILU"?"0 10px 25px rgba(59,130,246,0.1)":"none"}}>
+                   style={{flex:1,padding:"24px",borderRadius:24,border:`2px solid ${tipe==="PEMILU"?"#3E6B5E":"#E2E8F0"}`,background:tipe==="PEMILU"?"#EFF6FF":"white",cursor:"pointer",transition:"all 0.2s",boxShadow:tipe==="PEMILU"?"0 10px 25px rgba(59,130,246,0.1)":"none"}}>
                 <div style={{fontSize:32,marginBottom:12}}>🧑‍💼</div>
                 <div style={{fontWeight:900,fontSize:16,color:tipe==="PEMILU"?"#1E3A8A":"#334155",marginBottom:4}}>Pemilihan (RT/RW/Pemuda)</div>
-                <div style={{fontSize:13,color:tipe==="PEMILU"?"#3B82F6":"#64748B",fontWeight:600}}>Kandidat dengan opsi tautan foto wajah.</div>
+                <div style={{fontSize:13,color:tipe==="PEMILU"?"#3E6B5E":"#64748B",fontWeight:600}}>Kandidat dengan opsi tautan foto wajah.</div>
               </div>
               <div onClick={()=>{if(editId)return;setTipe("MUSYAWARAH");if(opsi.length===2&&opsi[0].teks.includes("Kandidat")) setOpsi([{id:1,teks:"Setuju",foto:""},{id:2,teks:"Tidak Setuju",foto:""}]);}} 
                    style={{flex:1,padding:"24px",borderRadius:24,border:`2px solid ${tipe==="MUSYAWARAH"?"#10B981":"#E2E8F0"}`,background:tipe==="MUSYAWARAH"?"#ECFDF5":"white",cursor:"pointer",transition:"all 0.2s",boxShadow:tipe==="MUSYAWARAH"?"0 10px 25px rgba(16,185,129,0.1)":"none"}}>
@@ -320,10 +320,10 @@ export default function AdminVotingPage() {
                           {/* Preview thumbnail */}
                           <label htmlFor={`foto-${o.id}`} style={{flexShrink:0,cursor:uploadingId===o.id?"wait":"pointer",position:"relative"}}>
                             <div style={{width:64,height:64,borderRadius:10,overflow:"hidden",border:"2px dashed #CBD5E1",background:"#F1F5F9",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,transition:"border-color 0.2s"}}
-                              onMouseEnter={e=>(e.currentTarget.style.borderColor="#3B82F6")}
+                              onMouseEnter={e=>(e.currentTarget.style.borderColor="#3E6B5E")}
                               onMouseLeave={e=>(e.currentTarget.style.borderColor="#CBD5E1")}>
                               {uploadingId===o.id ? (
-                                <div style={{fontSize:12,color:"#3B82F6",fontWeight:800,textAlign:"center",lineHeight:1.3}}>⏳<br/>Mengunggah...</div>
+                                <div style={{fontSize:12,color:"#3E6B5E",fontWeight:800,textAlign:"center",lineHeight:1.3}}>⏳<br/>Mengunggah...</div>
                               ) : o.foto ? (
                                 <Image src={o.foto} alt="" width={64} height={64} style={{width:"100%",height:"100%",objectFit:"cover"}} onError={e=>{(e.target as HTMLImageElement).style.display="none";}} />
                               ) : "📷"}
@@ -383,7 +383,7 @@ export default function AdminVotingPage() {
                     <div>
                       <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:8}}>
                         <span style={{background:STS[v.status].bg,color:STS[v.status].color,padding:"4px 12px",borderRadius:99,fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:"0.05em"}}>{STS[v.status].label}</span>
-                        <span style={{background:t_tipe==="PEMILU"?"#EFF6FF":"#ECFDF5",color:t_tipe==="PEMILU"?"#3B82F6":"#10B981",padding:"4px 12px",borderRadius:99,fontSize:11,fontWeight:800}}>{t_tipe==="PEMILU"?"🧑‍💼 PEMILU KANDIDAT":"⚖️ MUSYAWARAH"}</span>
+                        <span style={{background:t_tipe==="PEMILU"?"#EFF6FF":"#ECFDF5",color:t_tipe==="PEMILU"?"#3E6B5E":"#10B981",padding:"4px 12px",borderRadius:99,fontSize:11,fontWeight:800}}>{t_tipe==="PEMILU"?"🧑‍💼 PEMILU KANDIDAT":"⚖️ MUSYAWARAH"}</span>
                       </div>
                       <div style={{fontWeight:900,fontSize:20,color:"#0F172A",marginBottom:6,letterSpacing:"-0.02em"}}>{t_teks}</div>
                       <div style={{fontSize:13,color:"#64748B",fontWeight:600}}>{fTgl(v.tgl_mulai)} — {v.tgl_selesai?fTgl(v.tgl_selesai):"Sekarang"}</div>

@@ -266,7 +266,7 @@ export default function AdminLearningHub() {
                       {tab==="lab"?`Komputer ${item.nomor_pc}`:item.judul}
                     </div>
                     <div style={{fontSize:12,color:"#7a9a7e",marginTop:2}}>
-                      {tab==="buku"&&<><span style={{fontWeight:800,color:item.jenis_buku==="ebook"?"#3B82F6":"#D97706"}}>[{item.jenis_buku==="ebook"?"Buku Digital":"Fisik"}]</span> {item.penulis||"—"} · {item.kategori}</>}
+                      {tab==="buku"&&<><span style={{fontWeight:800,color:item.jenis_buku==="ebook"?"#3E6B5E":"#D97706"}}>[{item.jenis_buku==="ebook"?"Buku Digital":"Fisik"}]</span> {item.penulis||"—"} · {item.kategori}</>}
                       {tab==="video"&&`${item.kategori||"Umum"} · ${item.durasi||"—"}`}
                       {tab==="dokumen"&&`${item.tipe||"PDF"} · ${item.ukuran||"—"}`}
                       {tab==="galeri"&&(item.deskripsi||"Foto kegiatan")}

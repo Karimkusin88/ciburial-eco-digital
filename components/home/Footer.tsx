@@ -20,7 +20,7 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "clamp(20px, 5vw, 40px) clamp(12px, 3vw, 24px) clamp(16px, 4vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 140px),1fr))", gap: "clamp(12px, 3vw, 24px)" }}>
         {/* Brand */}
         <div>
-          <div className="fnt" style={{ fontSize: 20, fontWeight: 300, color: "var(--cr)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
+          <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--cr)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
           <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--go)", marginBottom: 8 }}>Eco-Digital Village</div>
           <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>Pelopor eco-digital village sejak 2026 — dari Garut untuk dunia.</p>
         </div>
@@ -69,9 +69,9 @@ export default function Footer({ onNavigate }: FooterProps) {
             >
               <Info size={ICON_SIZE} strokeWidth={1.5} /> Tentang
             </a>
-            <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: "rgba(122,173,138,.7)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+            <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: "rgba(127,199,155,.7)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi-terang)")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(122,173,138,.7)")}
+              onMouseLeave={e => (e.currentTarget.style.color = "rgba(127,199,155,.7)")}
             >
               <Bot size={ICON_SIZE} strokeWidth={1.5} /> Ciburial AI
             </a>

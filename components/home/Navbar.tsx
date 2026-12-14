@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { TabType, TABS } from "./types";
 import { CalendarDays, Newspaper, Info, Bot, Search } from "lucide-react";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface NavbarProps {
   tab: TabType;
@@ -89,17 +88,17 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
             borderRadius: 99, textDecoration: "none",
             background: "var(--warna-utama-pekat)",
             color: "var(--warna-aksi-terang)",
-            border: "1px solid rgba(74,140,92,0.35)",
+            border: "1px solid rgba(94,155,116,0.35)",
             marginLeft: 4,
             transition: "all .25s",
-            boxShadow: "0 0 12px rgba(74,140,92,0.15)",
+            boxShadow: "0 0 12px rgba(94,155,116,0.15)",
           }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 20px rgba(74,140,92,0.35)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 12px rgba(74,140,92,0.15)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 20px rgba(94,155,116,0.35)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 12px rgba(94,155,116,0.15)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
           >
             <Bot size={14} strokeWidth={1.5} />
             Ciburial AI
-            <span style={{ fontSize: 9, padding: "2px 6px", background: "rgba(74,140,92,0.25)", borderRadius: 99, letterSpacing: ".06em" }}>BETA</span>
+            <span style={{ fontSize: 9, padding: "2px 6px", background: "rgba(94,155,116,0.25)", borderRadius: 99, letterSpacing: ".06em" }}>BETA</span>
           </a>
           {/* Search (⌘K) button */}
           <button
@@ -121,13 +120,10 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
             <kbd style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 5, background: "var(--warna-permukaan-lembut)", border: "1px solid var(--warna-garis)", color: "var(--warna-teks-samar)", letterSpacing: ".02em" }}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
           </button>
 
-          {/* Theme toggle */}
-          <div style={{ marginLeft: 6 }}><ThemeToggle /></div>
         </div>
 
         {/* Mobile burger */}
         <div className="nav-mobile md:hidden" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <ThemeToggle />
           <button onClick={() => setMobOpen(!mobOpen)} aria-label="Buka menu" style={{ background: "none", border: "none", cursor: "pointer", padding: 8, display: "flex", flexDirection: "column", gap: 5 }}>
             <div style={{ width: 22, height: 2, background: "var(--warna-utama-pekat)", borderRadius: 2 }} />
             <div style={{ width: 15, height: 2, background: "var(--warna-utama-pekat)", borderRadius: 2 }} />

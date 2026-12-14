@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna — Kp. Ciburial, Garut.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FAF8F3', // var(--cr)
-    theme_color: '#1C3A2B', // var(--fo)
+    background_color: '#FAF6EC',
+    theme_color: '#178A4C',
     icons: [
       {
         src: '/icon-192x192.png',

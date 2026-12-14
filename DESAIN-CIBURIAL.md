@@ -4,33 +4,39 @@ Fondasi visual Ciburial Eco-Digital Village. Jiwa warga RW 08, masjid
 Al Husain sebagai pusat, gotong royong yang dicatat digital. Elegan,
 simpel, berbobot — bukan template rame.
 
-Sumber kebenaran token: `app/globals.css` (`:root` + `[data-theme="dark"]`).
+Sumber kebenaran token: `app/globals.css` (`:root`). Situs selalu terang; mode gelap dibuang 14 Des 2026 atas perintah Ubay.
 Dokumen ini aturan pakainya. Halaman baru **wajib** mengikuti; halaman lama
 ikut rapi lewat pemetaan variabel lama (lihat bawah).
 
 ## Palet resmi
 
-| Token | Terang | Gelap | Peran |
-|---|---|---|---|
-| `--warna-utama` | `#1C3A2B` | `#DCE9DF` | Hijau tua masjid — judul, jangkar identitas |
-| `--warna-utama-pekat` | `#1C3A2B` | `#1C3A2B` | Selalu gelap: latar header/footer/nav, teks di atasnya krem `#FAF7F1` |
-| `--warna-utama-sedang` | `#2D5A40` | `#A9CBB4` | Sub-judul, harga, keadaan aktif |
-| `--warna-utama-lembut` | `#4E7D5E` | `#7FA98C` | Ikon, garis hijau halus, hover border |
-| `--warna-aksi` | `#2E7D4F` | `#6FB98C` | Tombol utama, tautan, indikator aktif |
-| `--warna-aksi-terang` | `#6FAF87` | `#93C7A8` | Aksen hijau muda, grafik |
-| `--warna-aksi-gelap` | `#1F5C38` | `#4E9A6E` | Hover tombol utama |
-| `--warna-latar` | `#FAF7F1` | `#0E1713` | Krem hangat — latar halaman |
-| `--warna-permukaan` | `#FFFDF8` | `#18231D` | Kartu, panel, input |
-| `--warna-permukaan-lembut` | `#F1ECE1` | `#14201A` | Panel lembut, chip, hover baris |
-| `--warna-pekat` | `#1E2A23` | `#0B120E` | Footer, panel gelap |
-| `--warna-aksen` | `#AC8A4E` | `#C9A961` | Emas tanah — garis dekorasi, penanda aktif |
-| `--warna-aksen-terang` | `#C9A961` | `#DCC084` | Emas muda di atas gelap |
-| `--warna-tanah` | `#66543F` | `#A68F74` | Cokelat tanah pendukung |
-| `--warna-tanah-lembut` | `#9C8B76` | `#7E6F5E` | Tanah pudar, dekorasi |
-| `--warna-teks` | `#16211B` | `#F0EEE6` | Tinta hijau-hitam — teks utama |
-| `--warna-teks-lembut` | `#4E5B52` | `#C2C8BC` | Teks sekunder |
-| `--warna-teks-samar` | `#6E7A70` | `#8E978C` | Label kecil, keterangan |
-| `--warna-garis` | `#E3DCCF` | `#2A3830` | Border, pemisah |
+Turunan sistem warna Kiva (perintah Ubay 14 Des 2026): hijau cerah
+bertekstur halus sebagai warna utama hero/panel, hijau tua untuk tombol
+dan teks di atasnya, krem/putih hangat sebagai latar, amber dan
+terracotta sebagai aksen hangat secukupnya, status sekeluarga
+(hijau–amber–terracotta–sage). Tidak ada biru/pink/ungu liar.
+
+| Token | Nilai | Peran |
+|---|---|---|
+| `--warna-utama` | `#1C3A2B` | Hijau tua masjid — judul, jangkar identitas |
+| `--warna-utama-pekat` | `#1C3A2B` | Selalu gelap: latar header/footer/nav, teks di atasnya krem `#FAF7F1` |
+| `--warna-utama-sedang` | `#2D5A40` | Sub-judul, harga, keadaan aktif |
+| `--warna-utama-lembut` | `#4E7D5E` | Ikon, garis hijau halus, hover border |
+| `--warna-aksi` | `#2E7D4F` | Tombol utama, tautan, indikator aktif |
+| `--warna-aksi-terang` | `#6FAF87` | Aksen hijau muda, grafik |
+| `--warna-aksi-gelap` | `#1F5C38` | Hover tombol utama |
+| `--warna-latar` | `#FAF7F1` | Krem hangat — latar halaman |
+| `--warna-permukaan` | `#FFFDF8` | Kartu, panel, input |
+| `--warna-permukaan-lembut` | `#F1ECE1` | Panel lembut, chip, hover baris |
+| `--warna-pekat` | `#1E2A23` | Footer, panel gelap |
+| `--warna-aksen` | `#AC8A4E` | Emas tanah — garis dekorasi, penanda aktif |
+| `--warna-aksen-terang` | `#C9A961` | Emas muda di atas gelap |
+| `--warna-tanah` | `#66543F` | Cokelat tanah pendukung |
+| `--warna-tanah-lembut` | `#9C8B76` | Tanah pudar, dekorasi |
+| `--warna-teks` | `#16211B` | Tinta hijau-hitam — teks utama |
+| `--warna-teks-lembut` | `#4E5B52` | Teks sekunder |
+| `--warna-teks-samar` | `#6E7A70` | Label kecil, keterangan |
+| `--warna-garis` | `#E3DCCF` | Border, pemisah |
 | `--warna-sukses` / `-latar` | `#1E6B3C` / `#E7F1E9` | `#8FD0A6` / `#14301F` | Berhasil, terverifikasi |
 | `--warna-peringatan` / `-latar` | `#8A6219` / `#F7EEDD` | `#E3C078` / `#33270F` | Perlu perhatian, menunggu |
 | `--warna-bahaya` / `-latar` | `#9C3226` / `#F9ECE8` | `#E8A294` / `#381A14` | Gagal, ditolak, hapus (terracotta, bukan pink) |
@@ -57,9 +63,8 @@ Bayangan & bentuk bersama: `--bayangan-kartu`, `--bayangan-angkat`,
    `.chip-status` + `.chip-sukses/.chip-peringatan/.chip-bahaya/.chip-info`).
 6. **Target sentuh ≥44px** untuk semua tombol/tautan aksi, terutama admin
    dan marketplace.
-7. **Mode gelap otomatis** bila memakai token. Jangan menulis warna khusus
-   gelap di halaman; bila terpaksa, pakai `[data-theme="dark"]` di
-   `globals.css`, bukan inline.
+7. **Selalu terang.** Mode gelap sudah dibuang; jangan tanam lagi toggle,
+   `data-theme`, atau varian warna gelap.
 8. Label navigasi jujur sesuai isi tujuan (Kegiatan, bukan Galeri;
    Tentang, bukan Profil).
 

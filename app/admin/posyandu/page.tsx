@@ -71,7 +71,7 @@ function GrafikBB({data,tgl_lahir}:{data:TK[];tgl_lahir:string}){
           return<line key={t} x1={P} y1={y} x2={W-P} y2={y} stroke="#F3F4F6" strokeWidth={1}/>;
         })}
         <path d={area} fill="url(#gGrad)"/>
-        <path d={path} fill="none" stroke="#F43F5E" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"/>
+        <path d={path} fill="none" stroke="#C4533A" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"/>
         {pts.map((p,i)=>{
           const gz=statusGiziWHO(p.bb,tgl_lahir);
           return(
@@ -316,9 +316,9 @@ export default function AdminPosyanduPage(){
 
   return(
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#F43F5E":"#111827",color:"white",padding:"12px 24px",borderRadius:99,zIndex:999,fontSize:14,fontWeight:700,boxShadow:"0 10px 25px rgba(244,63,94,0.3)",width:"max-content"}}>{toast.msg}</div>}
+      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#C4533A":"#111827",color:"white",padding:"12px 24px",borderRadius:99,zIndex:999,fontSize:14,fontWeight:700,boxShadow:"0 10px 25px rgba(244,63,94,0.3)",width:"max-content"}}>{toast.msg}</div>}
 
-      <header style={{background:"linear-gradient(135deg, #FDA4AF 0%, #F43F5E 100%)",color:"white",padding:"24px 24px 70px",borderBottomLeftRadius:40,borderBottomRightRadius:40,marginBottom:-40,boxShadow:"0 10px 30px rgba(244,63,94,0.2)",position:"relative",overflow:"hidden"}}>
+      <header style={{background:"linear-gradient(135deg, #FDA4AF 0%, #C4533A 100%)",color:"white",padding:"24px 24px 70px",borderBottomLeftRadius:40,borderBottomRightRadius:40,marginBottom:-40,boxShadow:"0 10px 30px rgba(244,63,94,0.2)",position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",top:-20,right:-20,fontSize:160,opacity:0.1,transform:"rotate(15deg)"}}>🧸</div>
         
         <div style={{position:"relative",zIndex:2}}>
@@ -334,8 +334,8 @@ export default function AdminPosyanduPage(){
           {(["daftar","scan","input","imunisasi"] as const).map(t=>(
             <button key={t} onClick={()=>setTab(t)} className="btn-heroic" style={{}}>
               {{daftar:"📋 Buku Balita",scan:"💳 Pindai Kartu Bunda",input:"⚖️ Timbangan",imunisasi:"💉 Vaksin"}[t]}
-              {t==="scan"&&scanning&&<span style={{width:10,height:10,background:"#F43F5E",borderRadius:"50%",animation:"pulse 1s infinite"}}/>}
-              {t==="imunisasi"&&imunJatuhTempo.length>0&&<span style={{background:"#F43F5E",color:"white",borderRadius:"50%",width:20,height:20,fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800}}>{imunJatuhTempo.length}</span>}
+              {t==="scan"&&scanning&&<span style={{width:10,height:10,background:"#C4533A",borderRadius:"50%",animation:"pulse 1s infinite"}}/>}
+              {t==="imunisasi"&&imunJatuhTempo.length>0&&<span style={{background:"#C4533A",color:"white",borderRadius:"50%",width:20,height:20,fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800}}>{imunJatuhTempo.length}</span>}
             </button>
           ))}
         </div>
@@ -358,7 +358,7 @@ export default function AdminPosyanduPage(){
               <h3 style={{margin:"0 0 8px",color:"#111827",fontSize:22,fontWeight:900}}>Verifikasi Kehadiran Bunda</h3>
               <p style={{fontSize:14,color:"#6B7280",margin:"0 0 32px",lineHeight:1.6}}>Sentuhkan Kartu Warga ke belakang layar untuk absensi. Ibu akan otomatis menerima poin apresiasi kader kesejahteraan.</p>
               
-              <div style={{position:"relative",width:160,height:160,borderRadius:"50%",margin:"0 auto 30px",background:scanning?"#FFE4E6":"#F3F4F6",border:`4px ${scanning?"solid":"dashed"} ${scanning?"#F43F5E":"#D1D5DB"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:60}}>
+              <div style={{position:"relative",width:160,height:160,borderRadius:"50%",margin:"0 auto 30px",background:scanning?"#FFE4E6":"#F3F4F6",border:`4px ${scanning?"solid":"dashed"} ${scanning?"#C4533A":"#D1D5DB"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:60}}>
                 {scanning?"📡":"💳"}
                 {scanning&&<div style={{position:"absolute",inset:-10,borderRadius:"50%",border:"2px solid rgba(244,63,94,0.4)",animation:"ping 1.5s infinite"}}/>}
               </div>
@@ -372,7 +372,7 @@ export default function AdminPosyanduPage(){
               )}
               <button 
                 onClick={scanning?stopNFC:startNFC} 
-                style={{width:"100%",background:scanning?"#FFE4E6":"linear-gradient(135deg, #F43F5E 0%, #E11D48 100%)",color:scanning?"#E11D48":"white",border:scanning?"2px solid #FECACA":"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:scanning?"none":"0 8px 20px rgba(225,29,72,0.3)"}}
+                style={{width:"100%",background:scanning?"#FFE4E6":"linear-gradient(135deg, #C4533A 0%, #B23A2A 100%)",color:scanning?"#B23A2A":"white",border:scanning?"2px solid #FECACA":"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:scanning?"none":"0 8px 20px rgba(225,29,72,0.3)"}}
               >
                 {scanning?"⏹ Matikan Pindai":"Mulai Pindai Kartu Bunda ▶"}
               </button>
@@ -384,13 +384,13 @@ export default function AdminPosyanduPage(){
         {tab==="daftar"&&(
           <div>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h3 style={{margin:0,fontSize:20,fontWeight:900,color:"#111827"}}>Buku KIA Balita <span style={{color:"#F43F5E"}}>({anakList.length})</span></h3>
+              <h3 style={{margin:0,fontSize:20,fontWeight:900,color:"#111827"}}>Buku KIA Balita <span style={{color:"#C4533A"}}>({anakList.length})</span></h3>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                 <button onClick={()=>unduhCsv("posyandu-ciburial.csv",[["Nama Anak","Tanggal Lahir","Umur","Nama Ibu","Kepala Keluarga","RT","Timbangan Terakhir (kg)","Tanggal Timbang Terakhir","Vaksin Selesai","Total Jadwal Vaksin"],...anakList.map(a=>{const last=tkList.filter(t=>t.anak_id===a.id)[0];const kk=kkList.find(k=>k.id===a.kk_id);return [a.nama,a.tgl_lahir,hitungUmurLabel(a.tgl_lahir),a.nama_ibu,kk?.kepala_keluarga||"",kk?.rt||"",last?last.bb_kg:"",last?last.tanggal:"",imunList.filter(i=>i.anak_id===a.id&&i.status==="sudah").length,imunList.filter(i=>i.anak_id===a.id).length];})])}
                   style={{background:"white",color:"#BE123C",border:"1.5px solid #FDA4AF",borderRadius:16,padding:"0 16px",minHeight:44,fontSize:14,fontWeight:800,cursor:"pointer"}}>
                   ⬇ Unduh CSV
                 </button>
-                <button onClick={()=>{setShowFormAnak(!showFormAnak);if(showFormAnak)setEditAnakId(null);}} style={{background:"white",color:"#F43F5E",border:"none",borderRadius:16,padding:"12px 20px",minHeight:44,fontSize:14,fontWeight:800,cursor:"pointer",boxShadow:"0 4px 12px rgba(244,63,94,0.15)"}}>
+                <button onClick={()=>{setShowFormAnak(!showFormAnak);if(showFormAnak)setEditAnakId(null);}} style={{background:"white",color:"#C4533A",border:"none",borderRadius:16,padding:"12px 20px",minHeight:44,fontSize:14,fontWeight:800,cursor:"pointer",boxShadow:"0 4px 12px rgba(244,63,94,0.15)"}}>
                   {showFormAnak?"✕ Tutup Pendaftaran":"+ Daftarkan Biodata"}
                 </button>
               </div>
@@ -404,7 +404,7 @@ export default function AdminPosyanduPage(){
                   {balitaBelumTerdaftar.map((b:any)=>(
                     <div key={b.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,background:"white",borderRadius:12,padding:"10px 14px",flexWrap:"wrap"}}>
                       <span style={{fontSize:14,fontWeight:700,color:"#111827"}}>{b.nama} <span style={{color:"#9CA3AF",fontWeight:600}}>· {hitungUmurLabel(b.tgl_lahir)} · KK {kkList.find(k=>k.id===b.kk_id)?.kepala_keluarga||"-"}</span></span>
-                      <button onClick={()=>daftarkanBalitaWarga(b)} disabled={loading} style={{minHeight:44,padding:"0 16px",borderRadius:10,border:"none",background:"#F43F5E",color:"white",fontWeight:800,cursor:loading?"not-allowed":"pointer"}}>+ Daftarkan + Jadwal Vaksin</button>
+                      <button onClick={()=>daftarkanBalitaWarga(b)} disabled={loading} style={{minHeight:44,padding:"0 16px",borderRadius:10,border:"none",background:"#C4533A",color:"white",fontWeight:800,cursor:loading?"not-allowed":"pointer"}}>+ Daftarkan + Jadwal Vaksin</button>
                     </div>
                   ))}
                 </div>
@@ -420,13 +420,13 @@ export default function AdminPosyanduPage(){
                   <div><label style={LS}>Nama Ibu Panggilan</label><input value={formAnak.nama_ibu} onChange={e=>setFormAnak({...formAnak,nama_ibu:e.target.value})} placeholder="Cth: Ibu Anis" style={IS}/></div>
                   <div><label style={LS}>WhatsApp Bunda</label><input value={formAnak.no_wa_ibu} onChange={e=>setFormAnak({...formAnak,no_wa_ibu:e.target.value})} placeholder="08xxxxxxxxxx" style={IS}/></div>
                   <div><label style={LS}>Tanggal Lahir *</label><input type="date" value={formAnak.tgl_lahir} onChange={e=>setFormAnak({...formAnak,tgl_lahir:e.target.value})} style={IS}/></div>
-                  <div><label style={LS}>Jenis Kelamin</label><div style={{display:"flex",gap:8}}>{[{v:"L",l:"👦 Jagoan"},{v:"P",l:"👧 Putri"}].map(({v,l})=><button key={v} onClick={()=>setFormAnak({...formAnak,jenis_kelamin:v})} style={{flex:1,padding:"10px",borderRadius:12,border:`2px solid ${formAnak.jenis_kelamin===v?"#F43F5E":"#E5E7EB"}`,cursor:"pointer",background:formAnak.jenis_kelamin===v?"#FFF1F2":"#F9FAFB",color:formAnak.jenis_kelamin===v?"#F43F5E":"#6B7280",fontSize:13,fontWeight:800}}>{l}</button>)}</div></div>
+                  <div><label style={LS}>Jenis Kelamin</label><div style={{display:"flex",gap:8}}>{[{v:"L",l:"👦 Jagoan"},{v:"P",l:"👧 Putri"}].map(({v,l})=><button key={v} onClick={()=>setFormAnak({...formAnak,jenis_kelamin:v})} style={{flex:1,padding:"10px",borderRadius:12,border:`2px solid ${formAnak.jenis_kelamin===v?"#C4533A":"#E5E7EB"}`,cursor:"pointer",background:formAnak.jenis_kelamin===v?"#FFF1F2":"#F9FAFB",color:formAnak.jenis_kelamin===v?"#C4533A":"#6B7280",fontSize:13,fontWeight:800}}>{l}</button>)}</div></div>
                 </div>
                 <div style={{marginTop:16,padding:"12px 16px",background:"#F0FDF4",borderRadius:12,fontSize:13,color:"#059669",fontWeight:600,display:"flex",alignItems:"center",gap:10}}>
                   <span>📌</span> Jadwal imunisasi 9 bulan otomatis akan didaftarkan sistem.
                 </div>
                 <div style={{display:"flex",gap:12,marginTop:24}}>
-                  <button onClick={simpanAnak} disabled={loading} style={{flex:1,background:"linear-gradient(135deg, #F43F5E 0%, #E11D48 100%)",color:"white",border:"none",borderRadius:16,padding:"16px",minHeight:44,fontSize:15,fontWeight:800,cursor:loading?"not-allowed":"pointer",boxShadow:"0 8px 20px rgba(225,29,72,0.3)"}}>{loading?"Menyiapkan Berkas...":editAnakId?"💖 Simpan Perubahan":"💖 Simpan Data Anak"}</button>
+                  <button onClick={simpanAnak} disabled={loading} style={{flex:1,background:"linear-gradient(135deg, #C4533A 0%, #B23A2A 100%)",color:"white",border:"none",borderRadius:16,padding:"16px",minHeight:44,fontSize:15,fontWeight:800,cursor:loading?"not-allowed":"pointer",boxShadow:"0 8px 20px rgba(225,29,72,0.3)"}}>{loading?"Menyiapkan Berkas...":editAnakId?"💖 Simpan Perubahan":"💖 Simpan Data Anak"}</button>
                   <button onClick={()=>{setShowFormAnak(false);setEditAnakId(null);}} style={{padding:"16px 24px",minHeight:44,background:"white",border:"2px solid #E5E7EB",borderRadius:16,fontSize:15,fontWeight:800,color:"#6B7280",cursor:"pointer"}}>Batalkan</button>
                 </div>
               </div>
@@ -462,7 +462,7 @@ export default function AdminPosyanduPage(){
               {activeAnak&&(
                 <div style={{animation:"fadeIn 0.3s ease-out"}}>
                   <div style={{background:"white",borderRadius:28,padding:"24px 32px",marginBottom:24,boxShadow:"0 10px 30px rgba(244,63,94,0.1)",border:"1px solid #FFF1F2",position:"relative",overflow:"hidden"}}>
-                    <div style={{position:"absolute",top:0,left:0,bottom:0,width:8,background:"#F43F5E"}}/>
+                    <div style={{position:"absolute",top:0,left:0,bottom:0,width:8,background:"#C4533A"}}/>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                       <div>
                         <div style={{fontWeight:900,fontSize:24,color:"#111827",letterSpacing:"-0.02em",marginBottom:6}}>{activeAnak.nama}</div>
@@ -472,9 +472,9 @@ export default function AdminPosyanduPage(){
                         </div>
                       </div>
                       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-                        <button onClick={()=>mulaiUbahAnak(activeAnak)} style={{background:"#FFF1F2",border:"none",borderRadius:12,padding:"10px 16px",minHeight:44,color:"#E11D48",cursor:"pointer",fontSize:14,fontWeight:800}}>✏️ Ubah Data</button>
-                        <button onClick={()=>{setTab("input");setFormTK({...formTK,anak_id:activeAnak.id});}} style={{background:"#FEF2F2",border:"none",borderRadius:12,padding:"10px 16px",color:"#E11D48",cursor:"pointer",fontSize:14,fontWeight:800}}>⚖️ Timbang</button>
-                        <button onClick={()=>setTab("imunisasi")} style={{background:"#FEF2F2",border:"none",borderRadius:12,padding:"10px 16px",color:"#E11D48",cursor:"pointer",fontSize:14,fontWeight:800}}>💉 Vaksin</button>
+                        <button onClick={()=>mulaiUbahAnak(activeAnak)} style={{background:"#FFF1F2",border:"none",borderRadius:12,padding:"10px 16px",minHeight:44,color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>✏️ Ubah Data</button>
+                        <button onClick={()=>{setTab("input");setFormTK({...formTK,anak_id:activeAnak.id});}} style={{background:"#FEF2F2",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>⚖️ Timbang</button>
+                        <button onClick={()=>setTab("imunisasi")} style={{background:"#FEF2F2",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>💉 Vaksin</button>
                       </div>
                     </div>
                   </div>
@@ -577,7 +577,7 @@ export default function AdminPosyanduPage(){
             
             <div style={{marginBottom:24}}>
               <label style={LS}>Pilih Lembar KIA Bayi</label>
-              <select onChange={e=>setActiveAnak(anakList.find(a=>a.id===e.target.value)||null)} style={{...IS,background:"white",border:"2px solid #F43F5E",color:"#BE123C"}}>
+              <select onChange={e=>setActiveAnak(anakList.find(a=>a.id===e.target.value)||null)} style={{...IS,background:"white",border:"2px solid #C4533A",color:"#BE123C"}}>
                 <option value="">-- Cari Nama Anak --</option>
                 {anakList.map(a=><option key={a.id} value={a.id}>{a.nama}</option>)}
               </select>
@@ -587,9 +587,9 @@ export default function AdminPosyanduPage(){
               <div style={{background:"white",borderRadius:28,border:"1px solid #E5E7EB",overflow:"hidden",boxShadow:"0 10px 30px rgba(0,0,0,0.05)"}}>
                 <div style={{padding:"24px 32px",borderBottom:"1px solid #F3F4F6",background:"#FFF1F2"}}>
                   <div style={{fontWeight:900,fontSize:20,color:"#9F1239",marginBottom:4}}>Kartu Vaksin: {activeAnak.nama}</div>
-                  <div style={{fontSize:13,color:"#E11D48",fontWeight:700,marginBottom:12}}>Siklus dasar: {activeImun.filter(i=>i.status==="sudah").length}/{activeImun.length} Tahap Selesai</div>
+                  <div style={{fontSize:13,color:"#B23A2A",fontWeight:700,marginBottom:12}}>Siklus dasar: {activeImun.filter(i=>i.status==="sudah").length}/{activeImun.length} Tahap Selesai</div>
                   <div style={{height:10,background:"white",borderRadius:99,overflow:"hidden"}}>
-                    <div style={{height:"100%",width:`${activeImun.length>0?(activeImun.filter(i=>i.status==="sudah").length/activeImun.length)*100:0}%`,background:"linear-gradient(90deg, #F43F5E, #10B981)",borderRadius:99,transition:"width 1s cubic-bezier(0.4, 0, 0.2, 1)"}}/>
+                    <div style={{height:"100%",width:`${activeImun.length>0?(activeImun.filter(i=>i.status==="sudah").length/activeImun.length)*100:0}%`,background:"linear-gradient(90deg, #C4533A, #10B981)",borderRadius:99,transition:"width 1s cubic-bezier(0.4, 0, 0.2, 1)"}}/>
                   </div>
                 </div>
                 

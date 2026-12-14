@@ -148,7 +148,7 @@ export default function CommunityDashboard() {
               {live ? <><Radio size={10} strokeWidth={2} /> Diperbarui {d.updated}</> : gagal ? "Data belum bisa dimuat" : <><Loader size={10} strokeWidth={2} /> Memuat…</>}
             </span>
           </div>
-          <h2 style={{ margin: "0 0 10px", fontSize: "clamp(24px,4.5vw,40px)", fontWeight: 600, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Denyut Nadi Ciburial</h2>
+          <h2 className="fnt" style={{ margin: "0 0 10px", fontSize: "clamp(26px,4.5vw,42px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-0.03em" }}>Denyut Nadi Ciburial</h2>
           <p style={{ color: "var(--warna-teks-lembut)", fontSize: 13, maxWidth: 420, margin: "0 auto", lineHeight: 1.6, fontWeight: 500 }}>
             Angka kampung dari catatan warga, diperbarui otomatis setiap 30 detik.
           </p>
