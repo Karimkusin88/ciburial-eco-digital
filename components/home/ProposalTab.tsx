@@ -86,7 +86,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
         <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
           <p style={{ marginBottom: 16 }}>Dunia bergerak sangat cepat menuju era digital, namun masyarakat desa seringkali hanya menjadi penonton. Di Kampung Ciburial, kami menolak tertinggal. Kami memiliki kekayaan alam yang melimpah — pertanian organik, peternakan komunal — namun potensinya kerap tidak maksimal akibat minimnya infrastruktur dan panjangnya rantai distribusi.</p>
           <p style={{ marginBottom: 16 }}>Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama <strong>"Ciburial Eco-Digital Village"</strong>. Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata untuk mengawinkan kearifan lokal desa dengan teknologi tepat guna.</p>
-          <p>Kami ingin memutus rantai ketertinggalan dengan mendigitalisasi hasil bumi warga tanpa perantara tengkulak, membangun ekosistem sirkular pengolahan limbah, serta membekali anak-anak desa dengan fasilitas belajar (Learning Hub). Tujuannya satu: agar generasi muda Ciburial mampu bersaing di era digital dan membawa kemakmuran bagi warga, tanpa harus meninggalkan identitas agamis dan kearifan kampung halamannya.</p>
+          <p>Hasil bumi warga ingin dijual lebih langsung, sampah dikelola jadi tabungan dan pupuk, dan anak-anak punya ruang belajar yang layak di kampung sendiri. Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.</p>
         </div>
       )
     },
@@ -136,10 +136,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
             { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan inkubator melek teknologi." },
-            { icon: <Wheat size={20} strokeWidth={1.5} color="currentColor" />, t: "Smart Farming & Circular Eco-Waste", d: "Integrasi pertanian sayur organik dan peternakan modern komunal. Limbah kotoran hewan → pupuk kompos, plastik → material infrastruktur daur ulang." },
+            { icon: <Wheat size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian dan Pengelolaan Sampah", d: "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah." },
             { icon: <Zap size={20} strokeWidth={1.5} color="currentColor" />, t: "Instalasi Smart PJU & Pos Ronda Digital", d: "Lampu jalan cerdas bertenaga surya dan jaringan CCTV untuk sistem keamanan lingkungan." },
-            { icon: <ShoppingCart size={20} strokeWidth={1.5} color="currentColor" />, t: "Ciburial Local Commerce (Web & App)", d: "Marketplace desa untuk memasarkan karya bambu, hasil panen, dan produk peternakan dengan sistem delivery." },
-            { icon: <Coins size={20} strokeWidth={1.5} color="currentColor" />, t: "Digitalisasi Kas Masjid & Donasi Warga", d: "Modernisasi pengelolaan dana umat dan swadaya melalui QRIS dan transfer bank terpadu guna menjangkau donatur luas tanpa batas." },
+            { icon: <ShoppingCart size={20} strokeWidth={1.5} color="currentColor" />, t: "Marketplace Ciburial", d: "Tempat warga menjual karya bambu, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi." },
+            { icon: <Coins size={20} strokeWidth={1.5} color="currentColor" />, t: "Kas Masjid dan Donasi Terbuka", d: "Kas dan donasi warga dicatat terbuka. Dukungan bisa lewat QRIS atau transfer, lalu terlihat di laporan kas." },
           ].map((p, i) => (
             <div key={i} style={{ display: "flex", gap: 14, padding: "clamp(12px, 3vw, 15px) clamp(14px, 4vw, 18px)", background: "var(--cr)", borderRadius: 12, border: "1px solid var(--bo)", alignItems: "flex-start" }}>
               <span style={{ fontSize: 22, minWidth: 28 }}>{p.icon}</span>

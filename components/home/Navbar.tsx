@@ -27,12 +27,12 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
   const go = (t: TabType) => { onNavigate(t); setMobOpen(false); };
 
   return (
-    <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", height: "70px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "transparant" }}>
+    <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", height: "70px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "color-mix(in srgb, var(--warna-latar) 96%, transparent)", backdropFilter: "blur(12px)", borderBottom: "1px solid var(--warna-garis)" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 70, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 
         <button onClick={() => go("tentang")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left" }}>
           <div className="fnt" style={{ fontSize: 20, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</div>
-          <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--go)" }}>Eco-Digital Village</div>
+          <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--warna-aksen)" }}>RW 08 · Hanjuang, Garut</div>
         </button>
 
         {/* Desktop */}
@@ -75,7 +75,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
                 <Info size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Tentang</div>
-                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Ciburial Eco-Digital</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Kampung Ciburial</div>
                 </div>
               </a>
             </div>
@@ -88,18 +88,17 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
             fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase",
             borderRadius: 99, textDecoration: "none",
             background: "var(--warna-utama-pekat)",
-            color: "var(--warna-aksi-terang)",
-            border: "1px solid rgba(74,140,92,0.35)",
+            color: "#FAF7F1",
+            border: "1px solid var(--warna-utama-pekat)",
             marginLeft: 4,
             transition: "all .25s",
-            boxShadow: "0 0 12px rgba(74,140,92,0.15)",
+            boxShadow: "none",
           }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 20px rgba(74,140,92,0.35)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.boxShadow = "0 0 12px rgba(74,140,92,0.15)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--warna-aksi-terang)"; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = "var(--warna-aksi)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = "var(--warna-utama-pekat)"; }}
           >
             <Bot size={14} strokeWidth={1.5} />
             Ciburial AI
-            <span style={{ fontSize: 9, padding: "2px 6px", background: "rgba(74,140,92,0.25)", borderRadius: 99, letterSpacing: ".06em" }}>BETA</span>
           </a>
           {/* Search (⌘K) button */}
           <button

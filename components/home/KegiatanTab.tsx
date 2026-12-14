@@ -314,7 +314,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
           <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,72px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 16 }}>
             Kegiatan<br />Kampung
           </h1>
-          <p style={{ maxWidth: 480, fontSize: 14, lineHeight: 1.8, color: "var(--warna-teks-lembut)", fontWeight: 500, margin: "0 auto" }}>Setiap momen yang menghidupkan Ciburial — dari perayaan hingga kemajuan nyata pembangunan desa.</p>
+          <p style={{ maxWidth: 480, fontSize: 14, lineHeight: 1.8, color: "var(--warna-teks-lembut)", fontWeight: 500, margin: "0 auto" }}>Pengajian, kerja bakti, posyandu, dan kegiatan warga RW 08 yang sudah berjalan.</p>
         </div>
 
         {/* Filter */}
@@ -352,8 +352,8 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                     key={k.id}
                     className="keg-card"
                     style={{
-                      background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(250,248,243,.85))",
-                      border: "1.5px solid rgba(47,143,78,.12)",
+                      background: "var(--warna-permukaan)",
+                      border: "1px solid var(--warna-garis)",
                       borderRadius: 12, overflow: "hidden",
                       transition: "all 0.35s cubic-bezier(.22,1,.36,1)",
                       boxShadow: "0 4px 12px rgba(0,0,0,.04)"

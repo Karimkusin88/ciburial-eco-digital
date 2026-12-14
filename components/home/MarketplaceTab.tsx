@@ -866,7 +866,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 <div key={star} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <span style={{ fontSize: "clamp(11px, 3vw, 13px)", fontWeight: 700, color: "#1C3A2B", minWidth: 26 }}>{star} ★</span>
                   <div style={{ flex: 1, height: 8, background: "rgba(47,143,78,.1)", borderRadius: 4, overflow: "hidden" }}>
-                    <div style={{ height: "100%", background: "linear-gradient(90deg,#2F8F4E,#4FBF7E)", width: `${reviews.length > 0 ? (ratingDist[star as keyof typeof ratingDist] / reviews.length * 100) : 0}%`, transition: "width 0.6s ease" }} />
+                    <div style={{ height: "100%", background: "var(--warna-aksi)", width: `${reviews.length > 0 ? (ratingDist[star as keyof typeof ratingDist] / reviews.length * 100) : 0}%`, transition: "width 0.6s ease" }} />
                   </div>
                   <span style={{ fontSize: "clamp(10px, 2.5vw, 12px)", color: "#6b7c6d", fontWeight: 600, minWidth: 24 }}>{ratingDist[star as keyof typeof ratingDist]}</span>
                 </div>
@@ -1123,10 +1123,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
             <div>
               <h2 className="fnt" style={{ margin: 0, fontSize: "clamp(21px,4vw,28px)", fontWeight: 700, color: "#FAF7F1" }}>
-                Marketplace Ciburial
+                Marketplace Ciburial — Produk warga Ciburial
               </h2>
               <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(250,247,241,.82)", lineHeight: 1.55 }}>
-                Produk warga Ciburial. Ambil di kampung, diantar kurir kampung, atau dikirim ekspedisi.
+                Hasil bumi dan buatan warga RW 08. Ambil di kampung, diantar kurir kampung, atau dikirim ekspedisi.
               </p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1163,6 +1163,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               style={{ width: "100%", minHeight: 48, padding: "12px 12px 12px 38px", borderRadius: 10, border: "none", color: "var(--warna-teks)", background: "var(--warna-permukaan)", fontSize: 14, outline: "none", boxSizing: "border-box" }}
             />
           </div>
+          <p style={{ margin: "12px 2px 0", fontSize: 12, color: "rgba(250,247,241,.78)", lineHeight: 1.6 }}>
+            Harga ditetapkan penjual warga · Bayar QRIS, e-wallet, atau transfer · Satu pesanan untuk satu toko
+          </p>
         </header>
 
         {iklan.length > 0 && !dataLoad && (

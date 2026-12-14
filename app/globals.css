@@ -1381,3 +1381,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 }
 .mp-badge-habis{background:var(--warna-bahaya-latar);color:var(--warna-bahaya);}
 .mp-badge-baru{background:var(--warna-sukses-latar);color:var(--warna-sukses);}
+
+/* ── Pass desain terlihat 14 Des 2026: hero editorial kampung ──
+   Menimpa aturan hero lama yang memusatkan teks dan mengecilkan
+   tombol/paragraf di HP. Satu jangkar: hijau masjid di atas krem. */
+.hero-section{padding:0 !important;background:#1C3A2B;}
+.hero-section::before,.hero-section::after{display:none !important;}
+.hero-content{max-width:1180px !important;margin:0 auto !important;
+  padding:clamp(96px,14vh,150px) clamp(20px,5vw,56px) clamp(44px,8vh,72px) !important;
+  text-align:left !important;}
+.hero-section h1.fnt,.hero-title{font-size:clamp(54px,9vw,112px) !important;line-height:.98 !important;}
+.hero-section h2.fnt,.hero-sub{font-size:clamp(26px,4vw,44px) !important;line-height:1.15 !important;}
+@media(max-width:640px){
+  .hero-section{min-height:0 !important;}
+  .hero-content{padding:44px 20px 36px !important;}
+  .hero-section h1.fnt,.hero-title{font-size:clamp(44px,13vw,64px) !important;}
+  .hero-section h2.fnt,.hero-sub{font-size:26px !important;}
+  .hero-section p{font-size:15px !important;line-height:1.65 !important;}
+  .hero-section button{font-size:15px !important;min-height:52px;}
+  footer p,footer a,footer button{font-size:12px !important;}
+}
+.mp-harga{font-size:17px;font-weight:800;color:var(--warna-utama);}
+.mp-nama{font-size:14px;font-weight:650;}

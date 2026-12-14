@@ -93,21 +93,21 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 style={{
                     position: "relative",
                     overflow: "hidden",
-                    minHeight: "clamp(400px, 75vh, 800px)",
+                    minHeight: "clamp(580px, 88vh, 840px)",
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    alignItems: "flex-end",
+                    justifyContent: "flex-start",
                     backgroundImage: "url('/padi.jpeg')",
                     backgroundSize: "cover",
                     backgroundPosition: "center",
-                    backgroundAttachment: "fixed",
+                    backgroundAttachment: "scroll",
                 }}
             >
                 {/* Overlay - lebih gelap dan dramatis */}
                 <div style={{
                     position: "absolute",
                     inset: 0,
-                    background: "linear-gradient(170deg, rgba(15,35,25,0.72) 0%, rgba(27,67,50,0.78) 50%, rgba(10,28,18,0.90) 100%)",
+                    background: "linear-gradient(90deg, rgba(18,40,29,0.92) 0%, rgba(28,58,43,0.78) 52%, rgba(28,58,43,0.28) 100%), linear-gradient(0deg, rgba(18,40,29,0.72), transparent 55%)",
                     zIndex: 1,
                 }} />
 
@@ -120,41 +120,38 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                     zIndex: 1,
                 }} />
 
-                <div className="hero-content" style={{ position: "relative", zIndex: 2, maxWidth: 900, width: "100%", textAlign: "center", padding: "0 clamp(12px, 3vw, 24px)" }}>
+                <div className="hero-content" style={{ position: "relative", zIndex: 2, maxWidth: 1180, width: "100%", textAlign: "left", margin: "0 auto", padding: "clamp(96px,14vh,150px) clamp(20px,5vw,56px) clamp(44px,8vh,72px)" }}>
 
                     {/* Badge - lebih minimalis */}
-                    <div style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                        <div style={{ width: 24, height: 1, background: "rgba(149,213,178,0.5)" }} />
+                    <div style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 12 }}>
+                        <div style={{ width: 24, height: 1, background: "#AC8A4E" }} />
                         <span style={{
                             fontSize: 9,
                             fontWeight: 600,
                             letterSpacing: ".15em",
                             textTransform: "uppercase",
-                            color: "#95D5B2",
-                            padding: "5px 10px",
-                            borderRadius: 99,
-                            border: "1px solid rgba(149,213,178,0.25)",
-                            background: "rgba(149,213,178,0.08)",
+                            color: "#E8D9B8",
+                            padding: 0,
                         }}>
-                            Kp. Ciburial, Garut — Est. 2026
+                            RW 08 · Desa Hanjuang · Bungbulang, Garut
                         </span>
-                        <div style={{ width: 24, height: 1, background: "rgba(149,213,178,0.5)" }} />
+                        <div style={{ width: 24, height: 1, background: "#AC8A4E" }} />
                     </div>
 
                     {/* Main Title */}
                     <h1
                         className="fnt hero-title"
                         style={{
-                            fontWeight: 200,
-                            lineHeight: 0.92,
-                            color: "#FFFFFF",
-                            letterSpacing: "-.04em",
-                            marginBottom: 6,
-                            fontSize: "clamp(72px,15vw,180px)",
+                            fontWeight: 500,
+                            lineHeight: 0.98,
+                            color: "#FAF7F1",
+                            letterSpacing: "-.025em",
+                            marginBottom: 8,
+                            fontSize: "clamp(54px,9vw,112px)",
                             textShadow: "0 8px 40px rgba(0,0,0,0.3)",
                         }}
                     >
-                        Ciburial
+                        Kampung Ciburial
                     </h1>
 
                     {/* Subtitle */}
@@ -163,70 +160,67 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         style={{
                             fontWeight: 400,
                             fontStyle: "italic",
-                            color: "#95D5B2", // hijau sage
+                            color: "#DCC084",
                             letterSpacing: "-.01em",
                             marginBottom: 0,
-                            fontSize: "clamp(24px,5.5vw,56px)",
+                            fontSize: "clamp(26px,4vw,44px)",
                             textShadow: "0 4px 16px rgba(0,0,0,0.2)",
                         }}
                     >
-                        Eco-Digital Village
+                        Gotong royong yang tercatat rapi.
                     </h2>
 
                     {/* Divider */}
                     <div style={{
-                        height: 1,
-                        background: "linear-gradient(90deg, transparent, rgba(149,213,178,0.6) 25%, rgba(149,213,178,0.8) 50%, rgba(149,213,178,0.6) 75%, transparent)",
-                        margin: "20px auto",
-                        maxWidth: 140,
+                        height: 3,
+                        background: "#AC8A4E",
+                        margin: "24px 0 20px",
+                        width: 56,
                     }} />
 
                     {/* Tagline - italic, clean */}
                     <p
                         className="fnt"
                         style={{
-                            fontSize: "clamp(12px,1.8vw,18px)",
-                            fontWeight: 300,
-                            fontStyle: "italic",
-                            color: "rgba(255,255,255,0.75)",
+                            fontSize: "clamp(16px,2vw,20px)",
+                            fontWeight: 500,
+                            fontStyle: "normal",
+                            color: "rgba(250,247,241,0.92)",
                             letterSpacing: ".01em",
                             lineHeight: 1.6,
                             marginBottom: 12,
-                            maxWidth: 500,
-                            margin: "0 auto 12px",
+                            maxWidth: 620,
+                            margin: "0 0 12px",
                         }}
                     >
-                        Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
+                        Dari masjid Al Husain, warga RW 08 mencatat kas, kegiatan, bank sampah, dan hasil bumi dalam satu tempat yang bisa dilihat bersama.
                     </p>
 
                     {/* Description */}
                     <p style={{
-                        maxWidth: 520,
-                        fontSize: "clamp(12px,1.6vw,15px)",
+                        maxWidth: 600,
+                        fontSize: "clamp(14px,1.6vw,16px)",
                         fontWeight: 400,
                         lineHeight: 1.8,
-                        color: "rgba(255,255,255,0.7)",
-                        margin: "0 auto 20px",
+                        color: "rgba(250,247,241,0.78)",
+                        margin: "0 0 24px",
                     }}>
-                        Memutus rantai ketertinggalan dengan{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>digitalisasi hasil bumi</strong>,{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>ekosistem sirkular</strong>, dan{" "}
-                        <strong style={{ color: "#95D5B2", fontWeight: 600 }}>generasi muda yang melek teknologi</strong>.
+                        Kas dibuka apa adanya, suara warga dijaga, dan kerja bersama tidak hilang begitu saja. Yang dikerjakan di kampung, tercatat untuk kampung.
                     </p>
 
                     {/* Tags - kurangi jadi 4, hapus yang kurang penting */}
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginBottom: 28 }}>
-                        {["Pertanian Organik", "Eco-Waste", "Learning Hub", "Kas Transparan"].map(tag => (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-start", marginBottom: 30 }}>
+                        {["Pertanian", "Bank Sampah", "Ruang Belajar", "Kas Terbuka"].map(tag => (
                             <span
                                 key={tag}
                                 style={{
-                                    padding: "5px 10px",
-                                    fontSize: 10,
+                                    padding: "8px 13px",
+                                    fontSize: 12,
                                     fontWeight: 500,
                                     borderRadius: 99,
-                                    color: "rgba(255,255,255,0.85)",
-                                    background: "rgba(255,255,255,0.08)",
-                                    border: "1px solid rgba(255,255,255,0.15)",
+                                    color: "#FAF7F1",
+                                    background: "rgba(28,58,43,0.55)",
+                                    border: "1px solid rgba(250,247,241,0.28)",
                                     backdropFilter: "blur(4px)",
                                 }}
                             >
@@ -236,24 +230,23 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                     </div>
 
                     {/* CTA Buttons */}
-                    <div style={{ display: "flex", justifyContent: "center", gap: "clamp(6px, 2vw, 10px)", width: "100%", padding: "0 8px" }}>
+                    <div style={{ display: "flex", justifyContent: "flex-start", gap: 12, width: "100%", flexWrap: "wrap" }}>
                         <button
                             className="btn-heroic"
                             onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
                             style={{
-                                flex: "1 1 auto",
-                                maxWidth: 180,
-                                padding: "clamp(10px, 2.5vw, 13px) clamp(8px, 2vw, 28px)",
-                                fontSize: "clamp(9px, 2.5vw, 11px)",
+                                minHeight: 52,
+                                padding: "14px 24px",
+                                fontSize: 15,
                                 fontWeight: 700,
-                                letterSpacing: ".08em",
-                                textTransform: "uppercase",
-                                border: "none",
-                                borderRadius: 6,
-                                background: "#95D5B2", // sage green
-                                color: "#1B4332",
+                                letterSpacing: 0,
+                                textTransform: "none",
+                                border: "1px solid #2E7D4F",
+                                borderRadius: 12,
+                                background: "#2E7D4F",
+                                color: "#FAF7F1",
                                 cursor: "pointer",
-                                boxShadow: "0 6px 20px rgba(149,213,178,0.25)",
+                                boxShadow: "0 10px 24px rgba(18,40,29,0.28)",
                                 transition: "all .35s cubic-bezier(.22,1,.36,1)",
                                 whiteSpace: "nowrap",
                                 overflow: "hidden",
@@ -261,32 +254,29 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             }}
                             onMouseEnter={e => {
                                 e.currentTarget.style.transform = "translateY(-3px)";
-                                e.currentTarget.style.boxShadow = "0 12px 32px rgba(149,213,178,0.35)";
-                                e.currentTarget.style.background = "#b0e0c8";
+                                e.currentTarget.style.boxShadow = "0 14px 28px rgba(18,40,29,0.32)";
+                                e.currentTarget.style.background = "#1F5C38";
                             }}
                             onMouseLeave={e => {
                                 e.currentTarget.style.transform = "translateY(0)";
-                                e.currentTarget.style.boxShadow = "0 6px 20px rgba(149,213,178,0.25)";
-                                e.currentTarget.style.background = "#95D5B2";
+                                e.currentTarget.style.boxShadow = "0 10px 24px rgba(18,40,29,0.28)";
+                                e.currentTarget.style.background = "#2E7D4F";
                             }}
                         >
-                            Jelajahi
+                            Lihat Layanan Warga
                         </button>
 
                         <button
                             onClick={() => setShowStory(true)}
                             style={{
-                                flex: "1 1 auto",
-                                maxWidth: 180,
-                                padding: "clamp(10px, 2.5vw, 13px) clamp(8px, 2vw, 28px)",
-                                fontSize: "clamp(9px, 2.5vw, 11px)",
+                                minHeight: 52,
+                                padding: "14px 22px",
+                                fontSize: 15,
                                 fontWeight: 700,
-                                letterSpacing: ".08em",
-                                textTransform: "uppercase",
-                                border: "1px solid rgba(255,255,255,0.25)",
-                                borderRadius: 6,
-                                background: "rgba(255,255,255,0.08)",
-                                color: "rgba(255,255,255,0.9)",
+                                border: "1px solid rgba(250,247,241,0.55)",
+                                borderRadius: 12,
+                                background: "transparent",
+                                color: "#FAF7F1",
                                 cursor: "pointer",
                                 whiteSpace: "nowrap",
                                 overflow: "hidden",
@@ -309,44 +299,19 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.25)";
                             }}
                         >
-                            <BookOpen size={14} style={{ display: "inline", marginRight: 4 }} /> Story
+                            <BookOpen size={14} style={{ display: "inline", marginRight: 4 }} /> Cerita Kampung
                         </button>
                     </div>
                 </div>
 
-                {/* Scroll Indicator - CSS arrow, bukan emoji */}
-                <div style={{
-                    position: "absolute",
-                    bottom: 36,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    zIndex: 2,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 6,
-                    animation: "scrollBounce 2.5s ease-in-out infinite",
-                }}>
-                    <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", letterSpacing: ".2em", textTransform: "uppercase", fontFamily: "sans-serif" }}>scroll</span>
-                    <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, rgba(149,213,178,0.6), transparent)" }} />
-                </div>
-
-                <style>{`
- @keyframes scrollBounce {
- 0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
- 50% { transform: translateX(-50%) translateY(8px); opacity: 0.5; }
- }
- `}</style>
             </section>
 
-            {/* MARQUEE - fix jadi 2x bukan 4x */}
-            <div id="content-start" className="marquee-section" style={{ background: "var(--fo)", overflow: "hidden", padding: "10px 0" }}>
-                <div className="mq" style={{ display: "flex", whiteSpace: "nowrap", width: "max-content" }}>
-                    {[...Array(2)].map((_, i) => ( // 2x
-                        <span key={i} style={{ display: "flex", alignItems: "center", gap: 24, padding: "0 clamp(16px, 4vw, 24px)", color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 600, letterSpacing: ".2em", textTransform: "uppercase" }}>
-                            {["Mandiri", "Berkelanjutan", "Inovatif", "Transparan", "Eco-Digital", "Gotong Royong", "Quantum Leap"].map((w, j) => (
-                                <span key={j}>{w}{j < 6 && <span style={{ color: "rgba(149,213,178,0.5)", margin: "0 10px" }}></span>}</span>
-                            ))}
+            {/* Strip nilai kampung — statis, tanpa marquee */}
+            <div id="content-start" style={{ background: "#FAF7F1", borderBottom: "1px solid #E3DCCF", padding: "16px clamp(20px,5vw,56px)" }}>
+                <div style={{ maxWidth: 1180, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: "8px 22px", alignItems: "center", color: "#1C3A2B", fontSize: 13, fontWeight: 700 }}>
+                    {["Masjid Al Husain", "Gotong Royong", "Kas Terbuka", "Bank Sampah", "Ruang Belajar", "Hasil Bumi Warga"].map((w, j) => (
+                        <span key={w} style={{ display: "inline-flex", alignItems: "center", gap: 22 }}>
+                            {w}{j < 5 && <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: 99, background: "#AC8A4E", display: "inline-block" }} />}
                         </span>
                     ))}
                 </div>
@@ -355,21 +320,21 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             <CommunityDashboard />
 
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
-            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "linear-gradient(180deg, rgba(232,245,238,0.5) 0%, #FAF8F3 100%)" }}>
+            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "#FAF7F1" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
-                        <div style={{ textAlign: "center", marginBottom: 32 }}>
-                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(47,143,78,0.1)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>DIGITAL TRANSFORMATION</span>
-                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 300, color: "#1C3A2B", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Ciburial Smart Hub</h2>
-                            <p style={{ color: "#5A4A40", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis teknologi.</p>
+                        <div style={{ textAlign: "left", marginBottom: 32, maxWidth: 720 }}>
+                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(47,143,78,0.1)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>LAYANAN WARGA</span>
+                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 300, color: "#1C3A2B", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Layanan untuk warga RW 08</h2>
+                            <p style={{ color: "#5A4A40", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: 0, fontWeight: 500, lineHeight: 1.6 }}>Pilih layanan yang dibutuhkan. Semua catatan warga tersimpan rapi dan bisa ditindaklanjuti pengurus.</p>
                         </div>
                     </Reveal>
 
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))", gap: "clamp(8px, 2vw, 18px)", maxWidth: 1200 }} className="grid-2x3-hub">
                         {[
                             {
-                                title: "E-Voting",
-                                desc: "Musyawarah digital & aman",
+                                title: "Pemungutan Suara",
+                                desc: "Musyawarah warga, pilihan tetap rahasia",
                                 icon: <Vote strokeWidth={1.5} className="hub-icon" />,
                                 link: "/voting",
                                 color: "#2F8F4E",
@@ -377,17 +342,17 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                 comingSoon: false
                             },
                             {
-                                title: "Posyandu Pintar",
-                                desc: "Tracking gizi & kesehatan balita",
+                                title: "Posyandu",
+                                desc: "Catatan timbangan, gizi, dan imunisasi balita",
                                 icon: <Stethoscope strokeWidth={1.5} className="hub-icon" />,
                                 link: "/posyandu",
-                                color: "#8B2020",
+                                color: "#9C3226",
                                 tag: "KESEHATAN",
                                 comingSoon: false
                             },
                             {
-                                title: "Monitoring Ronda",
-                                desc: "Keamanan real-time berbasis E-KTP",
+                                title: "Ronda Malam",
+                                desc: "Jadwal dan absensi ronda dengan Kartu Warga",
                                 icon: <ShieldCheck strokeWidth={1.5} className="hub-icon" />,
                                 link: "/ronda",
                                 color: "#1C3A2B",
@@ -396,16 +361,16 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             },
                             {
                                 title: "Zakat Digital",
-                                desc: "Cek kewajiban & hak Zakat",
+                                desc: "Cek kewajiban, setoran, dan hak penerima",
                                 icon: <HandHeart strokeWidth={1.5} className="hub-icon" />,
                                 link: "/zakat",
-                                color: "#B8943F",
+                                color: "#AC8A4E",
                                 tag: "DKM / SOSIAL",
                                 comingSoon: false
                             },
                             {
-                                title: "Layanan Aduan",
-                                desc: "Lapor masalah fasilitas publik",
+                                title: "Pengaduan Warga",
+                                desc: "Sampaikan masalah kampung, nama pelapor dijaga",
                                 icon: <Megaphone strokeWidth={1.5} className="hub-icon" />,
                                 link: "/pengaduan",
                                 color: "#2D5A40",
@@ -414,19 +379,19 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             },
                             {
                                 title: "Tukar Poin",
-                                desc: "Mini ATM & dompet reward untuk semua layanan",
+                                desc: "Lihat saldo poin dan tukar dengan hadiah",
                                 icon: <HandCoins strokeWidth={1.5} className="hub-icon" />,
                                 link: "/tukar-poin",
-                                color: "#B8943F",
-                                tag: "ECO-REWARD",
+                                color: "#AC8A4E",
+                                tag: "POIN WARGA",
                                 comingSoon: false
                             },
                             {
-                                title: "Learning Hub",
-                                desc: "E-Perpus, Lab Komputer & video pelatihan digital",
+                                title: "Ruang Belajar",
+                                desc: "Buku, video belajar, dan lab komputer warga",
                                 icon: <BookOpen strokeWidth={1.5} className="hub-icon" />,
                                 link: "/learning-hub",
-                                color: "#2563EB",
+                                color: "#2D5A40",
                                 tag: "PENDIDIKAN",
                                 comingSoon: false
                             }
@@ -487,7 +452,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
 
                                         {!item.comingSoon && (
                                             <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 4, color: item.color, fontSize: "clamp(8px, 2vw, 10px)", fontWeight: 700, letterSpacing: "0.04em" }}>
-                                                BUKA <span style={{ transition: "transform 0.3s" }} className="arrow">→</span>
+                                                Buka layanan <span style={{ transition: "transform 0.3s" }} className="arrow">→</span>
                                             </div>
                                         )}
                                     </div>
@@ -537,9 +502,9 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         <div style={{ borderRadius: 28, overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))" }}>
                             <div className="donasi-panel-dark" style={{ background: "var(--fo)", padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
                                 <div className="dl" />
-                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Donasi Kemakmuran<br />Kampung Ciburial</h2>
+                                <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 300, color: "var(--cr)", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 14 }}>Dukung kegiatan<br />Kampung Ciburial</h2>
                                 <p style={{ fontSize: "clamp(12px,2.5vw,13px)", lineHeight: 1.75, color: "rgba(250,248,243,.5)", marginBottom: 28 }}>
-                                    Dukung inisiatif Balai Warga, Smart Farming, Learning Hub, Smart PJU, dan Internet Desa untuk masa depan Ciburial.
+                                    Bantuan dipakai untuk kebutuhan kampung yang tercatat di kas terbuka, dari lampu jalan sampai ruang belajar warga.
                                 </p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
@@ -632,7 +597,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             Lokasi <span style={{ color: "var(--accent)" }}>Kampung Kami</span>
                         </h2>
                         <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
-                            Kunjungi kami di Ciburial Eco-Digital Village dan lihat langsung perkembangan inovasi digital dan lingkungan yang sedang kami bangun secara gotong royong.
+                            Kampung Ciburial berada di Desa Hanjuang, Kecamatan Bungbulang. Silakan datang dan lihat langsung kegiatan warga RW 08.
                         </p>
                     </div>
 
@@ -647,7 +612,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     allowFullScreen 
                                     loading="lazy" 
                                     referrerPolicy="no-referrer-when-downgrade"
-                                    title="Peta Lokasi Ciburial Eco-Digital Village"
+                                    title="Peta lokasi Kampung Ciburial"
                                 ></iframe>
                             </div>
                         </div>
@@ -743,13 +708,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                 <button onClick={() => setShowStory(false)} style={{ width: "clamp(28px, 7vw, 36px)", height: "clamp(28px, 7vw, 36px)", borderRadius: "50%", background: "rgba(255,255,255,.2)", border: "none", color: "white", fontSize: "clamp(14px, 3.5vw, 18px)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,.4)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,.2)"}>X</button>
                             </div>
                             <div style={{ position: "absolute", bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid #FFFEF9", boxShadow: "0 8px 24px rgba(28,58,43,.15)" }}>
-                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#4FBF7E;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
+                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#2E7D4F;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
                             </div>
                         </div>
 
                         {/* Body */}
                         <div style={{ padding: "clamp(28px, 7vw, 50px) clamp(16px, 4vw, 40px) clamp(20px, 5vw, 40px)" }}>
-                            <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>The Origin Story</div>
+                            <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#2F8F4E", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>Cerita awal</div>
                             <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 300, color: "#1C3A2B", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Dari Pelosok Garut Menuju Masa Depan</h3>
 
                             <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5A4A40", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
