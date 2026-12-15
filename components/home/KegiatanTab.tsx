@@ -280,10 +280,9 @@ interface KegiatanTabProps {
 }
 
 export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
-  const [fKat, setFKat] = useState<string>("semua");
   const [lightbox, setLightbox] = useState<{ fotos: string[]; judul: string; idx: number } | null>(null);
 
-  const kegFil = fKat === "semua" ? kegiatan : kegiatan.filter(k => k.kategori === fKat);
+  const kegFil = kegiatan;
 
   const openLightbox = (fotos: string[], judul: string, idx = 0) => setLightbox({ fotos, judul, idx });
   const closeLightbox = () => setLightbox(null);
@@ -309,17 +308,8 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
           <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
             Galeri
           </h1>
-          <p style={{ maxWidth: 440, fontSize: 14, lineHeight: 1.7, color: "var(--warna-teks-lembut)", margin: "0 auto" }}>Foto pengajian, kerja bakti, posyandu, dan kegiatan warga RW 08.</p>
         </div>
 
-        {/* Filter */}
-        <div style={{ display: "flex", gap: "clamp(8px, 2vw, 12px)", flexWrap: "wrap", marginBottom: 32, justifyContent: "center" }}>
-          {[{ k: "semua", l: "Semua" }, ...Object.entries(KAT_CFG).map(([k, v]) => ({ k, l: v.label }))].map(item => (
-            <button key={item.k} onClick={() => setFKat(item.k)} style={{ padding: "9px 18px", fontSize: 12.5, fontWeight: 600, border: fKat === item.k ? "1.5px solid var(--warna-aksi)" : "1.5px solid var(--warna-garis)", borderRadius: 99, cursor: "pointer", transition: "all 0.3s cubic-bezier(.22,1,.36,1)", background: fKat === item.k ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: fKat === item.k ? "#FAF7F1" : "var(--warna-utama)", boxShadow: "none" }}>
-              {item.l}
-            </button>
-          ))}
-        </div>
 
         {/* Skeleton */}
         {dataLoad && (
@@ -333,7 +323,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
           kegFil.length === 0 ? (
             <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={44} strokeWidth={1.5} /></div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada foto di kategori ini.</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada foto.</div>
               <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>Foto kegiatan berikutnya akan tampil di sini.</div>
             </div>
           ) : (
