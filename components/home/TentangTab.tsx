@@ -48,19 +48,21 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
    panah melengkung pendek tebal hijau pucat muncul bergantian
    searah jarum jam. Teratur tapi organik, simpul diam. */
 function AlurSirkular() {
-    /* Alur donatur model Kiva (disetujui Ubay 15 Des 2026):
-       donatur memberi, tata kelola terbuka, dikembangkan jadi
-       PJU/drainase/pengolahan sampah bergiliran di bawah,
-       manfaat terasa dan laporan terbuka. */
+    /* Alur donatur model Kiva (arahan Ubay 15 Des 2026):
+       donatur memberi, pengelolaan transparan dan terukur,
+       masyarakat mendapat manfaat berupa PJU/drainase/
+       pengolahan sampah bergiliran di bawah, laporan terbuka.
+       Animasi menyelesaikan 1 putaran penuh dulu, baru foto
+       dan label bawah berganti ke hasil berikutnya. */
     const simpul = [
         { label: "Donatur memberi", ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
-        { label: "Tata kelola terbuka", ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
-        { label: "Manfaat terasa, laporan terbuka", ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
+        { label: "Pengelolaan transparan dan terukur", ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
+        { label: "Laporan terbuka", ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
     const hasil = [
-        { label: "Dikembangkan jadi PJU", foto: FOTO_PJU },
-        { label: "Dikembangkan jadi drainase", foto: FOTO_DRAINASE },
-        { label: "Dikembangkan jadi pengolahan sampah", foto: FOTO_SAMPAH },
+        { label: "Masyarakat mendapat manfaat: PJU", foto: FOTO_PJU },
+        { label: "Masyarakat mendapat manfaat: drainase", foto: FOTO_DRAINASE },
+        { label: "Masyarakat mendapat manfaat: pengolahan sampah", foto: FOTO_SAMPAH },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung. */
@@ -71,7 +73,7 @@ function AlurSirkular() {
         { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.0,27.9 38.3,33.2 35.1,28.6" },
     ];
     return (
-        <div className="sirkular" role="img" aria-label="Alur bantuan kampung: donatur memberi, tata kelola terbuka, dikembangkan jadi PJU, drainase, dan pengolahan sampah, manfaat terasa dan laporan terbuka">
+        <div className="sirkular" role="img" aria-label="Alur bantuan kampung: donatur memberi, pengelolaan transparan dan terukur, masyarakat mendapat manfaat berupa PJU, drainase, dan pengolahan sampah, laporan terbuka">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 {panah.map((p, i) => (
                     <g key={p.d}>
@@ -96,19 +98,19 @@ function AlurSirkular() {
                     )}
                 </div>
             ))}
-            {/* Bawah berganti-ganti persis Kiva: foto + label hasil
-                muncul, hilang, muncul lagi beda, bergiliran. */}
+            {/* Bawah berganti sesudah animasi menyelesaikan 1 putaran
+                penuh (12 detik), baru foto + label hasil berikutnya. */}
             <div className="sirkular-simpul" style={{ left: "50%", top: "90%", width: "44%" }} aria-hidden="true">
                 <div className="sirkular-bawah">
                     {hasil.map((h, i) => (
-                        <div key={h.label} className="sirkular-kartu sirkular-ganti" style={{ animationDelay: `${i * 4}s` }}>{h.label}</div>
+                        <div key={h.label} className="sirkular-kartu sirkular-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</div>
                     ))}
                 </div>
             </div>
             <div className="sirkular-tengah" aria-hidden="true">
                 {hasil.map((h, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={h.foto} src={h.foto} alt="" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 4}s` }} />
+                    <img key={h.foto} src={h.foto} alt="" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
                 ))}
             </div>
         </div>
