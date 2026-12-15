@@ -136,7 +136,7 @@ export default function Home() {
   const totTarget = ALOKASI.reduce((s, a) => s + a.target, 0); // 250.000.000
 
   return (
-    <main style={{ minHeight: "100dvh", background: "var(--cr)" }}>
+    <main style={{ minHeight: "100dvh" }}>
       <Navbar tab={tab} checkout={checkout} scrolled={scrolled} onNavigate={go} />
 
       {dataGagal && (

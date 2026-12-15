@@ -364,7 +364,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             <CommunityDashboard />
 
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
-            <section className="sec" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)", background: "linear-gradient(180deg, rgba(228,242,230,0.65) 0%, #FAF6EC 100%)" }}>
+            <section className="sec latar-terrazzo" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ textAlign: "center", marginBottom: 32 }}>
@@ -633,7 +633,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             </section>
 
             {/* LOKASI KAMPUNG SECTION */}
-            <section className="sec" style={{ position: "relative", zIndex: 3, borderBottom: "1px solid var(--bo)", background: "var(--cw)" }}>
+            <section className="sec latar-terrazzo" style={{ position: "relative", zIndex: 3, borderBottom: "1px solid var(--bo)" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <div className="dlc" style={{ marginBottom: "clamp(32px, 5vw, 48px)" }} />
                     <div style={{ textAlign: "center", marginBottom: "clamp(32px, 6vw, 56px)" }}>
