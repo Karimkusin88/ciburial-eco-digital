@@ -77,7 +77,7 @@ function CiburialLogo({ size = 34 }: { size?: number }) {
 function CiburialLogoBig() {
   return (
     <div style={{ position: "relative", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ position: "absolute", inset: -10, background: "linear-gradient(135deg, rgba(46,125,79,0.4), rgba(111,175,135,0.1))", borderRadius: "50%", filter: "blur(12px)", zIndex: 0 }} />
+      
       <div style={{ position: "relative", zIndex: 1 }}>
         <CiburialLogo size={72} />
       </div>
@@ -86,12 +86,12 @@ function CiburialLogoBig() {
 }
 
 const SUGGESTIONS = [
-  "Apa itu Kampung Ciburial?",
-  "Bantu gw belajar Python",
-  "Cara kerja panel surya",
-  "Jelaskan apa itu stunting",
-  "Buat contoh surat resmi",
-  "Tips berkebun organik",
+  "Siapa ketua pelaksana program ini?",
+  "Cara donasi untuk PJU gimana?",
+  "Bank sampah dapat poin berapa?",
+  "Learning Hub harus login dulu?",
+  "Produk apa saja di Marketplace?",
+  "Saldo kas kampung berapa?",
 ];
 
 export default function AIPage() {
@@ -255,8 +255,8 @@ export default function AIPage() {
 
   return (
     <div style={{
-      minHeight: "100vh",
-      background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)",
+      minHeight: "100dvh",
+      background: "transparent",
       display: "flex",
       flexDirection: "column",
       fontFamily: "'DM Sans', system-ui, sans-serif",
@@ -265,46 +265,28 @@ export default function AIPage() {
       {/* Header HEROIC */}
       <header style={{
         padding: "12px 16px",
-        background: "rgba(255,254,249,0.85)",
-        backdropFilter: "blur(16px)",
-        borderBottom: "1.5px solid rgba(46,125,79,0.12)",
+        background: "var(--warna-latar)",
+        borderBottom: "1px solid var(--warna-garis)",
         position: "sticky", top: 0, zIndex: 10,
         display: "flex", alignItems: "center",
         justifyContent: "space-between",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.02)"
+        boxShadow: "none"
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <CiburialLogo size={30} />
           <div>
             <div style={{
-              fontWeight: 900, fontSize: "clamp(13px,3.5vw,16px)",
-              background: "linear-gradient(135deg,#1C3A2B,#2E7D4F)",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+              fontWeight: 700, fontSize: 17, color: "var(--warna-utama)",
               lineHeight: 1.2, letterSpacing: "-0.02em"
             }}>Ciburial AI</div>
             <div style={{
               fontSize: "clamp(8px,2vw,10px)", color: "#4E5B52",
               letterSpacing: "0.1em", fontWeight: 700,
-              textTransform: "uppercase", lineHeight: 1.2,
-            }}>Asisten Digital Kampung</div>
+              lineHeight: 1.2,
+            }}>Tanya soal kampung & layanan</div>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{
-            display: "flex", alignItems: "center", gap: 6,
-            background: "rgba(46,125,79,0.08)",
-            border: "1.5px solid rgba(46,125,79,0.15)",
-            borderRadius: 99, padding: "5px 12px",
-            fontSize: "clamp(9px,2.5vw,11px)", fontWeight: 800, color: "#2E7D4F",
-            letterSpacing: "0.06em",
-          }}>
-            <div style={{
-              width: 7, height: 7, borderRadius: "50%",
-              background: "#2E7D4F",
-              animation: "pulse-glow 2s infinite",
-            }}/>
-            ONLINE
-          </div>
           {messages.length > 0 && (
             <button onClick={clearChat} style={{
               background: "white",
@@ -324,7 +306,7 @@ export default function AIPage() {
       {/* Chat Area */}
       <div style={{
         flex: 1, overflowY: "auto",
-        padding: "32px 20px",
+        padding: "20px 16px 8px",
         maxWidth: 840, width: "100%",
         margin: "0 auto", boxSizing: "border-box",
       }}>
@@ -334,7 +316,7 @@ export default function AIPage() {
           <div style={{
             display: "flex", flexDirection: "column",
             alignItems: "center", justifyContent: "center",
-            minHeight: "65vh", textAlign: "center", gap: 32,
+            textAlign: "center", gap: 20, paddingTop: 24,
             animation: "fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1)"
           }}>
             <div style={{
@@ -344,17 +326,11 @@ export default function AIPage() {
               <CiburialLogoBig />
               <div>
                 <h1 className="fnt" style={{
-                  fontSize: "clamp(36px, 6vw, 48px)",
-                  fontWeight: 300, 
-                  background: "linear-gradient(135deg,#1C3A2B,#2E7D4F)",
-                  WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+                  fontSize: "clamp(32px, 8vw, 44px)",
+                  fontWeight: 500, color: "var(--warna-utama)",
                   letterSpacing: "-0.03em", lineHeight: 1.1, margin: "0 0 8px 0"
                 }}>Ciburial AI</h1>
-                <div style={{
-                  fontSize: 12, color: "#6FAF87",
-                  letterSpacing: "0.25em",
-                  textTransform: "uppercase", fontWeight: 800,
-                }}>Eco Digital Assistant</div>
+                <div style={{ fontSize: 14, color: "var(--warna-aksen)", fontStyle: "italic", fontWeight: 600 }}>Transparan. Terukur. Berdampak.</div>
               </div>
             </div>
 
@@ -362,7 +338,7 @@ export default function AIPage() {
               color: "#5A4A40", margin: 0,
               fontSize: "clamp(13px,3.5vw,16px)", maxWidth: 440, lineHeight: 1.7, fontWeight: 500
             }}>
-              Tanya apapun — belajar, coding, info kampung, atau sekedar ngobrol seputar inovasi!
+              Tanya soal kampung, layanan, donasi, bank sampah, atau belajar. Kalau datanya belum ada di website, saya bilang terus terang.
             </p>
 
             <div style={{
@@ -431,15 +407,15 @@ export default function AIPage() {
           }}>
             {msg.role === "assistant" && (
               <div style={{
-                flexShrink: 0, marginRight: 16,
+                flexShrink: 0, marginRight: 10,
                 alignSelf: "flex-start", marginTop: 4,
               }}>
                 <CiburialLogo size={36} />
               </div>
             )}
             <div style={{
-              maxWidth: "82%",
-              background: msg.role === "user" ? "linear-gradient(135deg,#1C3A2B,#2E7D4F)" : "white",
+              maxWidth: "88%",
+              background: msg.role === "user" ? "var(--warna-utama-pekat)" : "var(--warna-permukaan)",
               borderRadius: msg.role === "user"
                 ? "24px 24px 6px 24px"
                 : "24px 24px 24px 6px",
@@ -447,9 +423,7 @@ export default function AIPage() {
               fontSize: "clamp(13px,3.5vw,15px)", lineHeight: 1.7,
               color: msg.role === "user" ? "white" : "#1C3A2B",
               border: msg.role === "assistant" ? "1.5px solid rgba(46,125,79,0.1)" : "none",
-              boxShadow: msg.role === "user"
-                ? "0 12px 24px rgba(46,125,79,0.2)"
-                : "0 8px 24px rgba(0,0,0,0.04)",
+              boxShadow: "none",
               fontWeight: 500
             }}>
               {msg.role === "assistant" ? (
@@ -528,10 +502,9 @@ export default function AIPage() {
 
       {/* Input Area HEROIC */}
       <div style={{
-        padding: "16px 24px 32px",
-        background: "linear-gradient(to top, rgba(255,254,249,1) 60%, rgba(255,254,249,0.8))",
-        borderTop: "1.5px solid rgba(46,125,79,0.1)",
-        backdropFilter: "blur(12px)"
+        padding: "10px 12px calc(84px + env(safe-area-inset-bottom))",
+        background: "var(--warna-latar)",
+        borderTop: "1px solid var(--warna-garis)"
       }}>
         {/* Image preview before send */}
         {attachedImage && (
@@ -653,7 +626,7 @@ export default function AIPage() {
           </button>
 
           {/* Camera capture */}
-          <button
+          <button className="ai-tombol-kamera"
             onClick={() => !loading && fileCameraRef.current?.click()}
             title="Ambil foto langsung"
             aria-label="Ambil foto langsung"
@@ -729,16 +702,13 @@ export default function AIPage() {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={listening
-                ? "Bicara sekarang..."
-                : "Tanya apapun tentang Ciburial, coding, atau pertanian..."
-              }
+              placeholder={listening ? "Bicara sekarang..." : "Tanya soal Ciburial..."}
               rows={1}
               maxLength={4000}
               style={{
                 width: "100%", background: "none",
                 border: "none", outline: "none",
-                color: "#1C3A2B", fontSize: "clamp(13px,3.5vw,15px)",
+                color: "#1C3A2B", fontSize: 16,
                 resize: "none", fontFamily: "inherit",
                 lineHeight: 1.6, maxHeight: 150,
                 overflowY: "auto", fontWeight: 500
@@ -760,7 +730,7 @@ export default function AIPage() {
             style={{
               width: 54, height: 54, flexShrink: 0,
               background: (input.trim() || attachedImage) && !loading
-                ? "linear-gradient(135deg,#1C3A2B,#2E7D4F)"
+                ? "var(--warna-aksi)"
                 : "rgba(46,125,79,0.1)",
               border: "none", borderRadius: 16,
               color: (input.trim() || attachedImage) && !loading
@@ -838,7 +808,8 @@ export default function AIPage() {
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(46,125,79,0.2); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(46,125,79,0.4); }
-        textarea::placeholder { color: #A0C2A8; font-weight: 500; }
+        textarea::placeholder { color: var(--warna-teks-samar); }
+        @media (max-width: 640px) { .ai-tombol-kamera { display: none !important; } }
       `}</style>
     </div>
   );
