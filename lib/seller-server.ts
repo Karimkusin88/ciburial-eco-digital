@@ -144,3 +144,41 @@ export function formatWa(noWa: string): { utama: string; alt: string } {
     : bersih.startsWith("62") ? "0" + bersih.slice(2) : bersih;
   return { utama: bersih, alt };
 }
+
+/** Nomor WA dalam bentuk internasional 62… (untuk kirim OTP & kunci OTP). */
+export function waInternasional(noWa: string): string {
+  const bersih = noWa.replace(/\D/g, "");
+  return bersih.startsWith("0") ? "62" + bersih.slice(1) : bersih;
+}
+
+/** Kunci simpanan OTP khusus atur/reset password (terpisah dari OTP login). */
+export function kunciOtpPassword(noWa: string): string {
+  return `password:${waInternasional(noWa)}`;
+}
+
+/**
+ * Toko aktif berdasarkan nomor WA terdaftar, atau null. Inilah pagar
+ * "penjual harus didaftarkan admin dulu": nomor yang tidak ada di tabel
+ * toko tidak pernah bisa login, bermodal OTP/password sekalipun.
+ * `kolom` menentukan kolom tambahan yang ikut dibaca.
+ */
+export async function tokoAktifDariWa(
+  noWa: string,
+  kolom = "id, nama_toko, status"
+): Promise<Record<string, unknown> | null> {
+  const { utama, alt } = formatWa(noWa);
+  if (!utama) return null;
+  const { data, error } = await getSupabaseAdmin().from("toko")
+    .select(kolom).or(`no_wa.eq.${utama},no_wa.eq.${alt}`).limit(1);
+  if (error) throw error;
+  const toko = (data?.[0] ?? null) as unknown as Record<string, unknown> | null;
+  if (!toko || toko.status !== "aktif") return null;
+  return toko;
+}
+
+/** true bila galat query disebabkan kolom belum ada (SQL belum dijalankan). */
+export function kolomBelumAdaSeller(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  return e?.code === "42703" || e?.code === "PGRST204" ||
+    /column .* does not exist|Could not find the .* column/i.test(e?.message ?? "");
+}

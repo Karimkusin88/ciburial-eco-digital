@@ -31,6 +31,12 @@ export default function SellerDashboard() {
     nama_toko: "", deskripsi: "", foto_toko: ""
   });
   const [savingToko, setSavingToko] = useState(false);
+  const [passwordTerpasang, setPasswordTerpasang] = useState(false);
+  const [passwordSqlAktif, setPasswordSqlAktif] = useState<boolean | null>(null);
+  const [noWaAkhir, setNoWaAkhir] = useState("");
+  const [formPassword, setFormPassword] = useState({ otp: "", password_lama: "", password_baru: "", ulangi: "" });
+  const [kirimOtpLoading, setKirimOtpLoading] = useState(false);
+  const [simpanPasswordLoading, setSimpanPasswordLoading] = useState(false);
 
   useEffect(() => { fetchData(); }, [tab]);
 
@@ -52,6 +58,9 @@ export default function SellerDashboard() {
         setPesanan(data.pesanan || []);
         setTotalPenjualan(Number(data.total_penjualan) || 0);
         setSqlAktif(data.sql_ekspedisi_aktif === true);
+        setPasswordTerpasang(data.password_terpasang === true);
+        setPasswordSqlAktif(data.password_sql_aktif === true);
+        setNoWaAkhir(String(data.no_wa_akhir || ""));
       }
     } catch {}
     setLoading(false);
@@ -135,6 +144,48 @@ export default function SellerDashboard() {
       alert("Gagal menyimpan: " + e.message);
     } finally {
       setSavingToko(false);
+    }
+  }
+
+  async function kirimOtpPassword() {
+    setKirimOtpLoading(true);
+    try {
+      const res = await fetch("/api/seller/password/otp", { method: "POST" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) throw new Error(data?.error || "Gagal mengirim OTP");
+      alert(data.message || "OTP terkirim ke WhatsApp toko.");
+    } catch (e: any) {
+      alert("Gagal mengirim OTP: " + e.message);
+    } finally {
+      setKirimOtpLoading(false);
+    }
+  }
+
+  async function simpanPassword() {
+    if (formPassword.password_baru.length < 8) return alert("Password baru minimal 8 karakter.");
+    if (formPassword.password_baru !== formPassword.ulangi) return alert("Ulangi password baru tidak sama.");
+    if (!formPassword.otp && !formPassword.password_lama) {
+      return alert("Isi kode OTP dari WhatsApp toko, atau password lama, untuk verifikasi.");
+    }
+    setSimpanPasswordLoading(true);
+    try {
+      const res = await fetch("/api/seller/password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password_baru: formPassword.password_baru,
+          otp: formPassword.otp || undefined,
+          password_lama: formPassword.password_lama || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) throw new Error(data?.error || "Gagal menyimpan password");
+      alert(data.message || "Password penjual tersimpan.");
+      setFormPassword({ otp: "", password_lama: "", password_baru: "", ulangi: "" });
+      fetchData();
+    } catch (e: any) {
+      alert("Gagal menyimpan password: " + e.message);
+    } finally {
+      setSimpanPasswordLoading(false);
     }
   }
 
@@ -846,6 +897,80 @@ export default function SellerDashboard() {
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Password penjual: diatur/direset sendiri, verifikasi OTP
+                ke nomor WA terdaftar atau password lama. */}
+            <div className="card-heroic rounded-2xl border border-[var(--bo)] p-5 md:p-8">
+              <h3 className="fnt text-xl font-bold text-[var(--tp)] mb-1">Password Penjual</h3>
+              <p className="text-sm text-[var(--ts)] mb-5">
+                {passwordSqlAktif === false
+                  ? "Password penjual belum diaktifkan di database. Hubungi admin kampung."
+                  : passwordTerpasang
+                    ? `Password sudah terpasang. Masuk berikutnya bisa pakai nomor WhatsApp toko${noWaAkhir ? ` (…${noWaAkhir})` : ""} + password. Lupa? Reset di sini pakai kode OTP WhatsApp.`
+                    : `Belum ada password. Atur di sini, berikutnya masuk cukup nomor WhatsApp toko${noWaAkhir ? ` (…${noWaAkhir})` : ""} + password, tanpa menunggu OTP.`}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Kode OTP WhatsApp toko</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text" inputMode="numeric" maxLength={4} placeholder="4 angka"
+                      value={formPassword.otp}
+                      onChange={e => setFormPassword({ ...formPassword, otp: e.target.value.replace(/\D/g, "") })}
+                      className="flex-1 min-w-0 p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-semibold tracking-[0.3em] text-center"
+                    />
+                    <button
+                      onClick={kirimOtpPassword}
+                      disabled={kirimOtpLoading || passwordSqlAktif === false}
+                      className="px-4 py-3.5 rounded-xl font-bold border border-[var(--bo)] bg-white text-[var(--fo)] disabled:opacity-50 min-h-[44px]"
+                    >
+                      {kirimOtpLoading ? "Mengirim…" : "Kirim OTP"}
+                    </button>
+                  </div>
+                  <p className="text-xs text-[var(--ts)] mt-2">OTP dikirim ke nomor WhatsApp yang didaftarkan admin untuk toko ini.</p>
+                </div>
+                {passwordTerpasang && (
+                  <div>
+                    <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Atau password lama</label>
+                    <input
+                      type="password" autoComplete="current-password" placeholder="Password lama"
+                      value={formPassword.password_lama}
+                      onChange={e => setFormPassword({ ...formPassword, password_lama: e.target.value })}
+                      className="w-full p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-semibold"
+                    />
+                    <p className="text-xs text-[var(--ts)] mt-2">Isi salah satu saja: kode OTP atau password lama.</p>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Password baru</label>
+                  <input
+                    type="password" autoComplete="new-password" placeholder="Minimal 8 karakter"
+                    value={formPassword.password_baru}
+                    onChange={e => setFormPassword({ ...formPassword, password_baru: e.target.value })}
+                    className="w-full p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Ulangi password baru</label>
+                  <input
+                    type="password" autoComplete="new-password" placeholder="Ketik ulang password baru"
+                    value={formPassword.ulangi}
+                    onChange={e => setFormPassword({ ...formPassword, ulangi: e.target.value })}
+                    className="w-full p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-semibold"
+                  />
+                </div>
+              </div>
+              <div className="pt-5 mt-5 border-t border-[var(--bo)]">
+                <button
+                  onClick={simpanPassword}
+                  disabled={simpanPasswordLoading || passwordSqlAktif === false}
+                  className="btn-heroic w-full md:w-auto px-8 py-3.5 rounded-xl flex items-center justify-center gap-2 font-bold shadow-lg disabled:opacity-50 min-h-[44px]"
+                >
+                  {simpanPasswordLoading ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle size={18} />}
+                  {passwordTerpasang ? "Reset Password" : "Simpan Password"}
+                </button>
               </div>
             </div>
           </div>

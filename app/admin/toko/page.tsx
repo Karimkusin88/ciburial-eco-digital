@@ -57,7 +57,18 @@ export default function AdminTokoPage() {
 
   async function fetchAll() {
     if (!isSupabaseReady()) return;
-    const { data, error } = await supabase.from("toko").select("*").order("created_at", { ascending: false });
+    // Kolom eksplisit: password_hash penjual tidak ikut terbaca ke browser admin.
+    // token_versi mungkin belum ada (seller-token.sql belum jalan): coba
+    // lengkap dulu, gagal lalu ulangi tanpa kolom itu.
+    const kolomDasar = "id, nama_toko, deskripsi, foto_toko, no_wa, nfc_uid, nfc_uid_hash, saldo, status, created_at";
+    let hasil: any = await supabase.from("toko")
+      .select(`${kolomDasar}, token_versi`)
+      .order("created_at", { ascending: false });
+    if (hasil.error) {
+      hasil = await supabase.from("toko").select(kolomDasar)
+        .order("created_at", { ascending: false });
+    }
+    const { data, error } = hasil;
     if (data) setTokoList(data as Toko[]);
     if (error) showToast(`Gagal memuat toko: ${error.message}`, false);
   }

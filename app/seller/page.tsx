@@ -11,9 +11,11 @@ export default function SellerLoginPage() {
   const [error, setError] = useState("");
   const nfcRef = useRef<any>(null);
 
-  // WA Login State
+  // WA Login State: kode OTP, atau nomor + password yang diatur sendiri
+  // dari dashboard. Lupa password = masuk pakai OTP, reset di dashboard.
+  const [waMode, setWaMode] = useState<"otp" | "password">("otp");
   const [loginStep, setLoginStep] = useState<"phone" | "otp">("phone");
-  const [loginForm, setLoginForm] = useState({ no_wa: "", otp: "" });
+  const [loginForm, setLoginForm] = useState({ no_wa: "", otp: "", password: "" });
   const [loginLoading, setLoginLoading] = useState(false);
 
   async function startNFC() {
@@ -107,6 +109,29 @@ export default function SellerLoginPage() {
     }
   }
 
+  async function handleLoginPassword() {
+    if (!loginForm.no_wa || !loginForm.password) return;
+    setLoginLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/seller-login-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ no_wa: loginForm.no_wa, password: loginForm.password })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setError(data.message || "Nomor WhatsApp atau password salah.");
+        setLoginLoading(false);
+        return;
+      }
+      router.push("/seller/dashboard");
+    } catch (err: any) {
+      setError("Ada gangguan. Coba lagi sebentar lagi.");
+      setLoginLoading(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[var(--warna-latar)] flex flex-col font-sans">
       <header className="p-4 flex items-center gap-4">
@@ -123,7 +148,7 @@ export default function SellerLoginPage() {
         
         <h1 className="fnt text-3xl font-bold text-[var(--warna-teks)] mb-2">Masuk sebagai penjual</h1>
         <p className="text-[var(--warna-teks-lembut)] mb-8 text-[15px]">
-          Untuk penjual warga Ciburial: tempel Kartu Warga di belakang HP, atau masuk dengan nomor WhatsApp yang terdaftar di toko.
+          Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel Kartu Warga di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
         </p>
 
         {error && (
@@ -177,7 +202,55 @@ export default function SellerLoginPage() {
 
         {loginMethod === "wa" && (
           <div className="w-full bg-[var(--warna-permukaan)] p-6 rounded-2xl shadow-sm border border-[var(--warna-garis)] text-left">
-            {loginStep === "phone" ? (
+            <div className="w-full bg-[var(--warna-latar)] p-1 rounded-xl flex mb-6 border border-[var(--warna-garis)]">
+              <button
+                onClick={() => { setWaMode("otp"); setLoginStep("phone"); setError(""); }}
+                className={`flex-1 py-2.5 min-h-[44px] text-sm font-bold rounded-lg transition-all ${waMode === "otp" ? "bg-[var(--warna-utama-pekat)] text-white" : "text-[var(--warna-teks-lembut)]"}`}
+              >
+                Kode OTP
+              </button>
+              <button
+                onClick={() => { setWaMode("password"); setError(""); }}
+                className={`flex-1 py-2.5 min-h-[44px] text-sm font-bold rounded-lg transition-all ${waMode === "password" ? "bg-[var(--warna-utama-pekat)] text-white" : "text-[var(--warna-teks-lembut)]"}`}
+              >
+                Password
+              </button>
+            </div>
+            {waMode === "password" ? (
+              <div>
+                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp terdaftar</label>
+                <input
+                  type="tel"
+                  autoComplete="username"
+                  placeholder="Contoh: 08123456789"
+                  value={loginForm.no_wa}
+                  onChange={e => setLoginForm({...loginForm, no_wa: e.target.value})}
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[15px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
+                />
+                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Password penjual</label>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Password yang diatur di dashboard"
+                  value={loginForm.password}
+                  onChange={e => setLoginForm({...loginForm, password: e.target.value})}
+                  onKeyDown={e => { if (e.key === "Enter") handleLoginPassword(); }}
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[15px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-6"
+                />
+                <button
+                  onClick={handleLoginPassword}
+                  disabled={loginLoading || !loginForm.no_wa || !loginForm.password}
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                >
+                  {loginLoading ? "Memeriksa…" : "Masuk"}
+                </button>
+                <p className="text-[12px] text-center text-[var(--warna-teks-lembut)] mt-4">
+                  Belum punya password atau lupa?{" "}
+                  <span onClick={() => { setWaMode("otp"); setLoginStep("phone"); setError(""); }} className="text-[var(--warna-aksi)] font-bold cursor-pointer inline-flex items-center min-h-[44px]">Masuk pakai kode OTP</span>
+                  , lalu atur password di dashboard.
+                </p>
+              </div>
+            ) : loginStep === "phone" ? (
               <div>
                 <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp</label>
                 <input 

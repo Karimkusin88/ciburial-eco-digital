@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { serverError } from "@/lib/api-guard";
-import { tokoDariRequest } from "@/lib/seller-server";
+import { kolomBelumAdaSeller, tokoDariRequest, waInternasional } from "@/lib/seller-server";
 import { parseItems, kolomBelumAda } from "../../pesanan/_pesanan";
 
 const KOLOM_DASAR =
@@ -26,6 +26,23 @@ export async function GET(req: NextRequest) {
       db.from("produk").select("*").eq("toko_id", tokoId).order("created_at", { ascending: false }),
     ]);
     if (!toko) return NextResponse.json({ ok: false, error: "Toko tidak ditemukan." }, { status: 404 });
+
+    // Status password penjual untuk kartu Pengaturan dashboard. Hash-nya
+    // sendiri tidak pernah dikirim; cukup tahu sudah terpasang atau belum
+    // dan 4 angka terakhir nomor WA toko. Kolom belum ada (SQL
+    // supabase/seller-password.sql belum jalan) = belum aktif.
+    let passwordTerpasang = false;
+    let passwordSqlAktif = false;
+    let noWaAkhir = "";
+    const pw = await db.from("toko")
+      .select("no_wa, password_hash").eq("id", tokoId).maybeSingle();
+    if (!pw.error && pw.data) {
+      passwordSqlAktif = true;
+      passwordTerpasang = Boolean(pw.data.password_hash);
+      noWaAkhir = waInternasional(String(pw.data.no_wa ?? "")).slice(-4);
+    } else if (pw.error && !kolomBelumAdaSeller(pw.error)) {
+      return serverError();
+    }
 
     let pesanan: Record<string, unknown>[] | null = null;
     let kolomEkspedisiAktif = false;
@@ -85,6 +102,9 @@ export async function GET(req: NextRequest) {
       pesanan: (pesanan ?? []).map((o) => ({ ...o, items: parseItems(o.items) })),
       total_penjualan: totalPenjualan,
       sql_ekspedisi_aktif: sqlEkspedisiAktif,
+      password_terpasang: passwordTerpasang,
+      password_sql_aktif: passwordSqlAktif,
+      no_wa_akhir: noWaAkhir,
     });
   } catch {
     return serverError();
