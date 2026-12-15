@@ -70,7 +70,7 @@ export default function CommunityDashboard() {
         fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif",
       }}
     >
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(7px,1.2vw,10px) clamp(10px,3vw,32px)" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(6px,1.2vw,10px) clamp(6px,3vw,32px)" }}>
         <div className="strip-fakta">
           {fakta.map((f) => (
             <span key={f.teks} className="strip-fakta-item">
@@ -89,22 +89,23 @@ export default function CommunityDashboard() {
 
       <style>{`
         .strip-fakta{
-          display:grid;grid-template-columns:repeat(3,1fr);
+          display:grid;grid-template-columns:0.82fr 1.12fr 1.12fr;
           align-items:center;justify-items:center;
-          column-gap:clamp(12px,3vw,32px);
+          column-gap:clamp(8px,3vw,32px);
           max-width:900px;margin:0 auto;
         }
         .strip-fakta-item{
-          display:inline-flex;align-items:center;justify-content:center;gap:8px;
-          font-size:clamp(13px,2vw,15px);font-weight:600;text-align:center;
-          color:var(--warna-utama);white-space:nowrap;
+          display:inline-flex;align-items:center;justify-content:center;gap:7px;
+          font-size:clamp(12px,2vw,15px);font-weight:600;text-align:center;
+          color:var(--warna-utama);white-space:nowrap;line-height:1.2;
         }
         @media(max-width:640px){
-          .strip-fakta{column-gap:6px}
+          .strip-fakta{column-gap:5px}
           .strip-fakta-item{
-            flex-direction:row;gap:5px;text-align:left;
-            white-space:normal;font-size:11px;line-height:1.3;
+            gap:4px;text-align:left;letter-spacing:-0.01em;
+            white-space:nowrap;font-size:clamp(8.5px,2.72vw,11px);
           }
+          .strip-fakta-item svg{width:13px;height:13px}
         }
       `}</style>
     </section>
