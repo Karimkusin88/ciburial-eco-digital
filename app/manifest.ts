@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Ciburial Eco-Digital Village',
+    name: 'Ciburial Eco Digital',
     short_name: 'Ciburial',
     description: 'Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna — Kp. Ciburial, Garut.',
     start_url: '/',

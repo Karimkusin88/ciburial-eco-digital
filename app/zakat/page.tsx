@@ -280,7 +280,7 @@ export default function ZakatKioskPage() {
       </main>
 
       <footer style={{ padding: "32px 40px", textAlign: "center", borderTop: "1px solid rgba(255,255,255,0.05)", zIndex: 10 }}>
-         <div style={{ fontSize: 11, fontWeight: 800, color: "rgba(250,248,243,0.2)", letterSpacing: "0.1em" }}>© {new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric" }).format(jam)} CIBURIAL ECO-DIGITAL VILLAGE · DKM AL-HUSAIN</div>
+         <div style={{ fontSize: 11, fontWeight: 800, color: "rgba(250,248,243,0.2)", letterSpacing: "0.1em" }}>© {new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric" }).format(jam)} CIBURIAL ECO DIGITAL · DKM AL-HUSAIN</div>
       </footer>
     </div>
   );

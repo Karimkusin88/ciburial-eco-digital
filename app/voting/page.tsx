@@ -27,7 +27,7 @@ const PESAN_MOTIVASI = [
   { foto: "/vm1.png", kutipan: "Satu suara Anda adalah cahaya bagi masa depan kampung. Gunakan hak pilih dengan penuh tanggung jawab.", nama: "Bapak Ketua RW 08" },
   { foto: "/vm2.png", kutipan: "Teknologi digital hadir bukan untuk mempersulit, tapi mempermudah kita berdemokrasi dari rumah sendiri.", nama: "Warga Digital Ciburial" },
   { foto: "/vm3.png", kutipan: "Bersatu kita coblos! Demokrasi yang kuat lahir dari partisipasi aktif seluruh warga, tanpa terkecuali.", nama: "Komunitas RW 08 Ciburial" },
-  { foto: "/vm4.png", kutipan: "Tap kartu, berikan suara. Sesederhana itu hak pilih Anda dihitung dan dihormati sistem Eco-Digital.", nama: "Tim TI Kampung Ciburial" },
+  { foto: "/vm4.png", kutipan: "Tap kartu, berikan suara. Sesederhana itu hak pilih Anda dihitung dan dihormati sistem Eco Digital.", nama: "Tim TI Kampung Ciburial" },
   { foto: "/vm5.png", kutipan: "Suara Anda hari ini adalah warisan terbaik yang bisa kita titipkan kepada generasi penerus kampung kita.", nama: "Pesan KPK Ciburial RW 08" },
 ];
 

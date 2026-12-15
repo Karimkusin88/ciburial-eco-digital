@@ -28,18 +28,18 @@ const cormorant = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ciburial.my.id'),
   title: {
-    default: 'Ciburial Eco-Digital Village',
-    template: '%s | Ciburial Eco-Digital Village',
+    default: 'Ciburial Eco Digital',
+    template: '%s | Ciburial Eco Digital',
   },
   description: 'Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna — Kp. Ciburial, Garut, Jawa Barat.',
   keywords: [
-    'ciburial', 'ciburial garut', 'desa digital', 'eco village', 'garut',
-    'smart village', 'kampung digital', 'desa mandiri', 'bank sampah',
+    'ciburial', 'ciburial garut', 'desa digital', 'garut',
+    'kampung digital', 'desa mandiri', 'bank sampah',
     'posyandu digital', 'voting desa', 'transparansi dana desa',
   ],
   authors: [{ name: 'Irmas Al Husain Ciburial', url: 'https://www.ciburial.my.id' }],
   creator: 'Irmas Al Husain Ciburial',
-  publisher: 'Ciburial Eco-Digital Village',
+  publisher: 'Ciburial Eco Digital',
   robots: {
     index: true,
     follow: true,
@@ -51,10 +51,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Ciburial Eco-Digital Village',
+    title: 'Ciburial Eco Digital',
     description: 'Merawat akar, menumbuhkan harapan. Desa inovatif berbasis kearifan lokal dan Teknologi Tepat Guna.',
     url: 'https://www.ciburial.my.id',
-    siteName: 'Ciburial Eco-Digital Village',
+    siteName: 'Ciburial Eco Digital',
     locale: 'id_ID',
     type: 'website',
     images: [
@@ -62,13 +62,13 @@ export const metadata: Metadata = {
         url: '/sawah.jpeg',
         width: 606,
         height: 404,
-        alt: 'Ciburial Eco-Digital Village — Kp. Ciburial, Garut',
+        alt: 'Ciburial Eco Digital — Kp. Ciburial, Garut',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ciburial Eco-Digital Village',
+    title: 'Ciburial Eco Digital',
     description: 'Merawat akar, menumbuhkan harapan. Desa inovatif berbasis kearifan lokal dan Teknologi Tepat Guna.',
     images: ['/sawah.jpeg'],
   },

@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       headers: { Authorization: fonnteKey },
       body: new URLSearchParams({
         target: utama,
-        message: `*Ciburial Eco-Digital*\n\nLogin Penjual\nKode OTP Anda adalah: *${otp}*\n\nJangan berikan kode ini kepada siapapun.`,
+        message: `*Ciburial Eco Digital*\n\nLogin Penjual\nKode OTP Anda adalah: *${otp}*\n\nJangan berikan kode ini kepada siapapun.`,
       }),
     });
     const data = await res.json().catch(() => ({}));

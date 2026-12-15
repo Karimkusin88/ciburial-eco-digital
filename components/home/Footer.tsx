@@ -21,8 +21,8 @@ export default function Footer({ onNavigate }: FooterProps) {
         {/* Brand */}
         <div>
           <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--cr)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
-          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--go)", marginBottom: 8 }}>Eco-Digital Village</div>
-          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>Pelopor eco-digital village sejak 2026 — dari Garut untuk dunia.</p>
+          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--go)", marginBottom: 8 }}>Eco Digital</div>
+          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>Pelopor Ciburial Eco Digital sejak 2026 — dari Garut untuk dunia.</p>
         </div>
 
         {/* Lokasi */}
@@ -115,7 +115,7 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div style={{ borderTop: "1px solid rgba(255,255,255,.05)", padding: "clamp(12px, 3vw, 20px) clamp(12px, 3vw, 24px)", maxWidth: 1320, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <p style={{ fontSize: 10, fontWeight: 600, color: "rgba(250,248,243,.35)", letterSpacing: ".06em", textTransform: "uppercase", margin: 0, lineHeight: 1.4 }}>
-            © {new Date().getFullYear()} Ciburial Eco-Digital Village
+            © {new Date().getFullYear()} Ciburial Eco Digital
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 400, color: "rgba(250,248,243,.55)", lineHeight: 1.4 }}>
             Built by <strong style={{ color: "var(--cw)", fontWeight: 700 }}>Ubay Rahmat</strong>

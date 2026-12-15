@@ -79,7 +79,7 @@ Cek transparansi lengkap:
 https://ciburial-eco-digital.vercel.app/
 
 Hormat,
-Sistem Ciburial Eco-Digital Village`);
+Sistem Ciburial Eco Digital`);
   window.open(`https://mail.google.com/mail/?view=cm&to=ciburial.smarthub@gmail.com&su=${sub}&body=${body}`, "_blank");
 }
 

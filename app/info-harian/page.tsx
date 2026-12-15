@@ -29,7 +29,7 @@ export default function InfoHarianPage() {
         <div style={{ position: "relative", zIndex: 1 }}>
           <h1 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 300, color: "var(--cw)", letterSpacing: "-.02em", marginBottom: 12 }}>Info Harian</h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "clamp(15px, 2vw, 17px)", maxWidth: 500, margin: "0 auto", lineHeight: 1.6 }}>
-            Dukungan, liputan, dan update harian seputar pergerakan Ciburial Eco-Digital Village.
+            Dukungan, liputan, dan update harian seputar pergerakan Ciburial Eco Digital.
           </p>
         </div>
       </header>

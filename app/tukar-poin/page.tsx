@@ -149,7 +149,7 @@ export default function TukarPoinPage() {
             <p style={{ color: "#2D5A40", margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>{confirm.nama}</p>
             <div style={{ background: "rgba(47,143,78,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(47,143,78,0.1)" }}>
               <p style={{ color: "#1C3A2B", fontWeight: 900, fontSize: 32, margin: "0 0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Coins size={28}/> -{confirm.poin_dibutuhkan}</p>
-              <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin Eco-Digital</p>
+              <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin Eco Digital</p>
             </div>
             <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 12px", fontWeight: 600 }}>Sisa poin kamu: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong></p>
             <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", lineHeight: 1.6 }}>
@@ -176,7 +176,7 @@ export default function TukarPoinPage() {
           <div style={{ background: "rgba(47,143,78,0.1)", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#2F8F4E" }}><Coins size={24} /></div>
           <div>
             <div style={{ fontWeight: 900, fontSize: 18, color: "#1C3A2B", letterSpacing: "-0.02em" }}>ATM POIN ECO-DIGITAL</div>
-            <div style={{ fontSize: 11, color: "#4FBF7E", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700, marginTop: 2 }}>Ciburial Smart Village</div>
+            <div style={{ fontSize: 11, color: "#4FBF7E", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700, marginTop: 2 }}>Ciburial Eco Digital</div>
           </div>
         </div>
       </header>

@@ -138,7 +138,7 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
 
       {/* Footer */}
       <div style={{ marginTop: 48, textAlign: "center", animation: "fadeInUp .6s ease .3s both" }}>
-        <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", opacity: .4, letterSpacing: ".12em", fontWeight: 600 }}>CIBURIAL ECO-DIGITAL VILLAGE · RUANG BELAJAR</div>
+        <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", opacity: .4, letterSpacing: ".12em", fontWeight: 600 }}>CIBURIAL ECO DIGITAL · RUANG BELAJAR</div>
       </div>
     </div>
   );

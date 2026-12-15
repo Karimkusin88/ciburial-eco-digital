@@ -238,7 +238,7 @@ export default function RondaKioskPage() {
             <Shield size={28} />
           </div>
           <div>
-            <div style={{ fontSize:9, fontWeight:700, letterSpacing:".25em", color:"rgba(47,143,78,0.4)", textTransform:"uppercase" }}>Ciburial Eco-Digital</div>
+            <div style={{ fontSize:9, fontWeight:700, letterSpacing:".25em", color:"rgba(47,143,78,0.4)", textTransform:"uppercase" }}>Ciburial Eco Digital</div>
             <div style={{ fontSize:"clamp(18px,3vw,22px)", fontWeight:800, color:"#FAF7F1", letterSpacing:"-.04em", lineHeight:1.1, marginTop:3 }}>
               Ronda<span style={{ color:"var(--warna-aksi)" }}>.</span>
               <span style={{ fontSize:"clamp(10px,1.5vw,12px)", fontWeight:500, color:"rgba(250,247,241,0.3)", marginLeft:8, letterSpacing:".02em" }}>Kiosk Absensi</span>

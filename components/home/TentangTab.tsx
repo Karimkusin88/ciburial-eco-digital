@@ -139,14 +139,14 @@ function AlurSirkular() {
        Animasi menyelesaikan 1 putaran penuh dulu, baru foto
        dan label bawah berganti ke hasil berikutnya. */
     const simpul = [
-        { label: "Donatur memberi", ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
+        { label: "Donatur Berkontribusi", ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
         { label: "Pengelolaan transparan dan terukur", ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
         { label: "Laporan terbuka", ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
     const hasil = [
-        { label: "Masyarakat mendapat manfaat: PJU", foto: FOTO_PJU },
-        { label: "Masyarakat mendapat manfaat: drainase", foto: FOTO_DRAINASE },
-        { label: "Masyarakat mendapat manfaat: pengolahan sampah", foto: FOTO_SAMPAH },
+        { label: "Masyarakat merasakan manfaatnya: PJU", foto: FOTO_PJU },
+        { label: "Masyarakat merasakan manfaatnya: drainase", foto: FOTO_DRAINASE },
+        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: FOTO_SAMPAH },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung.
@@ -163,7 +163,7 @@ function AlurSirkular() {
         { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2", bentuk: "M30.36 36.78 A21.7 21.7 0 0 1 37.54 28.23 L37.00 26.70 L41.20 28.00 L40.70 32.20 L39.49 31.02 A18.3 18.3 0 0 0 33.44 38.22 A1.7 1.7 0 0 1 30.36 36.78 Z" },
     ];
     return (
-        <div className="sirkular" role="img" aria-label="Alur bantuan kampung: donatur memberi, pengelolaan transparan dan terukur, masyarakat mendapat manfaat berupa PJU, drainase, dan pengolahan sampah, laporan terbuka">
+        <div className="sirkular" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                     {panah.map((p, i) => (
@@ -196,7 +196,7 @@ function AlurSirkular() {
             ))}
             {/* Bawah berganti sesudah animasi menyelesaikan 1 putaran
                 penuh (12 detik), baru foto + label hasil berikutnya. */}
-            <div className="sirkular-simpul" style={{ left: "50%", top: "90%", width: "44%" }} aria-hidden="true">
+            <div className="sirkular-simpul" style={{ left: "50%", top: "90%", width: "52%" }} aria-hidden="true">
                 <div className="sirkular-bawah">
                     {hasil.map((h, i) => (
                         <div key={h.label} className="sirkular-kartu sirkular-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</div>
@@ -263,7 +263,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 body: JSON.stringify({
                     jenis: "donasi",
                     gross_amount: qty,
-                    item_details: [{ id: "dn-custom", price: qty, quantity: 1, name: "Donasi Ciburial Eco-Digital" }]
+                    item_details: [{ id: "dn-custom", price: qty, quantity: 1, name: "Donasi Ciburial Eco Digital" }]
                 })
             });
             const data = await res.json();
@@ -302,7 +302,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             fontWeight: 480, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
                             marginBottom: 0, fontSize: "clamp(24px,3.4vw,38px)", lineHeight: 1.1,
                         }}>
-                            Eco-Digital Village
+                            Eco Digital
                         </h2>
 
                         <div className="hero-divider" style={{
@@ -313,16 +313,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             fontSize: "clamp(16px,2vw,20px)", fontWeight: 500, fontStyle: "italic",
                             color: "rgba(255,253,248,.94)", lineHeight: 1.55, maxWidth: 520, marginBottom: 12,
                         }}>
-                            Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
+                            Transparan. Terukur. Berdampak.
                         </p>
                         <p className="hero-desc" style={{
                             maxWidth: 520, fontSize: "clamp(14px,1.6vw,16px)", fontWeight: 500,
                             lineHeight: 1.75, color: "#FFFDF8", marginBottom: 24,
                         }}>
-                            Memutus rantai ketertinggalan dengan{" "}
-                            <strong style={{ fontWeight: 700 }}>digitalisasi hasil bumi</strong>,{" "}
-                            <strong style={{ fontWeight: 700 }}>ekosistem sirkular</strong>, dan{" "}
-                            <strong style={{ fontWeight: 700 }}>generasi muda yang melek teknologi</strong>.
+                            Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.
                         </p>
 
                         <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -641,7 +638,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             Lokasi <span style={{ color: "var(--accent)" }}>Kampung Kami</span>
                         </h2>
                         <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
-                            Kunjungi kami di Ciburial Eco-Digital Village dan lihat langsung perkembangan inovasi digital dan lingkungan yang sedang kami bangun secara gotong royong.
+                            Kunjungi kami di Ciburial Eco Digital dan lihat langsung perkembangan inovasi digital dan lingkungan yang sedang kami bangun secara gotong royong.
                         </p>
                     </div>
 
@@ -656,7 +653,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     allowFullScreen 
                                     loading="lazy" 
                                     referrerPolicy="no-referrer-when-downgrade"
-                                    title="Peta Lokasi Ciburial Eco-Digital Village"
+                                    title="Peta Lokasi Ciburial Eco Digital"
                                 ></iframe>
                             </div>
                         </div>
@@ -764,7 +761,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5C4A38", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <p style={{ margin: 0 }}>Semua berawal dari satu pertanyaan sederhana: kenapa potensi lokal yang begitu besar justru tertinggal oleh perkembangan zaman?</p>
                                 <p style={{ margin: 0 }}>Kami tidak menunggu jawaban. Kami mulai membangun.</p>
-                                <p style={{ margin: 0 }}><strong>Ciburial Eco-Digital</strong> hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.</p>
+                                <p style={{ margin: 0 }}><strong>Ciburial Eco Digital</strong> hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.</p>
                                 <p style={{ margin: 0 }}>Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari desa — oleh mereka yang berani memulai.</p>
                                 <div style={{ background: "linear-gradient(135deg,rgba(23,138,76,.08),rgba(23,138,76,.03))", padding: "clamp(10px, 3vw, 16px) clamp(12px, 3.5vw, 20px)", borderRadius: "clamp(8px, 2vw, 12px)", borderLeft: "3px solid #178A4C", fontStyle: "italic", fontWeight: 500, color: "#1C3A2B", marginTop: "clamp(4px, 1.5vw, 8px)" }}>
                                     &ldquo;Start small. Build real. Create impact.&rdquo;

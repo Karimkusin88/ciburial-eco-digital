@@ -30,8 +30,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 70, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 
         <button onClick={() => go("tentang")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left" }}>
-          <div className="fnt" style={{ fontSize: 20, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</div>
-          <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--go)" }}>Eco-Digital Village</div>
+          <div className="fnt" style={{ fontSize: 26, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</div>
         </button>
 
         {/* Desktop */}
@@ -74,7 +73,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
                 <Info size={18} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Tentang</div>
-                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Ciburial Eco-Digital</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Profil Ciburial Eco Digital</div>
                 </div>
               </a>
             </div>

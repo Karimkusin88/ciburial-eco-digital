@@ -354,7 +354,7 @@ export default function AIPage() {
                   fontSize: 12, color: "#4FBF7E",
                   letterSpacing: "0.25em",
                   textTransform: "uppercase", fontWeight: 800,
-                }}>Eco-Digital Assistant</div>
+                }}>Eco Digital Assistant</div>
               </div>
             </div>
 

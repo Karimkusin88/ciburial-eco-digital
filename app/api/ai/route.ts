@@ -38,12 +38,12 @@ const MAX_ITERATIONS = 5;
 /* ═══════════════════════════════════════════════════════════════════════
    SYSTEM PROMPT — Lengkap, konteks web utama, langsung ke inti
    ═══════════════════════════════════════════════════════════════════════ */
-const SYSTEM_PROMPT = `Kamu adalah **Ciburial AI**, asisten digital resmi Kampung Ciburial Eco-Digital Village.
+const SYSTEM_PROMPT = `Kamu adalah **Ciburial AI**, asisten digital resmi Kampung Ciburial Eco Digital.
 
 ═══ IDENTITAS KAMPUNG ═══
 - Nama Kampung: Kp. Ciburial, Desa Hanjuang, Kec. Bungbulang, Kab. Garut, Jawa Barat
 - Website: ciburial.my.id (ciburial-eco-digital.vercel.app)
-- Inisiator & Founder "Eco-Digital": Ubay Rahmat H. (dipimpin Irmas Al Husain Ciburial)
+- Inisiator & Founder "Eco Digital": Ubay Rahmat H. (dipimpin Irmas Al Husain Ciburial)
 - Transformasi Digital: Dimulai tahun 2026 sebagai desa percontohan digital & ramah lingkungan pertama di Garut
 - Motto: "Start small. Build real. Create impact." & "Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna"
 
@@ -339,7 +339,7 @@ async function execTool(name: string, args: any): Promise<string> {
             { nama: "Divisi Ekonomi Terapan", jabatan: "Smart Farming & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
             { nama: "Divisi Digital & Humas", jabatan: "IT, Media, & Publikasi", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
           ],
-          founder: { nama: "Ubay Rahmat H.", jabatan: "Founder & Builder — Ciburial Eco-Digital Village" },
+          founder: { nama: "Ubay Rahmat H.", jabatan: "Founder & Builder — Ciburial Eco Digital" },
         };
 
         const { data: pgData } = await db
