@@ -64,8 +64,8 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
               <a href="/info-harian" className="drop-item">
                 <Newspaper size={18} strokeWidth={1.5} />
                 <div>
-                  <div style={{ fontWeight: 700, color: "var(--tp)" }}>Info Harian</div>
-                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Dukungan & liputan terbaru</div>
+                  <div style={{ fontWeight: 700, color: "var(--tp)" }}>Berita</div>
+                  <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", fontWeight: 500 }}>Berita terkini</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
@@ -143,7 +143,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
           <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-teks-samar)", marginBottom: 4 }}>Layanan Warga</div>
           {[
             { href: "/kalender", icon: <CalendarDays size={16} strokeWidth={1.5} />, title: "Kalender Kegiatan", sub: "Agenda & jadwal" },
-            { href: "/info-harian", icon: <Newspaper size={16} strokeWidth={1.5} />, title: "Info Harian", sub: "Liputan terbaru" },
+            { href: "/info-harian", icon: <Newspaper size={16} strokeWidth={1.5} />, title: "Berita", sub: "Berita terkini" },
             { href: "/tentang", icon: <Info size={16} strokeWidth={1.5} />, title: "Tentang", sub: "Profil Ciburial" },
           ].map((item, i, arr) => (
             <a key={i} href={item.href} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", textDecoration: "none", borderBottom: i < arr.length - 1 ? "1px solid rgba(229,224,216,.5)" : "none" }}>

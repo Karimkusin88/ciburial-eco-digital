@@ -84,7 +84,7 @@ export default function CommandPalette() {
 
     // Info warga
     { id: "kalender", group: "Info Warga", title: "Kalender Kegiatan", subtitle: "Agenda kampung", icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/kalender") },
-    { id: "info-harian", group: "Info Warga", title: "Info Harian", subtitle: "Berita & liputan", icon: <Newspaper size={16} strokeWidth={1.7} />, action: () => go("/info-harian") },
+    { id: "info-harian", group: "Info Warga", title: "Berita", subtitle: "Berita terkini", icon: <Newspaper size={16} strokeWidth={1.7} />, action: () => go("/info-harian") },
     { id: "tentang", group: "Info Warga", title: "Tentang Ciburial", subtitle: "Profil desa", icon: <Info size={16} strokeWidth={1.7} />, action: () => go("/tentang") },
 
     // Pesanan

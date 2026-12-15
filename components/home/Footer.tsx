@@ -61,7 +61,7 @@ export default function Footer({ onNavigate }: FooterProps) {
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
               onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
             >
-              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> Info Harian
+              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> Berita
             </a>
             <a href="/tentang" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
