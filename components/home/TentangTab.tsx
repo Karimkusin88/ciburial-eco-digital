@@ -309,13 +309,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             height: 3, width: 64, borderRadius: 99, background: "#E4B95C", margin: "24px 0",
                         }} />
 
-                        <p className="fnt" style={{
+                        <p className="fnt hero-tagline" style={{
                             fontSize: "clamp(16px,2vw,20px)", fontWeight: 500, fontStyle: "italic",
                             color: "rgba(255,253,248,.94)", lineHeight: 1.55, maxWidth: 520, marginBottom: 12,
                         }}>
                             Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
                         </p>
-                        <p style={{
+                        <p className="hero-desc" style={{
                             maxWidth: 520, fontSize: "clamp(14px,1.6vw,16px)", fontWeight: 500,
                             lineHeight: 1.75, color: "#FFFDF8", marginBottom: 24,
                         }}>
@@ -326,7 +326,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         </p>
 
                         <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                            <button
+                            <button className="hero-cta-btn"
                                 onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
                                 style={{
                                     minHeight: 48, padding: "13px 30px", fontSize: 15, fontWeight: 700, border: "none",
@@ -339,7 +339,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             >
                                 Jelajahi
                             </button>
-                            <button
+                            <button className="hero-cta-btn"
                                 onClick={() => setShowStory(true)}
                                 style={{
                                     minHeight: 48, padding: "13px 30px", fontSize: 15, fontWeight: 700,
