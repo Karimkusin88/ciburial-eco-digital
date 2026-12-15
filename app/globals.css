@@ -1135,20 +1135,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    terasa. Di layar lebih tinggi padding atas tumbuh mengikuti
    kelebihan tinggi layar supaya komposisi tetap seimbang. */
 @media (max-width:640px){
-  .hero-kiva{padding-top:116px !important;padding-bottom:16px !important;}
+  .hero-kiva{padding-top:124px !important;padding-bottom:8px !important;}
   /* Strip data jangan ikut padding section 20px — strip
      maksudnya ramping satu baris, bukan membengkak. */
   #content-start{padding:4px 0 !important;}
 }
+/* Redmi Note 12 Ubay (393x873, dvh ±799 sesudah chrome
+   browser): diuji persis ukuran itu 15 Des 2026 20:06 —
+   komposisi masih dinilai tinggi dan di bawah strip masih
+   ada ruang, jadi padding atas tumbuh lebih tegas mengikuti
+   tinggi layar (dvh 799 → ±153px, dvh 873 → 190px) supaya
+   judul turun seimbang, strip tetap di atas bottom nav. */
 @media (max-width:640px) and (min-height:761px){
-  .hero-kiva{padding-top:clamp(116px,calc(116px + (100dvh - 760px)*0.5),160px) !important;}
+  .hero-kiva{padding-top:clamp(124px,calc(124px + (100dvh - 760px)*0.75),190px) !important;}
+  .hero-kiva .alur-grid{gap:12px 18px;}
 }
-/* Layar HP pendek-menengah: padding atas 100px (naik jelas dari
-   64-72px sebelumnya), jeda antar blok dan grid dipadatkan
-   secukupnya supaya strip data tetap kelihatan utuh di atas
-   bottom nav dalam satu layar. */
+/* Layar HP pendek-menengah: padding atas 124px (Note 12
+   dengan chrome browser bisa jatuh di rentang ini; tangkapan
+   layar Ubay menunjukkan masih ada ruang di bawah strip),
+   jeda antar blok dan grid dipadatkan secukupnya supaya
+   strip data tetap kelihatan utuh di atas bottom nav. */
 @media (max-width:640px) and (max-height:760px){
-  .hero-kiva{padding-top:100px !important;padding-bottom:12px !important;}
+  .hero-kiva{padding-top:124px !important;padding-bottom:8px !important;}
   .hero-kiva h1.hero-title{font-size:38px !important;}
   .hero-kiva h2.hero-sub{font-size:22px !important;}
   .hero-kiva .hero-tagline{margin-top:4px !important;font-size:16px !important;line-height:1.4 !important;}
