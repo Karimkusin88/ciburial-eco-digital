@@ -229,7 +229,7 @@ function AlurGrid() {
     ];
     const panah = (arah: string) => (
         <span className={`alur-grid-panah alur-grid-panah-${arah}`} aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+            <svg width="12" height="12" viewBox="0 0 18 18" fill="none">
                 <path d="M2.5 9c4-.5 8 .4 12-.2M10.5 4c1.5 1.8 3 3.4 4.6 5-1.7 1.5-3.3 3-4.8 4.6" stroke="#DFF6E6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
         </span>
@@ -237,15 +237,15 @@ function AlurGrid() {
     return (
         <div className="alur-grid" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
             <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={26} /></span>
+                <span className="alur-grid-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={18} /></span>
                 <span>Donatur Berkontribusi</span>
             </div>
             <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={26} /></span>
+                <span className="alur-grid-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={18} /></span>
                 <span>Pengelolaan transparan dan terukur</span>
             </div>
             <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={26} /></span>
+                <span className="alur-grid-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={18} /></span>
                 <span>Laporan terbuka</span>
             </div>
             <div className="alur-grid-kartu">
