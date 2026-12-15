@@ -150,20 +150,22 @@ function AlurSirkular() {
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung. */
+    /* Kepala panah dihitung dari busur yang sama: ujungnya di
+       cincin radius 20, alasnya berpusat tepat di ujung badan
+       panah, jadi badan + kepala menyatu satu goresan. */
     const panah = [
-        { d: "M61.5 29.6 A20 20 0 0 1 68.1 37.5", mata: "69.4,40.3 64.7,36.7 69.7,34.4" },
-        { d: "M68.1 54.5 A20 20 0 0 1 61.5 62.4", mata: "59.0,64.1 61.7,58.8 64.9,63.4" },
-        { d: "M38.5 62.4 A20 20 0 0 1 31.9 54.5", mata: "30.6,51.7 35.3,55.3 30.3,57.6" },
-        { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.0,27.9 38.3,33.2 35.1,28.6" },
+        { d: "M61.5 29.6 A20 20 0 0 1 68.1 37.5", mata: "69.2,40.4 71.3,36.4 65.2,39.2" },
+        { d: "M68.1 54.5 A20 20 0 0 1 61.5 62.4", mata: "58.8,64.0 63.0,65.3 59.3,59.8" },
+        { d: "M38.5 62.4 A20 20 0 0 1 31.9 54.5", mata: "30.8,51.6 28.7,55.6 34.8,52.8" },
+        { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2" },
     ];
     return (
         <div className="sirkular" role="img" aria-label="Alur bantuan kampung: donatur memberi, pengelolaan transparan dan terukur, masyarakat mendapat manfaat berupa PJU, drainase, dan pengolahan sampah, laporan terbuka">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 {panah.map((p, i) => (
                     <g key={p.d}>
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="rgba(205,238,218,.32)" strokeWidth="4.3" strokeLinecap="round" transform="translate(.7,.9)" />
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="rgba(222,246,230,.92)" strokeWidth="3.1" strokeLinecap="round" />
-                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="rgba(205,238,218,.95)" />
+                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="#DFF6E6" strokeWidth="3.4" strokeLinecap="round" />
+                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="#DFF6E6" stroke="#DFF6E6" strokeWidth="1.6" strokeLinejoin="round" />
                     </g>
                 ))}
             </svg>
