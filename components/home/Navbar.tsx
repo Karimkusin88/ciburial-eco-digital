@@ -97,7 +97,6 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
           >
             <Bot size={14} strokeWidth={1.5} />
             Ciburial AI
-            <span style={{ fontSize: 9, padding: "2px 6px", background: "rgba(94,155,116,0.25)", borderRadius: 99, letterSpacing: ".06em" }}>BETA</span>
           </a>
           {/* Search (⌘K) button */}
           <button

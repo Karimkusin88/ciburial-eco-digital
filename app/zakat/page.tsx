@@ -157,7 +157,6 @@ export default function ZakatKioskPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div style={{ width: 56, height: 56, borderRadius: 16, background: "linear-gradient(135deg, #B8943F, #D4AC5A)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, color: "#1A1410" }}><HandHeart size={32} /></div>
           <div>
-            <div style={{ fontSize: 11, color: "#B8943F", fontWeight: 900, letterSpacing: "0.25em" }}>CIBURIAL DIGITAL HUB</div>
             <div style={{ fontSize: 22, fontWeight: 900 }}>Kiosk Zakat Digital</div>
           </div>
         </div>

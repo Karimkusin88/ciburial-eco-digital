@@ -90,7 +90,7 @@ export default function CommandPalette() {
     { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status pesanan marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
 
     // AI
-    { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa — BETA", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
+    { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
 
   ], [go]);
 

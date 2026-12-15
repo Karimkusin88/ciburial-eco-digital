@@ -299,13 +299,6 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           <h1 className="fnt" style={{ fontSize: "clamp(30px,5vw,58px)", fontWeight: 300, color: "var(--fo)", lineHeight: 1.05, letterSpacing: "-.025em", marginBottom: 10 }}>
             Proposal Program<br /><em>Kemakmuran Kampung</em>
           </h1>
-          <p className="fnt" style={{ fontSize: "clamp(14px,2vw,18px)", fontStyle: "italic", color: "var(--em)", marginBottom: 14 }}>
-            Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna
-          </p>
-          <p style={{ fontSize: 13, color: "var(--ts)", lineHeight: 1.7, maxWidth: 480, margin: "0 auto" }}>
-            Diajukan oleh Irmas Al Husain Ciburial<br />
-            Kp. Ciburial RW 08, Desa Hanjuang, Kec. Bungbulang, Kab. Garut 44165
-          </p>
         </div>
 
         {/* Info strip */}

@@ -63,9 +63,6 @@ export default function TentangPage() {
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.05, backgroundImage: "radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)", backgroundSize: "24px 24px" }} />
         <div style={{ position: "relative", zIndex: 1 }}>
           <h1 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 300, color: "var(--warna-permukaan)", letterSpacing: "-.02em", marginBottom: 12 }}>Tentang Kami</h1>
-          <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "clamp(15px, 2vw, 17px)", maxWidth: 500, margin: "0 auto", lineHeight: 1.6 }}>
-            Siapa yang mengurus kampung, dan apa yang sedang dikerjakan warga Ciburial.
-          </p>
         </div>
       </header>
 

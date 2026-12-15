@@ -199,8 +199,7 @@ export default function VotingPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ width: 52, height: 52, background: C.green, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, color: "white" }}><Vote size={28} /></div>
           <div>
-            <div style={{ fontSize: 10, color: C.green, letterSpacing: "0.2em", fontWeight: 900 }}>KPK CIBURIAL RW 08 — E-VOTING</div>
-            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900, color: C.darkGreen }}>Bilik Suara Pintar Digital</h1>
+            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900, color: C.darkGreen }}>E-Voting</h1>
           </div>
         </div>
         {terverifikasi ? (

@@ -175,8 +175,7 @@ export default function TukarPoinPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ background: "rgba(46,125,79,0.1)", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#2E7D4F" }}><Coins size={24} /></div>
           <div>
-            <div style={{ fontWeight: 900, fontSize: 18, color: "#1C3A2B", letterSpacing: "-0.02em" }}>ATM POIN ECO-DIGITAL</div>
-            <div style={{ fontSize: 11, color: "#6FAF87", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700, marginTop: 2 }}>Ciburial Eco Digital</div>
+            <div style={{ fontWeight: 900, fontSize: 18, color: "#1C3A2B", letterSpacing: "-0.02em" }}>Tukar Poin</div>
           </div>
         </div>
       </header>

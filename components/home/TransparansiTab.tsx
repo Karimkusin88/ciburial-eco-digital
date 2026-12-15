@@ -262,9 +262,6 @@ export default function TransparansiTab() {
           <h1 className="fnt" style={{ fontSize: "clamp(32px,5vw,56px)", fontWeight: 300, background: "linear-gradient(135deg,#173D29,#178A4C)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
             Transparansi<br />Dana Kampung
           </h1>
-          <p style={{ fontSize: 14, color: "#5A4A40", lineHeight: 1.8, maxWidth: 480, margin: "0 auto", fontWeight: 500 }}>
-            Setiap rupiah yang masuk dan keluar dicatat secara terbuka dan dapat dipantau oleh seluruh warga. Data diperbarui otomatis secara real-time.
-          </p>
         </div>
 
         {statusData !== "ok" && (
@@ -496,7 +493,7 @@ export default function TransparansiTab() {
           <div style={{ marginTop: 16, padding: "clamp(10px, 3vw, 13px) clamp(14px, 4vw, 18px)", background: "rgba(184,148,63,.08)", border: "1px solid rgba(184,148,63,.2)", borderRadius: 13, display: "flex", gap: 10, alignItems: "flex-start" }}>
             <span style={{ fontSize: 16 }}>ℹ️</span>
             <div style={{ fontSize: 12, lineHeight: 1.7, color: "#7A6B5D" }}>
-              Data diperbarui otomatis secara real-time via Supabase. Pertanyaan terkait keuangan: <strong>ciburial.smarthub@gmail.com</strong>
+              Pertanyaan terkait keuangan: <strong>ciburial.smarthub@gmail.com</strong>
             </div>
           </div>
 
