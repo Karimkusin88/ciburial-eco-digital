@@ -65,11 +65,12 @@ export default function CommunityDashboard() {
       aria-label="Data kampung"
       style={{
         background: "var(--warna-permukaan-lembut)",
-        borderBottom: "1px solid var(--warna-garis)",
+        boxShadow:
+          "inset 0 14px 18px -14px rgba(14,77,46,0.38), inset 0 -14px 18px -14px rgba(14,77,46,0.30)",
         fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif",
       }}
     >
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(18px,3vw,26px) clamp(12px,3vw,32px)" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(10px,1.6vw,14px) clamp(12px,3vw,32px)" }}>
         <div className="strip-fakta">
           {fakta.map((f) => (
             <span key={f.teks} className="strip-fakta-item">
