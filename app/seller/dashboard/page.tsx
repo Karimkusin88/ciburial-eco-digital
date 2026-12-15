@@ -180,11 +180,11 @@ export default function SellerDashboard() {
   }
 
   const LABEL_STATUS: Record<string, string> = {
-    pending: "🟡 Menunggu Pembayaran",
-    dibayar: "🟢 Sudah Dibayar",
-    diproses: "🔵 Diproses",
-    selesai: "✅ Selesai",
-    dibatalkan: "🔴 Dibatalkan",
+    pending: "Menunggu Pembayaran",
+    dibayar: "Sudah Dibayar",
+    diproses: "Diproses",
+    selesai: "Selesai",
+    dibatalkan: "Dibatalkan",
   };
   const nomorWaTautan = (noWa: string) => {
     const digit = (noWa || "").replace(/\D/g, "");
@@ -196,9 +196,9 @@ export default function SellerDashboard() {
   return (
     <div className="min-h-screen bg-[var(--cr)] font-sans flex flex-col md:flex-row">
       {/* Sidebar Mobile */}
-      <div className="md:hidden bg-white/80 backdrop-blur-md border-b border-[var(--bo)] p-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
+      <div className="md:hidden bg-[var(--warna-permukaan)] border-b border-[var(--bo)] p-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="font-bold text-[var(--fo)] flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] text-white flex items-center justify-center shadow-md">
+          <div className="w-8 h-8 rounded-full bg-[var(--warna-utama)] text-white flex items-center justify-center shadow-md">
             <Store size={16} />
           </div>
           {toko?.nama_toko}
@@ -207,10 +207,9 @@ export default function SellerDashboard() {
       </div>
 
       {/* Sidebar Desktop */}
-      <div className="hidden md:flex flex-col w-72 bg-white/60 backdrop-blur-xl border-r border-[var(--bo)] min-h-screen sticky top-0 shadow-[4px_0_24px_rgba(45,90,64,0.03)]">
+      <div className="hidden md:flex flex-col w-72 bg-[var(--warna-permukaan)] border-r border-[var(--bo)] min-h-screen sticky top-0 shadow-[4px_0_24px_rgba(45,90,64,0.03)]">
         <div className="p-8 border-b border-[var(--bo)] relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent)]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-          <div className="w-16 h-16 bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg shadow-[var(--fo)]/20 relative z-10">
+          <div className="w-16 h-16 bg-[var(--warna-utama)] rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg shadow-[var(--fo)]/20 relative z-10">
             <Store size={32} />
           </div>
           <div className="font-bold text-xl text-[var(--tp)] relative z-10">{toko?.nama_toko}</div>
@@ -228,7 +227,7 @@ export default function SellerDashboard() {
               onClick={() => setTab(item.id as any)}
               className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-bold transition-all duration-300 ${
                 tab === item.id 
-                  ? "bg-gradient-to-r from-[var(--fo)] to-[var(--accent)] text-white shadow-md shadow-[var(--fo)]/20 translate-x-1" 
+                  ? "bg-[var(--warna-utama)] text-white shadow-md shadow-[var(--fo)]/20 translate-x-1" 
                   : "text-[var(--ts)] hover:bg-[var(--gb)] hover:text-[var(--fo)]"
               }`}
             >
@@ -247,7 +246,7 @@ export default function SellerDashboard() {
       <div className="flex-1 p-4 md:p-10 max-w-[1200px] mx-auto w-full">
         
         {/* Mobile Navigation Tabs */}
-        <div className="flex md:hidden bg-white/80 backdrop-blur-md p-1.5 rounded-2xl shadow-sm mb-6 border border-[var(--bo)] sticky top-[76px] z-40">
+        <div className="flex md:hidden bg-[var(--warna-permukaan)] p-1.5 rounded-2xl shadow-sm mb-6 border border-[var(--bo)] sticky top-[76px] z-40">
           {[
             { id: "dashboard", label: "Ringkasan" },
             { id: "produk", label: "Produk" },
@@ -258,7 +257,7 @@ export default function SellerDashboard() {
               key={item.id} 
               onClick={() => setTab(item.id as any)}
               className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-300 ${
-                tab === item.id ? "bg-gradient-to-r from-[var(--fo)] to-[var(--accent)] text-white shadow-md shadow-[var(--fo)]/20" : "text-[var(--ts)]"
+                tab === item.id ? "bg-[var(--warna-utama)] text-white shadow-md shadow-[var(--fo)]/20" : "text-[var(--ts)]"
               }`}
             >
               {item.label}
@@ -268,26 +267,23 @@ export default function SellerDashboard() {
 
         {tab === "dashboard" && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <h2 className="fnt text-4xl font-light bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] bg-clip-text text-transparent mb-8">
+            <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-8">
               Ringkasan Toko
             </h2>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
-              <div className="card-heroic p-6 rounded-[24px] border border-[var(--accent)]/10 bg-gradient-to-br from-white to-[var(--gb)]/50 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-24 h-24 bg-[var(--accent)]/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
+              <div className="card-heroic p-6 rounded-[24px] border border-[var(--accent)]/10 bg-[var(--warna-permukaan)] relative overflow-hidden group">
                 <div className="w-12 h-12 rounded-2xl bg-[var(--fo)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[var(--fo)]/20"><Wallet size={24}/></div>
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Total Penjualan Dibayar</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">Rp {totalPenjualan.toLocaleString("id-ID")}</div>
                 <div className="text-xs text-[var(--ts)] mt-1">Dari pesanan dibayar/diproses/selesai, belum termasuk ongkir</div>
               </div>
-              <div className="card-heroic p-6 rounded-[24px] border border-[var(--go)]/10 bg-gradient-to-br from-white to-[rgba(184,148,63,0.05)] relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-24 h-24 bg-[var(--go)]/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--go)] to-[var(--gl)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[var(--go)]/20"><Package size={24}/></div>
+              <div className="card-heroic p-6 rounded-[24px] border border-[var(--go)]/10 bg-[var(--warna-permukaan)] relative overflow-hidden group">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--warna-aksen)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[var(--go)]/20"><Package size={24}/></div>
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Total Produk</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{produk.length}</div>
               </div>
-              <div className="card-heroic p-6 rounded-[24px] border border-[#1C3A2B]/10 bg-gradient-to-br from-white to-[rgba(26,58,107,0.05)] col-span-2 lg:col-span-1 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#1C3A2B]/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1C3A2B] to-[#3A5A6B] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1C3A2B]/20"><ShoppingBag size={24}/></div>
+              <div className="card-heroic p-6 rounded-[24px] border border-[#1C3A2B]/10 bg-[var(--warna-permukaan)] col-span-2 lg:col-span-1 relative overflow-hidden group">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--warna-utama)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1C3A2B]/20"><ShoppingBag size={24}/></div>
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Perlu Diproses</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{pesanan.filter(p => p.status === "dibayar").length}</div>
                 <div className="text-xs text-[var(--ts)] mt-1">{pesanan.filter(p => p.status === "pending").length} pesanan menunggu pembayaran</div>
@@ -300,7 +296,7 @@ export default function SellerDashboard() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex flex-col md:flex-row justify-between md:items-end gap-4 mb-8">
               <div>
-                <h2 className="fnt text-4xl font-light bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] bg-clip-text text-transparent mb-2">
+                <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-2">
                   Katalog Produk
                 </h2>
                 <p className="text-[var(--ts)] text-sm">Kelola daftar produk, harga, dan foto jualan Anda.</p>
@@ -314,7 +310,7 @@ export default function SellerDashboard() {
             </div>
 
             {showFormProduk && (
-              <div className="card-heroic p-6 md:p-8 rounded-[24px] mb-10 bg-white/90 backdrop-blur-xl border-2 border-[var(--accent)]/30 relative shadow-2xl shadow-[var(--fo)]/10">
+              <div className="card-heroic p-6 md:p-8 rounded-[24px] mb-10 bg-[var(--warna-permukaan)] border-2 border-[var(--accent)]/30 relative shadow-2xl shadow-[var(--fo)]/10">
                 <button onClick={() => setShowFormProduk(false)} className="absolute top-5 right-5 p-2 bg-[var(--gb)] text-[var(--fo)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors"><X size={20}/></button>
                 <h3 className="fnt text-2xl font-bold text-[var(--fo)] mb-6 flex items-center gap-3">
                   {formProduk.id ? <Edit2 size={24} className="text-[var(--accent)]"/> : <Plus size={24} className="text-[var(--accent)]"/>} 
@@ -368,7 +364,7 @@ export default function SellerDashboard() {
                           >
                             <Trash2 size={20} />
                           </button>
-                          {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-[var(--fo)]/80 backdrop-blur-sm text-[8px] text-white font-black uppercase text-center py-1">Cover</span>}
+                          {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-[var(--warna-utama-pekat)]/85 text-[8px] text-white font-black uppercase text-center py-1">Cover</span>}
                         </div>
                       ))}
                       
@@ -425,7 +421,7 @@ export default function SellerDashboard() {
                           <ImageIcon size={48} strokeWidth={1}/>
                         </div>
                       )}
-                      <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-lg text-xs font-black text-[var(--fo)] shadow-sm">
+                      <div className="absolute top-3 right-3 bg-[var(--warna-permukaan)] px-2.5 py-1 rounded-lg text-xs font-black text-[var(--fo)] shadow-sm">
                         {p.kategori.toUpperCase()}
                       </div>
                     </div>
@@ -461,7 +457,7 @@ export default function SellerDashboard() {
 
         {tab === "pesanan" && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <h2 className="fnt text-4xl font-light bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] bg-clip-text text-transparent mb-8">
+            <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-8">
               Kelola Pesanan
             </h2>
             <div className="space-y-5">
@@ -514,7 +510,7 @@ export default function SellerDashboard() {
                       </div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-[var(--gb)] to-[rgba(46,125,79,0.05)] p-5 rounded-xl border border-[var(--accent)]/20">
+                    <div className="bg-[var(--warna-sukses-latar)] p-5 rounded-xl border border-[var(--accent)]/20">
                       <div className="text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-3">Informasi Pembeli:</div>
                       <div className="text-base font-black text-[var(--tp)] mb-2">{ord.nama_pembeli || "Tanpa nama"}</div>
                       {(ord.alamat || ord.desa || ord.kecamatan) && (

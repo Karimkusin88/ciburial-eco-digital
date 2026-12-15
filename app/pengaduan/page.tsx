@@ -184,7 +184,6 @@ export default function PengaduanPage() {
           </a>
           <div>
             <div style={{ fontWeight: 800, fontSize: 16, color: "var(--warna-utama)" }}>Pengaduan &amp; Usulan Warga</div>
-            <div style={{ fontSize: 12, color: "var(--warna-teks-samar)" }}>Kampung Ciburial, RW 08</div>
           </div>
         </div>
         <div style={{ display: "flex", gap: 6 }}>

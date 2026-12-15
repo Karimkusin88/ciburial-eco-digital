@@ -26,11 +26,11 @@ interface Order {
 }
 
 const STATUS_INFO = {
-  pending: { label: "⏳ Menunggu Pembayaran", warna: "#C9A961", progress: 10 },
-  dibayar: { label: "✅ Pembayaran Diterima", warna: "#6FAF87", progress: 35 },
-  diproses: { label: "📦 Sedang Diproses Penjual", warna: "#2D5A40", progress: 65 },
-  selesai: { label: "🎉 Pesanan Selesai", warna: "#2E7D4F", progress: 100 },
-  dibatalkan: { label: "❌ Pesanan Dibatalkan", warna: "#B8472F", progress: 0 },
+  pending: { label: "Menunggu Pembayaran", warna: "#C9A961", progress: 10 },
+  dibayar: { label: "Pembayaran Diterima", warna: "#6FAF87", progress: 35 },
+  diproses: { label: "Sedang Diproses Penjual", warna: "#2D5A40", progress: 65 },
+  selesai: { label: "Pesanan Selesai", warna: "#2E7D4F", progress: 100 },
+  dibatalkan: { label: "Pesanan Dibatalkan", warna: "#B8472F", progress: 0 },
 };
 
 const LABEL_KIRIM: Record<string, string> = {
@@ -100,11 +100,11 @@ export default function CekPesananPage() {
   const statusInfo = order ? STATUS_INFO[order.status] : null;
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(135deg,#FAF8F3,#F0EFE8)", paddingTop: 40, paddingBottom: 60 }}>
+    <div style={{ minHeight: "100vh", background: "var(--warna-latar)", paddingTop: 40, paddingBottom: 60 }}>
       <div style={{ maxWidth: 700, margin: "0 auto", padding: "0 20px" }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <h1 style={{ margin: "0 0 8px", color: "#1C3A2B", fontSize: "clamp(24px,5vw,36px)", fontWeight: 800 }}>
-            🔍 Cek Pesanan Anda
+          <h1 className="fnt" style={{ margin: "0 0 8px", color: "var(--warna-utama)", fontSize: "clamp(28px,5vw,40px)", fontWeight: 560, letterSpacing: "-.02em" }}>
+            Cek Pesanan
           </h1>
           <p style={{ margin: 0, color: "#4E5B52", fontSize: 14, lineHeight: 1.6 }}>
             Masukkan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.
@@ -135,7 +135,7 @@ export default function CekPesananPage() {
             style={{
               padding: "14px 24px",
               borderRadius: 12,
-              background: loading ? "rgba(46,125,79,.3)" : "linear-gradient(135deg,#2E7D4F,#6FAF87)",
+              background: loading ? "rgba(46,125,79,.3)" : "var(--warna-aksi)",
               color: "white",
               border: "none",
               fontSize: 14,
@@ -144,7 +144,7 @@ export default function CekPesananPage() {
               letterSpacing: "0.05em",
             }}
           >
-            {loading ? "⏳ Mencari..." : "🔍 Lacak Pesanan"}
+            {loading ? "Mencari..." : "Lacak Pesanan"}
           </button>
           {error && (
             <div role="alert" style={{ padding: 12, background: "rgba(184,72,48,.12)", border: "1px solid rgba(184,72,48,.3)", borderRadius: 10, color: "#B8472F", fontSize: 13, fontWeight: 600 }}>
@@ -221,7 +221,7 @@ export default function CekPesananPage() {
             {order.status === "selesai" && (
               <a
                 href={`/review/${encodeURIComponent(order.order_id)}`}
-                style={{ display: "block", padding: 14, borderRadius: 12, background: "linear-gradient(135deg,#2E7D4F,#6FAF87)", color: "white", textAlign: "center", textDecoration: "none", fontSize: 14, fontWeight: 700 }}
+                style={{ display: "block", padding: 14, borderRadius: 12, background: "var(--warna-aksi)", color: "white", textAlign: "center", textDecoration: "none", fontSize: 14, fontWeight: 700 }}
               >
                 ⭐ Beri Ulasan Produk
               </a>

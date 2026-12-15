@@ -215,10 +215,7 @@ export default function PosyanduKioskPage() {
       <div style={{ maxWidth: 600, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
 
         <header style={{ textAlign: "center", paddingTop: 48, marginBottom: 32 }}>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".25em", color: "var(--warna-aksi)", marginBottom: 8, textTransform: "uppercase" }}>
-            POSYANDU KAMPUNG CIBURIAL
-          </div>
-          <h1 style={{ margin: "0 0 10px", fontSize: "clamp(32px,8vw,48px)", fontWeight: 900, color: "var(--warna-teks)", lineHeight: 1, letterSpacing: "-.03em", display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
+          <h1 className="fnt" style={{ margin: "0 0 10px", fontSize: "clamp(32px,8vw,48px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.02em", display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
             Posyandu Ciburial <Baby size={40} color="var(--warna-aksi)" />
           </h1>
           <p style={{ margin: 0, fontSize: 15, color: "var(--warna-teks-lembut)", fontWeight: 600, lineHeight: 1.6 }}>

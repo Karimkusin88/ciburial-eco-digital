@@ -56,18 +56,18 @@ export default function KalenderPage() {
   const selectedKegiatan = selected ? kegiatan.find(k => k.id === selected) : null;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f5f0e8", fontFamily: "'Segoe UI',system-ui,sans-serif" }}>
-      <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "clamp(12px, 3vw, 14px) clamp(16px, 4vw, 20px)", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12 }}>
+    <div style={{ minHeight: "100vh", background: "var(--warna-latar)" }}>
+      <header style={{ background: "var(--warna-latar)", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "clamp(12px, 3vw, 14px) clamp(16px, 4vw, 20px)", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12 }}>
         <a href="/" style={{ color: "#4E5B52", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={14}/> Beranda</a>
         <span style={{ color: "#c8bfaa" }}>|</span>
         <div>
           <div style={{ fontWeight: 800, fontSize: 15, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={18} /> Kalender Kegiatan</div>
-          <div style={{ fontSize: 10, color: "#7a9a7e", textTransform: "uppercase", letterSpacing: "0.08em" }}>Agenda Kampung Ciburial</div>
         </div>
       </header>
 
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "clamp(16px, 4vw, 20px) clamp(12px, 3vw, 16px)" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 20 }}>
+        <div className="kalender-grid" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 20 }}>
+          <style>{`@media (max-width: 640px){.kalender-grid{grid-template-columns:1fr !important}}`}</style>
 
           {/* Kalender */}
           <div>

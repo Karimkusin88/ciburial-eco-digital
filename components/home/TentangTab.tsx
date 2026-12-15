@@ -486,6 +486,15 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                 comingSoon: false
                             },
                             {
+                                title: "Bank Sampah",
+                                desc: "Setor sampah terpilah, jadi poin warga",
+                                icon: <IkonArt jenis="daur" ukuran={36} />,
+                                link: "/bank-sampah",
+                                color: "#2E7D4F",
+                                tag: "LINGKUNGAN",
+                                comingSoon: false
+                            },
+                            {
                                 title: "Learning Hub",
                                 desc: "E-Perpus, Lab Komputer & video pelatihan digital",
                                 icon: <IkonArt jenis="buku" ukuran={36} />,

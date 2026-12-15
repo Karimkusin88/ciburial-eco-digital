@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
-  Megaphone, HandCoins, BookOpen, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
+  Megaphone, HandCoins, BookOpen, Recycle, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
   Package, Sparkles,
 } from "@/components/ui/IkonTangan";
 
@@ -79,6 +79,7 @@ export default function CommandPalette() {
     { id: "zakat", group: "Smart Hub", title: "Zakat Digital", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
     { id: "pengaduan", group: "Smart Hub", title: "Layanan Aduan", subtitle: "Lapor fasilitas publik", icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
     { id: "tukar-poin", group: "Smart Hub", title: "Tukar Poin", subtitle: "Dompet reward", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
+    { id: "bank-sampah", group: "Smart Hub", title: "Bank Sampah", subtitle: "Setor sampah jadi poin", icon: <Recycle size={16} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
     { id: "learning", group: "Smart Hub", title: "Learning Hub", subtitle: "E-Perpus & video pelatihan", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
 
     // Info warga
