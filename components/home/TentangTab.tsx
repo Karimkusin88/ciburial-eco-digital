@@ -214,6 +214,59 @@ function AlurSirkular() {
 }
 
 
+/* Diagram versi HP (arahan Ubay 15 Des 2026): model lingkaran
+   label di sisi bikin kapsul menimpa ikon di layar kecil, jadi
+   di HP alurnya 4 kartu vertikal ikon + teks dihubungkan panah
+   kecil ke bawah. Kartu manfaat tetap bergiliran tiga hasil
+   (PJU/drainase/pengolahan sampah) foto + labelnya. Lingkaran
+   tetap dipakai di desktop. */
+function AlurVertikal() {
+    const hasil = [
+        { label: "Masyarakat merasakan manfaatnya: PJU", foto: FOTO_PJU },
+        { label: "Masyarakat merasakan manfaatnya: drainase", foto: FOTO_DRAINASE },
+        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: FOTO_SAMPAH },
+    ];
+    const panahBawah = (
+        <div className="alur-vertikal-panah" aria-hidden="true">
+            <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
+                <path d="M11 2c.6 6-.4 12 .3 17.5M4.5 14.5c2.4 2.2 4.7 4.4 6.8 6.7 2-2.4 4.2-4.7 6.4-6.9" stroke="#DFF6E6" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+        </div>
+    );
+    return (
+        <div className="alur-vertikal" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
+            <div className="alur-vertikal-kartu">
+                <span className="alur-vertikal-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={40} /></span>
+                <span>Donatur Berkontribusi</span>
+            </div>
+            {panahBawah}
+            <div className="alur-vertikal-kartu">
+                <span className="alur-vertikal-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={40} /></span>
+                <span>Pengelolaan transparan dan terukur</span>
+            </div>
+            {panahBawah}
+            <div className="alur-vertikal-kartu">
+                <span className="alur-vertikal-foto" aria-hidden="true">
+                    {hasil.map((h, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={h.foto} src={h.foto} alt="" className="alur-vertikal-ganti" style={{ animationDelay: `${i * 12}s` }} />
+                    ))}
+                </span>
+                <span className="alur-vertikal-label-ganti" aria-hidden="true">
+                    {hasil.map((h, i) => (
+                        <span key={h.label} className="alur-vertikal-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</span>
+                    ))}
+                </span>
+            </div>
+            {panahBawah}
+            <div className="alur-vertikal-kartu">
+                <span className="alur-vertikal-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={40} /></span>
+                <span>Laporan terbuka</span>
+            </div>
+        </div>
+    );
+}
+
 interface TentangTabProps {
     onNavigate: (t: TabType) => void;
     testimoni?: Testimoni[];
@@ -289,7 +342,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
         <div className="pi">
 
             {/* HERO — hijau Kiva bertekstur, serif hangat, alur sirkular */}
-            <section className="hero-section hero-kiva latar-hijau-kiva">
+            <section className="hero-section hero-kiva latar-hijau-kiva px-6">
                 <div className="hero-kiva-grid">
                     <div className="hero-content hero-kiva-teks">
                         <h1 className="fnt hero-title" style={{
@@ -309,20 +362,20 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                             height: 3, width: 64, borderRadius: 99, background: "#E4B95C", margin: "24px 0",
                         }} />
 
-                        <p className="fnt hero-tagline" style={{
-                            fontSize: "clamp(16px,2vw,20px)", fontWeight: 500, fontStyle: "italic",
-                            color: "rgba(255,253,248,.94)", lineHeight: 1.55, maxWidth: 520, marginBottom: 12,
+                        <p className="fnt hero-tagline mt-4 text-lg md:text-xl" style={{
+                            fontWeight: 600, fontStyle: "italic",
+                            color: "#E4B95C", lineHeight: 1.55, maxWidth: 520, marginBottom: 0,
                         }}>
                             Transparan. Terukur. Berdampak.
                         </p>
-                        <p className="hero-desc" style={{
-                            maxWidth: 520, fontSize: "clamp(14px,1.6vw,16px)", fontWeight: 500,
-                            lineHeight: 1.75, color: "#FFFDF8", marginBottom: 24,
+                        <p className="hero-desc mt-5 max-w-xs mx-auto text-base leading-relaxed md:max-w-[520px] md:mx-0" style={{
+                            fontWeight: 500,
+                            color: "#FFFDF8", marginBottom: 0,
                         }}>
                             Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.
                         </p>
 
-                        <div className="hero-cta-baris" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                        <div className="hero-cta-baris mt-8" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                             <button className="hero-cta-btn"
                                 onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
                                 style={{
@@ -353,7 +406,10 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                         </div>
                     </div>
 
-                    <AlurSirkular />
+                    <div className="mt-12 md:mt-0">
+                        <div className="hidden md:block"><AlurSirkular /></div>
+                        <div className="md:hidden"><AlurVertikal /></div>
+                    </div>
                 </div>
             </section>
 

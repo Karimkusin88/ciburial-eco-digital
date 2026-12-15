@@ -1111,31 +1111,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .sirkular-ganti:first-child{opacity:1;}
 }
 
-/* Hero HP satu layar (arahan Ubay 15 Des 2026): orang baru buka
-   langsung lihat judul, tombol, diagram lengkap, DAN strip data
-   di bawahnya tanpa scroll. Ukuran diskala pakai svh supaya
-   muat dari HP pendek (±360x740) sampai tinggi (390x844),
-   sudah memperhitungkan navbar atas 70px + bottom nav ±74px.
-   Desktop tidak disentuh. */
+/* Hero HP (arahan Ubay 15 Des 2026): padding samping px-6,
+   paragraf max-w-xs di tengah, jeda antar blok jelas
+   (tagline mt-4, paragraf mt-5, tombol mt-8, diagram mt-12),
+   tanpa min-h-screen dan tanpa ruang kosong besar di atas/
+   bawah — pt-12 pb-12 saja. Diagram lingkaran hanya desktop,
+   di HP 4 kartu vertikal. Strip data tampil sesudah hero. */
 @media (max-width:767px){
-  /* Hero mengisi sisa layar (100svh − navbar 70 − strip ±32 −
-     bottom nav 74) dan isinya diratakan di tengah, supaya tidak
-     terlalu naik dan tidak ada ruang kosong di bawah strip. */
-  /* Anggaran tinggi tegas (15 Des 2026, layar Ubay lebih pendek
-     karena chrome browser): navbar 70 + strip ±34 + bottom nav
-     74 + margin aman 14 = 192. Hero tidak boleh lebih dari
-     100dvh-192 dan isinya dipadatkan supaya muat di dalamnya,
-     strip pasti kelihatan utuh di atas bottom nav. */
-  .hero-kiva{min-height:calc(100svh - 209px);min-height:calc(100dvh - 209px);display:flex;align-items:center;box-sizing:border-box;padding:8px 16px 10px;}
-  .hero-kiva-grid{width:100%;gap:clamp(10px,1.8dvh,18px);}
-  .hero-kiva .hero-title{font-size:clamp(30px,4.4dvh,40px) !important;margin-bottom:1px !important;}
-  .hero-kiva .hero-sub{font-size:clamp(17px,2.6dvh,22px) !important;}
-  .hero-kiva .hero-divider{width:44px;margin:5px auto !important;}
-  .hero-kiva .hero-tagline{font-size:12px !important;line-height:1.3 !important;margin-bottom:3px !important;}
-  .hero-kiva .hero-desc{font-size:11px !important;line-height:1.35 !important;margin-bottom:7px !important;}
-  .hero-kiva .hero-cta-btn{min-height:34px !important;padding:6px 20px !important;font-size:13.5px !important;}
+  .hero-kiva{padding:48px 24px 48px;}
+  .hero-kiva-grid{width:100%;gap:0;}
+  .hero-kiva .hero-title{font-size:clamp(40px,11vw,48px) !important;margin-bottom:2px !important;}
+  .hero-kiva .hero-sub{font-size:clamp(22px,6vw,26px) !important;}
+  .hero-kiva .hero-divider{display:none;}
   .hero-kiva-teks{padding:0 !important;}
-  .hero-kiva .sirkular{width:min(72vw,calc(100dvh - 425px),272px);}
-  .hero-kiva .sirkular-kartu{font-size:9.5px;padding:6px 5px;letter-spacing:0;}
-  .hero-kiva .sirkular-bawah{height:52px;}
+  .hero-kiva .hero-tagline{font-size:18px !important;line-height:1.55 !important;}
+  .hero-kiva .hero-desc{font-size:16px !important;line-height:1.625 !important;max-width:20rem !important;}
+  .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:15px !important;}
+}
+
+/* Diagram vertikal HP (arahan Ubay 15 Des 2026): 4 kartu ikon +
+   teks, panah kecil ke bawah, kartu manfaat bergiliran 3 hasil. */
+.alur-vertikal{display:flex;flex-direction:column;align-items:stretch;max-width:340px;margin:0 auto;}
+.alur-vertikal-kartu{display:flex;align-items:center;gap:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:18px;padding:14px 18px;font-size:15px;font-weight:700;line-height:1.35;text-align:left;box-shadow:0 8px 22px rgba(8,61,35,.25);}
+.alur-vertikal-ikon{background:#F7EEDD;padding:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 5px 14px rgba(8,61,35,.18);}
+.alur-vertikal-panah{display:flex;justify-content:center;padding:5px 0;}
+.alur-vertikal-foto{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid #FFFDF8;box-shadow:0 8px 20px rgba(8,61,35,.3);flex-shrink:0;}
+.alur-vertikal-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
+.alur-vertikal-label-ganti{position:relative;flex:1;min-height:40px;display:flex;align-items:center;}
+.alur-vertikal-label-ganti>span{position:absolute;left:0;top:50%;transform:translateY(-50%);opacity:0;}
+.alur-vertikal-ganti{animation:alurVertikalGanti 36s ease-in-out infinite;}
+@keyframes alurVertikalGanti{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .alur-vertikal-ganti{animation:none;}
+  .alur-vertikal-foto img:first-child,.alur-vertikal-label-ganti>span:first-child{opacity:1;}
 }
