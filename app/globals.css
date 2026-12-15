@@ -1133,12 +1133,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    2 ke bawah, kartu ringkas ikon + teks, panah kecil di celah
    antar kartu searah jarum jam, kartu manfaat (kanan bawah)
    bergiliran 3 hasil. */
-.alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px 26px;max-width:340px;margin:0 auto;}
-.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:16px;padding:14px 10px 12px;font-size:13px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 8px 22px rgba(8,61,35,.25);}
-.alur-grid-ikon{background:#F7EEDD;padding:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 5px 14px rgba(8,61,35,.18);}
-.alur-grid-foto{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid #FFFDF8;box-shadow:0 8px 20px rgba(8,61,35,.3);flex-shrink:0;}
+.alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;max-width:304px;margin:0 auto;}
+.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:12px;padding:9px 7px 8px;font-size:11.5px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 6px 16px rgba(8,61,35,.25);}
+.alur-grid-ikon{background:#F7EEDD;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(8,61,35,.18);}
+.alur-grid-foto{position:relative;width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid #FFFDF8;box-shadow:0 6px 14px rgba(8,61,35,.3);flex-shrink:0;}
 .alur-grid-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
-.alur-grid-label-ganti{position:relative;width:100%;min-height:54px;}
+.alur-grid-label-ganti{position:relative;width:100%;min-height:60px;}
 .alur-grid-label-ganti>span{position:absolute;left:0;right:0;top:0;opacity:0;}
 .alur-grid-ganti{animation:alurGridGanti 36s ease-in-out infinite;}
 @keyframes alurGridGanti{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
