@@ -6,6 +6,7 @@ import {
   ArrowLeft, Inbox, ChevronRight
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { TEMPLAT_SURAT } from "./templatSurat";
 import { AKTIVITAS_LEARNING, PLAFON_POIN_LEARNING_HARIAN, POIN_LEARNING_PER_SESI, type AktivitasLearning } from "@/lib/ecoReward";
 
 interface User { id: string; nama: string; kk_id: string; saldo_poin: number; nfc_id?: string; tipe: "warga" | "external" }
@@ -27,6 +28,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
   const [poinUser, setPoinUser] = useState(user.saldo_poin || 0);
   const [searchQuery, setSearchQuery] = useState("");
   const [rakTerbuka, setRakTerbuka] = useState<Set<string>>(new Set());
+  const [suratTerbuka, setSuratTerbuka] = useState<string | null>(null);
   // Aktivitas yang sesinya sudah diselesaikan pada kunjungan ini
   // (server tetap penentu akhir: sekali per aktivitas per hari WIB).
   const [sesiSelesai, setSesiSelesai] = useState<Set<string>>(new Set());
@@ -156,8 +158,8 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       const filtered = eBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
 
       const renderKartu = (b: any) => (
-            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 18, height: "100%" }}>
-              <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 12, overflow: "hidden", marginBottom: 12, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
+            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 8, borderRadius: 14, height: "100%" }}>
+              <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 10, overflow: "hidden", marginBottom: 8, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
                 {b.foto_sampul ? (
                   <img src={b.foto_sampul} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
                 ) : (
@@ -167,11 +169,11 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori || "Umum"}</div>
-              <h4 style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)", lineHeight: 1.35, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h4>
-              <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", lineHeight: 1.5, marginBottom: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}{b.sumber ? ` · ${b.sumber}` : ""}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori || "Umum"}</div>
+              <h4 style={{ fontSize: 12.5, fontWeight: 700, color: "var(--warna-teks)", lineHeight: 1.35, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h4>
+              <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", lineHeight: 1.4, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}{b.sumber ? ` · ${b.sumber}` : ""}</div>
               {b.file_url && (
-                <a href={b.file_url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "10px 14px", borderRadius: 99, fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}>
+                <a href={b.file_url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 36, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "8px 10px", borderRadius: 99, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>
                   Baca
                 </a>
               )}
@@ -232,7 +234,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         {backBtn}
         {secTitle("Video Pembelajaran", <PlaySquare size={24} />)}
         {videos.length === 0 ? empty("Video belum tersedia") : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(260px,100%),1fr))", gap: 20 }}>
+          <div className="lh-video-grid">
             {videos.map(v => {
               const ytId = getYtId(v.url);
               const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
@@ -250,8 +252,8 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
                       </div>
                     )}
                   </div>
-                  <div style={{ padding: 16 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)", marginBottom: 6, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{v.judul}</div>
+                  <div style={{ padding: 10 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--warna-teks)", marginBottom: 4, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{v.judul}</div>
                     <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ color: "var(--warna-teks-lembut)", fontWeight: 600, fontSize: 11 }}>{v.kategori || "Umum"}</span>
                     </div>
@@ -265,15 +267,70 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       </div>
     );
 
-    if (activeTab === "dokumen") return <div>{backBtn}{secTitle("Dokumen & PDF", <FileText size={24} />)}{docs.length === 0 ? empty("Dokumen belum tersedia") : <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{docs.map(d => (
-      <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 16, textDecoration: "none" }}>
-        <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{d.judul}</div>
-          <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", marginTop: 2 }}>{d.tipe || "PDF"} · {d.ukuran || "—"}</div>
+    if (activeTab === "dokumen") return (
+      <div>
+        {backBtn}
+        {secTitle("Dokumen & PDF", <FileText size={24} />)}
+        <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.7, marginBottom: 18, maxWidth: "60ch" }}>
+          Contoh surat resmi untuk warga. Bagian dalam kurung siku [ ... ] diganti dengan data sendiri,
+          lalu dicetak dan ditandatangani pengurus RT/RW atau desa.
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {TEMPLAT_SURAT.map(t => {
+            const terbuka = suratTerbuka === t.id;
+            return (
+              <div key={t.id} className="lh-card" style={{ padding: 18 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{t.judul}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", marginTop: 2, lineHeight: 1.5 }}>{t.guna}</div>
+                  </div>
+                  <button className="lh-btn" onClick={() => setSuratTerbuka(terbuka ? null : t.id)}
+                    style={{ padding: "8px 16px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 12.5, fontWeight: 700, flexShrink: 0 }}>
+                    {terbuka ? "Tutup" : "Baca"}
+                  </button>
+                </div>
+                {terbuka && (
+                  <div style={{ marginTop: 16 }}>
+                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13.5, lineHeight: 1.7, color: "var(--warna-teks)", background: "#FFFDF8", border: "1px solid var(--warna-garis)", borderRadius: 12, padding: "20px 18px", margin: 0 }}>{t.isi}</pre>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+                      <button className="lh-btn" onClick={async () => {
+                        try { await navigator.clipboard.writeText(t.isi); showToast("Teks surat disalin."); }
+                        catch { showToast("Gagal menyalin. Salin manual dari teks di atas.", false); }
+                      }} style={{ padding: "10px 20px", borderRadius: 99, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 13, fontWeight: 700 }}>
+                        Salin teks
+                      </button>
+                      <button className="lh-btn" onClick={() => {
+                        const blob = new Blob([t.isi], { type: "text/plain;charset=utf-8" });
+                        const a = document.createElement("a");
+                        a.href = URL.createObjectURL(blob);
+                        a.download = t.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
+                        a.click();
+                        URL.revokeObjectURL(a.href);
+                      }} style={{ padding: "10px 20px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 13, fontWeight: 700 }}>
+                        Unduh
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {docs.map(d => (
+            <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 16, textDecoration: "none" }}>
+              <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{d.judul}</div>
+                <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", marginTop: 2 }}>{d.tipe || "PDF"} · {d.ukuran || "—"}</div>
+              </div>
+              <span style={{ fontSize: 12, color: "var(--warna-bahaya)", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>Unduh <ChevronRight size={14}/></span>
+            </a>
+          ))}
         </div>
-        <span style={{ fontSize: 12, color: "var(--warna-bahaya)", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>Unduh <ChevronRight size={14}/></span>
-      </a>))}</div>}{tombolSelesai("dokumen")}</div>;
+        {tombolSelesai("dokumen")}
+      </div>
+    );
 
     return null;
   }

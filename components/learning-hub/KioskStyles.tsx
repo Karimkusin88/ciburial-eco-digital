@@ -23,6 +23,7 @@ export function KioskStyles() {
     .lh-feature:hover{transform:translateY(-3px);box-shadow:var(--bayangan-angkat)}
     .lh-grid-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
     .lh-book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+    .lh-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
     .lh-search{position:sticky;top:76px;z-index:5;background:linear-gradient(var(--warna-latar) 82%,transparent);padding:8px 0 14px;margin-bottom:10px}
     .lh-rak-judul{font-size:17px;font-weight:700;color:var(--warna-utama);margin-bottom:14px;display:flex;align-items:center;gap:8px}
     .lh-rak-geser{display:grid;grid-auto-flow:column;grid-auto-columns:min(240px,calc((100% - 28px)/3));gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
@@ -36,7 +37,8 @@ export function KioskStyles() {
       .lh-feature{flex-direction:row;align-items:center;padding:16px 18px;gap:14px}
       .lh-feature-ikon{flex-shrink:0}
       .lh-feature-buka{display:none!important}
-      .lh-book-grid{grid-template-columns:1fr 1fr;gap:14px}
+      .lh-book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      .lh-video-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
       .lh-isi{padding-top:22px}
     }
     @media(prefers-reduced-motion:reduce){.lh-card,.lh-feature{transition:none}.lh-card:hover,.lh-feature:hover{transform:none}}
