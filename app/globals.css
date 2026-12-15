@@ -1128,17 +1128,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .hero-kiva .hero-desc{font-size:16px !important;line-height:1.625 !important;max-width:20rem !important;}
   .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:15px !important;}
 }
-/* Layar HP lebih tinggi dari contoh vp-412x715: isi hero
-   digeser agak ke bawah supaya komposisinya seimbang seperti
-   contoh itu (grid lebih pendek dari lingkaran, jadi di layar
-   tinggi isi menempel ke atas dan strip data naik jauh dari
-   bottom nav). Di 715px ke bawah tidak berubah — di situ
-   strip sudah pas di atas bottom nav. Tambahan hanya padding
-   atas, tumbuh mengikuti kelebihan tinggi layar. */
-@media (max-width:640px) and (min-height:716px){
+/* Isi hero HP digeser agak ke bawah untuk SEMUA tinggi layar
+   (arahan Ubay 15 Des 2026 17:20: di HP-nya masih tinggi,
+   aturan lama hanya berlaku layar >715px padahal masih ada
+   ruang di bawah strip). Padding atas dasar 52px (+32 dari
+   20px yang ditimpa aturan main section{padding:20px}),
+   padding bawah dipangkas sedikit supaya strip data tidak
+   terdorong jauh. Di layar lebih tinggi dari contoh
+   vp-412x715 padding atas tumbuh mengikuti kelebihan tinggi
+   layar supaya komposisi tetap seimbang. */
+@media (max-width:640px){
   /* !important: aturan main section{padding:20px} di HP kecil
      menimpa padding hero, itu yang bikin isi naik. */
-  .hero-kiva{padding-top:clamp(20px,calc(20px + (100dvh - 715px)*0.8),84px) !important;}
+  .hero-kiva{padding-top:52px !important;padding-bottom:16px !important;}
+  /* Strip data jangan ikut padding section 20px — strip
+     maksudnya ramping satu baris, bukan membengkak. */
+  #content-start{padding:4px 0 !important;}
+}
+@media (max-width:640px) and (min-height:716px){
+  .hero-kiva{padding-top:clamp(52px,calc(52px + (100dvh - 715px)*0.8),104px) !important;}
+}
+/* Layar HP pendek: isi tetap turun, tapi jeda antar blok dan
+   grid dipadatkan secukupnya supaya strip data tetap kelihatan
+   utuh di atas bottom nav dalam satu layar (360x640). */
+@media (max-width:640px) and (max-height:730px){
+  .hero-kiva h1.hero-title{font-size:40px !important;}
+  .hero-kiva h2.hero-sub{font-size:23px !important;}
+  .hero-kiva .hero-tagline{margin-top:8px !important;font-size:17px !important;line-height:1.45 !important;}
+  .hero-kiva .hero-desc{margin-top:12px !important;font-size:15px !important;line-height:1.5 !important;}
+  .hero-kiva .hero-cta-baris{margin-top:20px !important;}
+  .hero-kiva .hero-cta-btn{min-height:44px !important;padding:11px 28px !important;}
+  .hero-kiva-grid>div:last-child{margin-top:24px !important;}
+  .hero-kiva .alur-grid{gap:10px 18px;}
+  .hero-kiva .alur-grid-kartu{padding:4px;gap:4px;}
+  .hero-kiva .alur-grid-foto{width:20px;height:20px;}
+  .hero-kiva .alur-grid-label-ganti{min-height:44px;}
+}
+/* Layar sangat pendek (360x640): padding atas tetap +24 dari
+   semula, sisanya dipadatkan lagi supaya strip data muat utuh
+   di atas bottom nav. */
+@media (max-width:640px) and (max-height:660px){
+  .hero-kiva{padding-top:44px !important;padding-bottom:10px !important;}
+  .hero-kiva h1.hero-title{font-size:36px !important;}
+  .hero-kiva h2.hero-sub{font-size:20px !important;}
+  .hero-kiva .hero-tagline{margin-top:6px !important;font-size:16px !important;}
+  .hero-kiva .hero-desc{margin-top:8px !important;font-size:14.5px !important;line-height:1.45 !important;}
+  .hero-kiva .hero-cta-baris{margin-top:12px !important;}
+  .hero-kiva-grid>div:last-child{margin-top:10px !important;}
+  .hero-kiva .alur-grid{gap:8px 18px;}
+  .hero-kiva .alur-grid-kartu{gap:3px;}
+  .hero-kiva .alur-grid-ikon svg{width:16px;height:16px;}
+  .hero-kiva .alur-grid-label-ganti{min-height:38px;}
 }
 
 /* Diagram grid HP (arahan Ubay 15 Des 2026): 2 ke samping,
