@@ -149,24 +149,33 @@ function AlurSirkular() {
         { label: "Masyarakat mendapat manfaat: pengolahan sampah", foto: FOTO_SAMPAH },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
-       tiap simpul, kepala panah segitiga searah garis singgung. */
-    /* Kepala panah dihitung dari busur yang sama: ujungnya di
-       cincin radius 20, alasnya berpusat tepat di ujung badan
-       panah, jadi badan + kepala menyatu satu goresan. */
+       tiap simpul, kepala panah segitiga searah garis singgung.
+       Tiap panah SATU path utuh (bentuk): outline badan busur
+       selebar 3.4 menyatu dengan kepala panah, satu fill,
+       opasitas rata — tidak ada dua bentuk semi-transparan
+       bertumpuk, jadi tidak ada shadow di sambungan.
+       Animasi menggambar memakai mask (d/mata = goresan mask),
+       bentuk panahnya sendiri tetap satu. */
     const panah = [
-        { d: "M61.5 29.6 A20 20 0 0 1 68.1 37.5", mata: "69.2,40.4 71.3,36.4 65.2,39.2" },
-        { d: "M68.1 54.5 A20 20 0 0 1 61.5 62.4", mata: "58.8,64.0 63.0,65.3 59.3,59.8" },
-        { d: "M38.5 62.4 A20 20 0 0 1 31.9 54.5", mata: "30.8,51.6 28.7,55.6 34.8,52.8" },
-        { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2" },
+        { d: "M61.5 29.6 A20 20 0 0 1 68.1 37.5", mata: "69.2,40.4 71.3,36.4 65.2,39.2", bentuk: "M62.46 28.23 A21.7 21.7 0 0 1 69.64 36.78 L71.30 36.40 L69.20 40.40 L65.20 39.20 L66.56 38.22 A18.3 18.3 0 0 0 60.51 31.02 A1.7 1.7 0 0 1 62.46 28.23 Z" },
+        { d: "M68.1 54.5 A20 20 0 0 1 61.5 62.4", mata: "58.8,64.0 63.0,65.3 59.3,59.8", bentuk: "M69.64 55.22 A21.7 21.7 0 0 1 62.46 63.77 L63.00 65.30 L58.80 64.00 L59.30 59.80 L60.51 60.98 A18.3 18.3 0 0 0 66.56 53.78 A1.7 1.7 0 0 1 69.64 55.22 Z" },
+        { d: "M38.5 62.4 A20 20 0 0 1 31.9 54.5", mata: "30.8,51.6 28.7,55.6 34.8,52.8", bentuk: "M37.54 63.77 A21.7 21.7 0 0 1 30.36 55.22 L28.70 55.60 L30.80 51.60 L34.80 52.80 L33.44 53.78 A18.3 18.3 0 0 0 39.49 60.98 A1.7 1.7 0 0 1 37.54 63.77 Z" },
+        { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2", bentuk: "M30.36 36.78 A21.7 21.7 0 0 1 37.54 28.23 L37.00 26.70 L41.20 28.00 L40.70 32.20 L39.49 31.02 A18.3 18.3 0 0 0 33.44 38.22 A1.7 1.7 0 0 1 30.36 36.78 Z" },
     ];
     return (
         <div className="sirkular" role="img" aria-label="Alur bantuan kampung: donatur memberi, pengelolaan transparan dan terukur, masyarakat mendapat manfaat berupa PJU, drainase, dan pengolahan sampah, laporan terbuka">
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                    {panah.map((p, i) => (
+                        <mask key={p.d} id={`sirkular-mask-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                            <rect x="0" y="0" width="100" height="100" fill="black" />
+                            <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" />
+                            <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="#fff" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+                        </mask>
+                    ))}
+                </defs>
                 {panah.map((p, i) => (
-                    <g key={p.d}>
-                        <path className="sirkular-panah" style={{ animationDelay: `${i * 3}s` }} d={p.d} pathLength={100} fill="none" stroke="#DFF6E6" strokeWidth="3.4" strokeLinecap="round" />
-                        <path className="sirkular-mata" style={{ animationDelay: `${i * 3}s` }} d={`M${p.mata.split(" ").join(" L")} Z`} fill="#DFF6E6" stroke="#DFF6E6" strokeWidth="1.6" strokeLinejoin="round" />
-                    </g>
+                    <path key={p.d} className="sirkular-panah-utuh" d={p.bentuk} fill="#DFF6E6" mask={`url(#sirkular-mask-${i})`} />
                 ))}
             </svg>
             {simpul.map((n, i) => (

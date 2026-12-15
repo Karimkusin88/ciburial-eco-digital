@@ -1061,6 +1061,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .sirkular{position:relative;width:min(88vw,540px);aspect-ratio:1;margin:0 auto;}
 .sirkular-svg{position:absolute;inset:0;width:100%;height:100%;}
 .sirkular-panah{stroke-dasharray:100;stroke-dashoffset:100;opacity:0;animation:sirkularPanah 12s ease-in-out infinite;animation-fill-mode:backwards;}
+/* Panah satu bentuk utuh, opasitas rata; mask yang menggambar. */
+.sirkular-panah-utuh{opacity:.88;}
 .sirkular-mata{opacity:0;animation:sirkularMata 12s ease-in-out infinite;animation-fill-mode:backwards;}
 .sirkular-simpul{position:absolute;transform:translate(-50%,-50%);width:34%;}
 .sirkular-simpul-isi{display:flex;flex-direction:column;align-items:center;animation:sirkularSorot 12s ease-in-out infinite;animation-fill-mode:backwards;}
@@ -1074,8 +1076,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .sirkular-bawah{position:relative;width:100%;height:66px;}
 .sirkular-ganti{position:absolute;left:0;top:50%;transform:translateY(-50%);opacity:0;animation:sirkularGanti 36s ease-in-out infinite;}
 .sirkular-ganti-foto{animation:sirkularGantiFoto 36s ease-in-out infinite;}
-@keyframes sirkularPanah{0%{stroke-dashoffset:100;opacity:0}4%{opacity:1}18%{stroke-dashoffset:0;opacity:1}34%,100%{stroke-dashoffset:0;opacity:.85}}
-@keyframes sirkularMata{0%,14%{opacity:0}20%{opacity:1}34%,100%{opacity:.9}}
+@keyframes sirkularPanah{0%{stroke-dashoffset:100;opacity:0}4%{opacity:1}18%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes sirkularMata{0%,14%{opacity:0}20%,100%{opacity:1}}
 @keyframes sirkularSorot{0%,100%{transform:scale(1)}6%{transform:scale(1.05)}16%{transform:scale(1)}}
 @keyframes sirkularGanti{0%{opacity:0;transform:translateY(-42%)}1.5%,31%{opacity:1;transform:translateY(-50%)}33.3%,100%{opacity:0;transform:translateY(-58%)}}
 @keyframes sirkularGantiFoto{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
