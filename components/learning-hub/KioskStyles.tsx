@@ -25,6 +25,9 @@ export function KioskStyles() {
     .lh-book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
     .lh-search{position:sticky;top:76px;z-index:5;background:linear-gradient(var(--warna-latar) 82%,transparent);padding:8px 0 14px;margin-bottom:10px}
     .lh-rak-judul{font-size:17px;font-weight:700;color:var(--warna-utama);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+    .lh-rak-geser{display:grid;grid-auto-flow:column;grid-auto-columns:min(240px,calc((100% - 28px)/3));gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
+    .lh-rak-geser::-webkit-scrollbar{display:none}
+    .lh-rak-sel{scroll-snap-align:start;min-width:0}
     .lh-isi{max-width:1100px;margin:0 auto;padding:30px clamp(16px,4vw,24px) 120px}
     @media(min-width:1024px){.lh-isi{padding-bottom:64px}}
 

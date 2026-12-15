@@ -1,10 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
-import { 
-  Smartphone, Book, Laptop, PlaySquare, FileText, Bot, 
-  Image as ImageIcon, Search, Bookmark, CheckCircle, 
-  LogOut, ArrowLeft, Inbox, Monitor, ChevronRight, 
-  Sparkles, Leaf, Globe, Info
+import {
+  Smartphone, PlaySquare, FileText, Bot,
+  Search, Bookmark, CheckCircle,
+  ArrowLeft, Inbox, ChevronRight
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { AKTIVITAS_LEARNING, PLAFON_POIN_LEARNING_HARIAN, POIN_LEARNING_PER_SESI, type AktivitasLearning } from "@/lib/ecoReward";
@@ -13,13 +12,10 @@ interface User { id: string; nama: string; kk_id: string; saldo_poin: number; nf
 
 // Warna ikon: token DESAIN-CIBURIAL.md saja, bukan hex liar per menu.
 const FEATURES = [
-  { key: "ebook", icon: <Smartphone size={24} />, title: "Buku Digital", desc: "Baca dan unduh buku digital", color: "var(--warna-info)" },
-  { key: "perpus", icon: <Book size={24} />, title: "Perpustakaan Desa", desc: "Katalog buku cetak di balai warga", color: "var(--warna-tanah)" },
-  { key: "lab", icon: <Laptop size={24} />, title: "Lab Komputer", desc: "Cek ketersediaan komputer di Balai Warga", color: "var(--warna-utama-lembut)" },
-  { key: "video", icon: <PlaySquare size={24} />, title: "Video Pembelajaran", desc: "Panduan UMKM, komputer dasar, dan pertanian", color: "var(--warna-utama-sedang)" },
+  { key: "ebook", icon: <Smartphone size={24} />, title: "Buku Digital", desc: "Buku SIBI Kemendikdasmen, gratis", color: "var(--warna-info)" },
+  { key: "video", icon: <PlaySquare size={24} />, title: "Video Pembelajaran", desc: "Kok Bisa? dan Hujan Tanda Tanya", color: "var(--warna-utama-sedang)" },
   { key: "dokumen", icon: <FileText size={24} />, title: "Dokumen & PDF", desc: "Panduan teknis, aturan, dan proposal desa", color: "var(--warna-bahaya)" },
   { key: "ai", icon: <Bot size={24} />, title: "Asisten Ciburial", desc: "Tanya apa pun soal administrasi desa", color: "var(--warna-aksi)" },
-  { key: "galeri", icon: <ImageIcon size={24} />, title: "Galeri Kegiatan", desc: "Foto pelatihan dan kegiatan Ruang Belajar", color: "var(--warna-aksen)" },
 ];
 
 
@@ -28,40 +24,27 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
   const [books, setBooks] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [docs, setDocs] = useState<any[]>([]);
-  const [galeri, setGaleri] = useState<any[]>([]);
-  const [labPCs, setLabPCs] = useState<any[]>([]);
   const [poinUser, setPoinUser] = useState(user.saldo_poin || 0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [rakTerbuka, setRakTerbuka] = useState<Set<string>>(new Set());
   // Aktivitas yang sesinya sudah diselesaikan pada kunjungan ini
   // (server tetap penentu akhir: sekali per aktivitas per hari WIB).
   const [sesiSelesai, setSesiSelesai] = useState<Set<string>>(new Set());
   const [sesiMengirim, setSesiMengirim] = useState<string | null>(null);
 
   useEffect(() => {
-    // Ebook lama dihapus atas arahan Ubay: isi Buku Digital dan
-    // Video Pembelajaran dari sumber terbuka otomatis saja.
+    // Buku Digital dan Video Pembelajaran dari sumber bahasa Indonesia
+    // otomatis saja (SIBI Kemendikdasmen + Kok Bisa?/Hujan Tanda Tanya).
     fetch("/api/learning-hub/konten")
       .then(r => r.json())
       .then(d => {
-        if (Array.isArray(d.ebook)) setBooks(prev => [...prev.filter(b => b.jenis_buku !== "ebook"), ...d.ebook]);
-        if (Array.isArray(d.video)) setVideos(prev => [...d.video, ...prev]);
+        if (Array.isArray(d.ebook)) setBooks(d.ebook);
+        if (Array.isArray(d.video)) setVideos(d.video);
       })
       .catch(() => {});
     if (!isSupabaseReady()) return;
-    (async () => {
-      const [b, v, d, g, l] = await Promise.all([
-        supabase.from("buku_perpustakaan").select("*").order("judul"),
-        supabase.from("video_pembelajaran").select("*").order("created_at", { ascending: false }),
-        supabase.from("dokumen_hub").select("*").order("created_at", { ascending: false }),
-        supabase.from("galeri_hub").select("*").order("created_at", { ascending: false }),
-        supabase.from("lab_komputer").select("*").order("nomor_pc"),
-      ]);
-      if (b.data) setBooks(prev => [...b.data.filter((x: any) => x.jenis_buku !== "ebook"), ...prev.filter(x => x.jenis_buku === "ebook")]);
-      if (v.data) setVideos(v.data);
-      if (d.data) setDocs(d.data);
-      if (g.data) setGaleri(g.data);
-      if (l.data) setLabPCs(l.data);
-    })();
+    supabase.from("dokumen_hub").select("*").order("created_at", { ascending: false })
+      .then(({ data }) => { if (data) setDocs(data); });
   }, []);
 
   // Poin hanya dari sesi yang diselesaikan secara eksplisit lewat
@@ -172,10 +155,8 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       const eBooks = books.filter(b => b.jenis_buku === "ebook");
       const filtered = eBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const renderGrid = (list: any[]) => (
-        <div className="lh-book-grid">
-          {list.map(b => (
-            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 18 }}>
+      const renderKartu = (b: any) => (
+            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 18, height: "100%" }}>
               <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 12, overflow: "hidden", marginBottom: 12, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
                 {b.foto_sampul ? (
                   <img src={b.foto_sampul} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
@@ -195,8 +176,9 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
                 </a>
               )}
             </article>
-          ))}
-        </div>
+      );
+      const renderGrid = (list: any[]) => (
+        <div className="lh-book-grid">{list.map(renderKartu)}</div>
       );
 
       return (
@@ -207,14 +189,36 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             {searchBar}
             {filtered.length === 0 ? empty("Buku tidak ditemukan") : searchQuery ? renderGrid(filtered) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-                {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).sort().map(kat => (
+                {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).map(kat => {
+                  const isiRak = filtered.filter(b => (b.kategori || "Umum") === kat);
+                  const terbuka = rakTerbuka.has(kat as string);
+                  return (
                   <div key={kat as string}>
                     <div className="lh-rak-judul">
-                      <Bookmark size={16} color="var(--warna-aksi)" /> Rak: {kat}
+                      <Bookmark size={16} color="var(--warna-aksi)" /> {kat}
+                      <button
+                        className="lh-btn"
+                        onClick={() => setRakTerbuka(prev => {
+                          const berikut = new Set(prev);
+                          if (berikut.has(kat as string)) berikut.delete(kat as string);
+                          else berikut.add(kat as string);
+                          return berikut;
+                        })}
+                        style={{ marginLeft: "auto", padding: "6px 14px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 12.5, fontWeight: 700 }}
+                      >
+                        {terbuka ? "Sembunyikan" : `Tampilkan semua (${isiRak.length})`}
+                      </button>
                     </div>
-                    {renderGrid(filtered.filter(b => (b.kategori || "Umum") === kat))}
+                    {terbuka ? renderGrid(isiRak) : (
+                      <div className="lh-rak-geser">
+                        {isiRak.map(b => (
+                          <div key={b.id} className="lh-rak-sel">{renderKartu(b)}</div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -222,65 +226,6 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         </div>
       );
     }
-
-    if (activeTab === "perpus") {
-      const fisikBooks = books.filter(b => b.jenis_buku !== "ebook");
-      const filtered = fisikBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const renderGrid = (list: any[]) => (
-        <div className="lh-book-grid">
-          {list.map(b => (
-            <div key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 16 }}>
-              <div style={{ width: "100%", aspectRatio: "3/4", borderRadius: 10, overflow: "hidden", marginBottom: 12, background: "var(--warna-latar)", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--warna-garis)" }}>
-                {b.foto_sampul ? <img src={b.foto_sampul} alt="" style={{width: "100%", height: "100%", objectFit: "cover"}} loading="lazy" /> : <div style={{ color: "var(--warna-teks-samar)", opacity: 0.3 }}><Book size={40} /></div>}
-              </div>
-              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-                <div style={{ fontSize: 10, fontWeight: 800, color: "var(--warna-aksi)", marginBottom: 4, textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori}</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "var(--warna-teks)", marginBottom: 4, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</div>
-                <div style={{ fontSize: 11, color: "var(--warna-teks-samar)", marginBottom: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}</div>
-                
-                <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", background: b.status === "tersedia" ? "var(--warna-sukses-latar)" : "var(--warna-bahaya-latar)", padding: "8px 10px", borderRadius: 8, gap: 6 }}>
-                  {b.status === "tersedia" ? <CheckCircle size={12} color="var(--warna-sukses)" /> : <LogOut size={12} color="var(--warna-bahaya)" />}
-                  <span style={{ fontSize: 11, fontWeight: 700, color: b.status === "tersedia" ? "var(--warna-sukses)" : "var(--warna-bahaya)" }}>{b.status === "tersedia" ? "Tersedia" : "Dipinjam"}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      );
-
-      return (
-        <div>
-          {backBtn}
-          <div style={{marginBottom: 16}}>
-            {secTitle("Perpustakaan Desa", <Book size={24} />)}
-            {searchBar}
-            {filtered.length === 0 ? empty("Buku fisik tidak ditemukan") : searchQuery ? renderGrid(filtered) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-                {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).sort().map(kat => (
-                  <div key={kat as string}>
-                    <div className="lh-rak-judul">
-                      <Bookmark size={16} color="var(--warna-aksi)" /> Rak: {kat}
-                    </div>
-                    {renderGrid(filtered.filter(b => (b.kategori || "Umum") === kat))}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          {tombolSelesai("perpus")}
-        </div>
-      );
-    }
-
-    if (activeTab === "lab") return <div>{backBtn}{secTitle("Lab Komputer", <Laptop size={24} />)}{labPCs.length === 0 ? empty("Data lab belum tersedia") : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12 }}>{labPCs.map(pc => (
-      <div key={pc.id} className="lh-card" style={{ padding: 20, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-        <div style={{ color: "var(--warna-utama)" }}><Monitor size={36} /></div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--warna-teks)" }}>PC-{pc.nomor_pc}</div>
-        <span className={`chip-status ${pc.status === "tersedia" ? "chip-sukses" : "chip-peringatan"}`} style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 4 }}>
-          {pc.status === "tersedia" ? <CheckCircle size={10}/> : <Info size={10}/>} {pc.status || "tersedia"}
-        </span>
-      </div>))}</div>}{tombolSelesai("lab")}</div>;
 
     if (activeTab === "video") return (
       <div>
@@ -329,12 +274,6 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         </div>
         <span style={{ fontSize: 12, color: "var(--warna-bahaya)", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>Unduh <ChevronRight size={14}/></span>
       </a>))}</div>}{tombolSelesai("dokumen")}</div>;
-
-    if (activeTab === "galeri") return <div>{backBtn}{secTitle("Galeri Kegiatan", <ImageIcon size={24} />)}{galeri.length === 0 ? empty("Galeri belum tersedia") : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(220px,100%),1fr))", gap: 12 }}>{galeri.map(g => (
-      <div key={g.id} style={{ borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", position: "relative", border: "1.5px solid var(--warna-garis)" }}>
-        <img src={g.url} alt={g.judul || ""} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
-        {g.judul && <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "10px 14px", background: "linear-gradient(transparent, color-mix(in srgb, var(--warna-pekat) 65%, transparent))", fontSize: 12, color: "var(--warna-latar)", fontWeight: 600 }}>{g.judul}</div>}
-      </div>))}</div>}{tombolSelesai("galeri")}</div>;
 
     return null;
   }

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { ambilEbookOtomatis, ambilVideoOtomatis } from "@/lib/belajar";
 
-// Konten belajar otomatis dari sumber terbuka (Open Library +
-// kanal edukasi YouTube). Cache 6 jam: isinya segar berkala
+// Konten belajar otomatis bahasa Indonesia (SIBI Kemendikdasmen +
+// Kok Bisa? dan Hujan Tanda Tanya). Cache 6 jam: isinya segar berkala
 // tanpa membebani sumbernya.
 export const revalidate = 21600;
 
