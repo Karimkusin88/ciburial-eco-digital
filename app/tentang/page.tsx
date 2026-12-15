@@ -109,7 +109,7 @@ export default function TentangPage() {
                   (e.currentTarget as HTMLElement).style.background = "var(--warna-permukaan)";
                   (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
                   (e.currentTarget as HTMLElement).style.boxShadow = "0 0 0 transparent";
-                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(47,143,78,.15)";
+                  (e.currentTarget as HTMLElement).style.borderColor = "rgba(46,125,79,.15)";
                 }}
               >
                 <span className="fnt" style={{ fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 700, color: "var(--warna-aksi)", minWidth: "clamp(20px, 5vw, 28px)", paddingTop: 2 }}>{v.no}</span>
@@ -218,7 +218,7 @@ export default function TentangPage() {
                     (e.currentTarget as HTMLElement).style.background = "var(--warna-permukaan)";
                     (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
                     (e.currentTarget as HTMLElement).style.boxShadow = "0 0 0 transparent";
-                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(47,143,78,.15)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(46,125,79,.15)";
                   }}
                 >
                   <div style={{ fontSize: "clamp(24px, 6vw, 36px)", marginBottom: 10, color: "var(--warna-utama-lembut)" }}>{d.icon}</div>

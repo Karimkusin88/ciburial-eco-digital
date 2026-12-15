@@ -25,7 +25,7 @@ const STATUS = [
   { v: "ditolak", label: "Ditolak" },
 ];
 const STATUS_WARNA: Record<string, string> = {
-  masuk: "#b8943f", diproses: "#1a3a6b", selesai: "#2d5a40", ditolak: "#8b0000",
+  masuk: "#b8943f", diproses: "#1C3A2B", selesai: "#2d5a40", ditolak: "#8b0000",
 };
 const STATUS_LABEL: Record<string, string> = {
   masuk: "Baru masuk", diproses: "Sedang diproses", selesai: "Selesai", ditolak: "Ditolak",
@@ -125,7 +125,7 @@ export default function AdminPengaduanPage() {
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px 48px" }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: "#1a2e1f", margin: "0 0 4px" }}>📢 Pengaduan Warga</h1>
-        <p style={{ color: "#6b7c6d", fontSize: 14, margin: "0 0 20px" }}>
+        <p style={{ color: "#4E5B52", fontSize: 14, margin: "0 0 20px" }}>
           Baca laporan warga dan ubah statusnya. Nama pelapor hanya terlihat di halaman admin ini.
         </p>
 
@@ -190,7 +190,7 @@ export default function AdminPengaduanPage() {
                 <span style={{ fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: "rgba(45,90,64,0.1)", color: "#2d5a40", textTransform: "capitalize" }}>
                   {p.kategori}
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: `${STATUS_WARNA[p.status] || "#6b7c6d"}18`, color: STATUS_WARNA[p.status] || "#6b7c6d" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: `${STATUS_WARNA[p.status] || "#4E5B52"}18`, color: STATUS_WARNA[p.status] || "#4E5B52" }}>
                   {STATUS_LABEL[p.status] || p.status}
                 </span>
                 <span style={{ fontSize: 12, color: "#93a596" }}>
@@ -199,7 +199,7 @@ export default function AdminPengaduanPage() {
               </div>
               <h2 style={{ fontSize: 17, fontWeight: 800, color: "#1a2e1f", margin: "0 0 6px" }}>{p.judul}</h2>
               <p style={{ fontSize: 14, lineHeight: 1.65, color: "#41544a", margin: "0 0 12px", whiteSpace: "pre-wrap" }}>{p.deskripsi}</p>
-              <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 14 }}>
+              <div style={{ fontSize: 13, color: "#4E5B52", marginBottom: 14 }}>
                 Pelapor: <strong>{p.nama_pelapor?.trim() ? p.nama_pelapor : "Anonim"}</strong>
                 {p.no_wa_pelapor?.trim() && (
                   <> · <a href={`https://wa.me/${p.no_wa_pelapor.replace(/[^0-9]/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer" style={{ color: "#2d5a40", fontWeight: 700 }}>Balas lewat WhatsApp</a></>

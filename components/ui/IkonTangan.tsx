@@ -5,7 +5,7 @@ import React from "react";
    tanpa detail berlebihan. Pengganti satu keluarga untuk semua ikon
    situs; nama dan props mengikuti pemakaian lama (size, className,
    style, color) supaya tidak ada fungsi yang patah. */
-const G = "#2E9E5B", GT = "#0E4D2E", A = "#F2B33D", T = "#E9A13B", SG = "#8FD0A8", KR = "#FFF6E3";
+const G = "#2E7D4F", GT = "#0E4D2E", A = "#C9A961", T = "#C9A961", SG = "#8FD0A8", KR = "#FFF6E3";
 const L = { stroke: GT, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const N = { fill: "none", ...L };
 

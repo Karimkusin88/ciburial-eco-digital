@@ -26,10 +26,10 @@ interface Order {
 }
 
 const STATUS_INFO = {
-  pending: { label: "⏳ Menunggu Pembayaran", warna: "#FFB84D", progress: 10 },
-  dibayar: { label: "✅ Pembayaran Diterima", warna: "#4FBF7E", progress: 35 },
-  diproses: { label: "📦 Sedang Diproses Penjual", warna: "#0066CC", progress: 65 },
-  selesai: { label: "🎉 Pesanan Selesai", warna: "#2F8F4E", progress: 100 },
+  pending: { label: "⏳ Menunggu Pembayaran", warna: "#C9A961", progress: 10 },
+  dibayar: { label: "✅ Pembayaran Diterima", warna: "#6FAF87", progress: 35 },
+  diproses: { label: "📦 Sedang Diproses Penjual", warna: "#2D5A40", progress: 65 },
+  selesai: { label: "🎉 Pesanan Selesai", warna: "#2E7D4F", progress: 100 },
   dibatalkan: { label: "❌ Pesanan Dibatalkan", warna: "#B8472F", progress: 0 },
 };
 
@@ -46,7 +46,7 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "14px 16px",
   borderRadius: 12,
-  border: "1.5px solid rgba(47,143,78,.2)",
+  border: "1.5px solid rgba(46,125,79,.2)",
   fontSize: 14,
   outline: "none",
   boxSizing: "border-box",
@@ -106,7 +106,7 @@ export default function CekPesananPage() {
           <h1 style={{ margin: "0 0 8px", color: "#1C3A2B", fontSize: "clamp(24px,5vw,36px)", fontWeight: 800 }}>
             🔍 Cek Pesanan Anda
           </h1>
-          <p style={{ margin: 0, color: "#6b7c6d", fontSize: 14, lineHeight: 1.6 }}>
+          <p style={{ margin: 0, color: "#4E5B52", fontSize: 14, lineHeight: 1.6 }}>
             Masukkan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.
             Keduanya harus cocok.
           </p>
@@ -135,7 +135,7 @@ export default function CekPesananPage() {
             style={{
               padding: "14px 24px",
               borderRadius: 12,
-              background: loading ? "rgba(47,143,78,.3)" : "linear-gradient(135deg,#2F8F4E,#4FBF7E)",
+              background: loading ? "rgba(46,125,79,.3)" : "linear-gradient(135deg,#2E7D4F,#6FAF87)",
               color: "white",
               border: "none",
               fontSize: 14,
@@ -155,44 +155,44 @@ export default function CekPesananPage() {
 
         {searched && order && statusInfo && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ background: "white", borderRadius: 16, padding: 24, border: `1.5px solid ${statusInfo.warna}40`, boxShadow: "0 8px 24px rgba(47,143,78,.1)" }}>
+            <div style={{ background: "white", borderRadius: 16, padding: 24, border: `1.5px solid ${statusInfo.warna}40`, boxShadow: "0 8px 24px rgba(46,125,79,.1)" }}>
               <h2 style={{ margin: "0 0 8px", color: "#1C3A2B", fontSize: 22, fontWeight: 800 }}>{statusInfo.label}</h2>
-              <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 16 }}>
-                Nomor pesanan: <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#2F8F4E" }}>{order.order_id}</span>
+              <div style={{ fontSize: 13, color: "#4E5B52", marginBottom: 16 }}>
+                Nomor pesanan: <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#2E7D4F" }}>{order.order_id}</span>
                 {" • "}
                 {new Date(order.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
               </div>
-              <div style={{ height: 8, background: "rgba(47,143,78,.1)", borderRadius: 4, overflow: "hidden", marginBottom: 8 }}>
+              <div style={{ height: 8, background: "rgba(46,125,79,.1)", borderRadius: 4, overflow: "hidden", marginBottom: 8 }}>
                 <div style={{ height: "100%", background: statusInfo.warna, width: `${statusInfo.progress}%`, transition: "width 0.6s ease" }} />
               </div>
-              <div style={{ fontSize: 12, color: "#6b7c6d", fontWeight: 600 }}>{statusInfo.progress}% Selesai</div>
+              <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600 }}>{statusInfo.progress}% Selesai</div>
               {order.no_resi && order.status !== "pending" && order.status !== "dibatalkan" && (
-                <div style={{ marginTop: 16, padding: 14, background: "rgba(47,143,78,.06)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.15)" }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+                <div style={{ marginTop: 16, padding: 14, background: "rgba(46,125,79,.06)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.15)" }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
                     🚚 No. Resi Pengiriman
                   </div>
-                  <div style={{ fontSize: 16, fontFamily: "monospace", fontWeight: 800, color: "#2F8F4E" }}>{order.no_resi}</div>
+                  <div style={{ fontSize: 16, fontFamily: "monospace", fontWeight: 800, color: "#2E7D4F" }}>{order.no_resi}</div>
                 </div>
               )}
             </div>
 
-            <div style={{ background: "white", borderRadius: 14, border: "1.5px solid rgba(47,143,78,.12)" }}>
-              <div style={{ padding: 20, borderBottom: "1px solid rgba(47,143,78,.1)" }}>
+            <div style={{ background: "white", borderRadius: 14, border: "1.5px solid rgba(46,125,79,.12)" }}>
+              <div style={{ padding: 20, borderBottom: "1px solid rgba(46,125,79,.1)" }}>
                 <h3 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                   📦 Produk ({order.items.length})
                 </h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {order.items.map((item) => (
-                    <div key={item.id} style={{ padding: 10, background: "rgba(47,143,78,.02)", borderRadius: 8, border: "1px solid rgba(47,143,78,.1)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div key={item.id} style={{ padding: 10, background: "rgba(46,125,79,.02)", borderRadius: 8, border: "1px solid rgba(46,125,79,.1)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: "#1C3A2B" }}>{item.nama}</div>
                         <div style={{ fontSize: 11, color: "#9A8C85", marginTop: 2 }}>×{item.qty} • {fRp(item.harga)}</div>
                       </div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: "#2F8F4E" }}>{fRp(item.harga * item.qty)}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: "#2E7D4F" }}>{fRp(item.harga * item.qty)}</div>
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: 14, fontSize: 12, color: "#6b7c6d", lineHeight: 1.7 }}>
+                <div style={{ marginTop: 14, fontSize: 12, color: "#4E5B52", lineHeight: 1.7 }}>
                   Pembeli: <strong style={{ color: "#1C3A2B" }}>{order.nama_pembeli}</strong><br />
                   Pengiriman: {LABEL_KIRIM[order.metode_kirim] || order.metode_kirim}
                 </div>
@@ -205,15 +205,15 @@ export default function CekPesananPage() {
                   <span>Subtotal</span>
                   <span style={{ fontWeight: 600, color: "#1C3A2B" }}>{fRp(order.total_harga)}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 12, paddingBottom: 12, borderBottom: "1px solid rgba(47,143,78,.1)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 12, paddingBottom: 12, borderBottom: "1px solid rgba(46,125,79,.1)" }}>
                   <span>Ongkos Kirim</span>
-                  <span style={{ fontWeight: 600, color: order.ongkos_kirim === 0 ? "#2F8F4E" : "#1C3A2B" }}>
+                  <span style={{ fontWeight: 600, color: order.ongkos_kirim === 0 ? "#2E7D4F" : "#1C3A2B" }}>
                     {order.metode_kirim === "ekspedisi" ? "Dikonfirmasi penjual" : order.ongkos_kirim === 0 ? "Gratis" : fRp(order.ongkos_kirim)}
                   </span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700 }}>
                   <span>Total</span>
-                  <span style={{ color: "#2F8F4E" }}>{fRp(order.total_bayar)}</span>
+                  <span style={{ color: "#2E7D4F" }}>{fRp(order.total_bayar)}</span>
                 </div>
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function CekPesananPage() {
             {order.status === "selesai" && (
               <a
                 href={`/review/${encodeURIComponent(order.order_id)}`}
-                style={{ display: "block", padding: 14, borderRadius: 12, background: "linear-gradient(135deg,#2F8F4E,#4FBF7E)", color: "white", textAlign: "center", textDecoration: "none", fontSize: 14, fontWeight: 700 }}
+                style={{ display: "block", padding: 14, borderRadius: 12, background: "linear-gradient(135deg,#2E7D4F,#6FAF87)", color: "white", textAlign: "center", textDecoration: "none", fontSize: 14, fontWeight: 700 }}
               >
                 ⭐ Beri Ulasan Produk
               </a>
@@ -229,8 +229,8 @@ export default function CekPesananPage() {
           </div>
         )}
 
-        <div style={{ marginTop: 40, padding: 20, background: "rgba(47,143,78,.08)", borderRadius: 14, border: "1.5px solid rgba(47,143,78,.15)" }}>
-          <div style={{ fontSize: 12, color: "#6b7c6d", lineHeight: 1.8 }}>
+        <div style={{ marginTop: 40, padding: 20, background: "rgba(46,125,79,.08)", borderRadius: 14, border: "1.5px solid rgba(46,125,79,.15)" }}>
+          <div style={{ fontSize: 12, color: "#4E5B52", lineHeight: 1.8 }}>
             <strong style={{ color: "#1C3A2B" }}>Nomor pesanan dan nomor WhatsApp harus sama</strong> dengan yang dipakai saat memesan.
             Nomor pesanan tampil di layar setelah pembayaran dan diawali <span style={{ fontFamily: "monospace", fontWeight: 700 }}>MKT-</span>.
             Jika tetap tidak ketemu, hubungi penjual toko tempat kamu membeli atau datang ke Pos Kampung Ciburial.

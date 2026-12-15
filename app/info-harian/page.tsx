@@ -38,8 +38,8 @@ export default function InfoHarianPage() {
       <div style={{ maxWidth: 1320, margin: "-40px auto 0", padding: "0 20px", position: "relative", zIndex: 2 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24 }}>
           {testimoni.map((t, i) => (
-            <div key={t.id || i} style={{ background: "var(--cw)", border: "1.5px solid rgba(47,143,78,.1)", borderRadius: 20, padding: t.tipe === "berita" && t.foto ? "12px 12px 28px 12px" : "32px 28px", display: "flex", flexDirection: "column", gap: 14, boxShadow: "0 12px 32px rgba(0,0,0,0.05)", transition: "all .3s ease" }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 20px 48px rgba(47,143,78,.1)"; }}
+            <div key={t.id || i} style={{ background: "var(--cw)", border: "1.5px solid rgba(46,125,79,.1)", borderRadius: 20, padding: t.tipe === "berita" && t.foto ? "12px 12px 28px 12px" : "32px 28px", display: "flex", flexDirection: "column", gap: 14, boxShadow: "0 12px 32px rgba(0,0,0,0.05)", transition: "all .3s ease" }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 20px 48px rgba(46,125,79,.1)"; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 32px rgba(0,0,0,0.05)"; }}
             >
               {/* COVER BESAR KHUSUS BERITA */}
@@ -68,13 +68,13 @@ export default function InfoHarianPage() {
                       <Image src={t.foto} alt={t.nama} width={44} height={44} style={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
                     )
                   ) : (
-                    <div style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--cd)", display: "flex", alignItems: "center", justifyContent: "center", color: "#2F8F4E" }}>
+                    <div style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--cd)", display: "flex", alignItems: "center", justifyContent: "center", color: "#2E7D4F" }}>
                       {t.tipe === "tokoh" ? <User size={20} /> : <Newspaper size={20} />}
                     </div>
                   )}
                   <div>
                     <div style={{ fontSize: 16, fontWeight: 800, color: "#1C3A2B" }}>{t.nama}</div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#2F8F4E", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>{t.jabatan}</div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "#2E7D4F", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>{t.jabatan}</div>
                   </div>
                   <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, padding: "4px 8px", background: t.tipe === "tokoh" ? "rgba(184,148,63,.1)" : "rgba(45,90,64,.1)", color: t.tipe === "tokoh" ? "#7A5A1E" : "#2D5A40", borderRadius: 6, textTransform: "uppercase" }}>
                     {t.tipe}

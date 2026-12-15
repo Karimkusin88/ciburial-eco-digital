@@ -41,7 +41,7 @@ const btn: React.CSSProperties = {
   background: "transparent", color: "#2d5a40",
 };
 const btnUtama: React.CSSProperties = { ...btn, background: "#2d5a40", color: "white", border: "none" };
-const btnBahaya: React.CSSProperties = { ...btn, background: "rgba(220,53,69,0.08)", color: "#b02a37", border: "1px solid rgba(220,53,69,0.35)" };
+const btnBahaya: React.CSSProperties = { ...btn, background: "rgba(220,53,69,0.08)", color: "#9C3226", border: "1px solid rgba(220,53,69,0.35)" };
 const chip = (aktif: boolean): React.CSSProperties => ({
   minHeight: 44, padding: "10px 14px", borderRadius: 22, fontSize: 12, fontWeight: 700,
   border: "1.5px solid rgba(45,90,64,0.25)", cursor: "pointer",
@@ -396,7 +396,7 @@ export default function AdminBankSampahPage() {
       {toast && (
         <div role="status" style={{
           position: "fixed", top: 16, left: "50%", transform: "translateX(-50%)",
-          background: toast.ok ? "#2d5a40" : "#b02a37", color: "white", padding: "12px 18px",
+          background: toast.ok ? "#2d5a40" : "#9C3226", color: "white", padding: "12px 18px",
           borderRadius: 12, zIndex: 999, fontSize: 14, maxWidth: "92vw", textAlign: "center",
           boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
         }}>{toast.msg}</div>
@@ -594,7 +594,7 @@ export default function AdminBankSampahPage() {
                       </span>
                     </span>
                     <span style={{ textAlign: "right" }}>
-                      <strong style={{ fontSize: 18, color: (a.saldo_poin || 0) < 0 ? "#b02a37" : "#2d5a40" }}>{a.saldo_poin || 0}</strong>
+                      <strong style={{ fontSize: 18, color: (a.saldo_poin || 0) < 0 ? "#9C3226" : "#2d5a40" }}>{a.saldo_poin || 0}</strong>
                       <span style={{ display: "block", fontSize: 10, color: "#5f7a63" }}>POIN</span>
                     </span>
                   </button>
@@ -658,7 +658,7 @@ export default function AdminBankSampahPage() {
                         <div style={{ fontSize: 12, color: "#5f7a63" }}>{tgl(r.created_at)} · {SUMBER_LABEL[r.sumber] ?? r.sumber}</div>
                       </div>
                       <div style={{ textAlign: "right" }}>
-                        <strong style={{ color: n >= 0 ? "#2d5a40" : "#b02a37" }}>{n > 0 ? "+" : ""}{n}</strong>
+                        <strong style={{ color: n >= 0 ? "#2d5a40" : "#9C3226" }}>{n > 0 ? "+" : ""}{n}</strong>
                         <div style={{ fontSize: 11, color: "#5f7a63" }}>saldo {berjalan.get(r.id) ?? "—"}</div>
                       </div>
                     </div>
@@ -669,7 +669,7 @@ export default function AdminBankSampahPage() {
             )}
 
             <section className="card-heroic" style={{ marginTop: 16, border: "1px solid rgba(220,53,69,0.35)" }}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 15, color: "#b02a37" }}>⚠️ Reset poin semua warga</h3>
+              <h3 style={{ margin: "0 0 6px", fontSize: 15, color: "#9C3226" }}>⚠️ Reset poin semua warga</h3>
               <p style={{ margin: "0 0 12px", fontSize: 12, color: "#5f7a63" }}>
                 Semua saldo menjadi 0, tiap warga tercatat transaksi reset. Ketik ulang konfirmasinya.
               </p>
@@ -719,8 +719,8 @@ export default function AdminBankSampahPage() {
                     </div>
                     <span style={{
                       fontSize: 12, fontWeight: 700, padding: "6px 10px", borderRadius: 999,
-                      background: p.status === "pending" ? "#fff3cd" : p.status === "selesai" ? "#d9ead3" : "#f8d7da",
-                      color: p.status === "pending" ? "#7a5b00" : p.status === "selesai" ? "#2d5a40" : "#b02a37",
+                      background: p.status === "pending" ? "#F7EEDD" : p.status === "selesai" ? "#d9ead3" : "#F9ECE8",
+                      color: p.status === "pending" ? "#7a5b00" : p.status === "selesai" ? "#2d5a40" : "#9C3226",
                     }}>
                       {p.status === "pending" ? "Menunggu" : p.status === "selesai" ? "Selesai" : p.status === "ditolak" ? "Ditolak" : p.status}
                     </span>

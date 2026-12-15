@@ -17,7 +17,7 @@
   --warna-utama-sedang:#1F6B43;   /* sub-judul, keadaan aktif */
   --warna-utama-lembut:#5E9B74;   /* ikon, garis hijau halus */
   --warna-hijau-kiva:#178A4C;     /* hijau cerah hero/panel (model Kiva) */
-  --warna-hijau-kiva-terang:#1E9E57;
+  --warna-hijau-kiva-terang:#2E7D4F;
   --warna-hijau-kiva-gelap:#0E4D2E; /* tombol & teks di atas hijau cerah */
   --warna-aksi:#178A4C;           /* tombol utama, tautan, aktif */
   --warna-aksi-terang:#7FC79B;    /* aksen hijau muda, grafik */
@@ -168,11 +168,11 @@ vercel-toolbar,
 .mob.op{opacity:1;visibility:visible;transform:translateY(0);pointer-events:all;}
 
 /* drop menu */
-.drop-menu{position:absolute;top:100%;right:0;margin-top:8px;min-width:280px;background:rgba(255,254,249,.98);border:1.5px solid rgba(79,191,126,.15);border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(28,58,43,.15);opacity:0;transform:translateY(-10px) scale(.95);pointer-events:none;transition:all .3s cubic-bezier(.22,1,.36,1);backdrop-filter:blur(10px);z-index:100;}
+.drop-menu{position:absolute;top:100%;right:0;margin-top:8px;min-width:280px;background:rgba(255,254,249,.98);border:1.5px solid rgba(111,175,135,.15);border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(28,58,43,.15);opacity:0;transform:translateY(-10px) scale(.95);pointer-events:none;transition:all .3s cubic-bezier(.22,1,.36,1);backdrop-filter:blur(10px);z-index:100;}
 .drop-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all;}
-.drop-item{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:all .25s ease;border-bottom:1px solid rgba(79,191,126,.1);}
+.drop-item{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;transition:all .25s ease;border-bottom:1px solid rgba(111,175,135,.1);}
 .drop-item:last-child{border-bottom:none;}
-.drop-item:hover{background:rgba(79,191,126,.08);}
+.drop-item:hover{background:rgba(111,175,135,.08);}
 
 
 /* kegiatan card */
@@ -180,8 +180,8 @@ vercel-toolbar,
 .kc:hover{transform:translateY(-3px);box-shadow:var(--bayangan-angkat);}
 
 /* HERO SECTION - heroic/dramatic */
-.hero-section{background:linear-gradient(135deg,rgba(28,58,43,.02) 0%,rgba(47,143,78,.04) 50%,rgba(184,148,63,.02) 100%);position:relative;padding:clamp(48px,8vw,120px) clamp(16px,4vw,32px);overflow:hidden;}
-.hero-section::before{content:'';position:absolute;top:-50%;right:-10%;width:800px;height:800px;background:radial-gradient(circle,rgba(47,143,78,.1) 0%,transparent 70%);border-radius:50%;z-index:0;animation:float 25s ease-in-out infinite;}
+.hero-section{background:linear-gradient(135deg,rgba(28,58,43,.02) 0%,rgba(46,125,79,.04) 50%,rgba(184,148,63,.02) 100%);position:relative;padding:clamp(48px,8vw,120px) clamp(16px,4vw,32px);overflow:hidden;}
+.hero-section::before{content:'';position:absolute;top:-50%;right:-10%;width:800px;height:800px;background:radial-gradient(circle,rgba(46,125,79,.1) 0%,transparent 70%);border-radius:50%;z-index:0;animation:float 25s ease-in-out infinite;}
 .hero-section::after{content:'';position:absolute;bottom:-20%;left:-5%;width:600px;height:600px;background:radial-gradient(circle,rgba(184,148,63,.08) 0%,transparent 70%);border-radius:50%;z-index:0;animation:float 30s ease-in-out infinite reverse;}
 @keyframes float{0%,100%{transform:translateY(0px)}50%{transform:translateY(30px)}}
 @keyframes float-heroic{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(.5deg)}}
@@ -869,7 +869,7 @@ vercel-toolbar,
 .theme-toggle-btn:hover{
   border-color:var(--accent) !important;
   color:var(--accent) !important;
-  box-shadow:0 0 0 4px rgba(47,143,78,.1);
+  box-shadow:0 0 0 4px rgba(46,125,79,.1);
 }
 
 /* Smooth color transitions when switching theme */

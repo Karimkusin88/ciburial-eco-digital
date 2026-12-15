@@ -32,7 +32,7 @@ const HUBUNGAN = [
 const GOLONGAN_ZAKAT = [
   {v:"muzakki",l:"✅ Muzakki (Wajib Bayar)",c:"#2d5a40"},
   {v:"mustahiq",l:"🤲 Mustahiq (Berhak Terima)",c:"#b8943f"},
-  {v:"amil",l:"🕌 Amil (Pengurus)",c:"#1a3a6b"},
+  {v:"amil",l:"🕌 Amil (Pengurus)",c:"#1C3A2B"},
   {v:"netral",l:"— Netral / Belum Dikaji",c:"#9a8c85"},
 ];
 const KATEGORI_MUSTAHIQ = [
@@ -54,8 +54,8 @@ const emptyAnggota = {kk_id:"",nama:"",nik:"",tgl_lahir:"",jenis_kelamin:"L",hub
 function hitungUmur(tgl:string){if(!tgl)return"";const now=new Date(),lahir=new Date(tgl),bulan=(now.getFullYear()-lahir.getFullYear())*12+(now.getMonth()-lahir.getMonth());return bulan<24?`${bulan} bln`:`${Math.floor(bulan/12)} thn`;}
 function isBalita(tgl:string){if(!tgl)return false;const bulan=(new Date().getFullYear()-new Date(tgl).getFullYear())*12+(new Date().getMonth()-new Date(tgl).getMonth());return bulan<=60;}
 
-const SC:Record<string,string>={tetap:"#2d5a40",pendatang:"#b8943f",perantau:"#1a3a6b"};
-const GC:Record<string,string>={muzakki:"#2d5a40",mustahiq:"#b8943f",amil:"#1a3a6b",netral:"#9a8c85"};
+const SC:Record<string,string>={tetap:"#2d5a40",pendatang:"#b8943f",perantau:"#1C3A2B"};
+const GC:Record<string,string>={muzakki:"#2d5a40",mustahiq:"#b8943f",amil:"#1C3A2B",netral:"#9a8c85"};
 const HI:Record<string,React.ReactNode>={
   kepala:<User size={20}/>,
   istri:<UserCheck size={20}/>,
@@ -66,7 +66,7 @@ const HI:Record<string,React.ReactNode>={
   saudara:<Users size={20}/>,
   lainnya:<UserPlus size={20}/>
 };
-const LS={fontSize:11,fontWeight:700 as const,color:"#6b7c6d",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
+const LS={fontSize:11,fontWeight:700 as const,color:"#4E5B52",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
 const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
 
 
@@ -304,7 +304,7 @@ export default function AdminWargaPage(){
 
   return(
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#dc3545",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",maxWidth:"85vw",textAlign:"center"}}>{toast.msg}</div>}
+      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#B23A2A",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",maxWidth:"85vw",textAlign:"center"}}>{toast.msg}</div>}
 
       <header style={{background:"#f5f0e8",borderBottom:"1px solid rgba(45,90,64,0.12)",padding:"14px 20px",position:"sticky",top:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -363,11 +363,11 @@ export default function AdminWargaPage(){
               )}
               {formKK.golongan_zakat==="mustahiq"&&<div><label style={LS}>Kategori Mustahiq</label><select value={formKK.kategori_mustahiq} onChange={e=>setFormKK({...formKK,kategori_mustahiq:e.target.value})} style={IS}><option value="">-- Pilih --</option>{KATEGORI_MUSTAHIQ.map(k=><option key={k.v} value={k.v}>{k.l}</option>)}</select></div>}
             </div>
-            <p style={{fontSize:12,color:"#6b7c6d",margin:"12px 0 0",lineHeight:1.55}}>
+            <p style={{fontSize:12,color:"#4E5B52",margin:"12px 0 0",lineHeight:1.55}}>
               ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
             </p>
             {editKKId&&(
-              <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#b02a37",marginTop:6,minHeight:44}}>
+              <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#9C3226",marginTop:6,minHeight:44}}>
                 <input type="checkbox" checked={formKK.nfc_lepas}
                   onChange={e=>setFormKK({...formKK,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formKK.nfc_id})}/>
                 Lepas kartu dari KK ini
@@ -377,7 +377,7 @@ export default function AdminWargaPage(){
               <button onClick={simpanKK} disabled={loading} className="btn-heroic" style={{display:"flex",alignItems:"center",gap:8}}>
                 <Save size={18}/> {loading ? "Menyimpan..." : editKKId ? "Simpan Perubahan" : "Simpan"}
               </button>
-              <button onClick={()=>{setShowFormKK(false);setFormKK(emptyKK);setEditKKId(null);}} style={{padding:"10px 20px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#6b7c6d",cursor:"pointer"}}>Batal</button>
+              <button onClick={()=>{setShowFormKK(false);setFormKK(emptyKK);setEditKKId(null);}} style={{padding:"10px 20px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
             </div>
           </div>
         )}
@@ -428,7 +428,7 @@ export default function AdminWargaPage(){
                   </div>
                   <div style={{display:"flex",gap:4}}>
                     <button onClick={e=>{e.stopPropagation();editKK(kk);}} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:13,color:"#2d5a40"}}><Edit2 size={14}/></button>
-                    <button onClick={e=>{e.stopPropagation();hapusKK(kk.id);}} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:13,color:"#dc3545"}}><Trash2 size={14}/></button>
+                    <button onClick={e=>{e.stopPropagation();hapusKK(kk.id);}} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:13,color:"#B23A2A"}}><Trash2 size={14}/></button>
                   </div>
                 </div>
               );
@@ -469,11 +469,11 @@ export default function AdminWargaPage(){
                     <div><label style={LS}>Pekerjaan</label><select value={formAnggota.pekerjaan} onChange={e=>setFormAnggota({...formAnggota,pekerjaan:e.target.value})} style={IS}>{PEKERJAAN.map(p=><option key={p.v} value={p.v}>{p.l}</option>)}</select></div>
                     <div><label style={LS}>Kartu NFC anggota (baru)</label><input value={formAnggota.nfc_id} onChange={e=>setFormAnggota({...formAnggota,nfc_id:e.target.value,nfc_lepas:false})} placeholder={editAnggotaId?"Isi hanya bila mengganti kartu":"ID kartu, boleh kosong"} style={IS}/></div>
                   </div>
-                  <p style={{fontSize:12,color:"#6b7c6d",margin:"10px 0 0",lineHeight:1.55}}>
+                  <p style={{fontSize:12,color:"#4E5B52",margin:"10px 0 0",lineHeight:1.55}}>
                     ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
                   </p>
                   {editAnggotaId&&(
-                    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#b02a37",marginTop:6,minHeight:44}}>
+                    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#9C3226",marginTop:6,minHeight:44}}>
                       <input type="checkbox" checked={formAnggota.nfc_lepas}
                         onChange={e=>setFormAnggota({...formAnggota,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formAnggota.nfc_id})}/>
                       Lepas kartu dari anggota ini
@@ -486,7 +486,7 @@ export default function AdminWargaPage(){
                   )}
                   <div style={{display:"flex",gap:10,marginTop:14}}>
                     <button onClick={simpanAnggota} disabled={loading} className="btn-heroic">{loading?"Menyimpan...":editAnggotaId?"💾 Simpan Perubahan":"💾 Simpan"}</button>
-                    <button onClick={()=>{setShowFormAnggota(false);setFormAnggota(emptyAnggota);setEditAnggotaId(null);}} style={{padding:"10px 16px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#6b7c6d",cursor:"pointer"}}>Batal</button>
+                    <button onClick={()=>{setShowFormAnggota(false);setFormAnggota(emptyAnggota);setEditAnggotaId(null);}} style={{padding:"10px 16px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
                   </div>
                 </div>
               )}
@@ -494,7 +494,7 @@ export default function AdminWargaPage(){
               {/* List Anggota */}
               <div className="card-heroic">
                 <div style={{padding:"12px 16px",borderBottom:"1px solid rgba(45,90,64,0.08)"}}>
-                  <span style={{fontSize:12,fontWeight:700,color:"#6b7c6d",textTransform:"uppercase",letterSpacing:"0.06em"}}>Anggota ({activeAnggota.length} jiwa)</span>
+                  <span style={{fontSize:12,fontWeight:700,color:"#4E5B52",textTransform:"uppercase",letterSpacing:"0.06em"}}>Anggota ({activeAnggota.length} jiwa)</span>
                 </div>
                 {activeAnggota.length===0?(
                   <div style={{padding:24,textAlign:"center",color:"#a8b5a9",fontSize:13}}>Belum ada anggota. Klik "+ Tambah Anggota"</div>
@@ -517,7 +517,7 @@ export default function AdminWargaPage(){
                       </div>
                       <div style={{display:"flex",gap:4}}>
                         <button onClick={()=>editAnggota(a)} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#2d5a40"}}><Edit2 size={12}/></button>
-                        <button onClick={()=>hapusAnggota(a)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#dc3545"}}><Trash2 size={12}/></button>
+                        <button onClick={()=>hapusAnggota(a)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12,color:"#B23A2A"}}><Trash2 size={12}/></button>
                       </div>
                     </div>
                   );

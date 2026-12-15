@@ -116,6 +116,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
   }
 
   const tombolSelesai = (aktivitas: AktivitasLearning) => {
+    if (user.tipe !== "warga") return null; // publik tanpa login: tanpa poin/sesi
     const selesai = sesiSelesai.has(aktivitas);
     const mengirim = sesiMengirim === aktivitas;
     return (
@@ -408,7 +409,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             Ruang Belajar<span style={{ color: "var(--warna-aksi)" }}>.</span>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        {user.tipe === "warga" && (<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div className="hidden sm:block" style={{ textAlign: "right" }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warna-teks)" }}>{user.nama}</div>
             <div style={{ fontSize: 11, color: "var(--warna-aksi)", fontWeight: 600 }}>
@@ -416,16 +417,16 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             </div>
           </div>
           <button onClick={onLogout} className="lh-btn" style={{ padding: "7px 12px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontSize: 11, fontWeight: 700 }}>Keluar</button>
-        </div>
+        </div>)}
       </header>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "28px clamp(16px, 4vw, 24px) 60px" }}>
         {!activeTab && (
           <div style={{ marginBottom: 28, animation: "fadeInUp .5s ease both" }}>
             <h2 className="fnt" style={{ fontSize: "clamp(24px,4vw,36px)", fontWeight: 300, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 6 }}>
-              Wilujeng sumping, <span style={{ fontWeight: 600 }}>{user.nama}</span>
+              {user.tipe === "warga" ? <>Wilujeng sumping, <span style={{ fontWeight: 600 }}>{user.nama}</span></> : "Wilujeng sumping di Ruang Belajar"}
             </h2>
-            <p style={{ fontSize: 14, color: "var(--warna-teks-samar)", lineHeight: 1.6 }}>Pilih layanan pembelajaran yang ingin kamu akses hari ini. Poin didapat setelah kamu menyelesaikan sesi di dalam layanan (tombol &ldquo;Selesaikan sesi&rdquo;), bukan dari membuka menu — +{POIN_LEARNING_PER_SESI} poin per aktivitas, maksimal {PLAFON_POIN_LEARNING_HARIAN} poin per hari.</p>
+            <p style={{ fontSize: 14, color: "var(--warna-teks-samar)", lineHeight: 1.6 }}>Pilih layanan pembelajaran yang ingin kamu akses hari ini. Terbuka untuk umum, tanpa perlu masuk atau menempel kartu.</p>
           </div>
         )}
         {renderContent()}

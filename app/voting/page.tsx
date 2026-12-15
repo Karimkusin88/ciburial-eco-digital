@@ -37,7 +37,7 @@ const C = {
   green: "#2d5a40",
   lightGreen: "#7a9a7e",
   gold: "#b8943f",
-  red: "#c0392b",
+  red: "#B23A2A",
   white: "#ffffff",
 };
 

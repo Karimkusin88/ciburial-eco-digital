@@ -148,13 +148,13 @@ export default function AdminLearningHub() {
       <div>
         <div style={{fontSize:11,fontWeight:700,color:"#7a9a7e",marginBottom:8,textTransform:"uppercase",letterSpacing:".06em"}}>{label}</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
-          <div style={{padding:"10px 12px",borderRadius:10,background:"rgba(47,143,78,0.06)",border:"1.5px solid rgba(47,143,78,0.2)",fontSize:11,fontWeight:700,color:"#2d5a40",textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Smartphone size={14} /> Dari Tautan</div>
-          <div style={{padding:"10px 12px",borderRadius:10,background:"rgba(47,143,78,0.06)",border:"1.5px solid rgba(47,143,78,0.2)",fontSize:11,fontWeight:700,color:"#2d5a40",textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Upload size={14} /> Unggah Berkas</div>
+          <div style={{padding:"10px 12px",borderRadius:10,background:"rgba(46,125,79,0.06)",border:"1.5px solid rgba(46,125,79,0.2)",fontSize:11,fontWeight:700,color:"#2d5a40",textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Smartphone size={14} /> Dari Tautan</div>
+          <div style={{padding:"10px 12px",borderRadius:10,background:"rgba(46,125,79,0.06)",border:"1.5px solid rgba(46,125,79,0.2)",fontSize:11,fontWeight:700,color:"#2d5a40",textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Upload size={14} /> Unggah Berkas</div>
         </div>
         <input style={{...IS,marginBottom:8}} placeholder={urlPlaceholder} value={value} onChange={e=>onChange(e.target.value)} />
-        <label style={{display:"flex",alignItems:"center",gap:10,minHeight:44,padding:"10px 14px",borderRadius:10,border:"1.5px dashed rgba(45,90,64,0.3)",cursor:"pointer",background:"rgba(47,143,78,0.03)"}}>
+        <label style={{display:"flex",alignItems:"center",gap:10,minHeight:44,padding:"10px 14px",borderRadius:10,border:"1.5px dashed rgba(45,90,64,0.3)",cursor:"pointer",background:"rgba(46,125,79,0.03)"}}>
           <Folder size={18} color="#2d5a40" />
-          <span style={{fontSize:12,color:"#6b7c6d",fontWeight:600}}>{uploading?"Mengunggah…":"Pilih berkas dari perangkat"}</span>
+          <span style={{fontSize:12,color:"#4E5B52",fontWeight:600}}>{uploading?"Mengunggah…":"Pilih berkas dari perangkat"}</span>
           <input type="file" accept={accept} style={{display:"none"}} onChange={async e=>{
             const file=e.target.files?.[0]; if(!file) return;
             const url = await uploadFile(file, bucket);
@@ -162,7 +162,7 @@ export default function AdminLearningHub() {
           }}/>
         </label>
         {value && (
-          <div style={{marginTop:8,padding:"8px 12px",borderRadius:8,background:"rgba(47,143,78,0.06)",fontSize:11,color:"#2d5a40",fontWeight:600,wordBreak:"break-all"}}>
+          <div style={{marginTop:8,padding:"8px 12px",borderRadius:8,background:"rgba(46,125,79,0.06)",fontSize:11,color:"#2d5a40",fontWeight:600,wordBreak:"break-all"}}>
             <CheckCircle size={14} style={{display:"inline",marginRight:4}} /> {value.startsWith("http")?value.substring(0,60)+"...":value}
           </div>
         )}
@@ -177,7 +177,7 @@ export default function AdminLearningHub() {
       <div style={{maxWidth:960,margin:"0 auto",padding:"24px 16px 0",display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",justifyContent:"space-between"}}>
         <div>
           <h1 style={{margin:0,fontSize:24,fontWeight:800,color:"#1a2e1f",display:"flex",alignItems:"center",gap:8}}><Book size={22} /> Ruang Belajar</h1>
-          <p style={{margin:"4px 0 0",fontSize:14,color:"#6b7c6d"}}>Kelola buku, video, dokumen, galeri, komputer, dan lihat pengguna serta sesi belajar.</p>
+          <p style={{margin:"4px 0 0",fontSize:14,color:"#4E5B52"}}>Kelola buku, video, dokumen, galeri, komputer, dan lihat pengguna serta sesi belajar.</p>
         </div>
         {tab!=="pengguna" && (
           <button onClick={openAdd} style={{minHeight:44,background:"#2d5a40",color:"white",border:"none",borderRadius:12,padding:"10px 20px",fontWeight:700,fontSize:14,cursor:"pointer"}}>+ Tambah Data</button>
@@ -188,7 +188,7 @@ export default function AdminLearningHub() {
         {/* Stat cards */}
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:12,marginBottom:20}}>
           {TABS.map(t=>(
-            <button key={t.key} onClick={()=>setTab(t.key)} aria-pressed={tab===t.key} style={{minHeight:44,background:"white",borderRadius:14,padding:"14px 8px",border:`2px solid ${tab===t.key?"#2F8F4E":"rgba(45,90,64,0.1)"}`,textAlign:"center",cursor:"pointer",fontFamily:"inherit"}}>
+            <button key={t.key} onClick={()=>setTab(t.key)} aria-pressed={tab===t.key} style={{minHeight:44,background:"white",borderRadius:14,padding:"14px 8px",border:`2px solid ${tab===t.key?"#2E7D4F":"rgba(45,90,64,0.1)"}`,textAlign:"center",cursor:"pointer",fontFamily:"inherit"}}>
               <div style={{display:"flex",justifyContent:"center",marginBottom:4,color:"#2d5a40"}}>{t.icon}</div>
               <div style={{fontSize:22,fontWeight:900,color:"#1a2e1f"}}>{counts[t.key]}</div>
               <div style={{fontSize:11,color:tab===t.key?"#2d5a40":"#7a9a7e",fontWeight:700}}>{t.label}</div>
@@ -249,7 +249,7 @@ export default function AdminLearningHub() {
             <div style={{maxHeight:520,overflowY:"auto"}}>
               {currentList.map(item=>(
                 <div key={item.id} style={{padding:"14px 20px",borderBottom:"1px solid rgba(0,0,0,0.04)",display:"flex",alignItems:"center",gap:14,transition:"background .2s"}}
-                  onMouseOver={e=>(e.currentTarget.style.background="rgba(47,143,78,0.02)")}
+                  onMouseOver={e=>(e.currentTarget.style.background="rgba(46,125,79,0.02)")}
                   onMouseOut={e=>(e.currentTarget.style.background="")}>
                   {/* Thumbnail */}
                   {(tab==="buku"&&item.foto_sampul) ? (
@@ -257,7 +257,7 @@ export default function AdminLearningHub() {
                   ) : tab==="galeri"&&item.url ? (
                     <Image src={item.url} alt="" width={56} height={44} style={{width:56,height:44,borderRadius:8,objectFit:"cover",flexShrink:0}}/>
                   ) : (
-                    <div style={{width:44,height:44,borderRadius:12,background:"rgba(47,143,78,0.08)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0,color:"#2d5a40"}}>
+                    <div style={{width:44,height:44,borderRadius:12,background:"rgba(46,125,79,0.08)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0,color:"#2d5a40"}}>
                       {tab==="buku"?<Book size={20}/>:tab==="video"?<PlaySquare size={20}/>:tab==="dokumen"?<FileText size={20}/>:tab==="galeri"?<ImageIcon size={20}/>:<Laptop size={20}/>}
                     </div>
                   )}
@@ -266,7 +266,7 @@ export default function AdminLearningHub() {
                       {tab==="lab"?`Komputer ${item.nomor_pc}`:item.judul}
                     </div>
                     <div style={{fontSize:12,color:"#7a9a7e",marginTop:2}}>
-                      {tab==="buku"&&<><span style={{fontWeight:800,color:item.jenis_buku==="ebook"?"#3E6B5E":"#D97706"}}>[{item.jenis_buku==="ebook"?"Buku Digital":"Fisik"}]</span> {item.penulis||"—"} · {item.kategori}</>}
+                      {tab==="buku"&&<><span style={{fontWeight:800,color:item.jenis_buku==="ebook"?"#3E6B5E":"#A9761F"}}>[{item.jenis_buku==="ebook"?"Buku Digital":"Fisik"}]</span> {item.penulis||"—"} · {item.kategori}</>}
                       {tab==="video"&&`${item.kategori||"Umum"} · ${item.durasi||"—"}`}
                       {tab==="dokumen"&&`${item.tipe||"PDF"} · ${item.ukuran||"—"}`}
                       {tab==="galeri"&&(item.deskripsi||"Foto kegiatan")}
@@ -274,7 +274,7 @@ export default function AdminLearningHub() {
                     </div>
                   </div>
                   {(tab==="buku"||tab==="lab")&&(
-                    <span style={{fontSize:10,fontWeight:800,padding:"4px 10px",borderRadius:99,flexShrink:0,background:item.status==="tersedia"?"rgba(47,143,78,0.1)":"rgba(220,53,69,0.08)",color:item.status==="tersedia"?"#2d5a40":"#8b2020"}}>{{tersedia:"Tersedia",dipinjam:"Dipinjam",dipakai:"Sedang dipakai",maintenance:"Perawatan"}[item.status as string]||item.status}</span>
+                    <span style={{fontSize:10,fontWeight:800,padding:"4px 10px",borderRadius:99,flexShrink:0,background:item.status==="tersedia"?"rgba(46,125,79,0.1)":"rgba(220,53,69,0.08)",color:item.status==="tersedia"?"#2d5a40":"#8b2020"}}>{{tersedia:"Tersedia",dipinjam:"Dipinjam",dipakai:"Sedang dipakai",maintenance:"Perawatan"}[item.status as string]||item.status}</span>
                   )}
                   <div style={{display:"flex",gap:6,flexShrink:0}}>
                     <button onClick={()=>openEdit(item)} aria-label="Ubah data" style={{minWidth:44,minHeight:44,padding:"6px 10px",borderRadius:8,background:"rgba(45,90,64,0.06)",border:"1px solid rgba(45,90,64,0.12)",color:"#2d5a40",cursor:"pointer",fontSize:12,fontWeight:700}}><Edit2 size={14} /></button>

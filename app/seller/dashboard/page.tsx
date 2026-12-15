@@ -203,7 +203,7 @@ export default function SellerDashboard() {
           </div>
           {toko?.nama_toko}
         </div>
-        <button onClick={handleLogout} className="p-2 bg-[var(--rb)] text-[var(--rt)] rounded-full shadow-sm hover:bg-red-100 transition-colors"><LogOut size={18} /></button>
+        <button onClick={handleLogout} className="p-2 bg-[var(--rb)] text-[var(--rt)] rounded-full shadow-sm hover:bg-[#F9ECE8] transition-colors"><LogOut size={18} /></button>
       </div>
 
       {/* Sidebar Desktop */}
@@ -237,7 +237,7 @@ export default function SellerDashboard() {
           ))}
         </div>
         <div className="p-5 border-t border-[var(--bo)]">
-          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-[var(--rt)] bg-[var(--rb)] border border-[var(--rt)]/10 hover:bg-red-50 transition-all shadow-sm">
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-[var(--rt)] bg-[var(--rb)] border border-[var(--rt)]/10 hover:bg-[#F9ECE8] transition-all shadow-sm">
             <LogOut size={18}/> Keluar Dasbor
           </button>
         </div>
@@ -285,9 +285,9 @@ export default function SellerDashboard() {
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Total Produk</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{produk.length}</div>
               </div>
-              <div className="card-heroic p-6 rounded-[24px] border border-[#1a3a6b]/10 bg-gradient-to-br from-white to-[rgba(26,58,107,0.05)] col-span-2 lg:col-span-1 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#1a3a6b]/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1a3a6b] to-[#2a5a9b] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1a3a6b]/20"><ShoppingBag size={24}/></div>
+              <div className="card-heroic p-6 rounded-[24px] border border-[#1C3A2B]/10 bg-gradient-to-br from-white to-[rgba(26,58,107,0.05)] col-span-2 lg:col-span-1 relative overflow-hidden group">
+                <div className="absolute -right-6 -top-6 w-24 h-24 bg-[#1C3A2B]/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1C3A2B] to-[#3A5A6B] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1C3A2B]/20"><ShoppingBag size={24}/></div>
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Perlu Diproses</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{pesanan.filter(p => p.status === "dibayar").length}</div>
                 <div className="text-xs text-[var(--ts)] mt-1">{pesanan.filter(p => p.status === "pending").length} pesanan menunggu pembayaran</div>
@@ -446,7 +446,7 @@ export default function SellerDashboard() {
                         </button>
                         <button 
                           onClick={() => hapusProduk(p.id)} 
-                          className="flex items-center justify-center gap-2 py-2.5 bg-[var(--rb)] text-[var(--rt)] font-bold rounded-xl hover:bg-red-100 transition-colors text-sm"
+                          className="flex items-center justify-center gap-2 py-2.5 bg-[var(--rb)] text-[var(--rt)] font-bold rounded-xl hover:bg-[#F9ECE8] transition-colors text-sm"
                         >
                           <Trash2 size={14}/> Hapus
                         </button>
@@ -482,7 +482,7 @@ export default function SellerDashboard() {
                         <span className={`px-3 py-1 rounded-lg text-xs font-black uppercase tracking-wider ${
                           ord.status === 'pending' ? 'bg-[var(--go)]/10 text-[var(--go)] border border-[var(--go)]/20' :
                           ord.status === 'diproses' ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20' :
-                          ord.status === 'dibatalkan' ? 'bg-red-50 text-red-600 border border-red-200' :
+                          ord.status === 'dibatalkan' ? 'bg-[#F9ECE8] text-[#B23A2A] border border-[#E8A294]' :
                           'bg-[var(--fo)]/10 text-[var(--fo)] border border-[var(--fo)]/20'
                         }`}>
                           {LABEL_STATUS[ord.status] || ord.status}
@@ -514,7 +514,7 @@ export default function SellerDashboard() {
                       </div>
                     </div>
 
-                    <div className="bg-gradient-to-br from-[var(--gb)] to-[rgba(47,143,78,0.05)] p-5 rounded-xl border border-[var(--accent)]/20">
+                    <div className="bg-gradient-to-br from-[var(--gb)] to-[rgba(46,125,79,0.05)] p-5 rounded-xl border border-[var(--accent)]/20">
                       <div className="text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-3">Informasi Pembeli:</div>
                       <div className="text-base font-black text-[var(--tp)] mb-2">{ord.nama_pembeli || "Tanpa nama"}</div>
                       {(ord.alamat || ord.desa || ord.kecamatan) && (
@@ -523,7 +523,7 @@ export default function SellerDashboard() {
                         </div>
                       )}
                       
-                      <a href={`https://wa.me/${nomorWaTautan(ord.no_wa || "")}?text=${encodeURIComponent(`Halo kak, saya dari toko ${toko?.nama_toko || "Ciburial"} mengonfirmasi pesanan ${ord.order_id || ""}. Status pesanan bisa dilacak di https://www.ciburial.my.id/cek-pesanan dengan nomor pesanan dan nomor WhatsApp yang kakak pakai saat memesan.`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#20bd5a] transition-all mb-4">
+                      <a href={`https://wa.me/${nomorWaTautan(ord.no_wa || "")}?text=${encodeURIComponent(`Halo kak, saya dari toko ${toko?.nama_toko || "Ciburial"} mengonfirmasi pesanan ${ord.order_id || ""}. Status pesanan bisa dilacak di https://www.ciburial.my.id/cek-pesanan dengan nomor pesanan dan nomor WhatsApp yang kakak pakai saat memesan.`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#2E7D4F] text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#2E7D4F] transition-all mb-4">
                         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
                         Hubungi via WA
                       </a>
@@ -553,7 +553,7 @@ export default function SellerDashboard() {
                         </button>
                       )}
                       {(ord.status === 'pending' || ord.status === 'dibayar') && (
-                        <button onClick={() => updateStatusPesanan(ord.id, 'dibatalkan')} className="py-3 px-6 rounded-xl text-sm font-bold border border-red-200 text-red-600 bg-red-50 hover:bg-red-100 transition-colors flex-1 sm:flex-none">
+                        <button onClick={() => updateStatusPesanan(ord.id, 'dibatalkan')} className="py-3 px-6 rounded-xl text-sm font-bold border border-[#E8A294] text-[#B23A2A] bg-[#F9ECE8] hover:bg-[#F9ECE8] transition-colors flex-1 sm:flex-none">
                           Batalkan Pesanan
                         </button>
                       )}
@@ -599,7 +599,7 @@ export default function SellerDashboard() {
                 {/* Form Data Toko */}
                 <div className="flex-1 space-y-5">
                   <div>
-                    <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Nama Toko <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Nama Toko <span className="text-[#F9ECE8]0">*</span></label>
                     <input 
                       type="text" 
                       value={formToko.nama_toko} 

@@ -21,7 +21,7 @@ function RadarPing({ active }:{ active:boolean }) {
       {[1,2,3].map(i => (
         <div key={i} style={{
           position:"absolute", inset:0, borderRadius:"50%",
-          border:`1px solid rgba(47,143,78,${active?0.2:0.1})`,
+          border:`1px solid rgba(46,125,79,${active?0.2:0.1})`,
           transform:`scale(${i*0.33})`, transformOrigin:"center",
         }}/>
       ))}
@@ -29,7 +29,7 @@ function RadarPing({ active }:{ active:boolean }) {
       {active && (
         <div style={{
           position:"absolute", inset:0, borderRadius:"50%",
-          background:"conic-gradient(from 0deg, transparent 270deg, rgba(47,143,78,0.2) 360deg)",
+          background:"conic-gradient(from 0deg, transparent 270deg, rgba(46,125,79,0.2) 360deg)",
           animation:"sweep 2s linear infinite",
         }}/>
       )}
@@ -39,20 +39,20 @@ function RadarPing({ active }:{ active:boolean }) {
         transform:"translate(-50%,-50%)",
         width:active?20:14, height:active?20:14,
         borderRadius:"50%",
-        background:active?"#2F8F4E":"rgba(47,143,78,0.3)",
-        boxShadow:active?"0 0 20px #2F8F4E, 0 0 40px rgba(47,143,78,0.3)":"none",
+        background:active?"#2E7D4F":"rgba(46,125,79,0.3)",
+        boxShadow:active?"0 0 20px #2E7D4F, 0 0 40px rgba(46,125,79,0.3)":"none",
         transition:"all 0.3s",
       }}/>
       {/* Crosshair */}
       <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
-        <div style={{ position:"absolute", width:"100%", height:1, background:`rgba(47,143,78,${active?0.2:0.1})` }}/>
-        <div style={{ position:"absolute", width:1, height:"100%", background:`rgba(47,143,78,${active?0.2:0.1})` }}/>
+        <div style={{ position:"absolute", width:"100%", height:1, background:`rgba(46,125,79,${active?0.2:0.1})` }}/>
+        <div style={{ position:"absolute", width:1, height:"100%", background:`rgba(46,125,79,${active?0.2:0.1})` }}/>
       </div>
       {/* Pulse ring */}
       {active && (
         <div style={{
           position:"absolute", inset:0, borderRadius:"50%",
-          border:"2px solid rgba(47,143,78,0.4)",
+          border:"2px solid rgba(46,125,79,0.4)",
           animation:"ping 1.5s ease-out infinite",
         }}/>
       )}
@@ -255,10 +255,10 @@ export default function AdminRondaPage() {
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
 
       {/* Background grid pattern */}
-      <div style={{ position:"fixed", inset:0, backgroundImage:"linear-gradient(rgba(47,143,78,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(47,143,78,0.03) 1px,transparent 1px)", backgroundSize:"40px 40px", pointerEvents:"none", zIndex:0 }}/>
+      <div style={{ position:"fixed", inset:0, backgroundImage:"linear-gradient(rgba(46,125,79,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(46,125,79,0.03) 1px,transparent 1px)", backgroundSize:"40px 40px", pointerEvents:"none", zIndex:0 }}/>
 
       {/* Ambient glow */}
-      <div style={{ position:"fixed", top:"-20%", left:"50%", transform:"translateX(-50%)", width:600, height:300, background:"radial-gradient(ellipse,rgba(47,143,78,0.08) 0%,transparent 70%)", pointerEvents:"none", zIndex:0 }}/>
+      <div style={{ position:"fixed", top:"-20%", left:"50%", transform:"translateX(-50%)", width:600, height:300, background:"radial-gradient(ellipse,rgba(46,125,79,0.08) 0%,transparent 70%)", pointerEvents:"none", zIndex:0 }}/>
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
@@ -274,7 +274,7 @@ export default function AdminRondaPage() {
           cursor:pointer;
         }
         .ronda-tab:hover { 
-          background:rgba(47,143,78,0.08) !important; 
+          background:rgba(46,125,79,0.08) !important; 
           transform: translateY(-1px);
         }
         .ronda-tab:active {
@@ -283,12 +283,12 @@ export default function AdminRondaPage() {
         
         .ronda-card { 
           transition:all 0.3s ease;
-          border:1px solid rgba(47,143,78,0.12);
-          box-shadow: 0 1px 3px rgba(47,143,78,0.08);
+          border:1px solid rgba(46,125,79,0.12);
+          box-shadow: 0 1px 3px rgba(46,125,79,0.08);
         }
         .ronda-card:hover { 
-          border-color:rgba(47,143,78,0.25) !important;
-          box-shadow: 0 4px 12px rgba(47,143,78,0.12);
+          border-color:rgba(46,125,79,0.25) !important;
+          box-shadow: 0 4px 12px rgba(46,125,79,0.12);
           transform:translateY(-2px);
         }
         
@@ -300,7 +300,7 @@ export default function AdminRondaPage() {
         }
         .scan-btn:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(47,143,78,0.15) !important;
+          box-shadow: 0 4px 12px rgba(46,125,79,0.15) !important;
         }
         .scan-btn:active {
           transform: translateY(0);
@@ -322,37 +322,37 @@ export default function AdminRondaPage() {
         textarea:focus {
           outline:none;
           background:rgba(255,254,249,0.95) !important;
-          border-color:rgba(47,143,78,0.4) !important;
-          box-shadow:0 0 0 3px rgba(47,143,78,0.08), inset 0 1px 2px rgba(47,143,78,0.08) !important;
+          border-color:rgba(46,125,79,0.4) !important;
+          box-shadow:0 0 0 3px rgba(46,125,79,0.08), inset 0 1px 2px rgba(46,125,79,0.08) !important;
         }
         
         ::-webkit-scrollbar { width:6px; height:6px; }
         ::-webkit-scrollbar-track { background:transparent; }
         ::-webkit-scrollbar-thumb { 
-          background:rgba(47,143,78,0.25); 
+          background:rgba(46,125,79,0.25); 
           border-radius:3px;
           transition: background 0.2s ease;
         }
         ::-webkit-scrollbar-thumb:hover {
-          background:rgba(47,143,78,0.4);
+          background:rgba(46,125,79,0.4);
         }
       `}</style>
 
       {/* Toast */}
       {toast.msg && (
-        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background:toast.ok?"rgba(79,191,126,0.12)":"rgba(184,72,48,0.12)", backdropFilter:"blur(20px)", color:toast.ok?"#2F8F4E":"#B8472F", padding:"10px 20px", borderRadius:10, zIndex:999, fontSize:12, border:`1px solid ${toast.ok?"rgba(47,143,78,0.3)":"rgba(184,72,48,0.3)"}`, letterSpacing:"0.05em", fontWeight:600, animation:"slide-in 0.3s ease", maxWidth:"85vw", textAlign:"center" }}>
+        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background:toast.ok?"rgba(111,175,135,0.12)":"rgba(184,72,48,0.12)", backdropFilter:"blur(20px)", color:toast.ok?"#2E7D4F":"#B8472F", padding:"10px 20px", borderRadius:10, zIndex:999, fontSize:12, border:`1px solid ${toast.ok?"rgba(46,125,79,0.3)":"rgba(184,72,48,0.3)"}`, letterSpacing:"0.05em", fontWeight:600, animation:"slide-in 0.3s ease", maxWidth:"85vw", textAlign:"center" }}>
           {toast.msg}
         </div>
       )}
 
       {/* Header */}
-      <header style={{ position:"sticky", top:0, zIndex:50, background:"rgba(255,254,249,0.92)", backdropFilter:"blur(20px)", borderBottom:"1.5px solid rgba(47,143,78,0.12)", padding:"0 20px", height:60, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+      <header style={{ position:"sticky", top:0, zIndex:50, background:"rgba(255,254,249,0.92)", backdropFilter:"blur(20px)", borderBottom:"1.5px solid rgba(46,125,79,0.12)", padding:"0 20px", height:60, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
         <div style={{ display:"flex", alignItems:"center", gap:16 }}>
           <div>
-            <div style={{ fontFamily:"'Inter',sans-serif", fontWeight:700, fontSize:18, color:"#2F8F4E", letterSpacing:"0.05em", lineHeight:1 }}>
+            <div style={{ fontFamily:"'Inter',sans-serif", fontWeight:700, fontSize:18, color:"#2E7D4F", letterSpacing:"0.05em", lineHeight:1 }}>
               🔦 RONDA DIGITAL
             </div>
-            <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
+            <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
               SISTEM RONDA MALAM CIBURIAL
             </div>
           </div>
@@ -360,10 +360,10 @@ export default function AdminRondaPage() {
 
         {/* Jam digital */}
         <div style={{ textAlign:"right" }}>
-          <div style={{ fontFamily:"'IBM Plex Mono',monospace", fontSize:20, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.1em", lineHeight:1 }}>
+          <div style={{ fontFamily:"'IBM Plex Mono',monospace", fontSize:20, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.1em", lineHeight:1 }}>
             {jam.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
           </div>
-          <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
+          <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
             {jam.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).toUpperCase()}
           </div>
         </div>
@@ -373,25 +373,25 @@ export default function AdminRondaPage() {
 
         {/* Status bar */}
         <div style={{ display:"flex", gap:10, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
-          <StatusBadge label="SISTEM AKTIF" color="#2F8F4E" pulse/>
-          {scanning && <StatusBadge label="NFC MEMINDAI" color="#0066CC" pulse/>}
+          <StatusBadge label="SISTEM AKTIF" color="#2E7D4F" pulse/>
+          {scanning && <StatusBadge label="NFC MEMINDAI" color="#2D5A40" pulse/>}
           {jadwalHariIni.length > 0 && <StatusBadge label={`RONDA RT ${jadwalHariIni[0].rt} MALAM INI`} color="#B8943F"/>}
           <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
-            <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>
+            <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>
               {absensi.length} REKAMAN · {kkList.length} WARGA TERDAFTAR
             </span>
             <button onClick={() => unduhCsv("ronda-ciburial.csv", [["Tanggal Jadwal","RT","Jam Mulai","Jam Selesai","Nama","Cara Catat","Waktu Hadir","Poin"], ...absensi.map(a => { const j = jadwal.find(x => x.id === a.jadwal_id); return [j?.tanggal || "", j?.rt || "", j?.jam_mulai || "", j?.jam_selesai || "", a.nama, a.metode === "nfc" ? "Kartu NFC" : "Manual", a.waktu_tap || "", POIN_RONDA]; })])}
-              style={{ minHeight:44, padding:"0 14px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.35)", background:"white", color:"#2F8F4E", fontSize:12, fontWeight:700, cursor:"pointer" }}>
+              style={{ minHeight:44, padding:"0 14px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.35)", background:"white", color:"#2E7D4F", fontSize:12, fontWeight:700, cursor:"pointer" }}>
               ⬇ Unduh CSV
             </button>
           </div>
         </div>
 
         {/* Tab nav */}
-        <div style={{ display:"flex", gap:2, marginBottom:20, background:"rgba(47,143,78,0.05)", borderRadius:12, padding:5, border:"1.5px solid rgba(47,143,78,0.12)" }}>
+        <div style={{ display:"flex", gap:2, marginBottom:20, background:"rgba(46,125,79,0.05)", borderRadius:12, padding:5, border:"1.5px solid rgba(46,125,79,0.12)" }}>
           {([["kalender","📅 KALENDER"],["monitor","📡 PANTAU"],["scan","🔦 PINDAI NFC"],["jadwal","➕ BUAT JADWAL"]] as const).map(([t,l]) => (
             <button key={t} onClick={()=>setTab(t)} className="ronda-tab"
-              style={{ flex:1, padding:"9px 8px", borderRadius:8, fontSize:11, fontWeight:tab===t?700:500, border:"none", cursor:"pointer", letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", background:tab===t?"linear-gradient(135deg,#2F8F4E,#4FBF7E)":"transparent", color:tab===t?"#FFF":"rgba(47,143,78,0.6)", boxShadow:tab===t?"0 4px 12px rgba(47,143,78,0.15)":"none" }}>
+              style={{ flex:1, padding:"9px 8px", borderRadius:8, fontSize:11, fontWeight:tab===t?700:500, border:"none", cursor:"pointer", letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", background:tab===t?"linear-gradient(135deg,#2E7D4F,#6FAF87)":"transparent", color:tab===t?"#FFF":"rgba(46,125,79,0.6)", boxShadow:tab===t?"0 4px 12px rgba(46,125,79,0.15)":"none" }}>
               {l}
             </button>
           ))}
@@ -401,18 +401,18 @@ export default function AdminRondaPage() {
         {tab==="kalender" && (
           <div>
             {/* Calendar Header */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(47,143,78,0.12)", marginBottom:20 }}>
+            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)", marginBottom:20 }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
-                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(47,143,78,0.2)", background:"rgba(255,254,249,0.8)", color:"#2F8F4E", fontSize:11, fontWeight:700, cursor:"pointer" }}>← Sebelumnya</button>
-                <div style={{ fontSize:16, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.1em" }}>
+                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.2)", background:"rgba(255,254,249,0.8)", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>← Sebelumnya</button>
+                <div style={{ fontSize:16, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.1em" }}>
                   {currentMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"}).toUpperCase()}
                 </div>
-                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(47,143,78,0.2)", background:"rgba(255,254,249,0.8)", color:"#2F8F4E", fontSize:11, fontWeight:700, cursor:"pointer" }}>Berikutnya →</button>
+                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.2)", background:"rgba(255,254,249,0.8)", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Berikutnya →</button>
               </div>
 
               {/* Calendar Grid */}
               <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:8 }}>
-                {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(d => <div key={d} style={{ textAlign:"center", fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.1em", padding:"8px 0" }}>{d}</div>)}
+                {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(d => <div key={d} style={{ textAlign:"center", fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.1em", padding:"8px 0" }}>{d}</div>)}
                 
                 {Array.from({length:42}).map((_,i)=>{
                   const firstDay = new Date(currentMonth.getFullYear(),currentMonth.getMonth(),1).getDay();
@@ -429,17 +429,17 @@ export default function AdminRondaPage() {
                   return (
                     <div key={i} onClick={()=>isCurrentMonth && setSelectedDate(isSelected?null:dateStr)} style={{
                       padding:"12px 8px", borderRadius:10,
-                      background: isSelected?"rgba(47,143,78,0.1)":hasJadwal?"rgba(47,143,78,0.05)":"transparent",
+                      background: isSelected?"rgba(46,125,79,0.1)":hasJadwal?"rgba(46,125,79,0.05)":"transparent",
                       minHeight:70, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
                       cursor:isCurrentMonth?"pointer":"default", transition:"all 0.2s ease", opacity:isCurrentMonth?1:0.3,
-                      boxShadow:isSelected?"0 4px 12px rgba(47,143,78,0.15)":"none",
-                      border:isToday&&isCurrentMonth?"2px solid #B8943F":isSelected?"2px solid #2F8F4E":`1.5px solid ${isCurrentMonth?"rgba(47,143,78,0.15)":"rgba(47,143,78,0.05)"}`
+                      boxShadow:isSelected?"0 4px 12px rgba(46,125,79,0.15)":"none",
+                      border:isToday&&isCurrentMonth?"2px solid #B8943F":isSelected?"2px solid #2E7D4F":`1.5px solid ${isCurrentMonth?"rgba(46,125,79,0.15)":"rgba(46,125,79,0.05)"}`
                     }}>
                       {isCurrentMonth && (
                         <>
                           <div style={{ fontSize:14, fontWeight:700, color:"#1C3A2B", marginBottom:4 }}>{dayNum}</div>
                           {hasJadwal && (
-                            <div style={{ fontSize:10, fontWeight:600, color:"#2F8F4E", background:"rgba(47,143,78,0.15)", padding:"2px 6px", borderRadius:4, marginBottom:2 }}>Jadwal ✓</div>
+                            <div style={{ fontSize:10, fontWeight:600, color:"#2E7D4F", background:"rgba(46,125,79,0.15)", padding:"2px 6px", borderRadius:4, marginBottom:2 }}>Jadwal ✓</div>
                           )}
                           {absenCount > 0 && (
                             <div style={{ fontSize:9, fontWeight:600, color:"#B8943F", background:"rgba(184,148,63,0.12)", padding:"2px 6px", borderRadius:4 }}>{absenCount} hadir</div>
@@ -454,8 +454,8 @@ export default function AdminRondaPage() {
 
             {/* Detail Selected Date */}
             {selectedDate && jadwal.find(j=>j.tanggal===selectedDate) && (
-              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(47,143,78,0.12)" }}>
-                <div style={{ fontSize:12, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em", marginBottom:14 }}>DETAIL JADWAL</div>
+              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)" }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em", marginBottom:14 }}>DETAIL JADWAL</div>
                 
                 {(() => {
                   const jadwalSelected = jadwal.find(j=>j.tanggal===selectedDate);
@@ -463,32 +463,32 @@ export default function AdminRondaPage() {
                   
                   return (
                     <div>
-                      <div style={{ marginBottom:16, padding:"12px 16px", background:"rgba(47,143,78,0.06)", borderRadius:12, border:"1px solid rgba(47,143,78,0.1)" }}>
+                      <div style={{ marginBottom:16, padding:"12px 16px", background:"rgba(46,125,79,0.06)", borderRadius:12, border:"1px solid rgba(46,125,79,0.1)" }}>
                         <div style={{ fontSize:13, fontWeight:600, color:"#1C3A2B", marginBottom:6 }}>
                           {new Date(selectedDate).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
                         </div>
-                        <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", fontWeight:500 }}>
+                        <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", fontWeight:500 }}>
                           ⏰ {jadwalSelected?.jam_mulai} - {jadwalSelected?.jam_selesai}
                         </div>
                       </div>
 
                       {/* Absensi List */}
-                      <div style={{ background:"rgba(47,143,78,0.02)", borderRadius:12, border:"1px solid rgba(47,143,78,0.1)", overflow:"hidden" }}>
-                        <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between" }}>
-                          <span style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em" }}>ABSENSI ({absensiSelected.length})</span>
-                          <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>Total Poin: {absensiSelected.length*POIN_RONDA}</span>
+                      <div style={{ background:"rgba(46,125,79,0.02)", borderRadius:12, border:"1px solid rgba(46,125,79,0.1)", overflow:"hidden" }}>
+                        <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
+                          <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>ABSENSI ({absensiSelected.length})</span>
+                          <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>Total Poin: {absensiSelected.length*POIN_RONDA}</span>
                         </div>
                         <div style={{ maxHeight:300, overflowY:"auto" }}>
                           {absensiSelected.length === 0 ? (
-                            <div style={{ padding:20, textAlign:"center", color:"rgba(47,143,78,0.2)", fontSize:11 }}>Belum ada absensi</div>
+                            <div style={{ padding:20, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:11 }}>Belum ada absensi</div>
                           ) : absensiSelected.map((a,i) => (
-                            <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 16px", borderBottom:i<absensiSelected.length-1?"1px solid rgba(47,143,78,0.08)":"none" }}>
-                              <div style={{ width:6, height:6, borderRadius:"50%", background:"#2F8F4E", flexShrink:0 }}/>
+                            <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 16px", borderBottom:i<absensiSelected.length-1?"1px solid rgba(46,125,79,0.08)":"none" }}>
+                              <div style={{ width:6, height:6, borderRadius:"50%", background:"#2E7D4F", flexShrink:0 }}/>
                               <div style={{ flex:1 }}>
                                 <div style={{ fontSize:12, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                                <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
+                                <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
                               </div>
-                              <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700, marginRight:8 }}>+{POIN_RONDA}</div>
+                              <div style={{ fontSize:11, color:"#2E7D4F", fontWeight:700, marginRight:8 }}>+{POIN_RONDA}</div>
                               <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:9, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }} onMouseEnter={e=>(e.currentTarget.style.background="rgba(184,72,48,0.15)")} onMouseLeave={e=>(e.currentTarget.style.background="rgba(184,72,48,0.08)")}>
                                 🗑 Hapus
                               </button>
@@ -510,27 +510,27 @@ export default function AdminRondaPage() {
             {/* Stats grid */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))", gap:12, marginBottom:20 }}>
               {[
-                { icon:"🏠", val:kkList.length, label:"WARGA TERDAFTAR", color:"#2F8F4E" },
-                { icon:"✅", val:absensi.filter(a=>jadwal.find(j=>j.tanggal===hariIni)?.id===a.jadwal_id).length, label:"HADIR MALAM INI", color:"#0066CC" },
+                { icon:"🏠", val:kkList.length, label:"WARGA TERDAFTAR", color:"#2E7D4F" },
+                { icon:"✅", val:absensi.filter(a=>jadwal.find(j=>j.tanggal===hariIni)?.id===a.jadwal_id).length, label:"HADIR MALAM INI", color:"#2D5A40" },
                 { icon:"🏆", val:`${absensi.length*POIN_RONDA}`, label:"TOTAL POIN RONDA", color:"#B8943F" },
-                { icon:"📅", val:jadwal.length, label:"TOTAL JADWAL", color:"#7B68A6" },
+                { icon:"📅", val:jadwal.length, label:"TOTAL JADWAL", color:"#66543F" },
               ].map(s => (
                 <div key={s.label} className="card-heroic stat-box-heroic">
                   <div style={{ fontSize:22, marginBottom:8 }}>{s.icon}</div>
                   <div style={{ fontFamily:"'Rajdhani',sans-serif", fontSize:28, fontWeight:700, color:s.color, lineHeight:1 }}>{s.val}</div>
-                  <div style={{ fontSize:9, color:"rgba(47,143,78,0.5)", letterSpacing:"0.12em", marginTop:4, fontWeight:500 }}>{s.label}</div>
+                  <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.12em", marginTop:4, fontWeight:500 }}>{s.label}</div>
                 </div>
               ))}
             </div>
 
             {/* Jadwal terbaru */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(47,143,78,0.12)", overflow:"hidden" }}>
-              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <span style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em" }}>RIWAYAT JADWAL RONDA</span>
-                <button onClick={()=>setTab("jadwal")} style={{ fontSize:10, color:"rgba(47,143,78,0.5)", background:"none", border:"none", cursor:"pointer", letterSpacing:"0.08em", fontWeight:500 }}>+ BUAT JADWAL →</button>
+            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
+              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>RIWAYAT JADWAL RONDA</span>
+                <button onClick={()=>setTab("jadwal")} style={{ fontSize:10, color:"rgba(46,125,79,0.5)", background:"none", border:"none", cursor:"pointer", letterSpacing:"0.08em", fontWeight:500 }}>+ BUAT JADWAL →</button>
               </div>
               {jadwal.length === 0 ? (
-                <div style={{ padding:40, textAlign:"center", color:"rgba(47,143,78,0.2)", fontSize:12 }}>
+                <div style={{ padding:40, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:12 }}>
                   <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
                   BELUM ADA JADWAL RONDA
                 </div>
@@ -539,19 +539,19 @@ export default function AdminRondaPage() {
                 const isActive = activeJadwal === j.id;
                 return (
                   <div key={j.id} onClick={() => { setActiveJadwal(j.id); setTab("scan"); }}
-                    style={{ padding:"14px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(47,143,78,0.08)":"none", cursor:"pointer", background:activeJadwal===j.id?"rgba(47,143,78,0.06)":"transparent", display:"flex", alignItems:"center", gap:14, transition:"all 0.2s cubic-bezier(0.34,1.1,0.64,1)", borderRadius:8 }}
-                    onMouseEnter={e=>activeJadwal!==j.id&&(e.currentTarget.style.background="rgba(47,143,78,0.04)")}
+                    style={{ padding:"14px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(46,125,79,0.08)":"none", cursor:"pointer", background:activeJadwal===j.id?"rgba(46,125,79,0.06)":"transparent", display:"flex", alignItems:"center", gap:14, transition:"all 0.2s cubic-bezier(0.34,1.1,0.64,1)", borderRadius:8 }}
+                    onMouseEnter={e=>activeJadwal!==j.id&&(e.currentTarget.style.background="rgba(46,125,79,0.04)")}
                     onMouseLeave={e=>activeJadwal!==j.id&&(e.currentTarget.style.background="transparent")}>
-                    <div style={{ width:40, height:40, borderRadius:10, background:"rgba(47,143,78,0.08)", border:"1px solid rgba(47,143,78,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0, transition:"all 0.3s ease", boxShadow:"0 1px 3px rgba(47,143,78,0.06)" }}>🔦</div>
+                    <div style={{ width:40, height:40, borderRadius:10, background:"rgba(46,125,79,0.08)", border:"1px solid rgba(46,125,79,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0, transition:"all 0.3s ease", boxShadow:"0 1px 3px rgba(46,125,79,0.06)" }}>🔦</div>
                     <div style={{ flex:1 }}>
                       <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:600, fontSize:15, color:"#1C3A2B" }}>
                         {j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})}
                       </div>
-                      <div style={{ fontSize:11, color:"rgba(47,143,78,0.5)", marginTop:2, fontWeight:500 }}>
+                      <div style={{ fontSize:11, color:"rgba(46,125,79,0.5)", marginTop:2, fontWeight:500 }}>
                         ⏰ {j.jam_mulai} - {j.jam_selesai} · ✅ {jmlHadir} hadir · 🏆 {absensi.filter(a=>a.jadwal_id===j.id).reduce((t,a)=>t+(a.poin_diberi||0),0)} poin tercatat
                       </div>
                     </div>
-                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>PINDAI →</div>
+                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>PINDAI →</div>
                   </div>
                 );
               })}
@@ -564,9 +564,9 @@ export default function AdminRondaPage() {
           <div>
             {/* Pilih jadwal */}
             <div style={{ marginBottom:16 }}>
-              <label style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", display:"block", marginBottom:6 }}>JADWAL AKTIF</label>
+              <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", display:"block", marginBottom:6 }}>JADWAL AKTIF</label>
               <select value={activeJadwal||""} onChange={e=>setActiveJadwal(e.target.value)}
-                style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#2F8F4E", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
+                style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
                 <option value="">-- PILIH JADWAL RONDA (absensi hanya jadwal hari ini) --</option>
                 {jadwal.map(j => <option key={j.id} value={j.id}>{j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{day:"numeric",month:"long"})} ({absensi.filter(a=>a.jadwal_id===j.id).length} hadir)</option>)}
               </select>
@@ -574,8 +574,8 @@ export default function AdminRondaPage() {
 
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
               {/* NFC Scanner panel */}
-              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(47,143,78,0.4)":"rgba(47,143,78,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(47,143,78,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
-                <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
+              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(46,125,79,0.4)":"rgba(46,125,79,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(46,125,79,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
+                <div style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
                   {scanning ? "◉ NFC AKTIF — TEMPELKAN KARTU WARGA" : "○ PEMINDAI NFC"}
                 </div>
 
@@ -583,18 +583,18 @@ export default function AdminRondaPage() {
 
                 {/* Last scan result */}
                 {lastScan && (
-                  <div style={{ margin:"20px 0", padding:"12px 16px", background:"rgba(79,191,126,0.12)", border:"1px solid rgba(47,143,78,0.2)", borderRadius:12, animation:"slide-in 0.3s ease", boxShadow:"0 2px 6px rgba(47,143,78,0.1)" }}>
-                    <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:700, fontSize:16, color:"#2F8F4E" }}>✓ {lastScan.nama}</div>
-                    <div style={{ fontSize:11, color:"rgba(47,143,78,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"POIN HARI INI SUDAH DITERIMA"} · {lastScan.waktu}</div>
+                  <div style={{ margin:"20px 0", padding:"12px 16px", background:"rgba(111,175,135,0.12)", border:"1px solid rgba(46,125,79,0.2)", borderRadius:12, animation:"slide-in 0.3s ease", boxShadow:"0 2px 6px rgba(46,125,79,0.1)" }}>
+                    <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:700, fontSize:16, color:"#2E7D4F" }}>✓ {lastScan.nama}</div>
+                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"POIN HARI INI SUDAH DITERIMA"} · {lastScan.waktu}</div>
                   </div>
                 )}
 
                 <button onClick={scanning?stopNFC:startNFC} className="btn-heroic"
-                  style={{ width:"100%", marginTop:lastScan?0:20, padding:"13px", borderRadius:12, border:`1.5px solid ${scanning?"rgba(184,72,48,0.4)":"rgba(47,143,78,0.3)"}`, background:scanning?"rgba(184,72,48,0.1)":"linear-gradient(135deg,#2F8F4E,#4FBF7E)", color:scanning?"#B8472F":"#FFF", fontSize:12, fontWeight:700, cursor:"pointer", letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
+                  style={{ width:"100%", marginTop:lastScan?0:20, padding:"13px", borderRadius:12, border:`1.5px solid ${scanning?"rgba(184,72,48,0.4)":"rgba(46,125,79,0.3)"}`, background:scanning?"rgba(184,72,48,0.1)":"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:scanning?"#B8472F":"#FFF", fontSize:12, fontWeight:700, cursor:"pointer", letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
                   {scanning ? "⏹ BERHENTI MEMINDAI" : "▶ AKTIFKAN NFC"}
                 </button>
 
-                <div style={{ marginTop:12, fontSize:10, color:"rgba(47,143,78,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
+                <div style={{ marginTop:12, fontSize:10, color:"rgba(46,125,79,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
                   Kartu Warga · NFC · Chrome Android<br/>NFC harus aktif di HP
                 </div>
               </div>
@@ -602,36 +602,36 @@ export default function AdminRondaPage() {
               {/* Manual + rekap */}
               <div>
                 {/* Input manual */}
-                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, padding:18, border:"1.5px solid rgba(47,143,78,0.12)", marginBottom:12 }}>
-                  <div style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.15em", marginBottom:12 }}>CATAT MANUAL</div>
+                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, padding:18, border:"1.5px solid rgba(46,125,79,0.12)", marginBottom:12 }}>
+                  <div style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", marginBottom:12 }}>CATAT MANUAL</div>
                   <select value={manualKK} onChange={e=>setManualKK(e.target.value)}
-                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#1C3A2B", outline:"none", marginBottom:10, fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
+                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#1C3A2B", outline:"none", marginBottom:10, fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
                     <option value="">-- Pilih warga --</option>
                     {kkList.map(k => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
                   </select>
                   <button onClick={()=>{ if(manualKK){ catatAbsensi(manualKK,"manual"); setManualKK(""); } }} className="btn-heroic"
-                    style={{ width:"100%", padding:"10px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.3)", background:"linear-gradient(135deg,#2F8F4E,#4FBF7E)", color:"#FFF", fontSize:11, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 6px rgba(47,143,78,0.2)" }}>
+                    style={{ width:"100%", padding:"10px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.3)", background:"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:"#FFF", fontSize:11, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 6px rgba(46,125,79,0.2)" }}>
                     ✓ CATAT HADIR
                   </button>
                 </div>
 
                 {/* Rekap hadir */}
-                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, border:"1.5px solid rgba(47,143,78,0.12)", overflow:"hidden" }}>
-                  <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between" }}>
-                    <span style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em" }}>REKAP HADIR</span>
-                    <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{activeAbsensi.length} ORANG</span>
+                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
+                  <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
+                    <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>REKAP HADIR</span>
+                    <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{activeAbsensi.length} ORANG</span>
                   </div>
                   <div style={{ maxHeight:240, overflowY:"auto" }}>
                     {activeAbsensi.length === 0 ? (
-                      <div style={{ padding:20, textAlign:"center", color:"rgba(47,143,78,0.2)", fontSize:11, letterSpacing:"0.08em" }}>BELUM ADA YANG HADIR</div>
+                      <div style={{ padding:20, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:11, letterSpacing:"0.08em" }}>BELUM ADA YANG HADIR</div>
                     ) : activeAbsensi.map((a, i) => (
-                      <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 16px", borderBottom:i<activeAbsensi.length-1?"1px solid rgba(47,143,78,0.08)":"none" }}>
-                        <div style={{ width:6, height:6, borderRadius:"50%", background:"#2F8F4E", boxShadow:"0 0 6px rgba(47,143,78,0.5)", flexShrink:0, transition:"all 0.3s ease" }}/>
+                      <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 16px", borderBottom:i<activeAbsensi.length-1?"1px solid rgba(46,125,79,0.08)":"none" }}>
+                        <div style={{ width:6, height:6, borderRadius:"50%", background:"#2E7D4F", boxShadow:"0 0 6px rgba(46,125,79,0.5)", flexShrink:0, transition:"all 0.3s ease" }}/>
                         <div style={{ flex:1 }}>
                           <div style={{ fontSize:13, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                          <div style={{ fontSize:10, color:"rgba(47,143,78,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
+                          <div style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
                         </div>
-                        <div style={{ fontSize:11, color:"#2F8F4E", fontWeight:700 }}>{a.poin_diberi==null?"poin di riwayat":a.poin_diberi>0?`+${a.poin_diberi}`:"tanpa poin"}</div>
+                        <div style={{ fontSize:11, color:"#2E7D4F", fontWeight:700 }}>{a.poin_diberi==null?"poin di riwayat":a.poin_diberi>0?`+${a.poin_diberi}`:"tanpa poin"}</div>
                         <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} className="btn-heroic"
                           style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:10, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }}
                           onMouseEnter={e => (e.currentTarget.style.background = "rgba(184,72,48,0.15)")}
@@ -642,8 +642,8 @@ export default function AdminRondaPage() {
                     ))}
                   </div>
                   {activeAbsensi.length > 0 && (
-                    <div style={{ padding:"10px 16px", borderTop:"1px solid rgba(47,143,78,0.1)", display:"flex", justifyContent:"space-between" }}>
-                      <span style={{ fontSize:10, color:"rgba(47,143,78,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>TOTAL POIN DIBAGI</span>
+                    <div style={{ padding:"10px 16px", borderTop:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
+                      <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>TOTAL POIN DIBAGI</span>
                       <span style={{ fontSize:13, color:"#B8943F", fontWeight:700 }}>{activeAbsensi.reduce((t,a)=>t+(a.poin_diberi||0),0)} 🏆</span>
                     </div>
                   )}
@@ -656,8 +656,8 @@ export default function AdminRondaPage() {
         {/* ── JADWAL TAB ── */}
         {tab==="jadwal" && (
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1.5fr", gap:16 }}>
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(47,143,78,0.12)" }}>
-              <div style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em", marginBottom:16 }}>{editJadwalId ? "UBAH JADWAL RONDA" : "BUAT JADWAL RONDA"}</div>
+            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)" }}>
+              <div style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em", marginBottom:16 }}>{editJadwalId ? "UBAH JADWAL RONDA" : "BUAT JADWAL RONDA"}</div>
 
               {[
                 { label:"TANGGAL", key:"tanggal", type:"date" },
@@ -665,38 +665,38 @@ export default function AdminRondaPage() {
                 { label:"JAM SELESAI", key:"jam_selesai", type:"time" },
               ].map(f => (
                 <div key={f.key} style={{ marginBottom:12 }}>
-                  <label style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>{f.label}</label>
+                  <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>{f.label}</label>
                   <input type={f.type} value={(formJadwal as any)[f.key]} onChange={e=>setFormJadwal({...formJadwal,[f.key]:e.target.value})}
-                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2F8F4E", outline:"none", boxSizing:"border-box", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease" }}/>
+                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", boxSizing:"border-box", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease" }}/>
                 </div>
               ))}
 
               <div style={{ marginBottom:16 }}>
-                <label style={{ fontSize:10, fontWeight:700, color:"rgba(47,143,78,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>RW</label>
+                <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>RW</label>
                 <select value={formJadwal.rt} onChange={e=>setFormJadwal({...formJadwal,rt:e.target.value})}
-                  style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(47,143,78,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2F8F4E", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(47,143,78,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
+                  style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
                   <option value="RW">RW 01</option>
                 </select>
               </div>
 
               <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
                 <button onClick={buatJadwal} className="btn-heroic"
-                  style={{ width:"100%", padding:"11px", borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"linear-gradient(135deg,#2F8F4E,#4FBF7E)", color:"#FFF", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(47,143,78,0.2)", transition:"all 0.3s ease" }}>
+                  style={{ width:"100%", padding:"11px", borderRadius:12, border:"1.5px solid rgba(46,125,79,0.3)", background:"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:"#FFF", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.2)", transition:"all 0.3s ease" }}>
                   {editJadwalId ? "💾 SIMPAN PERUBAHAN JADWAL" : "+ BUAT 1 JADWAL"}
                 </button>
                 {editJadwalId && (
                   <button onClick={() => { setEditJadwalId(null); setFormJadwal(emptyJadwal); }} className="btn-heroic"
-                    style={{ width:"100%", minHeight:44, padding:"11px", borderRadius:12, border:"1.5px solid rgba(47,143,78,0.3)", background:"white", color:"#2F8F4E", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
+                    style={{ width:"100%", minHeight:44, padding:"11px", borderRadius:12, border:"1.5px solid rgba(46,125,79,0.3)", background:"white", color:"#2E7D4F", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
                     BATAL UBAH
                   </button>
                 )}
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
                   <button onClick={() => generateJadwalRange(7)} className="btn-heroic"
-                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(79,191,126,0.4)", background:"rgba(79,191,126,0.12)", color:"#2F8F4E", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(47,143,78,0.1)", transition:"all 0.3s ease" }}>
+                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(111,175,135,0.4)", background:"rgba(111,175,135,0.12)", color:"#2E7D4F", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.1)", transition:"all 0.3s ease" }}>
                     📅 1 MINGGU
                   </button>
                   <button onClick={() => generateJadwalRange(30)} className="btn-heroic"
-                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(79,191,126,0.4)", background:"rgba(79,191,126,0.12)", color:"#2F8F4E", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(47,143,78,0.1)", transition:"all 0.3s ease" }}>
+                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(111,175,135,0.4)", background:"rgba(111,175,135,0.12)", color:"#2E7D4F", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.1)", transition:"all 0.3s ease" }}>
                     📆 1 BULAN
                   </button>
                 </div>
@@ -711,32 +711,32 @@ export default function AdminRondaPage() {
             </div>
 
             {/* List jadwal */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(47,143,78,0.12)", overflow:"hidden" }}>
-              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(47,143,78,0.1)" }}>
-                <span style={{ fontSize:10, fontWeight:700, color:"#2F8F4E", letterSpacing:"0.15em" }}>RIWAYAT JADWAL</span>
+            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
+              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(46,125,79,0.1)" }}>
+                <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>RIWAYAT JADWAL</span>
               </div>
               {jadwal.length === 0 ? (
-                <div style={{ padding:40, textAlign:"center", color:"rgba(47,143,78,0.2)", fontSize:12, letterSpacing:"0.1em" }}>BELUM ADA JADWAL</div>
+                <div style={{ padding:40, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:12, letterSpacing:"0.1em" }}>BELUM ADA JADWAL</div>
               ) : jadwal.map((j, i) => {
                 const jmlHadir = absensi.filter(a => a.jadwal_id === j.id).length;
                 return (
                   <div key={j.id} onClick={() => { setActiveJadwal(j.id); setTab("scan"); }}
-                    style={{ padding:"13px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(47,143,78,0.08)":"none", cursor:"pointer", display:"flex", alignItems:"center", gap:12, transition:"all 0.15s", borderRadius:8 }}
-                    onMouseEnter={e=>(e.currentTarget.style.background="rgba(47,143,78,0.06)")}
+                    style={{ padding:"13px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(46,125,79,0.08)":"none", cursor:"pointer", display:"flex", alignItems:"center", gap:12, transition:"all 0.15s", borderRadius:8 }}
+                    onMouseEnter={e=>(e.currentTarget.style.background="rgba(46,125,79,0.06)")}
                     onMouseLeave={e=>(e.currentTarget.style.background="transparent")}>
-                    <div style={{ width:8, height:8, borderRadius:"50%", background:j.tanggal===hariIni?"#2F8F4E":"rgba(47,143,78,0.2)", boxShadow:j.tanggal===hariIni?"0 0 8px rgba(47,143,78,0.5)":"0 0 4px rgba(47,143,78,0.2)", flexShrink:0, transition:"all 0.3s ease" }}/>
+                    <div style={{ width:8, height:8, borderRadius:"50%", background:j.tanggal===hariIni?"#2E7D4F":"rgba(46,125,79,0.2)", boxShadow:j.tanggal===hariIni?"0 0 8px rgba(46,125,79,0.5)":"0 0 4px rgba(46,125,79,0.2)", flexShrink:0, transition:"all 0.3s ease" }}/>
                     <div style={{ flex:1 }}>
                       <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:600, fontSize:14, color:"#1C3A2B" }}>
                         {j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})}
                       </div>
-                      <div style={{ fontSize:11, color:"rgba(47,143,78,0.5)", marginTop:1, fontWeight:500 }}>
+                      <div style={{ fontSize:11, color:"rgba(46,125,79,0.5)", marginTop:1, fontWeight:500 }}>
                         {j.jam_mulai} → {j.jam_selesai} · {jmlHadir} hadir
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#B8943F", fontWeight:700 }}>{jmlHadir*POIN_RONDA}🏆</div>
                     <div style={{ display:"flex", gap:6 }}>
                       <button onClick={(e) => { e.stopPropagation(); mulaiUbahJadwal(j); }}
-                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(47,143,78,0.35)", background:"white", color:"#2F8F4E", fontSize:11, fontWeight:700, cursor:"pointer" }}>Ubah</button>
+                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.35)", background:"white", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Ubah</button>
                       <button onClick={(e) => { e.stopPropagation(); hapusJadwal(j); }}
                         style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Hapus</button>
                     </div>

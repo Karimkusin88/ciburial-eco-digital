@@ -18,7 +18,7 @@ const KATEGORI_DANA_RAB = new Set([
 ]);
 
 // ─── Warna kategori alokasi ────────────────────────────────────────────────
-const ALOKASI_COLORS = ["#2D5A40","#4A7C59","#B8943F","#1A3A6B","#6B4F3A","#8A7065"];
+const ALOKASI_COLORS = ["#2D5A40","#4A7C59","#B8943F","#1C3A2B","#6B4F3A","#8A7065"];
 
 /* ══════════════════════════ CHART COMPONENTS ══════════════════════════════ */
 
@@ -66,8 +66,8 @@ function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
       <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
         <defs>
           <linearGradient id="gMasuk" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4ade80" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#4ade80" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#6FAF87" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#6FAF87" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="gKeluar" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#C4533A" stopOpacity="0.18" />
@@ -77,18 +77,18 @@ function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
         {/* Grid lines */}
         {[0.25, 0.5, 0.75, 1].map(f => (
           <line key={f} x1={PX} y1={yFn(maxV * (1 - f))} x2={W - PX} y2={yFn(maxV * (1 - f))}
-            stroke="rgba(47,143,78,0.08)" strokeWidth={1} strokeDasharray="4 3" />
+            stroke="rgba(46,125,79,0.08)" strokeWidth={1} strokeDasharray="4 3" />
         ))}
         {/* Area masuk */}
         <path d={areaPath(masukPts)} fill="url(#gMasuk)" />
-        <path d={linePath(masukPts)} fill="none" stroke="#4ade80" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={linePath(masukPts)} fill="none" stroke="#6FAF87" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
         {/* Area keluar */}
         <path d={areaPath(keluarPts)} fill="url(#gKeluar)" />
         <path d={linePath(keluarPts)} fill="none" stroke="#C4533A" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 3" />
         {/* Dots + tooltip data */}
         {masukPts.map((p, i) => (
           <g key={`m${i}`}>
-            <circle cx={p.x} cy={p.y} r={4} fill="#4ade80" stroke="rgba(0,0,0,.4)" strokeWidth={1.5} />
+            <circle cx={p.x} cy={p.y} r={4} fill="#6FAF87" stroke="rgba(0,0,0,.4)" strokeWidth={1.5} />
           </g>
         ))}
         {keluarPts.map((p, i) => (
@@ -99,18 +99,18 @@ function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
         {/* X labels */}
         {entries.map(([label], i) => (
           <text key={i} x={PX + i * xStep} y={H - 4} textAnchor="middle"
-            fontSize={9} fill="rgba(47,143,78,0.45)" fontFamily="Inter,system-ui,sans-serif">
+            fontSize={9} fill="rgba(46,125,79,0.45)" fontFamily="Inter,system-ui,sans-serif">
             {label}
           </text>
         ))}
         {/* Y label (max) */}
-        <text x={PX - 6} y={PY + 4} textAnchor="end" fontSize={8} fill="rgba(47,143,78,0.35)" fontFamily="Inter,system-ui,sans-serif">
+        <text x={PX - 6} y={PY + 4} textAnchor="end" fontSize={8} fill="rgba(46,125,79,0.35)" fontFamily="Inter,system-ui,sans-serif">
           {(maxV / 1e6).toFixed(1)}jt
         </text>
       </svg>
       {/* Legend */}
       <div style={{ display: "flex", gap: 20, justifyContent: "center", marginTop: 6 }}>
-        {[{ color: "#4ade80", label: "Dana Masuk" }, { color: "#C4533A", label: "Dana Keluar" }].map(l => (
+        {[{ color: "#6FAF87", label: "Dana Masuk" }, { color: "#C4533A", label: "Dana Keluar" }].map(l => (
           <div key={l.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#5A4A40" }}>
             <div style={{ width: 22, height: 2.5, background: l.color, borderRadius: 99 }} />
             {l.label}
@@ -159,7 +159,7 @@ function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
     <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
       <svg width={140} height={140} style={{ flexShrink: 0, overflow: "visible" }}>
         {/* Track */}
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(47,143,78,0.08)" strokeWidth={SW} />
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(46,125,79,0.08)" strokeWidth={SW} />
         {arcs.map((a, i) => (
           <circle key={i} cx={CX} cy={CY} r={R} fill="none" stroke={a.color} strokeWidth={SW}
             strokeDasharray={`${a.dash} ${circ - a.dash}`}
@@ -169,7 +169,7 @@ function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
         <text x={CX} y={CY - 6} textAnchor="middle" fontSize={12} fontWeight="900" fill="#173D29" fontFamily="Inter,system-ui,sans-serif">
           {fRp(totalUsed).replace("Rp ", "")}
         </text>
-        <text x={CX} y={CY + 9} textAnchor="middle" fontSize={8} fill="rgba(47,143,78,0.4)" fontFamily="Inter,system-ui,sans-serif">
+        <text x={CX} y={CY + 9} textAnchor="middle" fontSize={8} fill="rgba(46,125,79,0.4)" fontFamily="Inter,system-ui,sans-serif">
           total keluar
         </text>
       </svg>
@@ -239,7 +239,7 @@ export default function TransparansiTab() {
   // Style helpers - Heroic colors
   const C = { green: "#178A4C", bright: "#7FC79B", gold: "#A9761F", red: "#C4533A", dark: "#173D29", cream: "#FAF6EC" };
   const card = (bg: string): React.CSSProperties => ({
-    background: bg, border: "1.5px solid rgba(47,143,78,.15)",
+    background: bg, border: "1.5px solid rgba(46,125,79,.15)",
     borderRadius: 16, padding: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)", cursor: "pointer"
   });
 
@@ -249,8 +249,8 @@ export default function TransparansiTab() {
 
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 56 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(79,191,126,.1)", border: "1.5px solid rgba(47,143,78,.2)", borderRadius: 99, padding: "clamp(4px, 1vw, 6px) clamp(12px, 3vw, 16px)", marginBottom: 20 }}>
-            <div style={{ width: 8, height: 8, borderRadius: "50%", background: live ? "#178A4C" : "#9A8C85", animation: live ? "pulse-glow 2s infinite" : "none", boxShadow: live ? "0 0 12px rgba(47,143,78,.6)" : "none" }} />
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(111,175,135,.1)", border: "1.5px solid rgba(46,125,79,.2)", borderRadius: 99, padding: "clamp(4px, 1vw, 6px) clamp(12px, 3vw, 16px)", marginBottom: 20 }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: live ? "#178A4C" : "#9A8C85", animation: live ? "pulse-glow 2s infinite" : "none", boxShadow: live ? "0 0 12px rgba(46,125,79,.6)" : "none" }} />
             <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 700, color: live ? "#178A4C" : "#9A8C85", letterSpacing: ".15em", textTransform: "uppercase" }}>
               {statusData === "gagal"
                 ? <div style={{display:"flex", alignItems:"center", gap:6}}><AlertCircle size={14} strokeWidth={2}/> Data gagal dimuat</div>
@@ -258,7 +258,7 @@ export default function TransparansiTab() {
                 : <div style={{display:"flex", alignItems:"center", gap:6}}><Loader size={14} strokeWidth={2}/> Memuat data…</div>}
             </span>
           </div>
-          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #178A4C, #7FC79B)", borderRadius: "99px", boxShadow: "0 0 16px rgba(47,143,78,.4)", marginBottom: "20px" }} />
+          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #178A4C, #7FC79B)", borderRadius: "99px", boxShadow: "0 0 16px rgba(46,125,79,.4)", marginBottom: "20px" }} />
           <h1 className="fnt" style={{ fontSize: "clamp(32px,5vw,56px)", fontWeight: 300, background: "linear-gradient(135deg,#173D29,#178A4C)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
             Transparansi<br />Dana Kampung
           </h1>
@@ -269,8 +269,8 @@ export default function TransparansiTab() {
 
         {statusData !== "ok" && (
           <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6,
-            background: statusData === "gagal" ? "rgba(184,72,48,.08)" : "rgba(47,143,78,.07)",
-            border: `1.5px solid ${statusData === "gagal" ? "rgba(184,72,48,.3)" : "rgba(47,143,78,.2)"}`,
+            background: statusData === "gagal" ? "rgba(184,72,48,.08)" : "rgba(46,125,79,.07)",
+            border: `1.5px solid ${statusData === "gagal" ? "rgba(184,72,48,.3)" : "rgba(46,125,79,.2)"}`,
             color: statusData === "gagal" ? "#8B3A24" : "#2D5A40" }}>
             {statusData === "gagal"
               ? "Data transaksi gagal dimuat dari server, jadi angka di bawah belum bisa dipercaya. Muat ulang halaman ini sebentar lagi."
@@ -278,7 +278,7 @@ export default function TransparansiTab() {
           </div>
         )}
         {statusData === "ok" && transaksi.length === 0 && (
-          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6, background: "rgba(47,143,78,.07)", border: "1.5px solid rgba(47,143,78,.2)", color: "#2D5A40" }}>
+          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6, background: "rgba(46,125,79,.07)", border: "1.5px solid rgba(46,125,79,.2)", color: "#2D5A40" }}>
             Belum ada transaksi yang tercatat di database. Angka nol di bawah adalah keadaan sebenarnya, bukan data contoh.
           </div>
         )}
@@ -286,9 +286,9 @@ export default function TransparansiTab() {
         {/* KPI Cards - Heroic */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "clamp(8px, 2vw, 18px)", marginBottom: 28 }} className="kpi-grid">
           {[
-            { label: "Total Masuk", val: fRp(totMasuk), icon: <TrendingUp size={18} strokeWidth={1.5} />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(79,191,126,.08) 0%,rgba(47,143,78,.04) 100%)", border: "rgba(47,143,78,.2)" },
+            { label: "Total Masuk", val: fRp(totMasuk), icon: <TrendingUp size={18} strokeWidth={1.5} />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(111,175,135,.08) 0%,rgba(46,125,79,.04) 100%)", border: "rgba(46,125,79,.2)" },
             { label: "Total Keluar", val: fRp(totKeluar), icon: <TrendingDown size={18} strokeWidth={1.5} />, color: "#173D29", valColor: "#B8472F", bg: "linear-gradient(135deg,rgba(248,113,113,.08) 0%,rgba(248,113,113,.02) 100%)", border: "rgba(248,113,113,.2)" },
-            { label: "Saldo Dana", val: fRp(saldo), icon: <Coins size={18} strokeWidth={1.5} color="currentColor" />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(255,254,249,.8) 0%,rgba(232,245,238,.4) 100%)", border: "rgba(47,143,78,.15)" },
+            { label: "Saldo Dana", val: fRp(saldo), icon: <Coins size={18} strokeWidth={1.5} color="currentColor" />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(255,254,249,.8) 0%,rgba(232,245,238,.4) 100%)", border: "rgba(46,125,79,.15)" },
             { label: "Target RAB", val: fRp(RAB_TARGET), icon: <Target size={18} strokeWidth={1.5} color="currentColor" />, color: "#173D29", valColor: "#9B7D4C", bg: "linear-gradient(135deg,rgba(184,148,63,.1) 0%,rgba(184,148,63,.04) 100%)", border: "rgba(184,148,63,.2)" },
           ].map((c, i) => (
             <div key={i} style={{ 
@@ -305,7 +305,7 @@ export default function TransparansiTab() {
             }}
             onMouseEnter={e => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 36px rgba(47,143,78,.1)";
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 36px rgba(46,125,79,.1)";
             }}
             onMouseLeave={e => {
               (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
@@ -322,7 +322,7 @@ export default function TransparansiTab() {
         </div>
 
         {/* ── Progress RAB Tahap 1 - Heroic ── */}
-        <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.15)", borderRadius: 16, padding: "clamp(24px, 6vw, 32px) clamp(20px, 5vw, 28px)", marginBottom: 32, transition: "all 0.35s ease" }}>
+        <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(46,125,79,.15)", borderRadius: 16, padding: "clamp(24px, 6vw, 32px) clamp(20px, 5vw, 28px)", marginBottom: 32, transition: "all 0.35s ease" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 20, flexWrap: "wrap", gap: 16 }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C", marginBottom: 6 }}><Target size={24} strokeWidth={1.5} />Target RAB Tahap 1 (20 Titik PJU)</div>
@@ -336,14 +336,14 @@ export default function TransparansiTab() {
           </div>
           
           {/* Progress bar with glow */}
-          <div style={{ background: "rgba(47,143,78,.1)", borderRadius: 99, height: 10, overflow: "hidden", position: "relative", marginBottom: 20, boxShadow: "inset 0 1px 3px rgba(47,143,78,.1)" }}>
+          <div style={{ background: "rgba(46,125,79,.1)", borderRadius: 99, height: 10, overflow: "hidden", position: "relative", marginBottom: 20, boxShadow: "inset 0 1px 3px rgba(46,125,79,.1)" }}>
             <div style={{
               width: `${pctTarget}%`, 
               height: "100%", 
               borderRadius: 99,
               background: `linear-gradient(90deg, #178A4C 0%, #7FC79B 100%)`,
               transition: "width 1.2s cubic-bezier(.22,1,.36,1)",
-              boxShadow: `0 0 16px rgba(47,143,78,.5), inset 0 1px 2px rgba(47,143,78,.2)`,
+              boxShadow: `0 0 16px rgba(46,125,79,.5), inset 0 1px 2px rgba(46,125,79,.2)`,
             }} />
           </div>
           
@@ -351,7 +351,7 @@ export default function TransparansiTab() {
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
             {[25, 50, 75, 100].map(m => (
               <div key={m} style={{ textAlign: "center", flex: 1 }}>
-                <div style={{ width: "100%", height: 3, background: "rgba(47,143,78,.1)", margin: "0 auto 6px", borderRadius: 2 }} />
+                <div style={{ width: "100%", height: 3, background: "rgba(46,125,79,.1)", margin: "0 auto 6px", borderRadius: 2 }} />
                 <span style={{ fontSize: 10, color: pctTarget >= m ? "#178A4C" : "#9A8C85", fontWeight: 700, letterSpacing: ".05em" }}>{m}%</span>
               </div>
             ))}
@@ -402,7 +402,7 @@ export default function TransparansiTab() {
                     <span style={{ fontSize: "clamp(12px, 3vw, 16px)", fontWeight: 900, color: col, whiteSpace: "nowrap", lineHeight: 1 }}>{Math.round(pct)}%</span>
                   </div>
                   {/* Progress */}
-                  <div style={{ background: "rgba(47,143,78,.08)", borderRadius: 99, height: 6, overflow: "hidden", marginBottom: 8 }}>
+                  <div style={{ background: "rgba(46,125,79,.08)", borderRadius: 99, height: 6, overflow: "hidden", marginBottom: 8 }}>
                     <div style={{
                       width: `${pct}%`, height: "100%", borderRadius: 99, background: col,
                       transition: "width 1.2s cubic-bezier(.34,1.1,.64,1)",
@@ -430,10 +430,10 @@ export default function TransparansiTab() {
               {(["semua", "masuk", "keluar"] as const).map(f => (
                 <button key={f} onClick={() => setFTipe(f)} style={{
                   padding: "clamp(6px, 2vw, 8px) clamp(12px, 3vw, 16px)", fontSize: 11, fontWeight: 700, letterSpacing: ".07em", textTransform: "uppercase",
-                  border: fTipe === f ? "1.5px solid #178A4C" : "1.5px solid rgba(47,143,78,.2)", borderRadius: 8, cursor: "pointer", transition: "all 0.3s",
+                  border: fTipe === f ? "1.5px solid #178A4C" : "1.5px solid rgba(46,125,79,.2)", borderRadius: 8, cursor: "pointer", transition: "all 0.3s",
                   background: fTipe === f ? "linear-gradient(135deg,#178A4C,#7FC79B)" : "rgba(255,254,249,.8)",
                   color: fTipe === f ? "#FFF" : "#173D29",
-                  boxShadow: fTipe === f ? "0 4px 12px rgba(47,143,78,.2)" : "none",
+                  boxShadow: fTipe === f ? "0 4px 12px rgba(46,125,79,.2)" : "none",
                 }}>
                   {f}
                 </button>
@@ -441,11 +441,11 @@ export default function TransparansiTab() {
             </div>
           </div>
 
-          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(232,245,238,.5))", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 16, overflow: "hidden" }}>
+          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(232,245,238,.5))", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 16, overflow: "hidden" }}>
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "'Inter',system-ui,sans-serif" }}>
                 <thead>
-                  <tr style={{ borderBottom: "1.5px solid rgba(47,143,78,.12)" }}>
+                  <tr style={{ borderBottom: "1.5px solid rgba(46,125,79,.12)" }}>
                     {["Tanggal", "Keterangan", "Kategori", "Tipe", "Jumlah"].map((h, i) => (
                       <th key={h} style={{ padding: "clamp(10px, 3vw, 14px) clamp(12px, 3vw, 16px)", fontSize: 10, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "#178A4C", textAlign: i === 4 ? "right" : "left", whiteSpace: "nowrap" }}>{h}</th>
                     ))}
@@ -453,22 +453,22 @@ export default function TransparansiTab() {
                 </thead>
                 <tbody>
                   {txFil.map((t, i) => (
-                    <tr key={t.id} style={{ borderBottom: i < txFil.length - 1 ? "1px solid rgba(47,143,78,.1)" : "none", transition: "background .15s" }}
-                      onMouseEnter={e => (e.currentTarget.style.background = "rgba(47,143,78,.05)")}
+                    <tr key={t.id} style={{ borderBottom: i < txFil.length - 1 ? "1px solid rgba(46,125,79,.1)" : "none", transition: "background .15s" }}
+                      onMouseEnter={e => (e.currentTarget.style.background = "rgba(46,125,79,.05)")}
                       onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
                       <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)", fontSize: 12, color: "#5A4A40", whiteSpace: "nowrap", fontWeight: 500 }}>
                         {new Date(t.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                       </td>
                       <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)", fontSize: 13, color: "#173D29", maxWidth: 240, fontWeight: 500 }}>{t.keterangan}</td>
                       <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)" }}>
-                        <span style={{ padding: "clamp(4px, 1vw, 4px) clamp(8px, 2vw, 12px)", background: "rgba(47,143,78,.08)", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#178A4C", whiteSpace: "nowrap" }}>
+                        <span style={{ padding: "clamp(4px, 1vw, 4px) clamp(8px, 2vw, 12px)", background: "rgba(46,125,79,.08)", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#178A4C", whiteSpace: "nowrap" }}>
                           {t.kategori}
                         </span>
                       </td>
                       <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)" }}>
                         <span style={{
                           padding: "clamp(4px, 1vw, 4px) clamp(8px, 2vw, 12px)", borderRadius: 8, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap",
-                          background: t.tipe === "masuk" ? "rgba(79,191,126,.15)" : "rgba(184,72,48,.15)",
+                          background: t.tipe === "masuk" ? "rgba(111,175,135,.15)" : "rgba(184,72,48,.15)",
                           color: t.tipe === "masuk" ? "#178A4C" : "#B8472F",
                         }}>
                           {t.tipe === "masuk" ? "↑ Masuk" : "↓ Keluar"}
@@ -486,7 +486,7 @@ export default function TransparansiTab() {
               </table>
             </div>
             {/* Footer */}
-            <div style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 22px)", borderTop: "1px solid rgba(47,143,78,.12)", display: "flex", justifyContent: "flex-end", gap: 24, flexWrap: "wrap" }}>
+            <div style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 22px)", borderTop: "1px solid rgba(46,125,79,.12)", display: "flex", justifyContent: "flex-end", gap: 24, flexWrap: "wrap" }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: "#178A4C" }}>Masuk: {fRp(totMasuk)}</span>
               <span style={{ fontSize: 12, fontWeight: 700, color: "#B8472F" }}>Keluar: {fRp(totKeluar)}</span>
               <span style={{ fontSize: 13, fontWeight: 900, color: "#173D29" }}>Saldo: {fRp(saldo)}</span>
@@ -502,7 +502,7 @@ export default function TransparansiTab() {
 
           {/* METODE DONASI & WALLET */}
           <div style={{ marginTop: 40, padding: 0 }}>
-            <h3 className="fnt" style={{ fontSize: 24, fontWeight: 300, color: "#173D29", marginBottom: 24, borderBottom: "2px solid rgba(47,143,78,.2)", paddingBottom: "clamp(8px, 2vw, 12px)" }}>Metode Donasi & Penerima</h3>
+            <h3 className="fnt" style={{ fontSize: 24, fontWeight: 300, color: "#173D29", marginBottom: 24, borderBottom: "2px solid rgba(46,125,79,.2)", paddingBottom: "clamp(8px, 2vw, 12px)" }}>Metode Donasi & Penerima</h3>
             
             <div className="donasi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "clamp(14px, 3vw, 20px)" }}>
               {[
@@ -534,12 +534,12 @@ export default function TransparansiTab() {
                   copyText: "@ciburialecodigital"
                 }
               ].map((m, i) => (
-                <div key={i} style={{ padding: "clamp(16px, 4vw, 20px)", background: "rgba(47,143,78,.04)", border: "1.5px solid rgba(47,143,78,.12)", borderRadius: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <div key={i} style={{ padding: "clamp(16px, 4vw, 20px)", background: "rgba(46,125,79,.04)", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div style={{ fontSize: 32 }}>{m.icon}</div>
                   <div>
                     <h4 style={{ fontSize: 14, fontWeight: 700, color: "#173D29", marginBottom: 6 }}>{m.title}</h4>
                     <p style={{ fontSize: 12, color: "#5A4A40", lineHeight: 1.6, marginBottom: 10 }}>{m.desc}</p>
-                    <div style={{ padding: "clamp(8px, 2vw, 12px)", background: "rgba(255,255,255,.6)", borderRadius: 8, border: "1px solid rgba(47,143,78,.1)", fontSize: 12, color: "#173D29", fontFamily: "monospace", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+                    <div style={{ padding: "clamp(8px, 2vw, 12px)", background: "rgba(255,255,255,.6)", borderRadius: 8, border: "1px solid rgba(46,125,79,.1)", fontSize: 12, color: "#173D29", fontFamily: "monospace", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
                       {m.detail}
                     </div>
                     {m.copyText && (
@@ -549,7 +549,7 @@ export default function TransparansiTab() {
                           navigator.clipboard.writeText(m.copyText!);
                           alert("Disalin: " + m.copyText);
                         }}
-                        style={{ marginTop: 8, background: "rgba(47,143,78,.1)", border: "none", color: "#173D29", padding: "6px 12px", borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
+                        style={{ marginTop: 8, background: "rgba(46,125,79,.1)", border: "none", color: "#173D29", padding: "6px 12px", borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
                       >
                         SALIN
                       </button>

@@ -19,7 +19,7 @@ import { FOTO_PJU, FOTO_DRAINASE, FOTO_SAMPAH } from "@/lib/foto-diagram";
    sedikit meleset dari garis ala cetak tangan, coretan kecil
    tidak beraturan. Bukan vektor rapi, bukan generate. */
 function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
-    const g = "#2E9E5B", gt = "#0E4D2E", a = "#F2B33D", kr = "#FFF6E3", sg = "#8FD0A8", tr = "#E9A13B";
+    const g = "#2E7D4F", gt = "#0E4D2E", a = "#C9A961", kr = "#FFF6E3", sg = "#8FD0A8", tr = "#C9A961";
     const garis = { stroke: gt, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
     const putar: Record<string, number> = { poin: -3, kas: 2.5, hati: -2, suara: -2.5, sehat: 2, ronda: -1.5, zakat: 2, aduan: -3, buku: 1.5, tunas: -2, daur: 2, tukar: -2, masjid: 1 };
     const isi: Record<string, React.ReactNode> = {
@@ -761,7 +761,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     <span style={{ fontSize: 32 }}><Landmark size={32} strokeWidth={1.5} /></span>
                                     <div>
                                         <h3 style={{ fontSize: 18, fontWeight: 800, color: "#1C3A2B", margin: 0 }}>Transfer Bank</h3>
-                                        <p style={{ fontSize: 11, color: "#6B7280", margin: 0 }}>Rekening Titipan Gotong Royong</p>
+                                        <p style={{ fontSize: 11, color: "#4E5B52", margin: 0 }}>Rekening Titipan Gotong Royong</p>
                                     </div>
                                 </div>
 

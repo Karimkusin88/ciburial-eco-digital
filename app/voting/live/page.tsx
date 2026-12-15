@@ -22,7 +22,7 @@ function pct(votes: number, total: number) {
   return total > 0 ? Math.round((votes / total) * 100) : 0;
 }
 
-const CANDS = ["#1C3A2B", "#B8943F", "#2D6B8C", "#8B2020", "#5A2080", "#1A5A3A"];
+const CANDS = ["#1C3A2B", "#B8943F", "#3A5A6B", "#8B2020", "#1C3A2B", "#1A5A3A"];
 
 export default function LiveVotingBroadcast() {
   const [votings, setVotings] = useState<Voting[]>([]);
@@ -93,7 +93,7 @@ export default function LiveVotingBroadcast() {
     <div className="min-h-screen bg-[var(--cr)] text-[var(--tp)] font-sans flex flex-col relative overflow-hidden">
       {/* ─── CINEMATIC BACKGROUND (HEROIC) ─── */}
       <div className="fixed inset-0 opacity-[0.03] bg-[radial-gradient(circle,_var(--fo)_1px,_transparent_1px)] bg-[size:28px_28px] pointer-events-none z-0" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_10%,_rgba(184,148,63,0.1)_0%,_transparent_55%),_radial-gradient(ellipse_at_10%_90%,_rgba(47,143,78,0.08)_0%,_transparent_55%)] pointer-events-none z-0" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_10%,_rgba(184,148,63,0.1)_0%,_transparent_55%),_radial-gradient(ellipse_at_10%_90%,_rgba(46,125,79,0.08)_0%,_transparent_55%)] pointer-events-none z-0" />
       <div className="fixed inset-0 bg-gradient-to-b from-[var(--fo)]/5 to-transparent pointer-events-none z-0" />
 
       {/* ─── HEADER KPU (GLASSMORPHISM) ─── */}
@@ -101,8 +101,8 @@ export default function LiveVotingBroadcast() {
         <div className="flex flex-col md:flex-row items-center justify-between min-h-[100px]">
           
           {/* Left: Live Badge */}
-          <div className="bg-red-600 self-stretch px-8 md:px-12 flex items-center justify-center gap-4 relative overflow-hidden group min-w-[200px]">
-            <div className="absolute inset-0 bg-red-500 opacity-0 group-hover:opacity-20 transition-opacity" />
+          <div className="bg-[#B23A2A] self-stretch px-8 md:px-12 flex items-center justify-center gap-4 relative overflow-hidden group min-w-[200px]">
+            <div className="absolute inset-0 bg-[#F9ECE8]0 opacity-0 group-hover:opacity-20 transition-opacity" />
             <div className="w-4 h-4 rounded-full bg-white animate-pulse shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
             <span className="font-black text-xl md:text-2xl tracking-[0.25em] relative z-10">{isFinal ? "FINAL" : active ? "LIVE" : "STANDBY"}</span>
           </div>
@@ -112,7 +112,7 @@ export default function LiveVotingBroadcast() {
             <div className="text-xs md:text-sm text-[var(--gl)] font-extrabold tracking-[0.3em] uppercase mb-2 flex items-center justify-center gap-2">
               <ShieldIcon /> KOMISI PEMILIHAN KAMPUNG (KPK)
             </div>
-            <h1 className="fnt text-3xl md:text-[40px] font-black leading-none bg-gradient-to-br from-white to-gray-300 bg-clip-text text-transparent tracking-wide">
+            <h1 className="fnt text-3xl md:text-[40px] font-black leading-none bg-gradient-to-br from-white to-[#E3DCCF] bg-clip-text text-transparent tracking-wide">
               Kampung Ciburial RW 08
             </h1>
           </div>
@@ -131,8 +131,8 @@ export default function LiveVotingBroadcast() {
         {/* Slim Status Bar */}
         <div className="bg-black/30 backdrop-blur-md px-6 md:px-10 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
           <div className="flex items-center gap-2.5">
-            <div className={`w-2 h-2 rounded-full ${live ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#4ade80]' : 'bg-gray-400'}`} />
-            <span className={`font-bold tracking-widest ${live ? 'text-green-400' : 'text-gray-400'}`}>
+            <div className={`w-2 h-2 rounded-full ${live ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#6FAF87]' : 'bg-[#9C8B76]'}`} />
+            <span className={`font-bold tracking-widest ${live ? 'text-green-400' : 'text-[#9C8B76]'}`}>
               {live ? (isFinal ? 'AGENDA DITUTUP — HASIL FINAL' : 'AGENDA BERJALAN — HASIL SEMENTARA') : 'MENGHUBUNGKAN...'}
             </span>
           </div>
@@ -267,7 +267,7 @@ export default function LiveVotingBroadcast() {
                       key={p.id} 
                       className={`group relative bg-black rounded-3xl overflow-hidden transition-all duration-500 hover:-translate-y-2 ${
                         isLeading 
-                          ? 'shadow-[0_20px_50px_rgba(47,143,78,0.3),_0_0_0_4px_var(--accent)]' 
+                          ? 'shadow-[0_20px_50px_rgba(46,125,79,0.3),_0_0_0_4px_var(--accent)]' 
                           : 'shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)]'
                       }`}
                     >
@@ -278,7 +278,7 @@ export default function LiveVotingBroadcast() {
                       </div>
 
                       {isLeading && (
-                        <div className="absolute top-5 right-5 z-20 bg-red-600 text-white px-3 py-1.5 rounded-full text-[10px] font-black tracking-[0.15em] shadow-[0_4px_15px_rgba(220,38,38,0.5)] animate-pulse">
+                        <div className="absolute top-5 right-5 z-20 bg-[#B23A2A] text-white px-3 py-1.5 rounded-full text-[10px] font-black tracking-[0.15em] shadow-[0_4px_15px_rgba(178,58,42,0.5)] animate-pulse">
                           TERTINGGI
                         </div>
                       )}
@@ -343,7 +343,7 @@ export default function LiveVotingBroadcast() {
                   const perc = pct(p.jumlah_vote, totalVotes);
                   const isSetuju = nama.toLowerCase().includes("setuju") && !nama.toLowerCase().includes("tidak");
                   const isTolak = nama.toLowerCase().includes("tidak") || nama.toLowerCase().includes("tolak");
-                  const col = isSetuju ? "var(--accent)" : isTolak ? "#ef4444" : "var(--go)";
+                  const col = isSetuju ? "var(--accent)" : isTolak ? "#C4533A" : "var(--go)";
                   const isWinner = perc > 50;
 
                   return (

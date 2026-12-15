@@ -16,7 +16,7 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  background: linear-gradient(135deg, #2F8F4E 0%, #4FBF7E 100%);
+  background: linear-gradient(135deg, #2E7D4F 0%, #6FAF87 100%);
   color: white;
   box-shadow: 0 8px 24px rgba(47, 143, 78, 0.3);
 }
@@ -25,7 +25,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #4FBF7E 0%, #2F8F4E 100%);
+  background: linear-gradient(135deg, #6FAF87 0%, #2E7D4F 100%);
   transform: translateX(-100%);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
@@ -101,7 +101,7 @@
   left: 0;
   height: 3px;
   width: 60px;
-  background: linear-gradient(90deg, #2F8F4E, #4FBF7E);
+  background: linear-gradient(90deg, #2E7D4F, #6FAF87);
   border-radius: 99px;
   box-shadow: 0 0 16px rgba(47, 143, 78, 0.3);
 }
@@ -110,7 +110,7 @@
   font-size: clamp(32px, 5vw, 56px);
   font-weight: 300;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #1C3A2B 0%, #2F8F4E 100%);
+  background: linear-gradient(135deg, #1C3A2B 0%, #2E7D4F 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -166,7 +166,7 @@
   font-size: clamp(28px, 4vw, 48px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #2F8F4E;
+  color: #2E7D4F;
   margin-bottom: 8px;
   position: relative;
   z-index: 1;
@@ -218,7 +218,7 @@
   border-radius: 12px;
   padding: 24px;
   background: linear-gradient(rgba(255, 254, 249, 0.9), rgba(255, 254, 249, 0.9)) padding-box,
-              linear-gradient(135deg, #2F8F4E, #4FBF7E) border-box;
+              linear-gradient(135deg, #2E7D4F, #6FAF87) border-box;
   border: 2px solid transparent;
 }
 
@@ -299,7 +299,7 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #2F8F4E;
+  color: #2E7D4F;
   border-bottom: 2px solid rgba(47, 143, 78, 0.2);
   text-align: left;
 }
@@ -357,7 +357,7 @@
 
 .form-input-heroic:focus {
   outline: none;
-  border-color: #2F8F4E;
+  border-color: #2E7D4F;
   box-shadow: 0 0 0 4px rgba(47, 143, 78, 0.1), inset 0 0 12px rgba(47, 143, 78, 0.05);
   background: rgba(255, 254, 249, 0.95);
 }

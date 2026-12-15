@@ -221,7 +221,7 @@ export default function CuacaSholatWidget() {
  {/* Jadwal Sholat */}
  <div style={{ background: "#f8faf9", borderRadius: 20, padding: 20, border: "1px solid rgba(45,90,64,0.08)" }}>
  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
- <div style={{ fontSize: 13, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={14} style={{display:"inline", marginRight:6}} /> Jadwal Sholat <span style={{ fontWeight: 500, color: "#6b7c6d", fontSize: 11 }}>(perkiraan hitung)</span></div>
+ <div style={{ fontSize: 13, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={14} style={{display:"inline", marginRight:6}} /> Jadwal Sholat <span style={{ fontWeight: 500, color: "#4E5B52", fontSize: 11 }}>(perkiraan hitung)</span></div>
  {next && (
  <div style={{ background: "rgba(45,90,64,0.1)", borderRadius: 20, padding: "2px 8px", fontSize: 10, color: "#2d5a40", fontWeight: 700 }}>
  {next.nama} {next.waktu}
@@ -244,7 +244,7 @@ export default function CuacaSholatWidget() {
  <span style={{ fontSize: 13 }}>{s.icon}</span>
  <span style={{ fontSize: 12, fontWeight: isNext ? 700 : 500, color: isNext ? "#2d5a40" : "#1a2e1f" }}>{s.nama}</span>
  </div>
- <span style={{ fontSize: 12, fontWeight: 700, color: isNext ? "#2d5a40" : "#6b7c6d" }}>{s.waktu}</span>
+ <span style={{ fontSize: 12, fontWeight: 700, color: isNext ? "#2d5a40" : "#4E5B52" }}>{s.waktu}</span>
  </div>
  );
  })}

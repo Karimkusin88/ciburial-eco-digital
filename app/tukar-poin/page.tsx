@@ -137,17 +137,17 @@ export default function TukarPoinPage() {
     <div style={{ minHeight: "100vh", background: "#FAF8F3", color: "#1C3A2B", fontFamily: "'Segoe UI',system-ui,sans-serif", paddingBottom: 80 }}>
       {/* Toast */}
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.type === "error" ? "#8B2020" : "#2F8F4E", color: "white", padding: "16px 32px", borderRadius: 99, zIndex: 999, fontSize: 14, fontWeight: 800, boxShadow: "0 10px 40px rgba(0,0,0,0.2)", animation: "float-heroic 4s infinite" }}>{toast.msg}</div>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.type === "error" ? "#8B2020" : "#2E7D4F", color: "white", padding: "16px 32px", borderRadius: 99, zIndex: 999, fontSize: 14, fontWeight: 800, boxShadow: "0 10px 40px rgba(0,0,0,0.2)", animation: "float-heroic 4s infinite" }}>{toast.msg}</div>
       )}
 
       {/* Confirm modal */}
       {confirm && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(28,58,43,0.6)", backdropFilter: "blur(8px)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: "white", border: "1px solid rgba(47,143,78,0.2)", borderRadius: 24, padding: "40px 32px", maxWidth: 420, width: "100%", textAlign: "center", color: "#1C3A2B", boxShadow: "0 20px 60px rgba(47,143,78,0.15)" }}>
+          <div style={{ background: "white", border: "1px solid rgba(46,125,79,0.2)", borderRadius: 24, padding: "40px 32px", maxWidth: 420, width: "100%", textAlign: "center", color: "#1C3A2B", boxShadow: "0 20px 60px rgba(46,125,79,0.15)" }}>
             <div style={{ fontSize: 48, marginBottom: 16, display: "flex", justifyContent: "center", color: "#B8943F" }}>{KAT_MAP[confirm.kategori]?.i ? <div style={{transform: "scale(2.5)"}}>{KAT_MAP[confirm.kategori].i}</div> : <Gift size={48} />}</div>
             <h3 style={{ margin: "0 0 12px", fontSize: 22, fontWeight: 900 }}>Konfirmasi Penukaran</h3>
             <p style={{ color: "#2D5A40", margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>{confirm.nama}</p>
-            <div style={{ background: "rgba(47,143,78,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(47,143,78,0.1)" }}>
+            <div style={{ background: "rgba(46,125,79,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(46,125,79,0.1)" }}>
               <p style={{ color: "#1C3A2B", fontWeight: 900, fontSize: 32, margin: "0 0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Coins size={28}/> -{confirm.poin_dibutuhkan}</p>
               <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin Eco Digital</p>
             </div>
@@ -160,7 +160,7 @@ export default function TukarPoinPage() {
             </p>
             <div style={{ display: "flex", gap: 12 }}>
               <button onClick={() => setConfirm(null)} style={{ flex: 1, padding: "16px", borderRadius: 14, border: "2px solid rgba(28,58,43,0.15)", background: "transparent", color: "#1C3A2B", fontSize: 14, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><X size={16}/> Batal</button>
-              <button onClick={() => requestTukar(confirm)} disabled={loading} style={{ flex: 2, padding: "16px", borderRadius: 14, border: "none", background: "linear-gradient(135deg, #2F8F4E, #4FBF7E)", color: "white", fontSize: 14, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", boxShadow: "0 8px 24px rgba(47,143,78,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              <button onClick={() => requestTukar(confirm)} disabled={loading} style={{ flex: 2, padding: "16px", borderRadius: 14, border: "none", background: "linear-gradient(135deg, #2E7D4F, #6FAF87)", color: "white", fontSize: 14, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", boxShadow: "0 8px 24px rgba(46,125,79,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 {loading ? "Mengirim permintaan…" : <><CheckCircle size={18}/> KIRIM PERMINTAAN</>}
               </button>
             </div>
@@ -169,14 +169,14 @@ export default function TukarPoinPage() {
       )}
 
       {/* Header HEROIC - Light Theme */}
-      <header style={{ background: "rgba(250,248,243,0.9)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(47,143,78,0.15)", padding: "20px 24px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 16 }}>
+      <header style={{ background: "rgba(250,248,243,0.9)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(46,125,79,0.15)", padding: "20px 24px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 16 }}>
         <a href="/" style={{ color: "#4A7C59", textDecoration: "none", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={16}/> Web Publik</a>
-        <div style={{ width: 1, height: 24, background: "rgba(79,191,126,0.3)" }}></div>
+        <div style={{ width: 1, height: 24, background: "rgba(111,175,135,0.3)" }}></div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ background: "rgba(47,143,78,0.1)", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#2F8F4E" }}><Coins size={24} /></div>
+          <div style={{ background: "rgba(46,125,79,0.1)", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#2E7D4F" }}><Coins size={24} /></div>
           <div>
             <div style={{ fontWeight: 900, fontSize: 18, color: "#1C3A2B", letterSpacing: "-0.02em" }}>ATM POIN ECO-DIGITAL</div>
-            <div style={{ fontSize: 11, color: "#4FBF7E", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700, marginTop: 2 }}>Ciburial Eco Digital</div>
+            <div style={{ fontSize: 11, color: "#6FAF87", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700, marginTop: 2 }}>Ciburial Eco Digital</div>
           </div>
         </div>
       </header>
@@ -184,28 +184,28 @@ export default function TukarPoinPage() {
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "clamp(24px, 5vw, 32px) clamp(16px, 4vw, 20px)" }}>
         
         {/* Identitas Kiosk NFC Style */}
-        <div style={{ background: "white", border: "1px solid rgba(47,143,78,0.15)", borderRadius: 24, padding: "clamp(24px, 5vw, 32px)", marginBottom: 32, boxShadow: "0 10px 40px rgba(0,0,0,0.05)", position: "relative", overflow: "hidden" }}>
+        <div style={{ background: "white", border: "1px solid rgba(46,125,79,0.15)", borderRadius: 24, padding: "clamp(24px, 5vw, 32px)", marginBottom: 32, boxShadow: "0 10px 40px rgba(0,0,0,0.05)", position: "relative", overflow: "hidden" }}>
           
           <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
             {/* Kolom Kiri: NFC Tap Area */}
-            <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRight: "1px solid rgba(47,143,78,0.1)", paddingRight: 24 }}>
+            <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRight: "1px solid rgba(46,125,79,0.1)", paddingRight: 24 }}>
                <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>Kartu Warga Kamu</label>
                
                {/* NFC Anim */}
                <div style={{ position:"relative", width:120, height:120, margin:"0 auto 24px" }}>
                  {scanning && <>
-                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"2px solid rgba(47,143,78,0.4)", animation:"pulse-ring 2.2s ease-out infinite" }} />
-                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"1px solid rgba(47,143,78,0.2)", animation:"pulse-ring2 2.2s ease-out infinite 0.5s" }} />
+                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"2px solid rgba(46,125,79,0.4)", animation:"pulse-ring 2.2s ease-out infinite" }} />
+                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"1px solid rgba(46,125,79,0.2)", animation:"pulse-ring2 2.2s ease-out infinite 0.5s" }} />
                  </>}
                  <div style={{
                    position:"absolute", inset:0, borderRadius:"50%",
-                   background: scanning ? "rgba(47,143,78,0.08)" : "rgba(250,248,243,1)",
-                   border:`2px solid ${scanning ? "rgba(47,143,78,0.6)" : "rgba(47,143,78,0.2)"}`,
+                   background: scanning ? "rgba(46,125,79,0.08)" : "rgba(250,248,243,1)",
+                   border:`2px solid ${scanning ? "rgba(46,125,79,0.6)" : "rgba(46,125,79,0.2)"}`,
                    display:"flex", alignItems:"center", justifyContent:"center",
                    transition:"all 0.5s",
-                   boxShadow: scanning ? "0 0 24px rgba(47,143,78,0.1)" : "none",
+                   boxShadow: scanning ? "0 0 24px rgba(46,125,79,0.1)" : "none",
                  }}>
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={scanning ? "#2F8F4E" : "rgba(47,143,78,0.4)"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transition:"stroke 0.5s" }}>
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={scanning ? "#2E7D4F" : "rgba(46,125,79,0.4)"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transition:"stroke 0.5s" }}>
                       <path d="M2 7V5a2 2 0 0 1 2-2h2"/><path d="M2 17v2a2 2 0 0 0 2 2h2"/>
                       <path d="M22 7V5a2 2 0 0 0-2-2h-2"/><path d="M22 17v2a2 2 0 0 1-2 2h-2"/>
                       <rect x="7" y="7" width="10" height="10" rx="1.5"/>
@@ -213,18 +213,18 @@ export default function TukarPoinPage() {
                  </div>
                </div>
 
-               <div style={{ fontSize:13, fontWeight:600, letterSpacing:".02em", color: scanning ? "#2F8F4E" : "#4A7C59", marginBottom:16, transition:"color 0.4s", textAlign: "center" }}>
+               <div style={{ fontSize:13, fontWeight:600, letterSpacing:".02em", color: scanning ? "#2E7D4F" : "#4A7C59", marginBottom:16, transition:"color 0.4s", textAlign: "center" }}>
                  {scanning ? "Tempelkan Kartu Warga ke HP…" : "Tap NFC Belum Aktif"}
                </div>
 
                <button onClick={scanning ? stopNFC : startNFC} 
                  style={{
                    width:"100%", padding:"12px 24px", borderRadius:12,
-                   background: scanning ? "rgba(200,50,50,0.05)" : "linear-gradient(135deg, #2F8F4E, #4FBF7E)",
-                   color: scanning ? "#D32F2F" : "#fff",
+                   background: scanning ? "rgba(200,50,50,0.05)" : "linear-gradient(135deg, #2E7D4F, #6FAF87)",
+                   color: scanning ? "#B23A2A" : "#fff",
                    border: scanning ? "1px solid rgba(220,50,50,0.3)" : "none",
                    fontSize:13, fontWeight:800, cursor: "pointer",
-                   boxShadow: scanning ? "none" : "0 8px 24px rgba(47,143,78,0.25)",
+                   boxShadow: scanning ? "none" : "0 8px 24px rgba(46,125,79,0.25)",
                  }}>
                  {scanning ? "Stop Scanning" : "Aktifkan NFC Kartu Warga"}
                </button>
@@ -232,9 +232,9 @@ export default function TukarPoinPage() {
                {/* Manual Input Fallback */}
                <div style={{ display: "flex", gap: 8, marginTop: 16, width: "100%" }}>
                  <input type="text" placeholder="Atau ketik ID..." value={manualNfcId} onChange={e => setManualNfcId(e.target.value)}
-                  style={{ flex: 1, padding: "10px", borderRadius: 8, border: "1px solid rgba(47,143,78,0.2)", fontSize: 12, outline: "none", background: "#FAF8F3" }} />
+                  style={{ flex: 1, padding: "10px", borderRadius: 8, border: "1px solid rgba(46,125,79,0.2)", fontSize: 12, outline: "none", background: "#FAF8F3" }} />
                  <button onClick={() => { if(manualNfcId) { nfcAbsensi(manualNfcId); setManualNfcId(""); } }}
-                  style={{ padding: "10px 16px", borderRadius: 8, background: "rgba(47,143,78,0.1)", border: "1px solid rgba(47,143,78,0.2)", color: "#1C3A2B", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cek</button>
+                  style={{ padding: "10px 16px", borderRadius: 8, background: "rgba(46,125,79,0.1)", border: "1px solid rgba(46,125,79,0.2)", color: "#1C3A2B", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cek</button>
                </div>
             </div>
 
@@ -242,27 +242,27 @@ export default function TukarPoinPage() {
             <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
             {selectedKK ? (
               <div style={{ animation: "slideIn 0.4s ease" }}>
-                <div style={{ background: "linear-gradient(135deg, rgba(47,143,78,0.08), rgba(79,191,126,0.03))", padding: "20px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", marginBottom: 16 }}>
+                <div style={{ background: "linear-gradient(135deg, rgba(46,125,79,0.08), rgba(111,175,135,0.03))", padding: "20px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", marginBottom: 16 }}>
                   <div style={{ fontSize: 11, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><User size={12}/> NAMA PEMILIK KARTU</div>
                   <div style={{ fontSize: 24, fontWeight: 900, color: "#1C3A2B", lineHeight: 1.2 }}>{selectedKK.nama}</div>
                   <div style={{ fontSize: 13, color: "#4A7C59", fontWeight: 600, marginTop: 4 }}>Warga RT {selectedKK.rt}</div>
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
+                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
                     <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Coins size={10}/> SALDO POIN KAMU</div>
-                    <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#2F8F4E", lineHeight: 1 }}>{saldo?.total_poin?.toLocaleString("id-ID") || 0}</div>
-                    <div style={{ fontSize: 11, color: "#6B7C6D", fontWeight: 600, marginTop: 6 }}>Milik kamu sendiri, bukan gabungan keluarga</div>
+                    <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#2E7D4F", lineHeight: 1 }}>{saldo?.total_poin?.toLocaleString("id-ID") || 0}</div>
+                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Milik kamu sendiri, bukan gabungan keluarga</div>
                   </div>
-                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(47,143,78,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
+                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
                     <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Recycle size={10}/> KONTRIBUSI</div>
                     <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#1C3A2B", lineHeight: 1 }}>{Number(saldo?.total_setor_kg || 0).toFixed(1)} <span style={{ fontSize: 14, color: "#A8B5A9" }}>kg</span></div>
-                    <div style={{ fontSize: 11, color: "#6B7C6D", fontWeight: 600, marginTop: 6 }}>Sampah Terdaur</div>
+                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Sampah Terdaur</div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div style={{ padding: "40px 20px", textAlign: "center", background: "#FAF8F3", border: "2px dashed rgba(47,143,78,0.2)", borderRadius: 16, color: "rgba(47,143,78,0.6)", fontSize: 14, fontWeight: 700, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+              <div style={{ padding: "40px 20px", textAlign: "center", background: "#FAF8F3", border: "2px dashed rgba(46,125,79,0.2)", borderRadius: 16, color: "rgba(46,125,79,0.6)", fontSize: 14, fontWeight: 700, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
                 <Info size={32} />
                 <p>Tap Kartu Warga kamu di samping<br/>untuk melihat saldo poinmu</p>
               </div>
@@ -276,7 +276,7 @@ export default function TukarPoinPage() {
             const val = KAT_MAP[key] ?? { l: key, i: <Gift size={18} /> };
             return (
             <button key={key} onClick={() => setTab(key)} 
-              style={{ padding: "14px 20px", borderRadius: 99, fontSize: 13, fontWeight: 800, border: `1.5px solid ${tab === key ? "#2F8F4E" : "rgba(47,143,78,0.15)"}`, cursor: "pointer", background: tab === key ? "linear-gradient(135deg, #2F8F4E, #4FBF7E)" : "white", color: tab === key ? "white" : "#2D5A40", whiteSpace: "nowrap", transition: "all 0.3s", display: "flex", alignItems: "center", gap: 8, boxShadow: tab === key ? "0 8px 24px rgba(47,143,78,0.25)" : "0 2px 8px rgba(0,0,0,0.02)" }}>
+              style={{ padding: "14px 20px", borderRadius: 99, fontSize: 13, fontWeight: 800, border: `1.5px solid ${tab === key ? "#2E7D4F" : "rgba(46,125,79,0.15)"}`, cursor: "pointer", background: tab === key ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "white", color: tab === key ? "white" : "#2D5A40", whiteSpace: "nowrap", transition: "all 0.3s", display: "flex", alignItems: "center", gap: 8, boxShadow: tab === key ? "0 8px 24px rgba(46,125,79,0.25)" : "0 2px 8px rgba(0,0,0,0.02)" }}>
               {val.i} {val.l}
             </button>
             );
@@ -291,23 +291,23 @@ export default function TukarPoinPage() {
                 const stokAda = h.stok !== null && h.stok !== undefined && Number(h.stok) > 0;
                 const cukup = stokAda && saldo && saldo.total_poin >= h.poin_dibutuhkan;
                 return (
-                  <div key={h.id || h.nama} style={{ background: "white", borderRadius: 20, padding: 24, border: `1.5px solid ${cukup ? "rgba(47,143,78,0.3)" : "rgba(47,143,78,0.08)"}`, boxShadow: cukup ? "0 10px 30px rgba(47,143,78,0.1)" : "0 4px 12px rgba(0,0,0,0.03)", transition: "transform 0.3s" }}>
+                  <div key={h.id || h.nama} style={{ background: "white", borderRadius: 20, padding: 24, border: `1.5px solid ${cukup ? "rgba(46,125,79,0.3)" : "rgba(46,125,79,0.08)"}`, boxShadow: cukup ? "0 10px 30px rgba(46,125,79,0.1)" : "0 4px 12px rgba(0,0,0,0.03)", transition: "transform 0.3s" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
-                      <div style={{ color: cukup ? "#2F8F4E" : "#A8B5A9", background: "rgba(0,0,0,0.02)", width: 48, height: 48, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <div style={{ color: cukup ? "#2E7D4F" : "#A8B5A9", background: "rgba(0,0,0,0.02)", width: 48, height: 48, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {KAT_MAP[h.kategori]?.i ? <div style={{transform: "scale(1.8)"}}>{KAT_MAP[h.kategori].i}</div> : <Gift size={24} />}
                       </div>
-                      <div style={{ background: cukup ? "rgba(47,143,78,0.1)" : "rgba(0,0,0,0.04)", padding: "6px 12px", borderRadius: 99, fontSize: 11, fontWeight: 800, color: cukup ? "#2F8F4E" : "#A8B5A9", border: `1px solid ${cukup ? "rgba(47,143,78,0.2)" : "transparent"}`, display: "flex", alignItems: "center", gap: 4 }}>
+                      <div style={{ background: cukup ? "rgba(46,125,79,0.1)" : "rgba(0,0,0,0.04)", padding: "6px 12px", borderRadius: 99, fontSize: 11, fontWeight: 800, color: cukup ? "#2E7D4F" : "#A8B5A9", border: `1px solid ${cukup ? "rgba(46,125,79,0.2)" : "transparent"}`, display: "flex", alignItems: "center", gap: 4 }}>
                         <Coins size={12}/> {h.poin_dibutuhkan} Poin
                       </div>
                     </div>
                     <div style={{ fontWeight: 800, fontSize: 16, color: "#1C3A2B", marginBottom: 8, lineHeight: 1.4 }}>{h.nama}</div>
-                    <div style={{ fontSize: 12, color: stokAda ? "#6B7280" : "#B8472F", marginBottom: 20, fontWeight: 700 }}>
+                    <div style={{ fontSize: 12, color: stokAda ? "#4E5B52" : "#B8472F", marginBottom: 20, fontWeight: 700 }}>
                       {h.stok === null || h.stok === undefined
                         ? "Stok belum diatur pengurus"
                         : stokAda ? `Stok tersedia: ${h.stok}` : "Stok habis"}
                     </div>
                     <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tap Kartu Warga kamu dulu!", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
-                      style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2F8F4E, #4FBF7E)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(47,143,78,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                      style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(46,125,79,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                       {!stokAda ? "STOK HABIS" : cukup ? <><Zap size={16}/> TUKAR POIN</> : selectedKK ? "POIN KURANG" : "TAP KARTU DULU"}
                     </button>
                   </div>
@@ -315,7 +315,7 @@ export default function TukarPoinPage() {
               })}
             </div>
             {hadiahList.filter(h => h.kategori === tab).length === 0 && (
-              <div role="status" style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, lineHeight: 1.6 }}>
+              <div role="status" style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, lineHeight: 1.6 }}>
                 {statusKatalog === "memuat"
                   ? "Memuat katalog hadiah dari server…"
                   : statusKatalog === "gagal"
@@ -332,27 +332,27 @@ export default function TukarPoinPage() {
         {tab === "riwayat" && (
           <div>
             {!selectedKK ? (
-              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
 <Info size={32} /> Tap Kartu Warga kamu dulu untuk melihat riwayat penukaranmu
               </div>
             ) : riwayat.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#6B7C6D", background: "white", borderRadius: 24, border: "1px dashed rgba(47,143,78,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
                 <History size={32} /> Belum ada riwayat penukaran
               </div>
             ) : (
-              <div style={{ background: "white", borderRadius: 24, border: "1px solid rgba(47,143,78,0.15)", overflow: "hidden", boxShadow: "0 10px 40px rgba(0,0,0,0.03)" }}>
+              <div style={{ background: "white", borderRadius: 24, border: "1px solid rgba(46,125,79,0.15)", overflow: "hidden", boxShadow: "0 10px 40px rgba(0,0,0,0.03)" }}>
                 {riwayat.map((r, i) => {
-                  const SC: Record<string, string> = { pending: "#D4AC5A", diproses: "#4A7C59", selesai: "#4FBF7E", ditolak: "#8B2020" };
+                  const SC: Record<string, string> = { pending: "#D4AC5A", diproses: "#4A7C59", selesai: "#6FAF87", ditolak: "#8B2020" };
                   return (
-                    <div key={r.id} style={{ padding: "20px 24px", borderBottom: i < riwayat.length - 1 ? "1px solid rgba(47,143,78,0.08)" : "none", display: "flex", alignItems: "center", gap: 16 }}>
-                      <div style={{ color: "#2F8F4E", background: "rgba(47,143,78,0.05)", width: 44, height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div key={r.id} style={{ padding: "20px 24px", borderBottom: i < riwayat.length - 1 ? "1px solid rgba(46,125,79,0.08)" : "none", display: "flex", alignItems: "center", gap: 16 }}>
+                      <div style={{ color: "#2E7D4F", background: "rgba(46,125,79,0.05)", width: 44, height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {KAT_MAP[r.katalog_hadiah?.kategori]?.i || <Gift size={20} />}
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 800, fontSize: 15, color: "#1C3A2B", marginBottom: 4 }}>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</div>
-                        <div style={{ fontSize: 12, color: "#6B7C6D", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
+                        <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
                       </div>
-                      <div style={{ background: (SC[r.status] || "#6B7C6D") + "15", color: SC[r.status] || "#6B7C6D", border: `1px solid ${(SC[r.status] || "#6B7C6D")}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, letterSpacing: "0.03em", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                      <div style={{ background: (SC[r.status] || "#4E5B52") + "15", color: SC[r.status] || "#4E5B52", border: `1px solid ${(SC[r.status] || "#4E5B52")}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, letterSpacing: "0.03em", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                         {r.status === 'selesai' ? <CheckCircle size={12}/> : r.status === 'pending' ? <History size={12}/> : <Info size={12}/>}
                         {r.status === 'pending' ? "Menunggu persetujuan"
                           : r.status === 'selesai' ? "Disetujui"

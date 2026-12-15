@@ -22,11 +22,11 @@ const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const KAT_COLOR: Record<string, string> = {
   keagamaan: "#b8943f",
   kemasyarakatan: "#2d5a40",
-  kesehatan: "#1a3a6b",
-  pendidikan: "#5a2d82",
+  kesehatan: "#1C3A2B",
+  pendidikan: "#1C3A2B",
   lingkungan: "#2d7a40",
   olahraga: "#8b0000",
-  lainnya: "#6b7c6d",
+  lainnya: "#4E5B52",
 };
 
 export default function KalenderPage() {
@@ -164,12 +164,12 @@ export default function KalenderPage() {
             <button aria-label="Bulan berikutnya" onClick={() => { const d = new Date(viewYear, viewMonth + 1, 1); setViewMonth(d.getMonth()); setViewYear(d.getFullYear()); }}
               style={{ minWidth: 44, minHeight: 44, borderRadius: 10, border: "1px solid rgba(45,90,64,0.25)", background: "white", cursor: "pointer", fontWeight: 800 }}>→</button>
           </div>
-          <span style={{ fontSize: 13, color: "#6b7c6d" }}>{filtered.length} kegiatan bulan ini</span>
+          <span style={{ fontSize: 13, color: "#4E5B52" }}>{filtered.length} kegiatan bulan ini</span>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
           {Object.entries(KAT_COLOR).map(([kat, warna]) => (
-            <button key={kat} onClick={() => setFilterKat(filterKat === kat ? "semua" : kat)} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 9999, border: `2px solid ${filterKat === kat ? warna : "rgba(0,0,0,0.1)"}`, background: filterKat === kat ? warna + "15" : "white", color: filterKat === kat ? warna : "#6b7c6d", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+            <button key={kat} onClick={() => setFilterKat(filterKat === kat ? "semua" : kat)} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 9999, border: `2px solid ${filterKat === kat ? warna : "rgba(0,0,0,0.1)"}`, background: filterKat === kat ? warna + "15" : "white", color: filterKat === kat ? warna : "#4E5B52", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
               <span style={{ width: 9, height: 9, borderRadius: "50%", background: warna }} />
               {kat.charAt(0).toUpperCase() + kat.slice(1)}
             </button>
@@ -192,9 +192,9 @@ export default function KalenderPage() {
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 4 }}>
                   <h2 style={{ fontSize: 16, fontWeight: 800, color: "#1a2e1f", margin: 0 }}>{k.judul}</h2>
-                  <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: `${KAT_COLOR[k.kategori] || "#6b7c6d"}18`, color: KAT_COLOR[k.kategori] || "#6b7c6d", textTransform: "capitalize" }}>{k.kategori}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: `${KAT_COLOR[k.kategori] || "#4E5B52"}18`, color: KAT_COLOR[k.kategori] || "#4E5B52", textTransform: "capitalize" }}>{k.kategori}</span>
                 </div>
-                <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 4 }}>
+                <div style={{ fontSize: 13, color: "#4E5B52", marginBottom: 4 }}>
                   {new Date(k.tanggal + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                   {k.jam_mulai ? ` · ${k.jam_mulai.slice(0, 5)}${k.jam_selesai ? `–${k.jam_selesai.slice(0, 5)}` : ""}` : ""}
                   {k.lokasi ? ` · 📍 ${k.lokasi}` : ""}
@@ -276,7 +276,7 @@ export default function KalenderPage() {
                           const arr = form.foto.split(',').filter(Boolean);
                           arr.splice(i, 1);
                           setForm({ ...form, foto: arr.join(',') });
-                        }} style={{ position: "absolute", top: -6, right: -6, background: "#e74c3c", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
+                        }} style={{ position: "absolute", top: -6, right: -6, background: "#C4533A", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
                       </div>
                     ))}
                   </div>

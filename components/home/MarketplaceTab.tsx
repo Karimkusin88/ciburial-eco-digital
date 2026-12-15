@@ -46,7 +46,7 @@ const METODE_KIRIM = [
 const METODE_BAYAR = [
   { v: "qris", l: "QRIS", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_QRIS.svg" alt="QRIS" style={{ height: 18, objectFit: "contain" }} />, grup: "E-Wallet & QRIS" },
   { v: "gopay", l: "GoPay", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/8/86/Gopay_logo.svg" alt="GoPay" style={{ height: 18, objectFit: "contain" }} />, grup: "E-Wallet & QRIS" },
-  { v: "shopeepay", l: "ShopeePay", icon: <svg viewBox="0 0 140 30" style={{ height: 18 }}><text x="70" y="22" fontFamily="sans-serif" fontWeight="800" fontSize="21" fill="#EE4D2D" textAnchor="middle">ShopeePay</text></svg>, grup: "E-Wallet & QRIS" },
+  { v: "shopeepay", l: "ShopeePay", icon: <svg viewBox="0 0 140 30" style={{ height: 18 }}><text x="70" y="22" fontFamily="sans-serif" fontWeight="800" fontSize="21" fill="#C4533A" textAnchor="middle">ShopeePay</text></svg>, grup: "E-Wallet & QRIS" },
   { v: "va_bca", l: "Virtual Account BCA", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg" alt="BCA" style={{ height: 18, objectFit: "contain" }} />, grup: "Transfer Bank" },
   { v: "va_bni", l: "Virtual Account BNI", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/Bank_Negara_Indonesia_logo_%282004%29.svg" alt="BNI" style={{ height: 18, objectFit: "contain" }} />, grup: "Transfer Bank" },
   { v: "va_bri", l: "Virtual Account BRI", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/2/2e/BRI_2020.svg" alt="BRI" style={{ height: 18, objectFit: "contain" }} />, grup: "Transfer Bank" },
@@ -494,7 +494,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     return (
       <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: "clamp(40px, 8vw, 80px)", minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5),rgba(255,254,249,.8))" }}>
         <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
-          <button onClick={() => { setShowCheckout(false); setDirectCheckoutItems([]); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2F8F4E", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 20 }}>
+          <button onClick={() => { setShowCheckout(false); setDirectCheckoutItems([]); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 20 }}>
             ← Kembali
           </button>
           {masalahMultiToko && (
@@ -508,7 +508,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             {/* Form kiri */}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {/* Identitas */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
                 <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Identitas Pembeli</h4>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {[
@@ -516,88 +516,88 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     { label: "No. WhatsApp *", key: "no_wa", ph: "08xxxxxxxxxx" },
                   ].map(f => (
                     <div key={f.key}>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>{f.label}</label>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>{f.label}</label>
                       <input value={(orderForm as any)[f.key]} onChange={e => setOrderForm({ ...orderForm, [f.key]: e.target.value })} placeholder={f.ph}
-                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
+                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Pengiriman */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
                 <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Metode Pengiriman</h4>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {METODE_KIRIM.map(m => (
                     <div key={m.v} onClick={() => setOrderForm({ ...orderForm, metode_kirim: m.v as any })}
-                      style={{ padding: "clamp(8px, 2vw, 10px) clamp(10px, 3vw, 14px)", borderRadius: 10, border: `2px solid ${orderForm.metode_kirim === m.v ? "#2F8F4E" : "rgba(47,143,78,.15)"}`, cursor: "pointer", background: orderForm.metode_kirim === m.v ? "#E8F5EE" : "white", display: "flex", justifyContent: "space-between", alignItems: "center", transition: "all 0.15s" }}>
+                      style={{ padding: "clamp(8px, 2vw, 10px) clamp(10px, 3vw, 14px)", borderRadius: 10, border: `2px solid ${orderForm.metode_kirim === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_kirim === m.v ? "#E8F5EE" : "white", display: "flex", justifyContent: "space-between", alignItems: "center", transition: "all 0.15s" }}>
                       <span style={{ fontSize: 13, color: "#1C3A2B", fontWeight: orderForm.metode_kirim === m.v ? 800 : 500 }}>{m.l}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: m.harga === 0 ? "#2F8F4E" : "#1C3A2B", display: "flex", alignItems: "center" }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: m.harga === 0 ? "#2E7D4F" : "#1C3A2B", display: "flex", alignItems: "center" }}>
                         {m.catatan}
-                        {orderForm.metode_kirim === m.v && <CheckCircle size={16} color="#2F8F4E" style={{ marginLeft: 8 }} />}
+                        {orderForm.metode_kirim === m.v && <CheckCircle size={16} color="#2E7D4F" style={{ marginLeft: 8 }} />}
                       </span>
                     </div>
                   ))}
                 </div>
                 {orderForm.metode_kirim !== "ambil_sendiri" && (
                   <div style={{ marginTop: 12 }}>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Alamat Lengkap *</label>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Alamat Lengkap *</label>
                     <textarea value={orderForm.alamat} onChange={e => setOrderForm({ ...orderForm, alamat: e.target.value })} placeholder="Nama jalan, RT/RW, blok/nomor rumah..." rows={2}
-                      style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit", marginBottom: 12 }} />
+                      style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit", marginBottom: 12 }} />
                     
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }} className="responsive-grid">
                       <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Desa *</label>
+                        <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Desa *</label>
                         <input value={orderForm.desa} onChange={e => setOrderForm({ ...orderForm, desa: e.target.value })} placeholder="Contoh: Hanjuang"
-                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
+                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
                       </div>
                       <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kecamatan *</label>
+                        <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kecamatan *</label>
                         <input value={orderForm.kecamatan} onChange={e => setOrderForm({ ...orderForm, kecamatan: e.target.value })} placeholder="Kecamatan"
-                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
+                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
                       </div>
                     </div>
 
                     <div>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kode Pos *</label>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kode Pos *</label>
                       <input type="number" value={orderForm.kode_pos} onChange={e => setOrderForm({ ...orderForm, kode_pos: e.target.value })} placeholder="Contoh: 44165"
-                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
+                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Catatan */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(47,143,78,.12)" }}>
-                <label style={{ fontSize: 11, fontWeight: 700, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 8 }}>Catatan (opsional)</label>
+              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)" }}>
+                <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 8 }}>Catatan (opsional)</label>
                 <textarea value={orderForm.catatan} onChange={e => setOrderForm({ ...orderForm, catatan: e.target.value })} placeholder="Catatan khusus untuk penjual..." rows={2}
-                  style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(47,143,78,.15)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit" }} />
+                  style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.15)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit" }} />
               </div>
             </div>
 
             {/* Ringkasan + payment kanan */}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {/* Ringkasan order */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
                 <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Ringkasan ({itemsForCheckout.length} produk)</h4>
                 {itemsForCheckout.map(item => (
-                  <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "clamp(4px, 1vw, 6px) 0", borderBottom: "1px solid rgba(47,143,78,.08)", fontSize: 13 }}>
+                  <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "clamp(4px, 1vw, 6px) 0", borderBottom: "1px solid rgba(46,125,79,.08)", fontSize: 13 }}>
                     <span style={{ color: "#1C3A2B" }}>{item.nama} ×{item.qty}</span>
-                    <span style={{ fontWeight: 600, color: "#2F8F4E" }}>{fRp(item.harga * item.qty)}</span>
+                    <span style={{ fontWeight: 600, color: "#2E7D4F" }}>{fRp(item.harga * item.qty)}</span>
                   </div>
                 ))}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(6px, 2vw, 8px) 0", fontSize: 13, color: "#6b7c6d" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(6px, 2vw, 8px) 0", fontSize: 13, color: "#4E5B52" }}>
                   <span>Ongkos Kirim</span>
-                  <span style={{ color: ongkosKirim === 0 ? "#2F8F4E" : "#1C3A2B" }}>{orderForm.metode_kirim === "ekspedisi" ? "Dikonfirmasi penjual, belum termasuk total" : ongkosKirim === 0 ? "Gratis" : fRp(ongkosKirim)}</span>
+                  <span style={{ color: ongkosKirim === 0 ? "#2E7D4F" : "#1C3A2B" }}>{orderForm.metode_kirim === "ekspedisi" ? "Dikonfirmasi penjual, belum termasuk total" : ongkosKirim === 0 ? "Gratis" : fRp(ongkosKirim)}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(8px, 2vw, 10px) 0 0", borderTop: "2px solid rgba(47,143,78,.15)", fontWeight: 800, color: "#1C3A2B", fontSize: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(8px, 2vw, 10px) 0 0", borderTop: "2px solid rgba(46,125,79,.15)", fontWeight: 800, color: "#1C3A2B", fontSize: 16 }}>
                   <span>Total</span>
-                  <span style={{ color: "#2F8F4E" }}>{fRp(totalBayar)}</span>
+                  <span style={{ color: "#2E7D4F" }}>{fRp(totalBayar)}</span>
                 </div>
               </div>
 
               {/* Metode bayar */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
                 <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Metode Pembayaran</h4>
                 {["E-Wallet & QRIS", "Transfer Bank"].map(grup => (
                   <div key={grup} style={{ marginBottom: 12 }}>
@@ -605,11 +605,11 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }} className="responsive-grid">
                       {METODE_BAYAR.filter(m => m.grup === grup).map(m => (
                         <div key={m.v} onClick={() => setOrderForm({ ...orderForm, metode_bayar: m.v as any })}
-                          style={{ padding: "clamp(6px, 2vw, 8px) clamp(8px, 2vw, 10px)", borderRadius: 10, border: `2px solid ${orderForm.metode_bayar === m.v ? "#2F8F4E" : "rgba(47,143,78,.15)"}`, cursor: "pointer", background: orderForm.metode_bayar === m.v ? "#E8F5EE" : "white", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, transition: "all 0.15s" }}>
+                          style={{ padding: "clamp(6px, 2vw, 8px) clamp(8px, 2vw, 10px)", borderRadius: 10, border: `2px solid ${orderForm.metode_bayar === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_bayar === m.v ? "#E8F5EE" : "white", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, transition: "all 0.15s" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 24 }}>
                             <span style={{ display: "flex", alignItems: "center" }}>{m.icon}</span>
                           </div>
-                          {orderForm.metode_bayar === m.v && <CheckCircle size={16} color="#2F8F4E" />}
+                          {orderForm.metode_bayar === m.v && <CheckCircle size={16} color="#2E7D4F" />}
                         </div>
                       ))}
                     </div>
@@ -619,7 +619,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
 
               {/* Tombol bayar */}
               <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko)}
-                style={{ padding: "clamp(10px, 3vw, 14px)", borderRadius: 14, background: orderLoading || masalahMultiToko ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading || masalahMultiToko ? "not-allowed" : "pointer", boxShadow: "0 8px 20px rgba(47,143,78,.25)", letterSpacing: "0.03em", transition: "all 0.2s" }}>
+                style={{ padding: "clamp(10px, 3vw, 14px)", borderRadius: 14, background: orderLoading || masalahMultiToko ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading || masalahMultiToko ? "not-allowed" : "pointer", boxShadow: "0 8px 20px rgba(46,125,79,.25)", letterSpacing: "0.03em", transition: "all 0.2s" }}>
                 {orderLoading ? "Memproses..." : <><Lock size={14} style={{ display: "inline", marginRight: 4 }} /> Bayar {fRp(totalBayar)}</>}
               </button>
               <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.5 }}>
@@ -647,7 +647,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: "clamp(40px, 8vw, 80px)", minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
           {/* Close Button */}
-          <button onClick={() => { setSelectedProduct(null); setDetailQty(1); setActivePhotoIndex(0); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2F8F4E", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 24, transition: "all 0.3s" }}
+          <button onClick={() => { setSelectedProduct(null); setDetailQty(1); setActivePhotoIndex(0); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 24, transition: "all 0.3s" }}
             onMouseEnter={(e) => e.currentTarget.style.transform = "translateX(-4px)"}
             onMouseLeave={(e) => e.currentTarget.style.transform = "translateX(0)"}
           >
@@ -666,7 +666,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 return (
                   <>
                     {/* Main Photo */}
-                    <div style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "1/1", background: "linear-gradient(135deg,rgba(79,191,126,.08),rgba(47,143,78,.04))", display: "flex", alignItems: "center", justifyContent: "center", border: "1.5px solid rgba(47,143,78,.15)", position: "relative" }}>
+                    <div style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "1/1", background: "linear-gradient(135deg,rgba(111,175,135,.08),rgba(46,125,79,.04))", display: "flex", alignItems: "center", justifyContent: "center", border: "1.5px solid rgba(46,125,79,.15)", position: "relative" }}>
                       {photos.length > 0 && photos[activePhotoIndex] ? (
                         <>
                           <img src={photos[activePhotoIndex]} alt={selectedProduct!.nama} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -713,7 +713,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                           <button
                             key={idx}
                             onClick={() => setActivePhotoIndex(idx)}
-                            style={{ width: 70, height: 70, borderRadius: 10, overflow: "hidden", border: `3px solid ${activePhotoIndex === idx ? "#2F8F4E" : "rgba(47,143,78,.2)"}`, cursor: "pointer", flexShrink: 0, transition: "all 0.2s", padding: 0, background: "none" }}
+                            style={{ width: 70, height: 70, borderRadius: 10, overflow: "hidden", border: `3px solid ${activePhotoIndex === idx ? "#2E7D4F" : "rgba(46,125,79,.2)"}`, cursor: "pointer", flexShrink: 0, transition: "all 0.2s", padding: 0, background: "none" }}
                           >
                             <img src={photo} alt={`${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                           </button>
@@ -737,8 +737,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Star size={20} fill="var(--warna-aksen)" color="var(--warna-aksen)" />
-                    <span style={{ fontSize: 20, fontWeight: 800, color: "#2F8F4E" }}>{totalRating}</span>
-                    <span style={{ fontSize: 13, color: "#6b7c6d" }}>({reviews.length} ulasan)</span>
+                    <span style={{ fontSize: 20, fontWeight: 800, color: "#2E7D4F" }}>{totalRating}</span>
+                    <span style={{ fontSize: 13, color: "#4E5B52" }}>({reviews.length} ulasan)</span>
                   </div>
                 </div>
 
@@ -756,7 +756,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     }}
                   >
                     <Store size={14} />
-                    <span style={{ fontSize: 14, color: "#2F8F4E", fontWeight: 700, textDecoration: selectedProduct.toko_id ? "underline" : "none" }}>
+                    <span style={{ fontSize: 14, color: "#2E7D4F", fontWeight: 700, textDecoration: selectedProduct.toko_id ? "underline" : "none" }}>
                       {selectedProduct.toko?.nama_toko || (selectedProduct as any).penjual || "Ciburial Official"}
                     </span>
                   </div>
@@ -765,8 +765,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               </div>
 
               {/* Harga Besar */}
-              <div style={{ padding: "clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,rgba(79,191,126,.1),rgba(47,143,78,.05))", borderRadius: 12, border: "1.5px solid rgba(47,143,78,.15)" }}>
-                <div style={{ fontSize: 12, color: "#6b7c6d", fontWeight: 600, marginBottom: 8 }}>HARGA</div>
+              <div style={{ padding: "clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,rgba(111,175,135,.1),rgba(46,125,79,.05))", borderRadius: 12, border: "1.5px solid rgba(46,125,79,.15)" }}>
+                <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, marginBottom: 8 }}>HARGA</div>
                 <div className="fnt" style={{ fontSize: "clamp(28px,5vw,40px)", fontWeight: 800, color: "var(--warna-utama-sedang)" }}>
                   {fRp(selectedProduct.harga)}
                 </div>
@@ -781,12 +781,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               </div>
 
               {/* Quantity Selector */}
-              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "clamp(12px, 3vw, 16px)", background: "rgba(47,143,78,.06)", borderRadius: 12, border: "1.5px solid rgba(47,143,78,.15)" }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#6b7c6d", textTransform: "uppercase", letterSpacing: "0.05em" }}>Jumlah</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "white", borderRadius: 8, padding: "clamp(2px, 1vw, 4px) clamp(6px, 2vw, 8px)", border: "1.5px solid rgba(47,143,78,.2)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "clamp(12px, 3vw, 16px)", background: "rgba(46,125,79,.06)", borderRadius: 12, border: "1.5px solid rgba(46,125,79,.15)" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.05em" }}>Jumlah</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "white", borderRadius: 8, padding: "clamp(2px, 1vw, 4px) clamp(6px, 2vw, 8px)", border: "1.5px solid rgba(46,125,79,.2)" }}>
                   <button
                     onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
-                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2F8F4E", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
+                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.2)"}
                     onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
                   >
@@ -795,7 +795,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   <span style={{ fontSize: 14, fontWeight: 800, color: "#1C3A2B", minWidth: 30, textAlign: "center" }}>{detailQty}</span>
                   <button
                     onClick={() => setDetailQty(detailQty + 1)}
-                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2F8F4E", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
+                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.2)"}
                     onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
                   >
@@ -815,11 +815,11 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 12, color: "var(--warna-utama-sedang)", fontSize: 15, fontWeight: 700, cursor: "pointer", minHeight: 48 }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(47,143,78,.3)";
+                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(46,125,79,.3)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(47,143,78,.25)";
+                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,.25)";
                   }}
                 >
                   <ShoppingCart size={16} style={{ display: "inline", marginRight: 4 }} /> Tambah ke keranjang
@@ -851,38 +851,38 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           {/* Reviews Section */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(20px, 5vw, 40px)" }} className="responsive-grid">
             {/* Rating Distribution (Left) */}
-            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
               <h3 style={{ margin: "0 0 24px", color: "#1C3A2B", fontSize: "clamp(14px, 3.5vw, 16px)", fontWeight: 800 }}>Rating &amp; ulasan</h3>
 
               {/* Big Rating Display */}
-              <div style={{ textAlign: "center", marginBottom: 24, paddingBottom: 24, borderBottom: "2px solid rgba(47,143,78,.15)" }}>
-                <div style={{ fontSize: "clamp(36px, 10vw, 56px)", fontWeight: 900, color: "#2F8F4E", marginBottom: 4, lineHeight: 1 }}>{totalRating}</div>
+              <div style={{ textAlign: "center", marginBottom: 24, paddingBottom: 24, borderBottom: "2px solid rgba(46,125,79,.15)" }}>
+                <div style={{ fontSize: "clamp(36px, 10vw, 56px)", fontWeight: 900, color: "#2E7D4F", marginBottom: 4, lineHeight: 1 }}>{totalRating}</div>
                 <div style={{ fontSize: "clamp(18px, 6vw, 28px)", color: "var(--warna-aksen)", marginBottom: 8 }}>{"★".repeat(Math.round(parseFloat(totalRating)))}{"☆".repeat(5 - Math.round(parseFloat(totalRating)))}</div>
-                <div style={{ fontSize: "clamp(11px, 3vw, 13px)", color: "#6b7c6d", fontWeight: 600 }}>Berdasarkan {reviews.length} ulasan</div>
+                <div style={{ fontSize: "clamp(11px, 3vw, 13px)", color: "#4E5B52", fontWeight: 600 }}>Berdasarkan {reviews.length} ulasan</div>
               </div>
 
               {/* Rating Distribution Bars */}
               {[5, 4, 3, 2, 1].map(star => (
                 <div key={star} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <span style={{ fontSize: "clamp(11px, 3vw, 13px)", fontWeight: 700, color: "#1C3A2B", minWidth: 26 }}>{star} ★</span>
-                  <div style={{ flex: 1, height: 8, background: "rgba(47,143,78,.1)", borderRadius: 4, overflow: "hidden" }}>
+                  <div style={{ flex: 1, height: 8, background: "rgba(46,125,79,.1)", borderRadius: 4, overflow: "hidden" }}>
                     <div style={{ height: "100%", background: "var(--warna-aksi)", width: `${reviews.length > 0 ? (ratingDist[star as keyof typeof ratingDist] / reviews.length * 100) : 0}%`, transition: "width 0.6s ease" }} />
                   </div>
-                  <span style={{ fontSize: "clamp(10px, 2.5vw, 12px)", color: "#6b7c6d", fontWeight: 600, minWidth: 24 }}>{ratingDist[star as keyof typeof ratingDist]}</span>
+                  <span style={{ fontSize: "clamp(10px, 2.5vw, 12px)", color: "#4E5B52", fontWeight: 600, minWidth: 24 }}>{ratingDist[star as keyof typeof ratingDist]}</span>
                 </div>
               ))}
             </div>
 
             {/* Form Tambah Review (Right): bukti beli = pesanan selesai
                 dengan nomor pesanan + nomor WA yang cocok (dicek server) */}
-            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(47,143,78,.12)", boxShadow: "0 4px 16px rgba(47,143,78,.06)" }}>
+            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showReviewForm ? 20 : 0 }}>
                 <h3 style={{ margin: 0, color: "#1C3A2B", fontSize: 16, fontWeight: 800 }}>Tulis ulasan</h3>
-                <button onClick={() => setShowReviewForm(!showReviewForm)} style={{ background: "none", border: "1.5px solid #2F8F4E", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, color: "#2F8F4E", cursor: "pointer", transition: "all 0.3s" }}>{showReviewForm ? "Batal" : "Tulis Ulasan"}</button>
+                <button onClick={() => setShowReviewForm(!showReviewForm)} style={{ background: "none", border: "1.5px solid #2E7D4F", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, color: "#2E7D4F", cursor: "pointer", transition: "all 0.3s" }}>{showReviewForm ? "Batal" : "Tulis Ulasan"}</button>
               </div>
               {showReviewForm ? (
                 <form onSubmit={submitReview} style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 20 }}>
-                  <p style={{ margin: 0, fontSize: 12, color: "#6b7c6d", lineHeight: 1.6 }}>
+                  <p style={{ margin: 0, fontSize: 12, color: "#4E5B52", lineHeight: 1.6 }}>
                     Ulasan hanya diterima dari pembeli yang pesanannya sudah selesai. Isi nomor pesanan dan nomor WhatsApp yang dipakai saat memesan sebagai bukti.
                   </p>
                   <input
@@ -890,17 +890,17 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     placeholder="Nomor pesanan (contoh: MKT-…)"
                     value={newReview.order_id}
                     onChange={(e) => setNewReview({ ...newReview, order_id: e.target.value.toUpperCase() })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
+                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
                   />
                   <input
                     type="tel"
                     placeholder="Nomor WhatsApp saat memesan"
                     value={newReview.no_wa}
                     onChange={(e) => setNewReview({ ...newReview, no_wa: e.target.value })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
+                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
                   />
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#6b7c6d", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Rating</label>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#4E5B52", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Rating</label>
                     <div style={{ display: "flex", gap: 8 }}>
                       {[1, 2, 3, 4, 5].map(star => (
                         <button
@@ -918,7 +918,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     placeholder="Ceritakan pengalamanmu memakai produk ini"
                     value={newReview.komentar}
                     onChange={(e) => setNewReview({ ...newReview, komentar: e.target.value })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(47,143,78,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", minHeight: 80, fontFamily: "inherit", resize: "vertical" }}
+                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", minHeight: 80, fontFamily: "inherit", resize: "vertical" }}
                   />
                   <button
                     type="submit"
@@ -929,7 +929,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   </button>
                 </form>
               ) : (
-                <p style={{ margin: "12px 0 0", fontSize: 13, color: "#6b7c6d", lineHeight: 1.5 }}>
+                <p style={{ margin: "12px 0 0", fontSize: 13, color: "#4E5B52", lineHeight: 1.5 }}>
                   Sudah membeli produk ini dan pesananmu selesai? Tulis ulasan dengan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.
                 </p>
               )}
@@ -942,7 +942,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               <h3 style={{ margin: "0 0 20px", color: "#1C3A2B", fontSize: 16, fontWeight: 800 }}>Ulasan Terbaru</h3>
               <div style={{ display: "grid", gap: 16 }}>
                 {reviews.slice(0, 5).map((review, i) => (
-                  <div key={i} style={{ background: "white", borderRadius: 12, padding: 20, border: "1px solid rgba(47,143,78,.12)", boxShadow: "0 2px 8px rgba(0,0,0,.04)" }}>
+                  <div key={i} style={{ background: "white", borderRadius: 12, padding: 20, border: "1px solid rgba(46,125,79,.12)", boxShadow: "0 2px 8px rgba(0,0,0,.04)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
                       <div>
                         <h4 style={{ margin: "0 0 4px", color: "#1C3A2B", fontSize: 14, fontWeight: 700 }}>{review.nama}</h4>
@@ -979,7 +979,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: 80, minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)" }}>
         <div style={{ maxWidth: 800, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)", display: "flex", flexDirection: "column", gap: 20 }}>
 
-          <button onClick={() => setShowCart(false)} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2F8F4E", padding: "6px 0", alignSelf: "flex-start", transition: "all 0.3s" }}
+          <button onClick={() => setShowCart(false)} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "6px 0", alignSelf: "flex-start", transition: "all 0.3s" }}
             onMouseEnter={(e) => e.currentTarget.style.transform = "translateX(-4px)"}
             onMouseLeave={(e) => e.currentTarget.style.transform = "translateX(0)"}
           >
@@ -990,7 +990,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
 
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "flex-start" }}>
             {/* List Barang */}
-            <div style={{ flex: "1 1 60%", minWidth: 300, background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(250,248,243,.8))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(47,143,78,.08)", border: "1.5px solid rgba(47,143,78,.12)" }}>
+            <div style={{ flex: "1 1 60%", minWidth: 300, background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(250,248,243,.8))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(46,125,79,.08)", border: "1.5px solid rgba(46,125,79,.12)" }}>
               {cart.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "60px 0", color: "#5A4A40" }}>
                   <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}><ShoppingCart size={56} strokeWidth={1} /></div>
@@ -1000,7 +1000,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                   {/* PILIH SEMUA */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 16, borderBottom: "1.5px solid rgba(47,143,78,.15)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 16, borderBottom: "1.5px solid rgba(46,125,79,.15)" }}>
                     <input 
                       type="checkbox"
                       checked={cart.length > 0 && cart.every(c => c.selected !== false)}
@@ -1008,13 +1008,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                         const checked = e.target.checked;
                         setCart(prev => prev.map(c => ({ ...c, selected: checked })));
                       }}
-                      style={{ width: 18, height: 18, accentColor: "#2F8F4E", cursor: "pointer" }}
+                      style={{ width: 18, height: 18, accentColor: "#2E7D4F", cursor: "pointer" }}
                     />
                     <span style={{ fontSize: 14, fontWeight: 700, color: "#1C3A2B" }}>Pilih Semua Produk</span>
                   </div>
 
                   {cart.map((item) => (
-                    <div key={item.id} style={{ display: "flex", gap: 12, borderBottom: "1.5px solid rgba(47,143,78,.15)", paddingBottom: 20 }}>
+                    <div key={item.id} style={{ display: "flex", gap: 12, borderBottom: "1.5px solid rgba(46,125,79,.15)", paddingBottom: 20 }}>
                       <div style={{ display: "flex", alignItems: "center" }}>
                         <input 
                           type="checkbox"
@@ -1023,15 +1023,15 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                             const checked = e.target.checked;
                             setCart(prev => prev.map(c => c.id === item.id ? { ...c, selected: checked } : c));
                           }}
-                          style={{ width: 18, height: 18, accentColor: "#2F8F4E", cursor: "pointer" }}
+                          style={{ width: 18, height: 18, accentColor: "#2E7D4F", cursor: "pointer" }}
                         />
                       </div>
-                      <div style={{ width: 70, height: 70, borderRadius: 8, background: "linear-gradient(135deg,rgba(79,191,126,.08),rgba(47,143,78,.04))", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0, border: "1.5px solid rgba(47,143,78,.12)" }}>
+                      <div style={{ width: 70, height: 70, borderRadius: 8, background: "linear-gradient(135deg,rgba(111,175,135,.08),rgba(46,125,79,.04))", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0, border: "1.5px solid rgba(46,125,79,.12)" }}>
                         {item.foto ? <img src={item.foto} alt={item.nama} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6 }} /> : (item.icon || <Package size={40} strokeWidth={1} />)}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 700, color: "#1C3A2B", marginBottom: 2, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.nama}</div>
-                        <div style={{ fontSize: 11, fontWeight: 600, color: "#6b7c6d", marginBottom: 4 }}>{namaTokoItem(item)}</div>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: "#4E5B52", marginBottom: 4 }}>{namaTokoItem(item)}</div>
                         <div style={{ fontSize: 14, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 8 }}>{fRp(item.harga)}</div>
 
                         {/* Input Catatan */}
@@ -1041,26 +1041,26 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                             placeholder="Tulis catatan (opsional)"
                             value={item.catatan || ""}
                             onChange={(e) => setCart(prev => prev.map(c => c.id === item.id ? { ...c, catatan: e.target.value } : c))}
-                            style={{ width: "100%", padding: "6px 10px", fontSize: 12, borderRadius: 6, border: "1.5px solid rgba(47,143,78,.15)", outline: "none", background: "rgba(255,254,249,.8)", color: "#1C3A2B" }}
+                            style={{ width: "100%", padding: "6px 10px", fontSize: 12, borderRadius: 6, border: "1.5px solid rgba(46,125,79,.15)", outline: "none", background: "rgba(255,254,249,.8)", color: "#1C3A2B" }}
                           />
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                          <button onClick={() => removeFromCart(item.id)} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 12, fontWeight: 600, cursor: "pointer", padding: 0, transition: "all 0.3s", display: "flex", alignItems: "center", gap: 4 }}
+                          <button onClick={() => removeFromCart(item.id)} style={{ background: "none", border: "none", color: "#C4533A", fontSize: 12, fontWeight: 600, cursor: "pointer", padding: 0, transition: "all 0.3s", display: "flex", alignItems: "center", gap: 4 }}
                           >
                             <Trash2 size={14} /> Hapus
                           </button>
 
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1.5px solid rgba(47,143,78,.2)", borderRadius: 6, padding: "4px 8px", background: "rgba(255,254,249,.8)" }}>
-                            <button onClick={() => item.qty > 1 ? updateQty(item.id, -1) : removeFromCart(item.id)} style={{ background: "none", border: "none", color: item.qty > 1 ? "#2F8F4E" : "#5A4A40", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>−</button>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1.5px solid rgba(46,125,79,.2)", borderRadius: 6, padding: "4px 8px", background: "rgba(255,254,249,.8)" }}>
+                            <button onClick={() => item.qty > 1 ? updateQty(item.id, -1) : removeFromCart(item.id)} style={{ background: "none", border: "none", color: item.qty > 1 ? "#2E7D4F" : "#5A4A40", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>−</button>
                             <span style={{ fontSize: 13, fontWeight: 600, color: "#1C3A2B", minWidth: 16, textAlign: "center" }}>{item.qty}</span>
-                            <button onClick={() => updateQty(item.id, 1)} style={{ background: "none", border: "none", color: "#2F8F4E", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>+</button>
+                            <button onClick={() => updateQty(item.id, 1)} style={{ background: "none", border: "none", color: "#2E7D4F", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>+</button>
                           </div>
                         </div>
 
-                        <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(47,143,78,.1)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <span style={{ fontSize: 11, color: "#6b7c6d", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Subtotal</span>
-                          <span style={{ fontSize: 14, fontWeight: 800, color: "#2F8F4E" }}>{fRp(item.harga * item.qty)}</span>
+                        <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(46,125,79,.1)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Subtotal</span>
+                          <span style={{ fontSize: 14, fontWeight: 800, color: "#2E7D4F" }}>{fRp(item.harga * item.qty)}</span>
                         </div>
                       </div>
                     </div>
@@ -1070,13 +1070,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             </div>
 
             {/* Ringkasan */}
-            <div style={{ flex: "1 1 30%", minWidth: 280, background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(250,248,243,.9))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(47,143,78,.12)", position: "sticky", top: 100, border: "1.5px solid rgba(47,143,78,.12)" }}>
+            <div style={{ flex: "1 1 30%", minWidth: 280, background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(250,248,243,.9))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(46,125,79,.12)", position: "sticky", top: 100, border: "1.5px solid rgba(46,125,79,.12)" }}>
               <h3 style={{ margin: "0 0 16px 0", color: "var(--warna-utama)", fontSize: 18, fontWeight: 800 }}>Ringkasan</h3>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
                 <span>Barang dipilih ({cart.filter(c => c.selected !== false).length})</span>
                 <span style={{ fontWeight: 600 }}>{fRp(totalCartPrice)}</span>
               </div>
-              <hr style={{ border: "none", borderTop: "1.5px solid rgba(47,143,78,.15)", margin: "20px 0" }} />
+              <hr style={{ border: "none", borderTop: "1.5px solid rgba(46,125,79,.15)", margin: "20px 0" }} />
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20, fontSize: 16, fontWeight: 800, color: "var(--warna-utama)" }}>
                 <span>Total</span>
                 <span>{fRp(totalCartPrice)}</span>
@@ -1098,7 +1098,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   setShowCart(false); setShowCheckout(true); 
                 }}
                 disabled={cart.filter(c => c.selected !== false).length === 0}
-                style={{ width: "100%", padding: "14px", borderRadius: 10, fontSize: 16, fontWeight: 700, border: "none", cursor: cart.filter(c => c.selected !== false).length === 0 ? "not-allowed" : "pointer", background: cart.filter(c => c.selected !== false).length === 0 ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: cart.filter(c => c.selected !== false).length === 0 ? "#5A4A40" : "#FFF", transition: "all 0.3s", letterSpacing: ".05em", boxShadow: cart.filter(c => c.selected !== false).length === 0 ? "none" : "0 8px 16px rgba(47,143,78,.2)" }}
+                style={{ width: "100%", padding: "14px", borderRadius: 10, fontSize: 16, fontWeight: 700, border: "none", cursor: cart.filter(c => c.selected !== false).length === 0 ? "not-allowed" : "pointer", background: cart.filter(c => c.selected !== false).length === 0 ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: cart.filter(c => c.selected !== false).length === 0 ? "#5A4A40" : "#FFF", transition: "all 0.3s", letterSpacing: ".05em", boxShadow: cart.filter(c => c.selected !== false).length === 0 ? "none" : "0 8px 16px rgba(46,125,79,.2)" }}
               >
                 {`Lanjut bayar (${cart.filter(c => c.selected !== false).length} barang)`}
               </button>

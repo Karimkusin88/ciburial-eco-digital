@@ -22,7 +22,7 @@ function renderMarkdown(text: string): string {
   // yang boleh jadi markup hanya pola markdown di bawah ini.
   return escapeHtml(text)
     .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
-    .replace(/`([^`]+)`/g, '<code style="background:rgba(45,90,64,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.88em;color:#2F8F4E">$1</code>')
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(45,90,64,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.88em;color:#2E7D4F">$1</code>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/^### (.+)$/gm, '<h3 style="font-size:1.1em;font-weight:800;margin:12px 0 4px;color:#1C3A2B">$1</h3>')
@@ -40,7 +40,7 @@ function CiburialLogo({ size = 34 }: { size?: number }) {
       <defs>
         <linearGradient id="ai-bg-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#1C3A2B" />
-          <stop offset="100%" stopColor="#2F8F4E" />
+          <stop offset="100%" stopColor="#2E7D4F" />
         </linearGradient>
         <linearGradient id="star-grad-1" x1="20" y1="0" x2="40" y2="20" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#D4AC5A" />
@@ -48,7 +48,7 @@ function CiburialLogo({ size = 34 }: { size?: number }) {
         </linearGradient>
         <linearGradient id="star-grad-2" x1="20" y1="0" x2="40" y2="20" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFF" />
-          <stop offset="100%" stopColor="#4FBF7E" />
+          <stop offset="100%" stopColor="#6FAF87" />
         </linearGradient>
       </defs>
       
@@ -77,7 +77,7 @@ function CiburialLogo({ size = 34 }: { size?: number }) {
 function CiburialLogoBig() {
   return (
     <div style={{ position: "relative", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ position: "absolute", inset: -10, background: "linear-gradient(135deg, rgba(47,143,78,0.4), rgba(79,191,126,0.1))", borderRadius: "50%", filter: "blur(12px)", zIndex: 0 }} />
+      <div style={{ position: "absolute", inset: -10, background: "linear-gradient(135deg, rgba(46,125,79,0.4), rgba(111,175,135,0.1))", borderRadius: "50%", filter: "blur(12px)", zIndex: 0 }} />
       <div style={{ position: "relative", zIndex: 1 }}>
         <CiburialLogo size={72} />
       </div>
@@ -267,7 +267,7 @@ export default function AIPage() {
         padding: "12px 16px",
         background: "rgba(255,254,249,0.85)",
         backdropFilter: "blur(16px)",
-        borderBottom: "1.5px solid rgba(47,143,78,0.12)",
+        borderBottom: "1.5px solid rgba(46,125,79,0.12)",
         position: "sticky", top: 0, zIndex: 10,
         display: "flex", alignItems: "center",
         justifyContent: "space-between",
@@ -278,12 +278,12 @@ export default function AIPage() {
           <div>
             <div style={{
               fontWeight: 900, fontSize: "clamp(13px,3.5vw,16px)",
-              background: "linear-gradient(135deg,#1C3A2B,#2F8F4E)",
+              background: "linear-gradient(135deg,#1C3A2B,#2E7D4F)",
               WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
               lineHeight: 1.2, letterSpacing: "-0.02em"
             }}>Ciburial AI</div>
             <div style={{
-              fontSize: "clamp(8px,2vw,10px)", color: "#6B7C6D",
+              fontSize: "clamp(8px,2vw,10px)", color: "#4E5B52",
               letterSpacing: "0.1em", fontWeight: 700,
               textTransform: "uppercase", lineHeight: 1.2,
             }}>Asisten Digital Kampung</div>
@@ -292,15 +292,15 @@ export default function AIPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{
             display: "flex", alignItems: "center", gap: 6,
-            background: "rgba(47,143,78,0.08)",
-            border: "1.5px solid rgba(47,143,78,0.15)",
+            background: "rgba(46,125,79,0.08)",
+            border: "1.5px solid rgba(46,125,79,0.15)",
             borderRadius: 99, padding: "5px 12px",
-            fontSize: "clamp(9px,2.5vw,11px)", fontWeight: 800, color: "#2F8F4E",
+            fontSize: "clamp(9px,2.5vw,11px)", fontWeight: 800, color: "#2E7D4F",
             letterSpacing: "0.06em",
           }}>
             <div style={{
               width: 7, height: 7, borderRadius: "50%",
-              background: "#2F8F4E",
+              background: "#2E7D4F",
               animation: "pulse-glow 2s infinite",
             }}/>
             ONLINE
@@ -346,12 +346,12 @@ export default function AIPage() {
                 <h1 className="fnt" style={{
                   fontSize: "clamp(36px, 6vw, 48px)",
                   fontWeight: 300, 
-                  background: "linear-gradient(135deg,#1C3A2B,#2F8F4E)",
+                  background: "linear-gradient(135deg,#1C3A2B,#2E7D4F)",
                   WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
                   letterSpacing: "-0.03em", lineHeight: 1.1, margin: "0 0 8px 0"
                 }}>Ciburial AI</h1>
                 <div style={{
-                  fontSize: 12, color: "#4FBF7E",
+                  fontSize: 12, color: "#6FAF87",
                   letterSpacing: "0.25em",
                   textTransform: "uppercase", fontWeight: 800,
                 }}>Eco Digital Assistant</div>
@@ -372,7 +372,7 @@ export default function AIPage() {
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => sendMessage(s)} style={{
                   background: "white",
-                  border: "1.5px solid rgba(47,143,78,0.15)",
+                  border: "1.5px solid rgba(46,125,79,0.15)",
                   borderRadius: 99, padding: "8px 16px",
                   color: "#1C3A2B", cursor: "pointer",
                   fontSize: "clamp(11px,2.8vw,13px)", fontWeight: 600,
@@ -381,10 +381,10 @@ export default function AIPage() {
                 }}
                   onMouseEnter={e => {
                     const el = e.target as HTMLElement;
-                    el.style.background = "linear-gradient(135deg,#2F8F4E,#4FBF7E)";
+                    el.style.background = "linear-gradient(135deg,#2E7D4F,#6FAF87)";
                     el.style.color = "white";
                     el.style.transform = "translateY(-2px)";
-                    el.style.boxShadow = "0 8px 20px rgba(47,143,78,.2)";
+                    el.style.boxShadow = "0 8px 20px rgba(46,125,79,.2)";
                     el.style.borderColor = "transparent";
                   }}
                   onMouseLeave={e => {
@@ -393,7 +393,7 @@ export default function AIPage() {
                     el.style.color = "#1C3A2B";
                     el.style.transform = "translateY(0)";
                     el.style.boxShadow = "0 4px 12px rgba(0,0,0,0.03)";
-                    el.style.borderColor = "rgba(47,143,78,0.15)";
+                    el.style.borderColor = "rgba(46,125,79,0.15)";
                   }}
                 >{s}</button>
               ))}
@@ -403,10 +403,10 @@ export default function AIPage() {
             {voiceSupported && (
               <div style={{
                 display: "flex", alignItems: "center", gap: 8,
-                background: "rgba(47,143,78,0.06)",
-                border: "1.5px solid rgba(47,143,78,0.15)",
+                background: "rgba(46,125,79,0.06)",
+                border: "1.5px solid rgba(46,125,79,0.15)",
                 borderRadius: 99, padding: "8px 18px",
-                fontSize: 12, color: "#2F8F4E", fontWeight: 700
+                fontSize: 12, color: "#2E7D4F", fontWeight: 700
               }}>
                 <Mic size={14} /> Tap ikon mic untuk input suara (Bahasa Indonesia)
               </div>
@@ -439,16 +439,16 @@ export default function AIPage() {
             )}
             <div style={{
               maxWidth: "82%",
-              background: msg.role === "user" ? "linear-gradient(135deg,#1C3A2B,#2F8F4E)" : "white",
+              background: msg.role === "user" ? "linear-gradient(135deg,#1C3A2B,#2E7D4F)" : "white",
               borderRadius: msg.role === "user"
                 ? "24px 24px 6px 24px"
                 : "24px 24px 24px 6px",
               padding: "clamp(10px,3vw,16px) clamp(14px,4vw,24px)",
               fontSize: "clamp(13px,3.5vw,15px)", lineHeight: 1.7,
               color: msg.role === "user" ? "white" : "#1C3A2B",
-              border: msg.role === "assistant" ? "1.5px solid rgba(47,143,78,0.1)" : "none",
+              border: msg.role === "assistant" ? "1.5px solid rgba(46,125,79,0.1)" : "none",
               boxShadow: msg.role === "user"
-                ? "0 12px 24px rgba(47,143,78,0.2)"
+                ? "0 12px 24px rgba(46,125,79,0.2)"
                 : "0 8px 24px rgba(0,0,0,0.04)",
               fontWeight: 500
             }}>
@@ -489,7 +489,7 @@ export default function AIPage() {
             <CiburialLogo size={36} />
             <div style={{
               background: "white",
-              border: "1.5px solid rgba(47,143,78,0.1)",
+              border: "1.5px solid rgba(46,125,79,0.1)",
               borderRadius: "24px 24px 24px 6px",
               padding: "20px 24px",
               boxShadow: "0 8px 24px rgba(0,0,0,0.04)",
@@ -500,7 +500,7 @@ export default function AIPage() {
                 <div key={i} style={{
                   height: 12, borderRadius: 6,
                   width: `${w}%`,
-                  background: "linear-gradient(90deg,rgba(47,143,78,0.05) 25%,rgba(47,143,78,0.1) 50%,rgba(47,143,78,0.05) 75%)",
+                  background: "linear-gradient(90deg,rgba(46,125,79,0.05) 25%,rgba(46,125,79,0.1) 50%,rgba(46,125,79,0.05) 75%)",
                   backgroundSize: "200% 100%",
                   animation: `shimmer 1.5s ${i * 0.15}s infinite`,
                 }}/>
@@ -530,7 +530,7 @@ export default function AIPage() {
       <div style={{
         padding: "16px 24px 32px",
         background: "linear-gradient(to top, rgba(255,254,249,1) 60%, rgba(255,254,249,0.8))",
-        borderTop: "1.5px solid rgba(47,143,78,0.1)",
+        borderTop: "1.5px solid rgba(46,125,79,0.1)",
         backdropFilter: "blur(12px)"
       }}>
         {/* Image preview before send */}
@@ -539,8 +539,8 @@ export default function AIPage() {
             maxWidth: 840, margin: "0 auto 12px",
             display: "flex", alignItems: "center", gap: 12,
             padding: "10px 14px",
-            background: "rgba(47,143,78,0.05)",
-            border: "1.5px solid rgba(47,143,78,0.2)",
+            background: "rgba(46,125,79,0.05)",
+            border: "1.5px solid rgba(46,125,79,0.2)",
             borderRadius: 12,
           }}>
             <img
@@ -550,7 +550,7 @@ export default function AIPage() {
             />
             <div style={{ flex: 1, fontSize: 13, color: "#1C3A2B", fontWeight: 600 }}>
               Foto siap dikirim
-              <div style={{ fontSize: 11, color: "#6B7C6D", fontWeight: 500, marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 500, marginTop: 2 }}>
                 Tambahkan pertanyaan tentang foto ini (opsional)
               </div>
             </div>
@@ -575,17 +575,17 @@ export default function AIPage() {
             maxWidth: 840, margin: "0 auto 12px",
             display: "flex", alignItems: "center",
             gap: 10, padding: "10px 18px",
-            background: "rgba(220,38,38,0.08)",
-            border: "1.5px solid rgba(220,38,38,0.2)",
+            background: "rgba(178,58,42,0.08)",
+            border: "1.5px solid rgba(178,58,42,0.2)",
             borderRadius: 12,
           }}>
             <div style={{
               width: 10, height: 10, borderRadius: "50%",
-              background: "#DC2626",
+              background: "#B23A2A",
               animation: "pulse-glow-red 1.5s infinite",
-              boxShadow: "0 0 12px rgba(220,38,38,0.4)"
+              boxShadow: "0 0 12px rgba(178,58,42,0.4)"
             }}/>
-            <span style={{ fontSize: 13, color: "#DC2626", fontWeight: 700 }}>
+            <span style={{ fontSize: 13, color: "#B23A2A", fontWeight: 700 }}>
               Mendengarkan suara Anda...
             </span>
             <span style={{ fontSize: 12, color: "#9A8C85", marginLeft: "auto", fontWeight: 600 }}>
@@ -632,9 +632,9 @@ export default function AIPage() {
             style={{
               width: 48, height: 48, flexShrink: 0,
               background: "white",
-              border: "1.5px solid rgba(47,143,78,0.2)",
+              border: "1.5px solid rgba(46,125,79,0.2)",
               borderRadius: 14,
-              color: "#2F8F4E",
+              color: "#2E7D4F",
               cursor: "pointer",
               transition: "all 0.25s cubic-bezier(.22,1,.36,1)",
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -642,7 +642,7 @@ export default function AIPage() {
             }}
             onMouseEnter={e => {
               e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 20px rgba(47,143,78,0.1)";
+              e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,0.1)";
             }}
             onMouseLeave={e => {
               e.currentTarget.style.transform = "translateY(0)";
@@ -661,9 +661,9 @@ export default function AIPage() {
             style={{
               width: 48, height: 48, flexShrink: 0,
               background: "white",
-              border: "1.5px solid rgba(47,143,78,0.2)",
+              border: "1.5px solid rgba(46,125,79,0.2)",
               borderRadius: 14,
-              color: "#2F8F4E",
+              color: "#2E7D4F",
               cursor: "pointer",
               transition: "all 0.25s cubic-bezier(.22,1,.36,1)",
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -671,7 +671,7 @@ export default function AIPage() {
             }}
             onMouseEnter={e => {
               e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 20px rgba(47,143,78,0.1)";
+              e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,0.1)";
             }}
             onMouseLeave={e => {
               e.currentTarget.style.transform = "translateY(0)";
@@ -688,20 +688,20 @@ export default function AIPage() {
               title={listening ? "Stop" : "Input suara"}
               style={{
                 width: 48, height: 48, flexShrink: 0,
-                background: listening ? "rgba(220,38,38,0.1)" : "white",
-                border: listening ? "1.5px solid rgba(220,38,38,0.4)" : "1.5px solid rgba(47,143,78,0.2)",
+                background: listening ? "rgba(178,58,42,0.1)" : "white",
+                border: listening ? "1.5px solid rgba(178,58,42,0.4)" : "1.5px solid rgba(46,125,79,0.2)",
                 borderRadius: 14,
-                color: listening ? "#DC2626" : "#2F8F4E",
+                color: listening ? "#B23A2A" : "#2E7D4F",
                 cursor: "pointer", 
                 transition: "all 0.25s cubic-bezier(.22,1,.36,1)",
                 display: "flex", alignItems: "center",
                 justifyContent: "center",
-                boxShadow: listening ? "0 4px 16px rgba(220,38,38,0.15)" : "0 4px 12px rgba(0,0,0,0.04)",
+                boxShadow: listening ? "0 4px 16px rgba(178,58,42,0.15)" : "0 4px 12px rgba(0,0,0,0.04)",
               }}
               onMouseEnter={e => {
                 if (!listening) {
                   e.currentTarget.style.transform = "translateY(-2px)";
-                  e.currentTarget.style.boxShadow = "0 8px 20px rgba(47,143,78,0.1)";
+                  e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,0.1)";
                 }
               }}
               onMouseLeave={e => {
@@ -718,7 +718,7 @@ export default function AIPage() {
           {/* Text input */}
           <div style={{
             flex: 1, background: "white",
-            border: "1.5px solid rgba(47,143,78,0.2)",
+            border: "1.5px solid rgba(46,125,79,0.2)",
             borderRadius: 20, padding: "14px 20px",
             boxShadow: "0 8px 24px rgba(0,0,0,0.04)",
             transition: "all 0.3s",
@@ -748,8 +748,8 @@ export default function AIPage() {
                 t.style.height = "auto";
                 t.style.height = Math.min(t.scrollHeight, 150) + "px";
               }}
-              onFocus={e => e.target.parentElement!.style.borderColor = "#2F8F4E"}
-              onBlur={e => e.target.parentElement!.style.borderColor = "rgba(47,143,78,0.2)"}
+              onFocus={e => e.target.parentElement!.style.borderColor = "#2E7D4F"}
+              onBlur={e => e.target.parentElement!.style.borderColor = "rgba(46,125,79,0.2)"}
             />
           </div>
 
@@ -760,29 +760,29 @@ export default function AIPage() {
             style={{
               width: 54, height: 54, flexShrink: 0,
               background: (input.trim() || attachedImage) && !loading
-                ? "linear-gradient(135deg,#1C3A2B,#2F8F4E)"
-                : "rgba(47,143,78,0.1)",
+                ? "linear-gradient(135deg,#1C3A2B,#2E7D4F)"
+                : "rgba(46,125,79,0.1)",
               border: "none", borderRadius: 16,
               color: (input.trim() || attachedImage) && !loading
                 ? "white"
-                : "rgba(47,143,78,0.4)",
+                : "rgba(46,125,79,0.4)",
               cursor: (input.trim() || attachedImage) && !loading ? "pointer" : "not-allowed",
               transition: "all 0.3s cubic-bezier(.22,1,.36,1)",
               display: "flex", alignItems: "center",
               justifyContent: "center",
               boxShadow: (input.trim() || attachedImage) && !loading
-                ? "0 8px 24px rgba(47,143,78,0.3)" : "none",
+                ? "0 8px 24px rgba(46,125,79,0.3)" : "none",
             }}
             onMouseEnter={e => {
               if ((input.trim() || attachedImage) && !loading) {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 12px 28px rgba(47,143,78,0.4)";
+                e.currentTarget.style.boxShadow = "0 12px 28px rgba(46,125,79,0.4)";
               }
             }}
             onMouseLeave={e => {
               if ((input.trim() || attachedImage) && !loading) {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(47,143,78,0.3)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(46,125,79,0.3)";
               }
             }}
           >
@@ -800,11 +800,11 @@ export default function AIPage() {
 
       <style>{`
         @keyframes pulse-glow {
-          0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(47,143,78,0.6); }
+          0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(46,125,79,0.6); }
           50% { opacity: 0.5; box-shadow: none; }
         }
         @keyframes pulse-glow-red {
-          0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(220,38,38,0.6); }
+          0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(178,58,42,0.6); }
           50% { opacity: 0.5; box-shadow: none; }
         }
         @keyframes fadeInUp {
@@ -816,8 +816,8 @@ export default function AIPage() {
           100% { background-position: -200% 0 }
         }
         .md-content pre {
-          background: rgba(47,143,78,0.04);
-          border: 1.5px solid rgba(47,143,78,0.15);
+          background: rgba(46,125,79,0.04);
+          border: 1.5px solid rgba(46,125,79,0.15);
           border-radius: 12px;
           padding: 16px;
           overflow-x: auto;
@@ -836,8 +836,8 @@ export default function AIPage() {
         
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(47,143,78,0.2); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(47,143,78,0.4); }
+        ::-webkit-scrollbar-thumb { background: rgba(46,125,79,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(46,125,79,0.4); }
         textarea::placeholder { color: #A0C2A8; font-weight: 500; }
       `}</style>
     </div>

@@ -14,8 +14,8 @@ function daftarFoto(k: Kegiatan): string[] {
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const KAT_COLOR: Record<string, string> = {
-  keagamaan: "#b8943f", kemasyarakatan: "#2d5a40", kesehatan: "#1a3a6b",
-  pendidikan: "#5a2d82", lingkungan: "#2d7a40", olahraga: "#8b0000", lainnya: "#6b7c6d",
+  keagamaan: "#b8943f", kemasyarakatan: "#2d5a40", kesehatan: "#1C3A2B",
+  pendidikan: "#1C3A2B", lingkungan: "#2d7a40", olahraga: "#8b0000", lainnya: "#4E5B52",
 };
 
 export default function KalenderPage() {
@@ -58,7 +58,7 @@ export default function KalenderPage() {
   return (
     <div style={{ minHeight: "100vh", background: "#f5f0e8", fontFamily: "'Segoe UI',system-ui,sans-serif" }}>
       <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "clamp(12px, 3vw, 14px) clamp(16px, 4vw, 20px)", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 12 }}>
-        <a href="/" style={{ color: "#6b7c6d", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={14}/> Beranda</a>
+        <a href="/" style={{ color: "#4E5B52", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={14}/> Beranda</a>
         <span style={{ color: "#c8bfaa" }}>|</span>
         <div>
           <div style={{ fontWeight: 800, fontSize: 15, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 8 }}><CalendarDays size={18} /> Kalender Kegiatan</div>
@@ -117,7 +117,7 @@ export default function KalenderPage() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {Object.entries(KAT_COLOR).map(([k, c]) => (
                 <button key={k} onClick={() => setFilterKat(filterKat === k ? "semua" : k)}
-                  style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 20, border: `1.5px solid ${filterKat === k ? c : "rgba(0,0,0,0.1)"}`, background: filterKat === k ? c + "15" : "white", cursor: "pointer", fontSize: 11, color: filterKat === k ? c : "#6b7c6d", fontWeight: 500 }}>
+                  style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 20, border: `1.5px solid ${filterKat === k ? c : "rgba(0,0,0,0.1)"}`, background: filterKat === k ? c + "15" : "white", cursor: "pointer", fontSize: 11, color: filterKat === k ? c : "#4E5B52", fontWeight: 500 }}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", background: c }}/>
                   {k.charAt(0).toUpperCase() + k.slice(1)}
                 </button>
@@ -159,7 +159,7 @@ export default function KalenderPage() {
             </h3>
 
             {filtered.length === 0 ? (
-              <div role="status" style={{ background: "white", borderRadius: 16, padding: "clamp(24px, 5vw, 40px)", textAlign: "center", border: "1px solid rgba(45,90,64,0.1)", color: "#6b7c6d", lineHeight: 1.6 }}>
+              <div role="status" style={{ background: "white", borderRadius: 16, padding: "clamp(24px, 5vw, 40px)", textAlign: "center", border: "1px solid rgba(45,90,64,0.1)", color: "#4E5B52", lineHeight: 1.6 }}>
                 {statusData === "memuat"
                   ? "Memuat agenda dari server…"
                   : statusData === "gagal"
@@ -180,7 +180,7 @@ export default function KalenderPage() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a2e1f", marginBottom: 3 }}>{k.judul}</div>
-                    <div style={{ fontSize: 12, color: "#6b7c6d", lineHeight: 1.4, marginBottom: 4 }}>{k.deskripsi?.slice(0, 80)}{k.deskripsi?.length > 80 ? "..." : ""}</div>
+                    <div style={{ fontSize: 12, color: "#4E5B52", lineHeight: 1.4, marginBottom: 4 }}>{k.deskripsi?.slice(0, 80)}{k.deskripsi?.length > 80 ? "..." : ""}</div>
                     <div style={{ display: "flex", gap: 12, fontSize: 11, color: "#a8b5a9" }}>
                       {k.jam_mulai && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Clock size={12} /> {k.jam_mulai}</span>}
                       {k.lokasi && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><MapPin size={12} /> {k.lokasi}</span>}

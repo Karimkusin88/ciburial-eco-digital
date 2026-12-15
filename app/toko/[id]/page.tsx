@@ -42,7 +42,7 @@ export default function PublicTokoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F1ECE1]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 rounded-full border-[3px] border-[var(--fo)] border-t-transparent animate-spin" />
           <p className="text-sm text-[var(--ts)]">Memuat toko...</p>
@@ -53,9 +53,9 @@ export default function PublicTokoPage() {
 
   if (!toko) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F5F5] gap-3 px-6">
-        <Store size={48} className="text-gray-300" />
-        <h2 className="font-bold text-lg text-gray-800">Toko Tidak Ditemukan</h2>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F1ECE1] gap-3 px-6">
+        <Store size={48} className="text-[#E3DCCF]" />
+        <h2 className="font-bold text-lg text-[#16211B]">Toko Tidak Ditemukan</h2>
         <button onClick={() => router.push("/")} className="text-sm text-[var(--fo)] font-semibold">
           ← Kembali ke Beranda
         </button>
@@ -66,19 +66,19 @@ export default function PublicTokoPage() {
   const totalTerjual = produk.reduce((sum, p) => sum + (p.terjual || 0), 0);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] font-sans pb-20">
+    <div className="min-h-screen bg-[#F1ECE1] font-sans pb-20">
 
       {/* HEADER */}
-      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+      <header className="sticky top-0 z-50 bg-white border-b border-[#E3DCCF] shadow-sm">
         <div className="flex items-center px-4 py-3 gap-3 max-w-2xl mx-auto">
           <button
             onClick={() => router.back()}
-            className="text-gray-700 p-1.5 hover:bg-gray-100 rounded-md transition-colors"
+            className="text-[#4E5B52] p-1.5 hover:bg-[#F1ECE1] rounded-md transition-colors"
           >
             <ArrowLeft size={22} />
           </button>
 
-          <span className="flex-1 font-bold text-[16px] text-gray-900 truncate text-center">
+          <span className="flex-1 font-bold text-[16px] text-[#16211B] truncate text-center">
             {toko.nama_toko}
           </span>
 
@@ -91,11 +91,11 @@ export default function PublicTokoPage() {
       <div className="max-w-2xl mx-auto">
 
         {/* PROFIL SECTION */}
-        <div className="bg-white border-b border-gray-200">
+        <div className="bg-white border-b border-[#E3DCCF]">
           <div className="px-4 py-5">
             {/* Avatar + nama + lokasi */}
             <div className="flex items-center gap-4 mb-4">
-              <div className="w-[72px] h-[72px] rounded-lg border border-gray-200 bg-gray-50 overflow-hidden shrink-0">
+              <div className="w-[72px] h-[72px] rounded-lg border border-[#E3DCCF] bg-[#FAF7F1] overflow-hidden shrink-0">
                 {toko.foto_toko ? (
                   <img src={toko.foto_toko} className="w-full h-full object-cover" alt={toko.nama_toko} />
                 ) : (
@@ -106,11 +106,11 @@ export default function PublicTokoPage() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <h1 className="font-extrabold text-[18px] text-gray-900 leading-tight mb-1 flex items-center gap-1.5 flex-wrap">
+                <h1 className="font-extrabold text-[18px] text-[#16211B] leading-tight mb-1 flex items-center gap-1.5 flex-wrap">
                   {toko.nama_toko}
                   {toko.status === "aktif" && <CheckCircle size={15} className="text-[var(--accent)] shrink-0" />}
                 </h1>
-                <div className="flex items-center gap-1 text-[13px] text-gray-500">
+                <div className="flex items-center gap-1 text-[13px] text-[#FAF7F1]0">
                   <MapPin size={12} className="shrink-0" />
                   <span>Kampung Ciburial, Garut</span>
                 </div>
@@ -119,12 +119,12 @@ export default function PublicTokoPage() {
 
             {/* Stats badges */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-[13px] font-semibold px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[13px] font-semibold px-3 py-1 rounded-full">
                 <Package size={12} className="text-[var(--fo)]" />
                 {produk.length} Produk
               </span>
               {totalTerjual > 0 && (
-                <span className="inline-flex items-center gap-1.5 border border-gray-300 text-gray-700 text-[13px] font-semibold px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[13px] font-semibold px-3 py-1 rounded-full">
                   <ShoppingBag size={12} className="text-[var(--fo)]" />
                   {totalTerjual} Terjual
                 </span>
@@ -134,8 +134,8 @@ export default function PublicTokoPage() {
 
           {/* Deskripsi */}
           {toko.deskripsi && (
-            <div className="px-4 pb-5 border-t border-gray-100 pt-4">
-              <p className="text-[14px] text-gray-600 leading-relaxed">{toko.deskripsi}</p>
+            <div className="px-4 pb-5 border-t border-[#F1ECE1] pt-4">
+              <p className="text-[14px] text-[#4E5B52] leading-relaxed">{toko.deskripsi}</p>
             </div>
           )}
         </div>
@@ -143,28 +143,28 @@ export default function PublicTokoPage() {
         {/* PRODUK SECTION */}
         <div className="px-4 pt-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-extrabold text-[17px] text-gray-900">Semua Produk</h2>
-            <span className="text-[12px] font-semibold text-gray-500 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-full">
+            <h2 className="font-extrabold text-[17px] text-[#16211B]">Semua Produk</h2>
+            <span className="text-[12px] font-semibold text-[#FAF7F1]0 bg-[#F1ECE1] border border-[#E3DCCF] px-2.5 py-1 rounded-full">
               {produk.length} item
             </span>
           </div>
 
           {produk.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-xl py-16 flex flex-col items-center justify-center text-center">
-              <Package size={40} className="text-gray-300 mb-3" />
-              <h4 className="font-bold text-gray-800 mb-1">Etalase Masih Kosong</h4>
-              <p className="text-[13px] text-gray-500">Penjual belum menambahkan produk.</p>
+            <div className="bg-white border border-[#E3DCCF] rounded-xl py-16 flex flex-col items-center justify-center text-center">
+              <Package size={40} className="text-[#E3DCCF] mb-3" />
+              <h4 className="font-bold text-[#16211B] mb-1">Etalase Masih Kosong</h4>
+              <p className="text-[13px] text-[#FAF7F1]0">Penjual belum menambahkan produk.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {produk.map((p) => (
                 <div
                   key={p.id}
-                  className="bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-gray-400 hover:shadow-sm transition-all"
+                  className="bg-white border border-[#E3DCCF] rounded-xl overflow-hidden cursor-pointer hover:border-[#9C8B76] hover:shadow-sm transition-all"
                   onClick={() => router.push(`/?tab=marketplace`)}
                 >
                   {/* Foto */}
-                  <div className="aspect-square bg-gray-50 overflow-hidden relative">
+                  <div className="aspect-square bg-[#FAF7F1] overflow-hidden relative">
                     {p.foto || (p.foto_urls && p.foto_urls[0]) ? (
                       <img
                         src={p.foto || p.foto_urls[0]}
@@ -185,16 +185,16 @@ export default function PublicTokoPage() {
 
                   {/* Info */}
                   <div className="p-3">
-                    <p className="text-[13px] text-gray-800 line-clamp-2 leading-snug mb-2 font-medium">
+                    <p className="text-[13px] text-[#16211B] line-clamp-2 leading-snug mb-2 font-medium">
                       {p.nama}
                     </p>
-                    <p className="text-[15px] font-extrabold text-gray-900">
+                    <p className="text-[15px] font-extrabold text-[#16211B]">
                       Rp {p.harga.toLocaleString("id-ID")}
                     </p>
                     {p.rating_avg > 0 && (
                       <div className="flex items-center gap-1 mt-1.5">
                         <Star size={11} className="text-yellow-400 fill-yellow-400" />
-                        <span className="text-[11px] text-gray-500">{p.rating_avg} ({p.rating_count})</span>
+                        <span className="text-[11px] text-[#FAF7F1]0">{p.rating_avg} ({p.rating_count})</span>
                       </div>
                     )}
                   </div>

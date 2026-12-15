@@ -36,7 +36,7 @@ const emptyToko = {
   status: "aktif"
 };
 
-const LS = { fontSize: 11, fontWeight: 700 as const, color: "#6b7c6d", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 };
+const LS = { fontSize: 11, fontWeight: 700 as const, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 };
 const IS = { width: "100%", padding: "9px 12px", borderRadius: 10, border: "1.5px solid rgba(45,90,64,0.2)", fontSize: 13, background: "#fafaf8", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit" };
 
 export default function AdminTokoPage() {
@@ -196,7 +196,7 @@ export default function AdminTokoPage() {
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2d5a40" : "#dc3545", color: "white", padding: "10px 20px", borderRadius: 12, zIndex: 999, fontSize: 14, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", maxWidth: "85vw", textAlign: "center" }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2d5a40" : "#B23A2A", color: "white", padding: "10px 20px", borderRadius: 12, zIndex: 999, fontSize: 14, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", maxWidth: "85vw", textAlign: "center" }}>
           {toast.msg}
         </div>
       )}
@@ -246,17 +246,17 @@ export default function AdminTokoPage() {
                 <label style={LS}>Kartu NFC penjual (akses dashboard)</label>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input value={formToko.nfc_uid} onChange={e => setFormToko({ ...formToko, nfc_uid: e.target.value, nfc_lepas: false })} placeholder={editId ? "Isi hanya bila mengganti kartu" : "Scan atau ketik ID kartu"} style={{ ...IS, flex: 1, fontFamily: "monospace" }} />
-                  <button onClick={scanning ? stopNFC : startNFC} style={{ background: scanning ? "#dc3545" : "#0066cc", color: "white", border: "none", borderRadius: 10, padding: "0 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                  <button onClick={scanning ? stopNFC : startNFC} style={{ background: scanning ? "#B23A2A" : "#2D5A40", color: "white", border: "none", borderRadius: 10, padding: "0 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                     <CreditCard size={14} /> {scanning ? "Batal Scan" : "Scan NFC"}
                   </button>
                 </div>
-                {scanning && <div style={{ fontSize: 11, color: "#0066cc", marginTop: 6 }}>Menunggu scan kartu…</div>}
-                <p style={{ fontSize: 12, color: "#6b7c6d", margin: "6px 0 0", lineHeight: 1.55 }}>
+                {scanning && <div style={{ fontSize: 11, color: "#2D5A40", marginTop: 6 }}>Menunggu scan kartu…</div>}
+                <p style={{ fontSize: 12, color: "#4E5B52", margin: "6px 0 0", lineHeight: 1.55 }}>
                   ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan.
                   Kosongkan bila kartu tidak diganti.
                 </p>
                 {editId && (
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#b02a37", marginTop: 8, minHeight: 44 }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#9C3226", marginTop: 8, minHeight: 44 }}>
                     <input type="checkbox" checked={formToko.nfc_lepas}
                       onChange={e => setFormToko({ ...formToko, nfc_lepas: e.target.checked, nfc_uid: e.target.checked ? "" : formToko.nfc_uid })} />
                     Lepas kartu dari toko ini
@@ -269,7 +269,7 @@ export default function AdminTokoPage() {
               <button onClick={simpanToko} disabled={loading} className="btn-heroic" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <Save size={18} /> {loading ? "Menyimpan..." : "Simpan Toko"}
               </button>
-              <button onClick={() => { setShowForm(false); setFormToko(emptyToko); setEditId(null); }} style={{ padding: "10px 20px", background: "transparent", border: "1.5px solid rgba(45,90,64,0.2)", borderRadius: 10, fontSize: 14, color: "#6b7c6d", cursor: "pointer" }}>
+              <button onClick={() => { setShowForm(false); setFormToko(emptyToko); setEditId(null); }} style={{ padding: "10px 20px", background: "transparent", border: "1.5px solid rgba(45,90,64,0.2)", borderRadius: 10, fontSize: 14, color: "#4E5B52", cursor: "pointer" }}>
                 Batal
               </button>
             </div>
@@ -292,7 +292,7 @@ export default function AdminTokoPage() {
                   {toko.nama_toko}
                   {toko.status === "aktif" ? 
                     <span style={{ fontSize: 9, background: "rgba(45,90,64,0.1)", color: "#2d5a40", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>AKTIF</span> : 
-                    <span style={{ fontSize: 9, background: "rgba(220,53,69,0.1)", color: "#dc3545", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>NONAKTIF</span>
+                    <span style={{ fontSize: 9, background: "rgba(220,53,69,0.1)", color: "#B23A2A", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>NONAKTIF</span>
                   }
                 </div>
                 <div style={{ fontSize: 12, color: "#7a9a7e", marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -309,7 +309,7 @@ export default function AdminTokoPage() {
                 <button onClick={() => editToko(toko)} style={{ background: "rgba(45,90,64,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 13, color: "#2d5a40" }}>
                   <Edit2 size={16} />
                 </button>
-                <button onClick={() => hapusToko(toko.id)} style={{ background: "rgba(220,53,69,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 13, color: "#dc3545" }}>
+                <button onClick={() => hapusToko(toko.id)} style={{ background: "rgba(220,53,69,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 13, color: "#B23A2A" }}>
                   <Trash2 size={16} />
                 </button>
               </div>

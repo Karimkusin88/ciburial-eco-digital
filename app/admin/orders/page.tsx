@@ -40,9 +40,9 @@ interface Barang { nama: string; qty: number; harga: number | null }
 // ikut termigrasi begitu pesanan itu disimpan ulang dari halaman ini.
 const STATUS_OPTIONS = [
   { v: "pending", l: "Menunggu bayar", warna: "#B97A1B" },
-  { v: "dibayar", l: "Dibayar", warna: "#2F8F4E" },
+  { v: "dibayar", l: "Dibayar", warna: "#2E7D4F" },
   { v: "diproses", l: "Diproses", warna: "#3A5A6B" },
-  { v: "selesai", l: "Selesai", warna: "#2F8F4E" },
+  { v: "selesai", l: "Selesai", warna: "#2E7D4F" },
   { v: "dibatalkan", l: "Dibatalkan", warna: "#B8472F" },
 ];
 
@@ -253,7 +253,7 @@ export default function AdminOrdersPage() {
         <h1 style={{ margin: "8px 0 4px", color: "#1C3A2B", fontSize: 28, fontWeight: 800 }}>
           Kelola Pesanan
         </h1>
-        <p style={{ margin: "0 0 20px", fontSize: 14, color: "#6b7c6d" }}>
+        <p style={{ margin: "0 0 20px", fontSize: 14, color: "#4E5B52" }}>
           Pesanan toko warga. Ketuk Detail untuk melihat barang, alamat, dan catatan pembeli.
         </p>
 
@@ -267,7 +267,7 @@ export default function AdminOrdersPage() {
             placeholder="Cari nomor pesanan, nama pembeli, nomor WhatsApp, atau resi…"
             aria-label="Cari pesanan"
             style={{ flex: "1 1 260px", minHeight: 48, padding: "12px 14px", borderRadius: 12,
-              border: "1px solid rgba(47,143,78,.25)", boxSizing: "border-box", fontSize: 16 }} />
+              border: "1px solid rgba(46,125,79,.25)", boxSizing: "border-box", fontSize: 16 }} />
           <button type="button" onClick={unduhCsv} disabled={filtered.length === 0}
             style={{ ...tombol, minHeight: 48, background: filtered.length ? "#1C3A2B" : "#9db3a4",
               color: "#fff", border: "none", cursor: filtered.length ? "pointer" : "not-allowed" }}>
@@ -277,13 +277,13 @@ export default function AdminOrdersPage() {
 
         {/* Saring status */}
         <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
-          {[{ v: "semua", l: "Semua", warna: "#2F8F4E" }, ...STATUS_OPTIONS].map((s) => (
+          {[{ v: "semua", l: "Semua", warna: "#2E7D4F" }, ...STATUS_OPTIONS].map((s) => (
             <button key={s.v} type="button" onClick={() => setFilterStatus(s.v)}
               aria-pressed={filterStatus === s.v}
               style={{ ...tombol,
-                border: `2px solid ${filterStatus === s.v ? s.warna : "rgba(47,143,78,.2)"}`,
+                border: `2px solid ${filterStatus === s.v ? s.warna : "rgba(46,125,79,.2)"}`,
                 background: filterStatus === s.v ? `${s.warna}15` : "white",
-                color: filterStatus === s.v ? s.warna : "#6b7c6d" }}>
+                color: filterStatus === s.v ? s.warna : "#4E5B52" }}>
               {s.l}
             </button>
           ))}
@@ -297,8 +297,8 @@ export default function AdminOrdersPage() {
             { label: "Dalam Proses", val: orders.filter((o) => o.status === "diproses").length, icon: "" },
             { label: "Selesai", val: orders.filter((o) => o.status === "selesai").length, icon: "" },
           ].map((stat) => (
-            <div key={stat.label} style={{ background: "white", borderRadius: 14, padding: 16, border: "1.5px solid rgba(47,143,78,.12)" }}>
-              <div style={{ fontSize: 13, color: "#6b7c6d", marginBottom: 4 }}>{stat.label}</div>
+            <div key={stat.label} style={{ background: "white", borderRadius: 14, padding: 16, border: "1.5px solid rgba(46,125,79,.12)" }}>
+              <div style={{ fontSize: 13, color: "#4E5B52", marginBottom: 4 }}>{stat.label}</div>
               <div style={{ fontSize: 24, fontWeight: 800, color: "#1C3A2B" }}>{stat.val}</div>
             </div>
           ))}
@@ -308,7 +308,7 @@ export default function AdminOrdersPage() {
         <div className="card-heroic">
           {filtered.length === 0 ? (
             <div style={{ padding: 48, textAlign: "center" }}>
-              <div style={{ fontSize: 16, color: "#6b7c6d" }}>
+              <div style={{ fontSize: 16, color: "#4E5B52" }}>
                 {orders.length === 0 ? "Belum ada pesanan" : "Tidak ada pesanan yang cocok"}
               </div>
             </div>
@@ -316,10 +316,10 @@ export default function AdminOrdersPage() {
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse" }}>
                 <thead>
-                  <tr style={{ background: "rgba(47,143,78,.05)", borderBottom: "2px solid rgba(47,143,78,.15)" }}>
+                  <tr style={{ background: "rgba(46,125,79,.05)", borderBottom: "2px solid rgba(46,125,79,.15)" }}>
                     {["Nomor Pesanan", "Pembeli", "Total", "Status", "Resi", "Aksi"].map((h) => (
                       <th key={h} style={{ padding: "12px 14px", textAlign: "left", fontSize: 12,
-                        fontWeight: 800, color: "#6b7c6d", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                        fontWeight: 800, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         {h}
                       </th>
                     ))}
@@ -328,15 +328,15 @@ export default function AdminOrdersPage() {
                 <tbody>
                   {filtered.map((order) => {
                     const info = STATUS_OPTIONS.find((s) => s.v === statusNormal(order.status));
-                    const warna = info?.warna || "#6b7c6d";
+                    const warna = info?.warna || "#4E5B52";
                     const sedangUbah = editingOrder === order.id;
                     const detailTerbuka = detailId === order.id;
                     const barang = parseBarang(order.items);
                     const nomorWa = nomorWaInternasional(order.no_wa);
                     return (
                       <Fragment key={order.id}>
-                        <tr style={{ borderBottom: "1px solid rgba(47,143,78,.08)" }}>
-                          <td style={{ padding: "12px 14px", fontSize: 13, fontFamily: "monospace", fontWeight: 700, color: "#2F8F4E" }}>
+                        <tr style={{ borderBottom: "1px solid rgba(46,125,79,.08)" }}>
+                          <td style={{ padding: "12px 14px", fontSize: 13, fontFamily: "monospace", fontWeight: 700, color: "#2E7D4F" }}>
                             {teks(order.order_id) || "—"}
                             <div style={{ fontSize: 11, fontFamily: "inherit", color: "#8a7f76", marginTop: 2 }}>
                               {tanggal(order.created_at)}
@@ -357,7 +357,7 @@ export default function AdminOrdersPage() {
                                 aria-label="Status pesanan"
                                 onChange={(e) => setStatusInput(e.target.value)}
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
-                                  border: "1.5px solid rgba(47,143,78,.25)", fontSize: 14, fontWeight: 600 }}>
+                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 14, fontWeight: 600 }}>
                                 {STATUS_OPTIONS.map((s) => (
                                   <option key={s.v} value={s.v}>{s.l}</option>
                                 ))}
@@ -377,11 +377,11 @@ export default function AdminOrdersPage() {
                                 onChange={(e) => setResiInput(e.target.value)}
                                 placeholder="Isi nomor resi…"
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
-                                  border: "1.5px solid rgba(47,143,78,.25)", fontSize: 14,
+                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 14,
                                   width: 150, boxSizing: "border-box" }} />
                             ) : (
                               <span style={{ fontSize: 13, fontFamily: "monospace", fontWeight: 600,
-                                color: order.no_resi ? "#2F8F4E" : "#8a7f76" }}>
+                                color: order.no_resi ? "#2E7D4F" : "#8a7f76" }}>
                                 {teks(order.no_resi) || "—"}
                               </span>
                             )}
@@ -392,7 +392,7 @@ export default function AdminOrdersPage() {
                                 <>
                                   <button type="button" disabled={menyimpan}
                                     onClick={() => void simpanPesanan(order)}
-                                    style={{ ...tombol, background: "#2F8F4E", color: "#fff", border: "none",
+                                    style={{ ...tombol, background: "#2E7D4F", color: "#fff", border: "none",
                                       cursor: menyimpan ? "wait" : "pointer" }}>
                                     {menyimpan ? "Menyimpan…" : "✓ Simpan"}
                                   </button>
@@ -408,9 +408,9 @@ export default function AdminOrdersPage() {
                                   <button type="button"
                                     aria-expanded={detailTerbuka}
                                     onClick={() => setDetailId(detailTerbuka ? null : order.id)}
-                                    style={{ ...tombol, background: detailTerbuka ? "#1C3A2B" : "rgba(47,143,78,.08)",
+                                    style={{ ...tombol, background: detailTerbuka ? "#1C3A2B" : "rgba(46,125,79,.08)",
                                       color: detailTerbuka ? "#fff" : "#1C3A2B",
-                                      border: "1.5px solid rgba(47,143,78,.25)" }}>
+                                      border: "1.5px solid rgba(46,125,79,.25)" }}>
                                     {detailTerbuka ? "Tutup" : "Detail"}
                                   </button>
                                   <button type="button"
@@ -419,12 +419,12 @@ export default function AdminOrdersPage() {
                                       setResiInput(teks(order.no_resi));
                                       setStatusInput(statusNormal(order.status) || "pending");
                                     }}
-                                    style={{ ...tombol, background: "rgba(47,143,78,.08)", color: "#2F8F4E",
-                                      border: "1.5px solid rgba(47,143,78,.25)" }}>
+                                    style={{ ...tombol, background: "rgba(46,125,79,.08)", color: "#2E7D4F",
+                                      border: "1.5px solid rgba(46,125,79,.25)" }}>
                                     Ubah
                                   </button>
                                   <button type="button" onClick={() => kirimWa(order)}
-                                    style={{ ...tombol, background: "#1FA855", color: "#fff", border: "none" }}>
+                                    style={{ ...tombol, background: "#2E7D4F", color: "#fff", border: "none" }}>
                                     WhatsApp
                                   </button>
                                 </>
@@ -433,15 +433,15 @@ export default function AdminOrdersPage() {
                           </td>
                         </tr>
                         {detailTerbuka && (
-                          <tr style={{ borderBottom: "1px solid rgba(47,143,78,.12)", background: "rgba(47,143,78,.03)" }}>
+                          <tr style={{ borderBottom: "1px solid rgba(46,125,79,.12)", background: "rgba(46,125,79,.03)" }}>
                             <td colSpan={6} style={{ padding: "16px 18px" }}>
                               <div style={{ display: "grid", gap: 16,
                                 gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))" }}>
                                 <section>
-                                  <h2 style={{ fontSize: 13, margin: "0 0 8px", color: "#6b7c6d",
+                                  <h2 style={{ fontSize: 13, margin: "0 0 8px", color: "#4E5B52",
                                     textTransform: "uppercase", letterSpacing: ".06em" }}>Barang</h2>
                                   {barang.length === 0 ? (
-                                    <p style={{ margin: 0, fontSize: 14, color: "#6b7c6d" }}>
+                                    <p style={{ margin: 0, fontSize: 14, color: "#4E5B52" }}>
                                       Rincian barang tidak tercatat.
                                     </p>
                                   ) : (
@@ -470,7 +470,7 @@ export default function AdminOrdersPage() {
                                   </dl>
                                 </section>
                                 <section style={{ fontSize: 14, color: "#1C3A2B", lineHeight: 1.65 }}>
-                                  <h2 style={{ fontSize: 13, margin: "0 0 8px", color: "#6b7c6d",
+                                  <h2 style={{ fontSize: 13, margin: "0 0 8px", color: "#4E5B52",
                                     textTransform: "uppercase", letterSpacing: ".06em" }}>Pembeli &amp; Pengiriman</h2>
                                   <div><strong>{teks(order.nama_pembeli) || "Tanpa nama"}</strong></div>
                                   <div>
@@ -478,7 +478,7 @@ export default function AdminOrdersPage() {
                                     {nomorWa.length >= 10 && (
                                       <>{" · "}
                                         <a href={`https://wa.me/${nomorWa}`} target="_blank" rel="noreferrer"
-                                          style={{ color: "#1FA855", fontWeight: 700 }}>Chat pembeli</a>
+                                          style={{ color: "#2E7D4F", fontWeight: 700 }}>Chat pembeli</a>
                                       </>
                                     )}
                                   </div>

@@ -360,7 +360,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                     }}
                     onMouseEnter={e => {
                       (e.currentTarget as HTMLElement).style.transform = "translateY(-6px) scale(1.01)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 28px rgba(47,143,78,.12)";
+                      (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 28px rgba(46,125,79,.12)";
                     }}
                     onMouseLeave={e => {
                       (e.currentTarget as HTMLElement).style.transform = "translateY(0) scale(1)";

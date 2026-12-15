@@ -18,7 +18,7 @@ const TAHUN_INI = Number(hariWib().slice(0, 4));
 
 const emptyForm = { id: "", kk_id:"", tahun:TAHUN_INI, jumlah_jiwa:1, jenis:"beras", nominal_kg:0, nominal_uang:0, infaq_uang:0, tgl_bayar:hariWib() };
 
-const LS={fontSize:11,fontWeight:700 as const,color:"#6b7c6d",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
+const LS={fontSize:11,fontWeight:700 as const,color:"#4E5B52",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
 const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
 
 
@@ -168,7 +168,7 @@ export default function AdminZakatV2Page(){
 
   return(
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#dc3545",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.15)"}}>{toast.msg}</div>}
+      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#B23A2A",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.15)"}}>{toast.msg}</div>}
 
       <header style={{background:"#f5f0e8",borderBottom:"1px solid rgba(45,90,64,0.12)",padding:"14px 20px",position:"sticky",top:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -179,7 +179,7 @@ export default function AdminZakatV2Page(){
         </div>
         <div style={{display:"flex",gap:6, flexWrap:"wrap"}}>
           {(["rekap","input","distribusi","infaq_khusus","pengambilan"] as const).map(t=>(
-            <button key={t} onClick={()=>setTab(t)} style={{padding:"0 14px",minHeight:44,borderRadius:20,fontSize:11,fontWeight:700,border:"1.5px solid rgba(45,90,64,0.2)",cursor:"pointer",background:tab===t?"#2d5a40":"transparent",color:tab===t?"white":"#6b7c6d"}}>
+            <button key={t} onClick={()=>setTab(t)} style={{padding:"0 14px",minHeight:44,borderRadius:20,fontSize:11,fontWeight:700,border:"1.5px solid rgba(45,90,64,0.2)",cursor:"pointer",background:tab===t?"#2d5a40":"transparent",color:tab===t?"white":"#4E5B52"}}>
               {{rekap:"📊 Rekap",input:"📥 Catat Setoran",distribusi:"⚖️ Pembagian",infaq_khusus:"🧡 Santunan",pengambilan:"✅ Pengambilan"}[t]}
             </button>
           ))}
@@ -195,7 +195,7 @@ export default function AdminZakatV2Page(){
               {daftarTahun.map(t=><option key={t} value={t}>{t}</option>)}
             </select>
           </label>
-          <span style={{fontSize:12,color:"#6b7c6d"}}>Semua total masuk & keluar di bawah mengikuti tahun ini.</span>
+          <span style={{fontSize:12,color:"#4E5B52"}}>Semua total masuk & keluar di bawah mengikuti tahun ini.</span>
           <button onClick={()=>unduhCsv(`zakat-ciburial-${tahunFilter}.csv`,[["Kepala Keluarga","RT","Tahun","Jiwa","Jenis","Beras (kg)","Uang (Rp)","Infaq Tambahan (Rp)","Tanggal Bayar"],...zakatTahunIni.map(z=>[z.keluarga?.kepala_keluarga||"",z.keluarga?.rt||"",z.tahun,z.jumlah_jiwa,z.jenis,z.nominal_kg||0,z.nominal_uang||0,z.infaq_uang||0,z.tgl_bayar||""]),[],["Pengambilan / Penyaluran","","","","","","","",""],["Kepala Keluarga","RT","Tahun","Jenis","","Jumlah","","","Tanggal Ambil"],...ambilTahunIni.map(a=>[a.keluarga?.kepala_keluarga||"",a.keluarga?.rt||"",a.tahun??new Date(a.tgl_ambil).getFullYear(),a.tipe==="zakat_beras"?"Beras zakat":"Santunan uang","",a.jumlah,"","",a.tgl_ambil||""])])}
             style={{marginLeft:"auto",minHeight:44,padding:"0 16px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.3)",background:"white",color:"#2d5a40",fontSize:13,fontWeight:800,cursor:"pointer"}}>
             ⬇ Unduh CSV {tahunFilter}
@@ -209,8 +209,8 @@ export default function AdminZakatV2Page(){
                 <div style={{background:"white", padding:24, borderRadius:20, border:"1px solid #eee"}}>
                    <div style={{fontSize:12, fontWeight:800, color:"#999", marginBottom:8}}>KEMAJUAN PENYALURAN BERAS {tahunFilter}</div>
                    <div style={{fontSize:32, fontWeight:900, color:"#2d5a40", marginBottom:12}}>{progressAmbil.toFixed(1)}%</div>
-                   <div style={{height:12, background:"#f0f0f0", borderRadius:99, overflow:"hidden"}}>
-                      <div style={{height:"100%", width:`${Math.min(100, progressAmbil)}%`, background:"linear-gradient(90deg, #2d5a40, #4fbf7e)", borderRadius:99}}/>
+                   <div style={{height:12, background:"#F1ECE1", borderRadius:99, overflow:"hidden"}}>
+                      <div style={{height:"100%", width:`${Math.min(100, progressAmbil)}%`, background:"linear-gradient(90deg, #2d5a40, #6FAF87)", borderRadius:99}}/>
                    </div>
                    <div style={{marginTop:12, fontSize:11, color:"#777"}}>{totalKgKeluar.toFixed(1)}kg disalurkan dari {totalKgTargetDistribusi.toFixed(1)}kg target jatah mustahiq{progressAmbil > 100 ? " — penyaluran melebihi target jatah, periksa catatan pengambilan" : ""}.</div>
                 </div>
@@ -224,7 +224,7 @@ export default function AdminZakatV2Page(){
                    <input type="search" value={cari} onChange={e=>setCari(e.target.value)} placeholder="Cari nama kepala keluarga…" aria-label="Cari setoran zakat" style={{padding:"10px 12px",borderRadius:10,border:"1px solid rgba(45,90,64,0.25)",minWidth:200}}/>
                 </div>
                 {zakatTahunIni.filter(z=>!cari.trim()||(z.keluarga?.kepala_keluarga||"").toLowerCase().includes(cari.trim().toLowerCase())).map((z,i)=>(
-                    <div key={z.id} style={{padding:"14px 24px",borderBottom:"1px solid #f5f5f5",display:"flex",alignItems:"center",gap:16}}>
+                    <div key={z.id} style={{padding:"14px 24px",borderBottom:"1px solid #F1ECE1",display:"flex",alignItems:"center",gap:16}}>
                         <div style={{width:36,height:36,borderRadius:10,background:"#f9f9f7",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>{z.jenis==="beras"?"🌾":"💰"}</div>
                         <div style={{flex:1}}>
                             <div style={{fontWeight:700,fontSize:14}}>{z.keluarga?.kepala_keluarga}</div>
@@ -235,8 +235,8 @@ export default function AdminZakatV2Page(){
                             {z.infaq_uang > 0 && <div style={{fontSize:10,fontWeight:700,color:"#b8943f"}}>+ Infaq Rp{z.infaq_uang.toLocaleString()}</div>}
                         </div>
                         <div style={{display:"flex", gap:4}}>
-                            <button onClick={()=>{setForm({...z as any, id:z.id}); setTab("input");}} style={{padding:6, border:"none", background:"#f0f0f0", borderRadius:6, cursor:"pointer"}}>✏️</button>
-                            <button onClick={()=>hapusZakat(z.id)} style={{padding:6, border:"none", background:"#fff0f0", color:"#dc3545", borderRadius:6, cursor:"pointer"}}>🗑️</button>
+                            <button onClick={()=>{setForm({...z as any, id:z.id}); setTab("input");}} style={{padding:6, border:"none", background:"#F1ECE1", borderRadius:6, cursor:"pointer"}}>✏️</button>
+                            <button onClick={()=>hapusZakat(z.id)} style={{padding:6, border:"none", background:"#fff0f0", color:"#B23A2A", borderRadius:6, cursor:"pointer"}}>🗑️</button>
                         </div>
                     </div>
                 ))}
@@ -273,12 +273,12 @@ export default function AdminZakatV2Page(){
               </div>
             </div>
             <div style={{background:"white",borderRadius:20,overflow:"hidden"}}>
-              <div style={{padding:"16px 20px",background:"#dc3545",color:"white",fontSize:11,fontWeight:900}}>BELUM SETOR {tahunFilter} ({belumBayar.length})</div>
+              <div style={{padding:"16px 20px",background:"#B23A2A",color:"white",fontSize:11,fontWeight:900}}>BELUM SETOR {tahunFilter} ({belumBayar.length})</div>
               <div style={{maxHeight:500, overflowY:"auto"}}>
                 {belumBayar.map(k=>(
-                    <div key={k.id} onClick={()=>setForm({...form, kk_id:k.id, jumlah_jiwa: anggotaList.filter(a => a.kk_id === k.id).length || 1})} style={{padding:"12px 20px",borderBottom:"1px solid #f5f5f5",cursor:"pointer",display:"flex",justifyContent:"space-between"}}>
+                    <div key={k.id} onClick={()=>setForm({...form, kk_id:k.id, jumlah_jiwa: anggotaList.filter(a => a.kk_id === k.id).length || 1})} style={{padding:"12px 20px",borderBottom:"1px solid #F1ECE1",cursor:"pointer",display:"flex",justifyContent:"space-between"}}>
                     <div><div style={{fontWeight:700,fontSize:13}}>{k.kepala_keluarga}</div><div style={{fontSize:11,color:"#999"}}>RT {k.rt}</div></div>
-                    <span style={{fontSize:10,fontWeight:800,color:"#dc3545"}}>PILIH →</span>
+                    <span style={{fontSize:10,fontWeight:800,color:"#B23A2A"}}>PILIH →</span>
                     </div>
                 ))}
               </div>
@@ -305,7 +305,7 @@ export default function AdminZakatV2Page(){
                             <div style={{fontSize:11,color:"#999"}}>RT {k.rt} · {jiwa} Jiwa</div>
                             {isMustahiq && <div style={{fontSize:14, fontWeight:900, color:"#2d5a40", marginTop:4}}>{(jiwa * jatahKgPerJiwa).toFixed(1)} kg</div>}
                          </div>
-                         <button onClick={()=>toggleMustahiq(k.id, k.golongan_zakat)} style={{padding:"6px 10px", borderRadius:8, border:"none", background: isMustahiq ? "#fff0f0" : "#2d5a40", color: isMustahiq ? "#dc3545" : "white", fontSize:10, fontWeight:800, cursor:"pointer"}}>
+                         <button onClick={()=>toggleMustahiq(k.id, k.golongan_zakat)} style={{padding:"6px 10px", borderRadius:8, border:"none", background: isMustahiq ? "#fff0f0" : "#2d5a40", color: isMustahiq ? "#B23A2A" : "white", fontSize:10, fontWeight:800, cursor:"pointer"}}>
                             {isMustahiq ? "✕ HAPUS" : "+ MASUK"}
                          </button>
                       </div>
@@ -341,7 +341,7 @@ export default function AdminZakatV2Page(){
                 {yatimList.map(y=>(
                    <div key={y.id} style={{padding:12, background:"#fff9f0", borderRadius:12, border:"1px solid #b8943f20", display:"flex", justifyContent:"space-between", marginBottom:8}}>
                       <div><div style={{fontWeight:700,fontSize:14}}>{y.nama}</div><div style={{fontSize:10,color:"#999"}}>Keluarga: {kkList.find(k=>k.id===y.kk_id)?.kepala_keluarga}</div></div>
-                      <button onClick={()=>toggleYatimIndividu(y.id, true)} style={{color:"#dc3545", background:"none", border:"none", cursor:"pointer"}}>✕</button>
+                      <button onClick={()=>toggleYatimIndividu(y.id, true)} style={{color:"#B23A2A", background:"none", border:"none", cursor:"pointer"}}>✕</button>
                    </div>
                 ))}
              </div>
@@ -354,7 +354,7 @@ export default function AdminZakatV2Page(){
             <div style={{padding:"18px 24px",background:"#2d5a40", color:"white"}}><h3 style={{fontSize:14,fontWeight:800}}>CATATAN PENYALURAN {tahunFilter}</h3></div>
             <div style={{maxHeight:600, overflowY:"auto"}}>
                 {ambilTahunIni.length===0?<div style={{padding:32,textAlign:"center",color:"#999",fontSize:13}}>Belum ada penyaluran pada {tahunFilter}.</div>:ambilTahunIni.map(a=>(
-                <div key={a.id} style={{padding:"14px 24px",borderBottom:"1px solid #f5f5f5",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div key={a.id} style={{padding:"14px 24px",borderBottom:"1px solid #F1ECE1",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                     <div><div style={{fontWeight:700}}>{a.keluarga?.kepala_keluarga}</div><div style={{fontSize:11,color:"#999"}}>{a.tipe==='zakat_beras'?'Beras Zakat':'Santunan Uang'} · {new Date(a.tgl_ambil).toLocaleString()}</div></div>
                     <div style={{fontWeight:900,color:"#2d5a40"}}>{a.jumlah} {a.tipe==='zakat_beras'?'kg':'Rp'}</div>
                 </div>

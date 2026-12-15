@@ -31,7 +31,7 @@ function RadarPing({ active }: { active: boolean }) {
       {[1, 2, 3].map(i => (
         <div key={i} style={{
           position: "absolute", inset: 0, borderRadius: "50%",
-          border: `1px solid rgba(244,63,94,${active ? 0.3 : 0.1})`,
+          border: `1px solid rgba(196,83,58,${active ? 0.3 : 0.1})`,
           transform: `scale(${i * 0.33})`, transformOrigin: "center",
           animation: active ? `ping ${1 + i * 0.5}s infinite` : "none"
         }} />
