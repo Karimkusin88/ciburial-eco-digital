@@ -1128,6 +1128,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .hero-kiva .hero-desc{font-size:16px !important;line-height:1.625 !important;max-width:20rem !important;}
   .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:15px !important;}
 }
+/* Layar HP lebih tinggi dari contoh vp-412x715: isi hero
+   digeser agak ke bawah supaya komposisinya seimbang seperti
+   contoh itu (grid lebih pendek dari lingkaran, jadi di layar
+   tinggi isi menempel ke atas dan strip data naik jauh dari
+   bottom nav). Di 715px ke bawah tidak berubah — di situ
+   strip sudah pas di atas bottom nav. Tambahan hanya padding
+   atas, tumbuh mengikuti kelebihan tinggi layar. */
+@media (max-width:640px) and (min-height:716px){
+  /* !important: aturan main section{padding:20px} di HP kecil
+     menimpa padding hero, itu yang bikin isi naik. */
+  .hero-kiva{padding-top:clamp(20px,calc(20px + (100dvh - 715px)*0.8),84px) !important;}
+}
 
 /* Diagram grid HP (arahan Ubay 15 Des 2026): 2 ke samping,
    2 ke bawah, kartu ringkas ikon + teks, panah kecil di celah
