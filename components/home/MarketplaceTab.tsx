@@ -1120,35 +1120,28 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(12px,2.5vw,20px)" }}>
 
         <header style={{ background: "var(--warna-utama-pekat)", borderRadius: 16, padding: "clamp(16px,3vw,24px)", marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
-            <div>
-              <h2 className="fnt" style={{ margin: 0, fontSize: "clamp(21px,4vw,28px)", fontWeight: 700, color: "#FAF7F1" }}>
-                Marketplace Ciburial — Produk warga Ciburial
-              </h2>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(250,247,241,.82)", lineHeight: 1.55 }}>
-                Hasil bumi dan buatan warga RW 08. Ambil di kampung, diantar kurir kampung, atau dikirim ekspedisi.
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="button" onClick={() => { window.location.href = "/cek-pesanan"; }}
-                style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Package size={16} /> Cek Pesanan
-              </button>
-              <button type="button" onClick={() => setShowCart(true)}
-                style={{ position: "relative", minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <ShoppingCart size={16} /> Keranjang
-                {jumlahKeranjang > 0 && (
-                  <span aria-label={`${jumlahKeranjang} barang di keranjang`}
-                    style={{ background: "var(--warna-aksen)", color: "#1C3A2B", fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 99 }}>
-                    {jumlahKeranjang}
-                  </span>
-                )}
-              </button>
-              <button type="button" onClick={() => { window.location.href = "/seller"; }}
-                style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Store size={16} /> Masuk Penjual
-              </button>
-            </div>
+          <h2 className="fnt" style={{ margin: "0 0 14px", fontSize: "clamp(21px,4vw,28px)", fontWeight: 700, color: "#FAF7F1" }}>
+            Marketplace Ciburial
+          </h2>
+          <div style={{ display: "flex", gap: 8, flexWrap: "nowrap", marginBottom: 14 }}>
+            <button type="button" onClick={() => { window.location.href = "/cek-pesanan"; }}
+              style={{ flex: "0 1 auto", minWidth: 0, minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap" }}>
+              <Package size={16} /> Cek Pesanan
+            </button>
+            <button type="button" onClick={() => setShowCart(true)} aria-label="Keranjang"
+              style={{ position: "relative", flex: "0 0 auto", minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <ShoppingCart size={18} />
+              {jumlahKeranjang > 0 && (
+                <span aria-label={`${jumlahKeranjang} barang di keranjang`}
+                  style={{ background: "var(--warna-aksen)", color: "#1C3A2B", fontSize: 11, fontWeight: 800, padding: "1px 7px", borderRadius: 99 }}>
+                  {jumlahKeranjang}
+                </span>
+              )}
+            </button>
+            <button type="button" onClick={() => { window.location.href = "/seller"; }}
+              style={{ flex: "0 1 auto", minWidth: 0, minHeight: 44, padding: "0 14px", borderRadius: 10, border: "1px solid rgba(250,247,241,.35)", background: "transparent", color: "#FAF7F1", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap" }}>
+              <Store size={16} /> Masuk Penjual
+            </button>
           </div>
           <div style={{ position: "relative" }}>
             <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--warna-teks-samar)", display: "flex" }}>
@@ -1163,9 +1156,6 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               style={{ width: "100%", minHeight: 48, padding: "12px 12px 12px 38px", borderRadius: 10, border: "none", color: "var(--warna-teks)", background: "var(--warna-permukaan)", fontSize: 14, outline: "none", boxSizing: "border-box" }}
             />
           </div>
-          <p style={{ margin: "12px 2px 0", fontSize: 12, color: "rgba(250,247,241,.78)", lineHeight: 1.6 }}>
-            Harga ditetapkan penjual warga · Bayar QRIS, e-wallet, atau transfer · Satu pesanan untuk satu toko
-          </p>
         </header>
 
         {iklan.length > 0 && !dataLoad && (
