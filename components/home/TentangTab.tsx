@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, Smartphone, Landmark, Lightbulb, AlertCircle, Coins } from "@/components/ui/IkonTangan";
+import { BookOpen, Smartphone, Landmark, Lightbulb, AlertCircle, Coins, Crypto } from "@/components/ui/IkonTangan";
 import Image from "next/image";
 import { TabType, Testimoni } from "./types";
 import { useState, useEffect } from "react";
@@ -26,7 +26,7 @@ function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
         /* Koin di atas telapak tangan terbuka: donatur memberi */
         poin: (<>
             <path d="M24.6 5.8c6.8-.7 12.4 4.6 12.1 11.2-.3 6.4-5.9 11.3-12.5 10.9C17.7 27.5 13 22.4 13.6 16.1 14.1 10.3 18.3 6.4 24.6 5.8Z" fill={a} {...garis} strokeWidth={3.4} />
-            <path d="M24.9 11.2l1.9 4.3 4.6.7-3.4 3.1.9 4.6-4.1-2.3-4 2.4.8-4.6-3.4-3.1 4.6-.8Z" fill={kr} stroke={gt} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M24.7 22.6c-3.4-2.5-5.7-4.8-5.5-7.5.2-2.4 2.6-3.7 4.3-2.4.8.6 1.3 1.4 1.6 2.2.3-.9 1-1.7 2-2.3 1.9-1.1 4.1.3 3.9 2.6-.3 3.2-2.8 5.6-6.3 7.4Z" fill={kr} stroke={gt} strokeWidth="2" strokeLinejoin="round" />
             <path d="M7.5 33.5c4.8 5.6 10.4 8.4 16.8 8.1 6.1-.3 11.6-3.4 15.9-8.7-5.2 1.6-10.4 2.2-15.7 1.9-5.6-.3-11.2-.8-17-1.3Z" fill={g} {...garis} strokeWidth={3.2} />
             <path d="M12.6 35.4c1.2 1.5 2.9 2.7 5 3.4M19.5 37.6c1.6.8 3.4 1.2 5.3 1.2M28.6 38c2.2-.3 4.3-1.1 6.2-2.3" fill="none" stroke={kr} strokeWidth="2.3" strokeLinecap="round" />
         </>),
@@ -555,7 +555,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                     {[
                                         { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Donasi Instan via Midtrans" },
                                         { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
-                                        { id: "evm", icon: <Coins size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
+                                        { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
                                         { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;

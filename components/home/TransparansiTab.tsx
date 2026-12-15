@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
-import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, CheckCircle, Package, Truck, PartyPopper, XCircle, Search, MapPin, Zap, Eye, ShoppingCart, MessageSquare, Loader, Smartphone, FileText, CreditCard, Lock, ArrowRight, CornerDownRight, AlertCircle, BarChart2, Coins, TrendingUp, TrendingDown, Target, Building, BookOpen, Lightbulb, Wifi, PenTool, Globe, Radio } from "@/components/ui/IkonTangan";
+import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, CheckCircle, Package, Truck, PartyPopper, XCircle, Search, MapPin, Zap, Eye, ShoppingCart, MessageSquare, Loader, Smartphone, FileText, CreditCard, Lock, ArrowRight, CornerDownRight, AlertCircle, BarChart2, Coins, Crypto, TrendingUp, TrendingDown, Target, Building, BookOpen, Lightbulb, Wifi, PenTool, Globe, Radio } from "@/components/ui/IkonTangan";
 import { Transaksi, ALOKASI, fRp } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
 import { kunciTahunBulan, labelBulan } from "@/lib/angka";
@@ -520,7 +520,7 @@ export default function TransparansiTab() {
                   copyText: SEABANK_REKENING
                 },
                 { 
-                  icon: <Coins size={24} strokeWidth={1.5} />, 
+                  icon: <Crypto size={24} strokeWidth={1.5} />, 
                   title: "Crypto (EVM)", 
                   desc: "Donasi via jaringan blockchain (Ethereum, BSC, Polygon, dll)",
                   detail: "0x71723715478b344164e992b49ae1fceb6467888b",

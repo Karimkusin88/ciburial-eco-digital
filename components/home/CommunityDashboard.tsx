@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Users, Recycle, Coins } from "@/components/ui/IkonTangan";
+import { Users, Recycle, KasKampung } from "@/components/ui/IkonTangan";
 
 /* Strip statistik ringkas model Kiva: satu baris terang,
    3 angka berjajar dengan ikon kecil.
@@ -56,7 +56,7 @@ export default function CommunityDashboard() {
   const fakta = [
     { icon: <Users size={15} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
     { icon: <Recycle size={15} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
-    { icon: <Coins size={15} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
+    { icon: <KasKampung size={16} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
   ];
 
   return (

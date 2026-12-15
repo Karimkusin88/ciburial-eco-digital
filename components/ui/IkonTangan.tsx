@@ -39,6 +39,8 @@ const ISI: Record<string, React.ReactNode> = {
   CloudRain: (<><path d="M16 29c-5 0-8.5-3.8-8-8.5.5-4.3 4.3-7.3 8.8-7C18.5 9.3 24 6.8 29.5 8.3c4.8 1.3 7.8 5.5 7.3 10.5 3.3 1 5.3 4 4.8 7.3-.5 3.3-3.8 5.3-7.5 5.2" fill={KR} {...L} /><path d="M16 35.5l-2 6M25 35.5l-2 6M34 35.5l-2 6" stroke={G} strokeWidth="3.6" strokeLinecap="round" fill="none" /></>),
   CloudSnow: (<><path d="M16 29c-5 0-8.5-3.8-8-8.5.5-4.3 4.3-7.3 8.8-7C18.5 9.3 24 6.8 29.5 8.3c4.8 1.3 7.8 5.5 7.3 10.5 3.3 1 5.3 4 4.8 7.3-.5 3.3-3.8 5.3-7.5 5.2" fill={KR} {...L} /><circle cx="16" cy="38" r="2.2" fill={SG} /><circle cx="25" cy="41" r="2.2" fill={SG} /><circle cx="34" cy="38" r="2.2" fill={SG} /></>),
   CloudSun: (<><circle cx="33" cy="14" r="6" fill={A} {...L} /><path d="M33 4v3M42 8l-2 2.5M44 15h-3.5" stroke={A} strokeWidth="3.4" strokeLinecap="round" fill="none" /><path d="M14.5 38c-5.3-.3-9-4.3-8.5-9.3.5-4.5 4.3-7.8 8.8-7.8 1.7-5.5 7-8.8 12.5-7.5 5 1.2 8.3 5.8 7.8 11 3.5 1 5.5 4.3 4.8 7.8-.7 3.5-4 5.8-7.8 5.7Z" fill={KR} {...L} /></>),
+  KasKampung: (<><path d="M24.4 4.8c4.6-.5 8.6 3.2 8.4 7.8-.2 4.4-4.1 7.9-8.7 7.6-4.4-.3-7.7-3.9-7.4-8.3.3-4.1 3.5-6.8 7.7-7.1Z" fill={A} {...L} strokeWidth={3.2} /><path d="M21.6 9.2c1.8-.6 3.9-.2 5 .9M24.3 8.6c.2 2.6-.2 5.2.2 7.8" {...N} strokeWidth={2.3} /><path d="M9.8 24.6c9.6-1.1 19.4.4 29-1-.4 5.9.2 11.9-.5 17.8-9.5 1.2-19.3-.4-28.8.9.5-5.9-.1-11.8.3-17.7Z" fill={G} {...L} strokeWidth={3.3} /><path d="M17.2 28.6c4.9-.5 9.9.2 14.8-.5" fill="none" stroke={GT} strokeWidth="3.4" strokeLinecap="round" /><circle cx="24.3" cy="36.2" r="2.6" fill={KR} {...L} strokeWidth={2.4} /><path d="M24.3 37.8v2.6" {...N} strokeWidth={2.4} /></>),
+  Crypto: (<><path d="M24.3 5.6 39.6 14.2c.4 6.6-.2 13.2.3 19.8L24.6 42.8 9.2 34c-.4-6.6.2-13.2-.3-19.8Z" fill={SG} {...L} strokeWidth={3.3} /><path d="M24.4 13.2 31.8 24.1l-7.3 4.4-7.4-4.3Z" fill={A} {...L} strokeWidth={2.8} /><path d="M17.1 27.2l7.4 8.1 7.3-8.2-7.3 3.4Z" fill={G} {...L} strokeWidth={2.8} /><circle cx="10.8" cy="10.8" r="2" fill={A} /><circle cx="38.2" cy="38.6" r="2" fill={A} /></>),
   Coins: (<><circle cx="24" cy="24" r="15" fill={A} {...L} /><path d="M24 15l2.8 6 6.5.8-4.8 4.5 1.3 6.4L24 29.5l-5.8 3.2 1.3-6.4-4.8-4.5 6.5-.8Z" fill={KR} stroke={GT} strokeWidth="2.2" strokeLinejoin="round" /></>),
   CornerDownRight: (<><path d="M13 9.5c.5 8-.3 15.5.5 23 7.5.6 15-.4 22.5.3M27.5 23.5c3 3.2 6 6.5 9 9.8-3 3-6.2 6-9.5 9" {...N} strokeWidth={3.8} /></>),
   CreditCard: (<><path d="M6.5 13.5c11.5-1 23.5.8 35-.5v21c-11.5 1.2-23.5-.6-35 .5Z" fill={SG} {...L} /><path d="M6.5 20.5c11.5-1 23.5.8 35-.5v6c-11.5 1.2-23.5-.6-35 .5Z" fill={GT} /><path d="M12 31.5h9" stroke={KR} strokeWidth="3.4" strokeLinecap="round" /></>),
@@ -201,6 +203,8 @@ export const CloudRain = buat("CloudRain");
 export const CloudSnow = buat("CloudSnow");
 export const CloudSun = buat("CloudSun");
 export const Coins = buat("Coins");
+export const KasKampung = buat("KasKampung");
+export const Crypto = buat("Crypto");
 export const CornerDownRight = buat("CornerDownRight");
 export const CreditCard = buat("CreditCard");
 export const Droplets = buat("Droplets");
