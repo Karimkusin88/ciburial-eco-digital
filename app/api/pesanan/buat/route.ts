@@ -12,6 +12,8 @@ import { randomInt } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson, parseUuid } from "@/lib/api-guard";
 import { ONGKIR, METODE_BAYAR, teks, normalisasiWa, kolomBelumAda } from "../_pesanan";
+import { BERAT_DEFAULT_GRAM, labelEkspedisi } from "@/lib/ongkir";
+import { pilihanOngkirServer } from "@/lib/ongkir-server";
 
 const MAKS_JENIS = 50;
 const MAKS_QTY = 100;
@@ -30,6 +32,9 @@ export async function POST(req: NextRequest) {
   const desa = teks(body.desa, 100);
   const kecamatan = teks(body.kecamatan, 100);
   const kodePos = teks(body.kode_pos, 10).replace(/\D/g, "");
+  const kota = teks(body.kota, 100);
+  const provinsi = teks(body.provinsi, 100);
+  const ekspedisiId = teks(body.ekspedisi, 40);
   const catatan = teks(body.catatan, 500);
 
   if (!nama) return badRequest("Nama pembeli wajib diisi.");
@@ -65,10 +70,23 @@ export async function POST(req: NextRequest) {
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
-    const { data: produk, error: produkError } = await db
+    // Berat produk untuk ongkir ekspedisi. Kolom berat_gram bisa belum
+    // ada di skema live (SQL marketplace-ekspedisi.sql); bila belum ada,
+    // pakai berat bawaan per produk.
+    let produkQuery: any = await db
       .from("produk")
-      .select("id, nama, harga, toko_id, aktif")
+      .select("id, nama, harga, toko_id, aktif, berat_gram")
       .in("id", Array.from(pilihan.keys()));
+    if (produkQuery.error && kolomBelumAda(produkQuery.error)) {
+      produkQuery = await db
+        .from("produk")
+        .select("id, nama, harga, toko_id, aktif")
+        .in("id", Array.from(pilihan.keys()));
+    }
+    const produk = produkQuery.data as
+      | { id: string; nama: string; harga: number; toko_id: string | null; aktif: boolean | null; berat_gram?: number | null }[]
+      | null;
+    const produkError = produkQuery.error;
     if (produkError) return serverError();
     if (!produk || produk.length !== pilihan.size) {
       return badRequest("Ada produk yang sudah tidak tersedia. Muat ulang halaman lalu coba lagi.");
@@ -86,11 +104,14 @@ export async function POST(req: NextRequest) {
     const items = produk.map((p) => {
       const harga = Math.round(Number(p.harga));
       const pilih = pilihan.get(p.id as string)!;
+      const berat = Number((p as Record<string, unknown>).berat_gram);
       return {
         id: p.id as string,
         nama: teks(p.nama, 120) || "Produk",
         harga,
         qty: pilih.qty,
+        berat_gram:
+          Number.isFinite(berat) && berat > 0 ? Math.round(berat) : BERAT_DEFAULT_GRAM,
         ...(pilih.catatan ? { catatan: pilih.catatan } : {}),
         aktif: p.aktif,
       };
@@ -101,7 +122,24 @@ export async function POST(req: NextRequest) {
     if (items.some((it) => !(it.harga > 0))) return serverError();
 
     const totalHarga = items.reduce((s, it) => s + it.harga * it.qty, 0);
-    const ongkosKirim = ONGKIR[metodeKirim];
+    const beratTotalGram = items.reduce((s, it) => s + it.berat_gram * it.qty, 0);
+    // Ongkir ekspedisi dihitung server dari berat + kode pos memakai
+    // tabel tarif kampung (lib/ongkir.ts + override admin). Harga yang
+    // dikirim klien tidak pernah dipakai.
+    let ongkosKirim = ONGKIR[metodeKirim];
+    let pilihanEkspedisi = null as Awaited<ReturnType<typeof pilihanOngkirServer>>[number] | null;
+    if (metodeKirim === "ekspedisi") {
+      const semua = await pilihanOngkirServer(kodePos, beratTotalGram);
+      pilihanEkspedisi = semua.find((x) => x.id === ekspedisiId) ?? null;
+      if (!pilihanEkspedisi) {
+        return badRequest(
+          semua.length === 0
+            ? "Kode pos tujuan belum terjangkau pilihan ekspedisi kami. Periksa lagi kode posnya."
+            : "Pilih ekspedisi pengiriman dulu."
+        );
+      }
+      ongkosKirim = pilihanEkspedisi.harga;
+    }
     const totalBayar = totalHarga + ongkosKirim;
     if (totalBayar <= 0 || totalBayar > MAKS_TOTAL) return badRequest("Total pesanan tidak wajar.");
 
@@ -123,7 +161,17 @@ export async function POST(req: NextRequest) {
       items: JSON.stringify(itemsSimpan),
       status: "pending",
     };
-    const lengkap = { ...dasar, desa, kecamatan, kode_pos: kodePos };
+    const lengkap = {
+      ...dasar,
+      desa,
+      kecamatan,
+      kode_pos: kodePos,
+      kota,
+      provinsi,
+      ekspedisi: pilihanEkspedisi ? labelEkspedisi(pilihanEkspedisi.id) : "",
+      estimasi_kirim: pilihanEkspedisi?.estimasi ?? "",
+      berat_total_gram: beratTotalGram,
+    };
 
     // Nomor pesanan dibuat server; ulangi bila bentrok unik.
     for (let coba = 0; coba < 3; coba++) {
@@ -133,12 +181,29 @@ export async function POST(req: NextRequest) {
         // Kolom desa/kecamatan/kode_pos belum ada di skema live: jangan
         // sampai alamat hilang — gabungkan ke kolom alamat (kebutuhan
         // SQL-nya dilaporkan di paket A5).
-        const alamatPenuh = [alamat, desa && `Desa ${desa}`, kecamatan && `Kec. ${kecamatan}`, kodePos]
+        const alamatPenuh = [
+          alamat,
+          desa && `Desa ${desa}`,
+          kecamatan && `Kec. ${kecamatan}`,
+          kota,
+          provinsi,
+          kodePos,
+        ]
           .filter(Boolean)
           .join(", ");
+        // Kolom ekspedisi belum ada: info kirimnya jangan hilang,
+        // titipkan di awal catatan supaya penjual tetap tahu.
+        const infoKirim = pilihanEkspedisi
+          ? `[Kirim: ${labelEkspedisi(pilihanEkspedisi.id)} · estimasi ${pilihanEkspedisi.estimasi} · ${pilihanEkspedisi.beratKg} kg] `
+          : "";
         ({ error } = await db
           .from("orders_marketplace")
-          .insert({ ...dasar, alamat: alamatPenuh.slice(0, 500), order_id: orderId }));
+          .insert({
+            ...dasar,
+            alamat: alamatPenuh.slice(0, 500),
+            catatan: (infoKirim + catatan).slice(0, 500),
+            order_id: orderId,
+          }));
       }
       if (!error) {
         return NextResponse.json({
@@ -148,6 +213,9 @@ export async function POST(req: NextRequest) {
           total_harga: totalHarga,
           ongkos_kirim: ongkosKirim,
           total_bayar: totalBayar,
+          ekspedisi: pilihanEkspedisi ? labelEkspedisi(pilihanEkspedisi.id) : null,
+          estimasi_kirim: pilihanEkspedisi?.estimasi ?? null,
+          berat_total_gram: beratTotalGram,
           items: itemsSimpan,
         });
       }

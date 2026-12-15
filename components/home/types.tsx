@@ -31,6 +31,7 @@ export interface Produk {
     nama_toko: string;
   };
   stok?: number | null;
+  berat_gram?: number | null;
   rating_avg?: number;
   rating_count?: number;
 }

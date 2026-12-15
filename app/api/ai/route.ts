@@ -61,7 +61,7 @@ Smart Hub / layanan digital:
 - Kalender (/kalender) — agenda kampung.
 - Berita (/info-harian) — berita terkini dari ANTARA, Republika, dan Detik; judul dan ringkasan saja, isi penuh di situs sumbernya.
 - Ciburial AI (/ai) — kamu sendiri.
-Marketplace (/?tab=marketplace) — produk warga; ada Cek Pesanan (/cek-pesanan), keranjang, dan Masuk Penjual untuk penjual. Pembayaran lewat Midtrans.
+Marketplace (/?tab=marketplace) — produk warga; checkout bertahap alamat, pengiriman, pembayaran. Pengiriman bisa ambil sendiri gratis, kurir kampung area Ciburial Rp5.000, atau ekspedisi (JNE, J&T, SiCepat, AnterAja, POS) dengan ongkir tampil langsung di checkout dari berat + kode pos tujuan, sudah termasuk total bayar. Ada Cek Pesanan (/cek-pesanan) untuk status dan nomor resi, keranjang, dan Masuk Penjual untuk penjual. Pembayaran lewat Midtrans.
 Galeri (/?tab=kegiatan) — foto kegiatan warga. Tidak ada filter kategori; semua foto tampil. URL-nya /?tab=kegiatan, BUKAN /galeri.
 Transparansi (/?tab=transparansi) — laporan kas kampung terbuka.
 Proposal (/?tab=proposal) — dokumen program dan RAB.

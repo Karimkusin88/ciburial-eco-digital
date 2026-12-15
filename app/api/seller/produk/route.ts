@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
+import { kolomBelumAda } from "../../pesanan/_pesanan";
 import { tokoDariRequest } from "@/lib/seller-server";
 
 function teks(v: unknown, maks: number): string {
@@ -20,7 +21,9 @@ export async function POST(req: NextRequest) {
     ? body.fotos.filter((f): f is string => typeof f === "string" && f.startsWith("https://")).slice(0, 5)
     : [];
   if (!isServiceRoleReady()) return serverError();
-  const payload = {
+  const stokMentah = Number(body?.stok);
+  const beratMentah = Number(body?.berat_gram);
+  const dasar = {
     nama,
     deskripsi: teks(body?.deskripsi, 2000),
     harga,
@@ -30,12 +33,28 @@ export async function POST(req: NextRequest) {
     toko_id: tokoId,
     aktif: true,
   };
+  // Stok & berat untuk ongkir ekspedisi. Kolomnya bisa belum ada di
+  // skema live; bila belum ada, produk tetap tersimpan tanpa keduanya.
+  const lengkap = {
+    ...dasar,
+    stok:
+      Number.isFinite(stokMentah) && stokMentah >= 0
+        ? Math.min(1_000_000, Math.floor(stokMentah))
+        : null,
+    berat_gram:
+      Number.isFinite(beratMentah) && beratMentah > 0
+        ? Math.min(1_000_000, Math.round(beratMentah))
+        : null,
+  };
   try {
     const db = getSupabaseAdmin();
     const id = parseUuid(body?.id);
-    const { error } = id
-      ? await db.from("produk").update(payload).eq("id", id).eq("toko_id", tokoId)
-      : await db.from("produk").insert(payload);
+    const simpan = (payload: Record<string, unknown>) =>
+      id
+        ? db.from("produk").update(payload).eq("id", id).eq("toko_id", tokoId)
+        : db.from("produk").insert(payload);
+    let { error } = await simpan(lengkap);
+    if (error && kolomBelumAda(error)) ({ error } = await simpan(dasar));
     if (error) return serverError();
     return NextResponse.json({ ok: true });
   } catch {

@@ -19,9 +19,13 @@ export default function SellerDashboard() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showFormProduk, setShowFormProduk] = useState(false);
-  const [formProduk, setFormProduk] = useState({ 
-    id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] as string[]
+  const [formProduk, setFormProduk] = useState({
+    id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] as string[],
+    stok: "", berat_gram: ""
   });
+  const [filterPesanan, setFilterPesanan] = useState("semua");
+  const [resiInput, setResiInput] = useState<Record<string, string>>({});
+  const [cariProduk, setCariProduk] = useState("");
   const [formToko, setFormToko] = useState({
     nama_toko: "", deskripsi: "", foto_toko: ""
   });
@@ -139,7 +143,11 @@ export default function SellerDashboard() {
     }
     const res = await fetch("/api/seller/produk", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formProduk),
+      body: JSON.stringify({
+        ...formProduk,
+        stok: formProduk.stok === "" ? null : Number(formProduk.stok),
+        berat_gram: formProduk.berat_gram === "" ? null : Number(formProduk.berat_gram),
+      }),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.ok) {
@@ -147,7 +155,7 @@ export default function SellerDashboard() {
       return;
     }
     setShowFormProduk(false);
-    setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] });
+    setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" });
     fetchData();
   }
 
@@ -177,6 +185,23 @@ export default function SellerDashboard() {
       return;
     }
     fetchData();
+  }
+
+  async function simpanResi(id: string) {
+    const noResi = (resiInput[id] ?? "").trim();
+    if (!noResi) return alert("Isi nomor resinya dulu.");
+    try {
+      const res = await fetch("/api/seller/pesanan", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, no_resi: noResi }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) return alert(data?.error || "Nomor resi gagal disimpan.");
+      alert("Nomor resi tersimpan. Pembeli bisa melihatnya di Cek Pesanan.");
+      fetchData();
+    } catch {
+      alert("Gagal menghubungi server. Nomor resi belum tersimpan.");
+    }
   }
 
   const LABEL_STATUS: Record<string, string> = {
@@ -286,7 +311,8 @@ export default function SellerDashboard() {
                 <div className="w-12 h-12 rounded-2xl bg-[var(--warna-utama)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1C3A2B]/20"><ShoppingBag size={24}/></div>
                 <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Perlu Diproses</div>
                 <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{pesanan.filter(p => p.status === "dibayar").length}</div>
-                <div className="text-xs text-[var(--ts)] mt-1">{pesanan.filter(p => p.status === "pending").length} pesanan menunggu pembayaran</div>
+                <div className="text-xs text-[var(--ts)] mt-1">{pesanan.filter(p => p.status === "pending").length} menunggu pembayaran · {pesanan.filter(p => p.status === "diproses" && !p.no_resi && p.metode_kirim === "ekspedisi").length} perlu nomor resi</div>
+                <button onClick={() => setTab("pesanan")} className="mt-4 text-sm font-bold text-[var(--fo)] underline underline-offset-4">Lihat pesanan masuk</button>
               </div>
             </div>
           </div>
@@ -302,7 +328,7 @@ export default function SellerDashboard() {
                 <p className="text-[var(--ts)] text-sm">Kelola daftar produk, harga, dan foto jualan Anda.</p>
               </div>
               <button 
-                onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] }); setShowFormProduk(true); }}
+                onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }}
                 className="btn-heroic py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-sm font-bold shadow-xl shadow-[var(--fo)]/20 w-full md:w-auto"
               >
                 <Plus size={18} strokeWidth={2.5} /> Tambah Produk
@@ -333,12 +359,22 @@ export default function SellerDashboard() {
                     <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Kategori</label>
                     <div className="relative">
                       <select value={formProduk.kategori} onChange={e => setFormProduk({...formProduk, kategori: e.target.value})} className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 appearance-none outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)] bg-white cursor-pointer">
-                        <option value="makanan">🍔 Makanan & Minuman</option>
-                        <option value="kerajinan">🏺 Kerajinan Tangan</option>
-                        <option value="jasa">🛠️ Jasa</option>
-                        <option value="lainnya">📦 Lainnya</option>
+                        <option value="makanan">Makanan & Minuman</option>
+                        <option value="kerajinan">Kerajinan Tangan</option>
+                        <option value="jasa">Jasa</option>
+                        <option value="lainnya">Lainnya</option>
                       </select>
                     </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Stok</label>
+                    <input type="number" inputMode="numeric" min="0" value={formProduk.stok} onChange={e => setFormProduk({...formProduk, stok: e.target.value})} placeholder="Contoh: 20" className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)]" />
+                    <p className="text-xs text-[var(--ts)] mt-1.5">Kosongkan bila stok selalu tersedia. Stok 0 tampil habis di marketplace.</p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Berat per produk (gram)</label>
+                    <input type="number" inputMode="numeric" min="1" value={formProduk.berat_gram} onChange={e => setFormProduk({...formProduk, berat_gram: e.target.value})} placeholder="Contoh: 500" className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)]" />
+                    <p className="text-xs text-[var(--ts)] mt-1.5">Untuk menghitung ongkir ekspedisi. Kosong = dihitung 500 gram.</p>
                   </div>
                   <div className="col-span-1 md:col-span-2">
                     <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Deskripsi Produk</label>
@@ -398,6 +434,10 @@ export default function SellerDashboard() {
               </div>
             )}
 
+            {produk.length > 3 && (
+              <input type="search" value={cariProduk} onChange={e => setCariProduk(e.target.value)} placeholder="Cari produk di toko ini"
+                className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 mb-6 outline-none focus:border-[var(--accent)] font-medium text-[var(--tp)] bg-white" />
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {produk.length === 0 && !showFormProduk && (
                 <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px]">
@@ -406,10 +446,10 @@ export default function SellerDashboard() {
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Toko Masih Kosong</h3>
                   <p className="text-[var(--ts)] mb-6 max-w-sm">Anda belum menambahkan produk apapun. Yuk, mulai isi etalase toko Anda sekarang!</p>
-                  <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] }); setShowFormProduk(true); }} className="btn-heroic py-2.5 px-6 rounded-xl font-bold shadow-lg">Tambah Produk</button>
+                  <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }} className="btn-heroic py-2.5 px-6 rounded-xl font-bold shadow-lg">Tambah Produk</button>
                 </div>
               )}
-              {produk.map(p => {
+              {produk.filter(p => !cariProduk.trim() || String(p.nama).toLowerCase().includes(cariProduk.trim().toLowerCase())).map(p => {
                 const photos = p.fotos && Array.isArray(p.fotos) && p.fotos.length > 0 ? p.fotos : (p.foto ? [p.foto] : []);
                 return (
                   <div key={p.id} className="card-heroic bg-white rounded-2xl border border-[var(--bo)] overflow-hidden flex flex-col group">
@@ -427,12 +467,16 @@ export default function SellerDashboard() {
                     </div>
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="font-bold text-lg text-[var(--tp)] mb-1 leading-tight line-clamp-2">{p.nama}</div>
-                      <div className="text-[var(--accent)] font-black text-xl mb-4">Rp {p.harga.toLocaleString("id-ID")}</div>
+                      <div className="text-[var(--accent)] font-black text-xl mb-1">Rp {p.harga.toLocaleString("id-ID")}</div>
+                      <div className="text-xs font-semibold text-[var(--ts)] mb-4">
+                        {p.stok === null || p.stok === undefined ? "Stok tersedia" : Number(p.stok) <= 0 ? "Stok habis" : `Stok ${p.stok}`}
+                        {Number(p.berat_gram) > 0 ? ` · ${Number(p.berat_gram) >= 1000 ? `${(Number(p.berat_gram) / 1000).toLocaleString("id-ID")} kg` : `${p.berat_gram} gram`}` : " · berat belum diisi"}
+                      </div>
                       
                       <div className="mt-auto grid grid-cols-2 gap-2 pt-4 border-t border-[var(--bo)]">
                         <button 
                           onClick={() => { 
-                            setFormProduk({ ...p, fotos: p.fotos || (p.foto ? [p.foto] : []) }); 
+                            setFormProduk({ ...p, kategori: p.tag || p.kategori || "makanan", stok: p.stok ?? "", berat_gram: p.berat_gram ?? "", fotos: p.fotos || (p.foto ? [p.foto] : []) });
                             setShowFormProduk(true); 
                             window.scrollTo({top:0, behavior:"smooth"}); 
                           }} 
@@ -460,6 +504,21 @@ export default function SellerDashboard() {
             <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-8">
               Kelola Pesanan
             </h2>
+            <div className="flex gap-2 overflow-x-auto pb-2 mb-5" role="group" aria-label="Saring status pesanan">
+              {[
+                { id: "semua", label: "Semua" },
+                { id: "pending", label: "Menunggu bayar" },
+                { id: "dibayar", label: "Perlu diproses" },
+                { id: "diproses", label: "Diproses" },
+                { id: "selesai", label: "Selesai" },
+                { id: "dibatalkan", label: "Dibatalkan" },
+              ].map(f => (
+                <button key={f.id} onClick={() => setFilterPesanan(f.id)}
+                  className={`px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap border transition-colors ${filterPesanan === f.id ? "bg-[var(--warna-utama)] text-white border-transparent" : "bg-white text-[var(--ts)] border-[var(--bo)]"}`}>
+                  {f.label} ({f.id === "semua" ? pesanan.length : pesanan.filter(p => p.status === f.id).length})
+                </button>
+              ))}
+            </div>
             <div className="space-y-5">
               {pesanan.length === 0 ? (
                 <div className="py-20 flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px]">
@@ -469,7 +528,11 @@ export default function SellerDashboard() {
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Belum Ada Pesanan</h3>
                   <p className="text-[var(--ts)] max-w-sm">Toko Anda belum menerima pesanan baru. Jangan lupa bagikan link toko Anda ke warga!</p>
                 </div>
-              ) : pesanan.map(ord => (
+              ) : pesanan.filter(ord => filterPesanan === "semua" || ord.status === filterPesanan).length === 0 ? (
+                <div className="py-14 text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px] text-[var(--ts)] font-semibold">
+                  Tidak ada pesanan dengan status ini.
+                </div>
+              ) : pesanan.filter(ord => filterPesanan === "semua" || ord.status === filterPesanan).map(ord => (
                 <div key={ord.id} className="card-heroic bg-white p-6 rounded-[24px] border border-[var(--bo)] shadow-sm">
                   <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 mb-5 border-b border-[var(--bo)] pb-5">
                     <div>
@@ -492,6 +555,12 @@ export default function SellerDashboard() {
                       <div className="text-[var(--ts)] text-xs font-bold uppercase tracking-wider mb-1">Total Dibayar Pembeli</div>
                       <div className="text-2xl font-black text-[var(--fo)]">Rp {(Number(ord.total_bayar ?? ord.total_harga) || 0).toLocaleString("id-ID")}</div>
                       <div className="text-xs text-[var(--ts)] mt-1">Barang Rp {(Number(ord.total_harga) || 0).toLocaleString("id-ID")} + ongkir Rp {(Number(ord.ongkos_kirim) || 0).toLocaleString("id-ID")}</div>
+                      <div className="text-xs font-bold text-[var(--fo)] mt-2">
+                        {ord.metode_kirim === "ekspedisi"
+                          ? `Kirim: ${ord.ekspedisi || "Ekspedisi"}${ord.estimasi_kirim ? ` · estimasi ${ord.estimasi_kirim}` : ""}${ord.berat_total_gram ? ` · ${(Number(ord.berat_total_gram) / 1000).toLocaleString("id-ID")} kg` : ""}`
+                          : ord.metode_kirim === "kurir_kampung" ? "Diantar kurir kampung" : "Diambil pembeli di Pos Kampung"}
+                      </div>
+                      {ord.no_resi && <div className="text-xs font-semibold text-[var(--ts)] mt-1">No. resi: {ord.no_resi}</div>}
                     </div>
                   </div>
                   
@@ -515,7 +584,7 @@ export default function SellerDashboard() {
                       <div className="text-base font-black text-[var(--tp)] mb-2">{ord.nama_pembeli || "Tanpa nama"}</div>
                       {(ord.alamat || ord.desa || ord.kecamatan) && (
                         <div className="text-sm text-[var(--ts)] mb-3">
-                          {[ord.alamat, ord.desa && `Desa ${ord.desa}`, ord.kecamatan && `Kec. ${ord.kecamatan}`, ord.kode_pos].filter(Boolean).join(", ")}
+                          {[ord.alamat, ord.desa && `Desa ${ord.desa}`, ord.kecamatan && `Kec. ${ord.kecamatan}`, ord.kota, ord.provinsi, ord.kode_pos].filter(Boolean).join(", ")}
                         </div>
                       )}
                       
@@ -542,6 +611,16 @@ export default function SellerDashboard() {
                         <button onClick={() => updateStatusPesanan(ord.id, 'diproses')} className="btn-heroic py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 flex-1 sm:flex-none">
                           Terima & Proses Pesanan
                         </button>
+                      )}
+                      {ord.status === 'diproses' && ord.metode_kirim === 'ekspedisi' && (
+                        <span className="flex gap-2 flex-1 sm:flex-none">
+                          <input value={resiInput[ord.id] ?? ord.no_resi ?? ""} onChange={e => setResiInput({ ...resiInput, [ord.id]: e.target.value })}
+                            placeholder="Nomor resi" aria-label="Nomor resi"
+                            className="border-2 border-[var(--bo)] rounded-xl px-3.5 py-3 text-sm font-semibold outline-none focus:border-[var(--accent)] min-w-0 flex-1 sm:w-44" />
+                          <button onClick={() => simpanResi(ord.id)} className="py-3 px-4 rounded-xl text-sm font-bold border border-[var(--bo)] bg-white text-[var(--fo)]">
+                            Simpan resi
+                          </button>
+                        </span>
                       )}
                       {ord.status === 'diproses' && (
                         <button onClick={() => updateStatusPesanan(ord.id, 'selesai')} className="bg-[var(--fo)] text-white py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 hover:bg-[var(--fm)] transition-colors flex-1 sm:flex-none flex items-center justify-center gap-2">

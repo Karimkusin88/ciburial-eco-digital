@@ -12,7 +12,8 @@ import { parseItems, kolomBelumAda } from "../../pesanan/_pesanan";
 
 const KOLOM_DASAR =
   "id, order_id, status, created_at, total_harga, ongkos_kirim, total_bayar, items, catatan, nama_pembeli, no_wa, alamat, metode_kirim, metode_bayar, no_resi";
-const KOLOM_LENGKAP = `${KOLOM_DASAR}, desa, kecamatan, kode_pos`;
+const KOLOM_LENGKAP = `${KOLOM_DASAR}, desa, kecamatan, kode_pos, kota, provinsi, ekspedisi, estimasi_kirim, berat_total_gram`;
+const KOLOM_SEDANG = `${KOLOM_DASAR}, desa, kecamatan, kode_pos`;
 
 export async function GET(req: NextRequest) {
   const tokoId = await tokoDariRequest(req);
@@ -34,15 +35,27 @@ export async function GET(req: NextRequest) {
       .order("created_at", { ascending: false })
       .limit(200);
     if (lengkap.error && kolomBelumAda(lengkap.error)) {
-      // desa/kecamatan/kode_pos belum ada di skema live.
-      const dasar = await db
+      // Kolom ekspedisi/desa belum ada di skema live: turun bertahap.
+      const sedang = await db
         .from("orders_marketplace")
-        .select(KOLOM_DASAR)
+        .select(KOLOM_SEDANG)
         .eq("toko_id", tokoId)
         .order("created_at", { ascending: false })
         .limit(200);
-      if (dasar.error) return serverError();
-      pesanan = dasar.data;
+      if (!sedang.error) {
+        pesanan = sedang.data;
+      } else if (kolomBelumAda(sedang.error)) {
+        const dasar = await db
+          .from("orders_marketplace")
+          .select(KOLOM_DASAR)
+          .eq("toko_id", tokoId)
+          .order("created_at", { ascending: false })
+          .limit(200);
+        if (dasar.error) return serverError();
+        pesanan = dasar.data;
+      } else {
+        return serverError();
+      }
     } else if (lengkap.error) {
       return serverError();
     } else {

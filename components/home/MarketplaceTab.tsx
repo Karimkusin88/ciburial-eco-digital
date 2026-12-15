@@ -3,6 +3,7 @@ import { Produk, Iklan, fRp } from "./types";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { playSound } from "@/lib/sound";
+import { hitungPilihanOngkir, beratDitagihKg, BERAT_DEFAULT_GRAM, type PilihanOngkir } from "@/lib/ongkir";
 import { Home, TreePine, Package, Truck, CheckCircle, Search, MapPin, ShoppingCart, FileText, Lock, Trash2, Store, ChevronLeft, ChevronRight, Star } from "@/components/ui/IkonTangan";
 
 interface MarketplaceTabProps {
@@ -27,20 +28,24 @@ interface OrderForm {
   alamat: string;
   desa: string;
   kecamatan: string;
+  kota: string;
+  provinsi: string;
   kode_pos: string;
+  ekspedisi: string;
   catatan: string;
   metode_kirim: "ambil_sendiri" | "kurir_kampung" | "ekspedisi";
   metode_bayar: "qris" | "gopay" | "shopeepay" | "va_bca" | "va_bni" | "va_bri" | "va_mandiri";
 }
 
-// Ongkir yang ditagih di muka hanya yang pasti: ambil sendiri (gratis)
-// dan kurir kampung area Ciburial (tetap Rp5.000). Ekspedisi luar area
-// ongkirnya dikonfirmasi penjual sebelum kirim — tidak dikarang di sini,
-// dan belum termasuk total bayar.
+// Ongkir tampil langsung sebelum bayar, ala Tokopedia: ambil sendiri
+// gratis, kurir kampung area Ciburial tetap Rp5.000, ekspedisi dihitung
+// dari berat + kode pos memakai tabel tarif kampung (lib/ongkir.ts,
+// bisa diubah admin) — bukan tarif resmi ekspedisi, dan server
+// menghitung ulang angka finalnya saat pesanan dibuat.
 const METODE_KIRIM = [
   { v: "ambil_sendiri", l: <><Home size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ambil Sendiri di Pos Kampung</>, harga: 0, catatan: "Gratis" },
   { v: "kurir_kampung", l: <><Truck size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Kurir Kampung (area Ciburial saja)</>, harga: 5000, catatan: "+Rp 5.000" },
-  { v: "ekspedisi", l: <><Package size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ekspedisi (luar area Ciburial)</>, harga: 0, catatan: "Ongkir dikonfirmasi penjual" },
+  { v: "ekspedisi", l: <><Package size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ekspedisi (luar area Ciburial)</>, harga: 0, catatan: "Ongkir tampil di bawah" },
 ];
 
 const METODE_BAYAR = [
@@ -54,7 +59,7 @@ const METODE_BAYAR = [
 ];
 
 const emptyOrder: OrderForm = {
-  nama: "", no_wa: "", alamat: "", desa: "", kecamatan: "Bungbulang", kode_pos: "", catatan: "",
+  nama: "", no_wa: "", alamat: "", desa: "", kecamatan: "Bungbulang", kota: "Garut", provinsi: "Jawa Barat", kode_pos: "", ekspedisi: "", catatan: "",
   metode_kirim: "ambil_sendiri", metode_bayar: "qris",
 };
 
@@ -94,6 +99,10 @@ function ProductCard({ p, photos, sellerName, onDetail, onBuy, onAddToCart }: an
           </div>
         )}
         <div className="mp-harga">{fRp(p.harga)}</div>
+        <div style={{ fontSize: 11, color: "var(--warna-teks-samar)" }}>
+          {p.stok !== null && p.stok !== undefined ? `Stok ${p.stok}` : "Stok tersedia"}
+          {Number(p.berat_gram) > 0 ? ` · ${Number(p.berat_gram) >= 1000 ? `${(Number(p.berat_gram) / 1000).toLocaleString("id-ID")} kg` : `${p.berat_gram} g`}` : ""}
+        </div>
       </div>
       <div className="mp-aksi">
         <button type="button" className="mp-tombol-beli" disabled={habis}
@@ -246,10 +255,48 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     return matchSearch && matchKat;
   });
 
-  const ongkosKirim = METODE_KIRIM.find(m => m.v === orderForm.metode_kirim)?.harga || 0;
-
   // Use directCheckout items if doing direct purchase, otherwise use cart
   const itemsForCheckout = directCheckoutItems.length > 0 ? directCheckoutItems : cart.filter(c => c.selected !== false);
+  const beratTotalGram = itemsForCheckout.reduce(
+    (n, it) => n + (Number((it as any).berat_gram) > 0 ? Number((it as any).berat_gram) : BERAT_DEFAULT_GRAM) * it.qty,
+    0
+  );
+  // Pilihan ekspedisi + ongkir langsung: dari server (termasuk tarif
+  // yang diubah admin), cadangan hitung lokal bila server tak terjangkau.
+  const [pilihanOngkir, setPilihanOngkir] = useState<PilihanOngkir[]>([]);
+  const [ongkirMemuat, setOngkirMemuat] = useState(false);
+  useEffect(() => {
+    if (orderForm.metode_kirim !== "ekspedisi" || orderForm.kode_pos.replace(/\D/g, "").length !== 5) {
+      setPilihanOngkir([]);
+      return;
+    }
+    let batal = false;
+    setOngkirMemuat(true);
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/ongkir?kode_pos=${orderForm.kode_pos}&berat_gram=${beratTotalGram}`);
+        const data = await res.json().catch(() => null);
+        if (!batal && res.ok && Array.isArray(data?.pilihan)) setPilihanOngkir(data.pilihan);
+        else if (!batal) setPilihanOngkir(hitungPilihanOngkir(orderForm.kode_pos, beratTotalGram));
+      } catch {
+        if (!batal) setPilihanOngkir(hitungPilihanOngkir(orderForm.kode_pos, beratTotalGram));
+      } finally {
+        if (!batal) setOngkirMemuat(false);
+      }
+    }, 350);
+    return () => { batal = true; clearTimeout(t); };
+  }, [orderForm.metode_kirim, orderForm.kode_pos, beratTotalGram]);
+  // Otomatis pilih yang termurah; pembeli bebas mengganti.
+  useEffect(() => {
+    if (pilihanOngkir.length > 0 && !pilihanOngkir.some((x) => x.id === orderForm.ekspedisi)) {
+      setOrderForm((f) => ({ ...f, ekspedisi: pilihanOngkir[0].id }));
+    }
+  }, [pilihanOngkir, orderForm.ekspedisi]);
+  const ekspedisiTerpilih = pilihanOngkir.find((x) => x.id === orderForm.ekspedisi) ?? null;
+  const ongkosKirim =
+    orderForm.metode_kirim === "ekspedisi"
+      ? ekspedisiTerpilih?.harga ?? 0
+      : METODE_KIRIM.find(m => m.v === orderForm.metode_kirim)?.harga || 0;
   const masalahMultiToko = cekSatuToko(itemsForCheckout);
   const checkoutTotal = itemsForCheckout.reduce((total, item) => total + item.harga * item.qty, 0);
   const totalBayar = checkoutTotal + ongkosKirim;
@@ -325,6 +372,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       }
       if (orderForm.kode_pos.replace(/\D/g, "").length !== 5) return alert("Kode pos harus 5 digit.");
     }
+    if (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) {
+      return alert("Pilih ekspedisi pengiriman dulu. Isi kode pos tujuan supaya pilihan dan ongkirnya tampil.");
+    }
 
     setOrderLoading(true);
     try {
@@ -339,7 +389,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           alamat: orderForm.alamat,
           desa: orderForm.desa,
           kecamatan: orderForm.kecamatan,
+          kota: orderForm.kota,
+          provinsi: orderForm.provinsi,
           kode_pos: orderForm.kode_pos,
+          ekspedisi: orderForm.ekspedisi,
           catatan: orderForm.catatan,
           metode_kirim: orderForm.metode_kirim,
           metode_bayar: orderForm.metode_bayar,
@@ -471,7 +524,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 ? "Barang diambil di Pos Kampung Ciburial setelah penjual selesai memprosesnya."
                 : orderForm.metode_kirim === "kurir_kampung"
                   ? "Barang diantar kurir kampung untuk area Ciburial setelah penjual memprosesnya."
-                  : "Ongkos ekspedisi belum termasuk total bayar; penjual mengonfirmasikannya sebelum barang dikirim."}
+                  : `Barang dikirim lewat ${ekspedisiTerpilih ? `${ekspedisiTerpilih.nama} ${ekspedisiTerpilih.layanan}` : "ekspedisi pilihanmu"}, ongkirnya sudah termasuk total bayar. Nomor resi tampil di Cek Pesanan setelah penjual mengirimnya.`}
             </p>
           </div>
           {!lunas && (
@@ -490,11 +543,34 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
   }
 
   // ─── TAMPILAN CHECKOUT ──────────────────────────────────────────────────
+  // Bertahap ala Tokopedia: 1 alamat, 2 pengiriman (ekspedisi + ongkir
+  // tampil langsung per pilihan), 3 pembayaran, ringkasan total jelas
+  // sebelum bayar.
   if (showCheckout) {
+    const inputGaya: React.CSSProperties = {
+      width: "100%", minHeight: 48, padding: "10px 12px", borderRadius: 10,
+      border: "1.5px solid rgba(46,125,79,.2)", fontSize: 16, outline: "none",
+      boxSizing: "border-box", fontFamily: "inherit", background: "white",
+    };
+    const labelGaya: React.CSSProperties = {
+      fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em",
+      textTransform: "uppercase", display: "block", marginBottom: 4,
+    };
+    const kartuGaya: React.CSSProperties = {
+      background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)",
+      border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)",
+    };
+    const judulLangkah = (n: number, teks: string) => (
+      <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 15, fontWeight: 800, display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--warna-utama)", color: "#FAF7F1", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 13, flexShrink: 0 }}>{n}</span>
+        {teks}
+      </h4>
+    );
+    const perluAlamat = orderForm.metode_kirim !== "ambil_sendiri";
     return (
-      <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: "clamp(40px, 8vw, 80px)", minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5),rgba(255,254,249,.8))" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
-          <button onClick={() => { setShowCheckout(false); setDirectCheckoutItems([]); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 20 }}>
+      <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: 110, minHeight: "100vh", background: "var(--warna-latar)" }}>
+        <div style={{ maxWidth: 860, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
+          <button onClick={() => { setShowCheckout(false); setDirectCheckoutItems([]); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "6px 0", marginBottom: 16 }}>
             ← Kembali
           </button>
           {masalahMultiToko && (
@@ -502,136 +578,210 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               {masalahMultiToko}
             </div>
           )}
-          <h2 style={{ margin: "0 0 24px", color: "#1C3A2B", fontSize: "clamp(22px,4vw,30px)", fontWeight: 800 }}><FileText size={22} style={{ display: "inline", marginRight: 6 }} /> Detail Pesanan</h2>
+          <h2 className="fnt" style={{ margin: "0 0 6px", color: "#1C3A2B", fontSize: "clamp(24px,4vw,32px)", fontWeight: 700 }}>Checkout</h2>
+          <p style={{ margin: "0 0 24px", fontSize: 13, color: "var(--warna-teks-lembut)" }}>
+            {itemsForCheckout.length} produk dari {namaTokoItem(itemsForCheckout[0] ?? ({} as CartItem))} · berat total {(beratTotalGram / 1000).toLocaleString("id-ID")} kg
+          </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(20px, 4vw, 32px)" }} className="responsive-grid">
-            {/* Form kiri */}
+          <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: "clamp(16px,3vw,28px)", alignItems: "start" }} className="responsive-grid">
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {/* Identitas */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
-                <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Identitas Pembeli</h4>
+              {/* Langkah 1: alamat */}
+              <section style={kartuGaya} aria-label="Alamat pengiriman">
+                {judulLangkah(1, "Alamat pengiriman")}
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {[
-                    { label: "Nama Lengkap *", key: "nama", ph: "Nama sesuai identitas" },
-                    { label: "No. WhatsApp *", key: "no_wa", ph: "08xxxxxxxxxx" },
-                  ].map(f => (
-                    <div key={f.key}>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>{f.label}</label>
-                      <input value={(orderForm as any)[f.key]} onChange={e => setOrderForm({ ...orderForm, [f.key]: e.target.value })} placeholder={f.ph}
-                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Pengiriman */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
-                <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Metode Pengiriman</h4>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {METODE_KIRIM.map(m => (
-                    <div key={m.v} onClick={() => setOrderForm({ ...orderForm, metode_kirim: m.v as any })}
-                      style={{ padding: "clamp(8px, 2vw, 10px) clamp(10px, 3vw, 14px)", borderRadius: 10, border: `2px solid ${orderForm.metode_kirim === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_kirim === m.v ? "#E8F5EE" : "white", display: "flex", justifyContent: "space-between", alignItems: "center", transition: "all 0.15s" }}>
-                      <span style={{ fontSize: 13, color: "#1C3A2B", fontWeight: orderForm.metode_kirim === m.v ? 800 : 500 }}>{m.l}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: m.harga === 0 ? "#2E7D4F" : "#1C3A2B", display: "flex", alignItems: "center" }}>
-                        {m.catatan}
-                        {orderForm.metode_kirim === m.v && <CheckCircle size={16} color="#2E7D4F" style={{ marginLeft: 8 }} />}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                {orderForm.metode_kirim !== "ambil_sendiri" && (
-                  <div style={{ marginTop: 12 }}>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Alamat Lengkap *</label>
-                    <textarea value={orderForm.alamat} onChange={e => setOrderForm({ ...orderForm, alamat: e.target.value })} placeholder="Nama jalan, RT/RW, blok/nomor rumah..." rows={2}
-                      style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit", marginBottom: 12 }} />
-                    
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }} className="responsive-grid">
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Desa *</label>
-                        <input value={orderForm.desa} onChange={e => setOrderForm({ ...orderForm, desa: e.target.value })} placeholder="Contoh: Hanjuang"
-                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
-                      </div>
-                      <div>
-                        <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kecamatan *</label>
-                        <input value={orderForm.kecamatan} onChange={e => setOrderForm({ ...orderForm, kecamatan: e.target.value })} placeholder="Kecamatan"
-                          style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
-                      </div>
-                    </div>
-
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }} className="responsive-grid">
                     <div>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 }}>Kode Pos *</label>
-                      <input type="number" value={orderForm.kode_pos} onChange={e => setOrderForm({ ...orderForm, kode_pos: e.target.value })} placeholder="Contoh: 44165"
-                        style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box" as const }} />
+                      <label style={labelGaya} htmlFor="co-nama">Nama penerima *</label>
+                      <input id="co-nama" style={inputGaya} value={orderForm.nama} onChange={e => setOrderForm({ ...orderForm, nama: e.target.value })} placeholder="Nama sesuai identitas" autoComplete="name" />
                     </div>
+                    <div>
+                      <label style={labelGaya} htmlFor="co-wa">No. WhatsApp *</label>
+                      <input id="co-wa" style={inputGaya} type="tel" inputMode="tel" value={orderForm.no_wa} onChange={e => setOrderForm({ ...orderForm, no_wa: e.target.value })} placeholder="08xxxxxxxxxx" autoComplete="tel" />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={labelGaya} htmlFor="co-alamat">Alamat lengkap {perluAlamat ? "*" : "(bila diantar/dikirim)"}</label>
+                    <textarea id="co-alamat" style={{ ...inputGaya, resize: "none" }} rows={2} value={orderForm.alamat} onChange={e => setOrderForm({ ...orderForm, alamat: e.target.value })} placeholder="Nama jalan, RT/RW, blok/nomor rumah, patokan" autoComplete="street-address" />
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }} className="responsive-grid">
+                    <div>
+                      <label style={labelGaya} htmlFor="co-desa">Desa/Kelurahan {perluAlamat ? "*" : ""}</label>
+                      <input id="co-desa" style={inputGaya} value={orderForm.desa} onChange={e => setOrderForm({ ...orderForm, desa: e.target.value })} placeholder="Contoh: Hanjuang" />
+                    </div>
+                    <div>
+                      <label style={labelGaya} htmlFor="co-kecamatan">Kecamatan {perluAlamat ? "*" : ""}</label>
+                      <input id="co-kecamatan" style={inputGaya} value={orderForm.kecamatan} onChange={e => setOrderForm({ ...orderForm, kecamatan: e.target.value })} placeholder="Kecamatan" />
+                    </div>
+                    <div>
+                      <label style={labelGaya} htmlFor="co-kota">Kota/Kabupaten {perluAlamat ? "*" : ""}</label>
+                      <input id="co-kota" style={inputGaya} value={orderForm.kota} onChange={e => setOrderForm({ ...orderForm, kota: e.target.value })} placeholder="Contoh: Garut" />
+                    </div>
+                    <div>
+                      <label style={labelGaya} htmlFor="co-provinsi">Provinsi {perluAlamat ? "*" : ""}</label>
+                      <input id="co-provinsi" style={inputGaya} value={orderForm.provinsi} onChange={e => setOrderForm({ ...orderForm, provinsi: e.target.value })} placeholder="Contoh: Jawa Barat" />
+                    </div>
+                  </div>
+                  <div style={{ maxWidth: 220 }}>
+                    <label style={labelGaya} htmlFor="co-kodepos">Kode pos {perluAlamat ? "*" : ""}</label>
+                    <input id="co-kodepos" style={inputGaya} inputMode="numeric" maxLength={5} value={orderForm.kode_pos}
+                      onChange={e => setOrderForm({ ...orderForm, kode_pos: e.target.value.replace(/\D/g, "").slice(0, 5) })}
+                      placeholder="Contoh: 44165" autoComplete="postal-code" />
+                    <div style={{ fontSize: 11, color: "var(--warna-teks-samar)", marginTop: 4 }}>Kode pos menentukan ongkir ekspedisi.</div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Langkah 2: pengiriman */}
+              <section style={kartuGaya} aria-label="Pilihan pengiriman">
+                {judulLangkah(2, "Pengiriman")}
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }} role="radiogroup" aria-label="Metode pengiriman">
+                  {METODE_KIRIM.map(m => (
+                    <button key={m.v} type="button" role="radio" aria-checked={orderForm.metode_kirim === m.v}
+                      onClick={() => setOrderForm({ ...orderForm, metode_kirim: m.v as OrderForm["metode_kirim"] })}
+                      style={{ padding: "12px 14px", borderRadius: 12, border: `2px solid ${orderForm.metode_kirim === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_kirim === m.v ? "#E8F5EE" : "white", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textAlign: "left", fontFamily: "inherit" }}>
+                      <span style={{ fontSize: 13, color: "#1C3A2B", fontWeight: orderForm.metode_kirim === m.v ? 800 : 500 }}>{m.l}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: "#2E7D4F", whiteSpace: "nowrap" }}>{m.catatan}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {orderForm.metode_kirim === "ekspedisi" && (
+                  <div style={{ marginTop: 14 }}>
+                    {orderForm.kode_pos.length !== 5 ? (
+                      <p style={{ margin: 0, fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                        Isi kode pos tujuan di langkah 1, pilihan ekspedisi dan ongkirnya langsung tampil di sini.
+                      </p>
+                    ) : ongkirMemuat && pilihanOngkir.length === 0 ? (
+                      <p style={{ margin: 0, fontSize: 13, color: "var(--warna-teks-lembut)" }}>Menghitung ongkir…</p>
+                    ) : pilihanOngkir.length === 0 ? (
+                      <p role="alert" style={{ margin: 0, fontSize: 13, color: "#8B2020", lineHeight: 1.6 }}>
+                        Kode pos {orderForm.kode_pos} belum terjangkau pilihan ekspedisi kami. Periksa lagi kode posnya, atau pilih ambil sendiri/kurir kampung.
+                      </p>
+                    ) : (
+                      <>
+                        <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)", marginBottom: 8 }}>
+                          Tujuan {pilihanOngkir[0].labelZona} · berat ditagih {beratDitagihKg(beratTotalGram)} kg
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }} role="radiogroup" aria-label="Pilihan ekspedisi">
+                          {pilihanOngkir.map((x, i) => {
+                            const aktif = orderForm.ekspedisi === x.id;
+                            return (
+                              <button key={x.id} type="button" role="radio" aria-checked={aktif}
+                                onClick={() => setOrderForm({ ...orderForm, ekspedisi: x.id })}
+                                style={{ padding: "12px 14px", borderRadius: 12, border: `2px solid ${aktif ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: aktif ? "#E8F5EE" : "white", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textAlign: "left", fontFamily: "inherit" }}>
+                                <span>
+                                  <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: "#1C3A2B" }}>
+                                    {x.nama} {x.layanan}
+                                    {i === 0 && <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 800, color: "#2E7D4F", background: "#DCEFE2", borderRadius: 99, padding: "2px 8px", verticalAlign: "middle" }}>TERMURAH</span>}
+                                  </span>
+                                  <span style={{ display: "block", fontSize: 12, color: "var(--warna-teks-lembut)", marginTop: 2 }}>Estimasi sampai {x.estimasi}</span>
+                                </span>
+                                <span style={{ fontSize: 15, fontWeight: 800, color: "#1C3A2B", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}>
+                                  {fRp(x.harga)}
+                                  {aktif && <CheckCircle size={18} color="#2E7D4F" />}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p style={{ margin: "10px 0 0", fontSize: 11, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
+                          Ongkir dari tabel tarif kampung mendekati tarif umum ekspedisi, sudah termasuk total bayar. Bila tarif lapangan berbeda, penjual menghubungimu sebelum barang dikirim.
+                        </p>
+                      </>
+                    )}
                   </div>
                 )}
-              </div>
-
-              {/* Catatan */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)" }}>
-                <label style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 8 }}>Catatan (opsional)</label>
-                <textarea value={orderForm.catatan} onChange={e => setOrderForm({ ...orderForm, catatan: e.target.value })} placeholder="Catatan khusus untuk penjual..." rows={2}
-                  style={{ width: "100%", padding: "clamp(6px, 2vw, 9px) clamp(8px, 2vw, 12px)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.15)", fontSize: 13, outline: "none", resize: "none" as const, boxSizing: "border-box" as const, fontFamily: "inherit" }} />
-              </div>
+                <div style={{ marginTop: 14 }}>
+                  <label style={labelGaya} htmlFor="co-catatan">Catatan untuk penjual (opsional)</label>
+                  <textarea id="co-catatan" style={{ ...inputGaya, resize: "none" }} rows={2} value={orderForm.catatan} onChange={e => setOrderForm({ ...orderForm, catatan: e.target.value })} placeholder="Contoh: titip di pos ronda bila rumah kosong" />
+                </div>
+              </section>
             </div>
 
-            {/* Ringkasan + payment kanan */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {/* Ringkasan order */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
-                <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Ringkasan ({itemsForCheckout.length} produk)</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14, position: "sticky", top: 96 }}>
+              {/* Ringkasan */}
+              <section style={kartuGaya} aria-label="Ringkasan belanja">
+                <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 15, fontWeight: 800 }}>Ringkasan belanja</h4>
                 {itemsForCheckout.map(item => (
-                  <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "clamp(4px, 1vw, 6px) 0", borderBottom: "1px solid rgba(46,125,79,.08)", fontSize: 13 }}>
+                  <div key={item.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", borderBottom: "1px solid rgba(46,125,79,.08)", fontSize: 13 }}>
                     <span style={{ color: "#1C3A2B" }}>{item.nama} ×{item.qty}</span>
-                    <span style={{ fontWeight: 600, color: "#2E7D4F" }}>{fRp(item.harga * item.qty)}</span>
+                    <span style={{ fontWeight: 600, color: "#2E7D4F", whiteSpace: "nowrap" }}>{fRp(item.harga * item.qty)}</span>
                   </div>
                 ))}
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(6px, 2vw, 8px) 0", fontSize: 13, color: "#4E5B52" }}>
-                  <span>Ongkos Kirim</span>
-                  <span style={{ color: ongkosKirim === 0 ? "#2E7D4F" : "#1C3A2B" }}>{orderForm.metode_kirim === "ekspedisi" ? "Dikonfirmasi penjual, belum termasuk total" : ongkosKirim === 0 ? "Gratis" : fRp(ongkosKirim)}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", fontSize: 13, color: "#4E5B52" }}>
+                  <span>Subtotal barang</span><span>{fRp(checkoutTotal)}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", padding: "clamp(8px, 2vw, 10px) 0 0", borderTop: "2px solid rgba(46,125,79,.15)", fontWeight: 800, color: "#1C3A2B", fontSize: 16 }}>
-                  <span>Total</span>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "4px 0", fontSize: 13, color: "#4E5B52" }}>
+                  <span>
+                    Ongkos kirim
+                    {orderForm.metode_kirim === "ekspedisi" && ekspedisiTerpilih && (
+                      <span style={{ display: "block", fontSize: 11, color: "var(--warna-teks-samar)" }}>
+                        {ekspedisiTerpilih.nama} {ekspedisiTerpilih.layanan} · {ekspedisiTerpilih.beratKg} kg · estimasi {ekspedisiTerpilih.estimasi}
+                      </span>
+                    )}
+                    {orderForm.metode_kirim === "kurir_kampung" && <span style={{ display: "block", fontSize: 11, color: "var(--warna-teks-samar)" }}>Kurir kampung area Ciburial</span>}
+                    {orderForm.metode_kirim === "ambil_sendiri" && <span style={{ display: "block", fontSize: 11, color: "var(--warna-teks-samar)" }}>Ambil di Pos Kampung</span>}
+                  </span>
+                  <span style={{ fontWeight: 700, color: ongkosKirim === 0 ? "#2E7D4F" : "#1C3A2B", whiteSpace: "nowrap" }}>
+                    {orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih ? "Pilih ekspedisi" : ongkosKirim === 0 ? "Gratis" : fRp(ongkosKirim)}
+                  </span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 0", borderTop: "2px solid rgba(46,125,79,.15)", fontWeight: 800, color: "#1C3A2B", fontSize: 17 }}>
+                  <span>Total bayar</span>
                   <span style={{ color: "#2E7D4F" }}>{fRp(totalBayar)}</span>
                 </div>
-              </div>
+              </section>
 
-              {/* Metode bayar */}
-              <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 20px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
-                <h4 style={{ margin: "0 0 14px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>Metode Pembayaran</h4>
+              {/* Langkah 3: pembayaran */}
+              <section style={kartuGaya} aria-label="Metode pembayaran">
+                {judulLangkah(3, "Pembayaran")}
                 {["E-Wallet & QRIS", "Transfer Bank"].map(grup => (
                   <div key={grup} style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: "#9A8C85", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: 6 }}>{grup}</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }} className="responsive-grid">
+                    <div style={{ fontSize: 10, fontWeight: 700, color: "#9A8C85", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{grup}</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                       {METODE_BAYAR.filter(m => m.grup === grup).map(m => (
-                        <div key={m.v} onClick={() => setOrderForm({ ...orderForm, metode_bayar: m.v as any })}
-                          style={{ padding: "clamp(6px, 2vw, 8px) clamp(8px, 2vw, 10px)", borderRadius: 10, border: `2px solid ${orderForm.metode_bayar === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_bayar === m.v ? "#E8F5EE" : "white", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, transition: "all 0.15s" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 24 }}>
-                            <span style={{ display: "flex", alignItems: "center" }}>{m.icon}</span>
-                          </div>
+                        <button key={m.v} type="button" aria-pressed={orderForm.metode_bayar === m.v}
+                          onClick={() => setOrderForm({ ...orderForm, metode_bayar: m.v as OrderForm["metode_bayar"] })}
+                          style={{ padding: "10px", minHeight: 48, borderRadius: 10, border: `2px solid ${orderForm.metode_bayar === m.v ? "#2E7D4F" : "rgba(46,125,79,.15)"}`, cursor: "pointer", background: orderForm.metode_bayar === m.v ? "#E8F5EE" : "white", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, fontFamily: "inherit" }}>
+                          <span style={{ display: "flex", alignItems: "center" }}>{m.icon}</span>
                           {orderForm.metode_bayar === m.v && <CheckCircle size={16} color="#2E7D4F" />}
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
                 ))}
-              </div>
-
-              {/* Tombol bayar */}
-              <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko)}
-                style={{ padding: "clamp(10px, 3vw, 14px)", borderRadius: 14, background: orderLoading || masalahMultiToko ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading || masalahMultiToko ? "not-allowed" : "pointer", boxShadow: "0 8px 20px rgba(46,125,79,.25)", letterSpacing: "0.03em", transition: "all 0.2s" }}>
-                {orderLoading ? "Memproses..." : <><Lock size={14} style={{ display: "inline", marginRight: 4 }} /> Bayar {fRp(totalBayar)}</>}
-              </button>
-              <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.5 }}>
-                Bayar lewat Midtrans: QRIS, e-wallet, atau transfer bank.
-              </div>
+                <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
+                  style={{ width: "100%", padding: "14px", borderRadius: 14, background: orderLoading || masalahMultiToko || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit" }}>
+                  {orderLoading ? "Memproses..." : <><Lock size={14} style={{ display: "inline", marginRight: 4 }} /> Bayar {fRp(totalBayar)}</>}
+                </button>
+                <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.5, marginTop: 10 }}>
+                  Bayar lewat Midtrans: QRIS, e-wallet, atau transfer bank.
+                </div>
+              </section>
             </div>
           </div>
         </div>
+
+        {/* Bilah total menempel di bawah, enak di HP */}
+        <div className="co-bilah-total" style={{ position: "sticky", bottom: 16, zIndex: 60, margin: "18px clamp(16px,3vw,28px) 0", borderRadius: 16, background: "white", border: "1.5px solid rgba(46,125,79,.18)", boxShadow: "0 10px 28px rgba(28,58,43,.14)", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+          <div>
+            <div style={{ fontSize: 11, color: "var(--warna-teks-samar)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Total bayar</div>
+            <div style={{ fontSize: 19, fontWeight: 800, color: "#1C3A2B", lineHeight: 1.15 }}>{fRp(totalBayar)}</div>
+            <div style={{ fontSize: 11, color: "var(--warna-teks-lembut)" }}>
+              {orderForm.metode_kirim === "ekspedisi"
+                ? ekspedisiTerpilih ? `termasuk ongkir ${ekspedisiTerpilih.nama} ${fRp(ongkosKirim)}` : "ongkir belum dipilih"
+                : ongkosKirim === 0 ? "tanpa ongkir" : `termasuk ongkir ${fRp(ongkosKirim)}`}
+            </div>
+          </div>
+          <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
+            style={{ padding: "14px 22px", borderRadius: 14, background: orderLoading || masalahMultiToko || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+            {orderLoading ? "Memproses..." : "Bayar sekarang"}
+          </button>
+        </div>
+        <style>{`@media (max-width: 768px) { .responsive-grid { grid-template-columns: 1fr !important; } .co-bilah-total { bottom: 96px !important; padding-right: 88px !important; } }`}</style>
       </div>
     );
   }
-
   // ─── PRODUCT DETAIL MODAL ─────────────────────────────────────────────
   if (selectedProduct) {
     const totalRating = reviews.length > 0 ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : "0.0";
@@ -771,6 +921,23 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   {fRp(selectedProduct.harga)}
                 </div>
               </div>
+
+              {/* Stok, berat, ongkir mulai */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                {[
+                  { l: "Stok", v: selectedProduct.stok !== null && selectedProduct.stok !== undefined ? String(selectedProduct.stok) : "Tersedia" },
+                  { l: "Berat", v: Number(selectedProduct.berat_gram) > 0 ? (Number(selectedProduct.berat_gram) >= 1000 ? `${(Number(selectedProduct.berat_gram) / 1000).toLocaleString("id-ID")} kg` : `${selectedProduct.berat_gram} gram`) : "±500 gram" },
+                  { l: "Ongkir mulai", v: fRp(hitungPilihanOngkir("44165", Number(selectedProduct.berat_gram) > 0 ? Number(selectedProduct.berat_gram) : BERAT_DEFAULT_GRAM)[0]?.harga ?? 0) },
+                ].map((x) => (
+                  <div key={x.l} style={{ background: "white", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 12, padding: "10px 12px" }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.05em" }}>{x.l}</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: "#1C3A2B", marginTop: 2 }}>{x.v}</div>
+                  </div>
+                ))}
+              </div>
+              <p style={{ margin: "-8px 0 0", fontSize: 11, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
+                Ongkir mulai untuk tujuan Kab. Garut. Pilihan ekspedisi (JNE, J&amp;T, SiCepat, AnterAja, POS) dan ongkir pastinya tampil di checkout setelah kode pos tujuan diisi. Ambil sendiri di Pos Kampung gratis.
+              </p>
 
               {/* Deskripsi */}
               <div>
@@ -1072,9 +1239,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             {/* Ringkasan */}
             <div style={{ flex: "1 1 30%", minWidth: 280, background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(250,248,243,.9))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(46,125,79,.12)", position: "sticky", top: 100, border: "1.5px solid rgba(46,125,79,.12)" }}>
               <h3 style={{ margin: "0 0 16px 0", color: "var(--warna-utama)", fontSize: 18, fontWeight: 800 }}>Ringkasan</h3>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
                 <span>Barang dipilih ({cart.filter(c => c.selected !== false).length})</span>
                 <span style={{ fontWeight: 600 }}>{fRp(totalCartPrice)}</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
+                <span>Berat total</span>
+                <span style={{ fontWeight: 600 }}>{(beratTotalGram / 1000).toLocaleString("id-ID")} kg</span>
               </div>
               <hr style={{ border: "none", borderTop: "1.5px solid rgba(46,125,79,.15)", margin: "20px 0" }} />
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20, fontSize: 16, fontWeight: 800, color: "var(--warna-utama)" }}>
@@ -1103,7 +1274,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 {`Lanjut bayar (${cart.filter(c => c.selected !== false).length} barang)`}
               </button>
               <p style={{ margin: "14px 0 0", fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.55 }}>
-                Ongkos kirim dihitung di langkah berikutnya. Satu pesanan hanya untuk satu toko.
+                Di checkout kamu memilih ekspedisi dan ongkirnya langsung tampil sebelum bayar. Satu pesanan hanya untuk satu toko.
               </p>
             </div>
           </div>

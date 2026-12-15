@@ -18,14 +18,15 @@ export const STATUS_PESANAN = [
 export type StatusPesanan = (typeof STATUS_PESANAN)[number];
 
 /**
- * Ongkos kirim tetap yang benar-benar ditagih di muka.
- * Ekspedisi luar area: ongkir TIDAK dikarang — 0 di total dan
- * dikonfirmasi penjual ke pembeli sebelum barang dikirim.
+ * Ongkos kirim tetap ambil sendiri & kurir kampung.
+ * Ekspedisi dihitung terpisah dari berat + kode pos memakai tabel
+ * tarif kampung (lib/ongkir.ts, override admin di tarif_ongkir);
+ * nilai 0 di sini hanya penanda metode ini dikenal.
  */
 export const ONGKIR: Record<string, number> = {
   ambil_sendiri: 0,
   kurir_kampung: 5000, // antar area Ciburial saja
-  ekspedisi: 0, // ongkir menyusul, belum termasuk total bayar
+  ekspedisi: 0, // dihitung pilihanOngkirServer, bukan dari tabel ini
 };
 
 /** Metode bayar yang ditawarkan UI -> enabled_payments Midtrans Snap. */
