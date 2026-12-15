@@ -54,9 +54,9 @@ export default function CommunityDashboard() {
 
   // Hanya angka terpenting kampung di strip; sisanya tidak ditampilkan.
   const fakta = [
-    { icon: <Users size={17} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
-    { icon: <Recycle size={17} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
-    { icon: <Coins size={17} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
+    { icon: <Users size={15} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
+    { icon: <Recycle size={15} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
+    { icon: <Coins size={15} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
   ];
 
   return (
@@ -70,7 +70,7 @@ export default function CommunityDashboard() {
         fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif",
       }}
     >
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(10px,1.6vw,14px) clamp(12px,3vw,32px)" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(7px,1.2vw,10px) clamp(10px,3vw,32px)" }}>
         <div className="strip-fakta">
           {fakta.map((f) => (
             <span key={f.teks} className="strip-fakta-item">
@@ -100,10 +100,10 @@ export default function CommunityDashboard() {
           color:var(--warna-utama);white-space:nowrap;
         }
         @media(max-width:640px){
-          .strip-fakta{column-gap:8px}
+          .strip-fakta{column-gap:6px}
           .strip-fakta-item{
-            flex-direction:column;gap:4px;
-            white-space:normal;font-size:12px;line-height:1.35;
+            flex-direction:row;gap:5px;text-align:left;
+            white-space:normal;font-size:11px;line-height:1.3;
           }
         }
       `}</style>
