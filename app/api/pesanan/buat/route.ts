@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson, parseUuid } from "@/lib/api-guard";
-import { ONGKIR, METODE_BAYAR, teks, normalisasiWa, kolomBelumAda } from "../_pesanan";
+import { ONGKIR, METODE_BAYAR, teks, normalisasiWa, kolomBelumAda, pesanStokPesanan, lepasStokPesanan } from "../_pesanan";
 import { BERAT_DEFAULT_GRAM, labelEkspedisi } from "@/lib/ongkir";
 import { pilihanOngkirServer } from "@/lib/ongkir-server";
 
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
     // pakai berat bawaan per produk.
     let produkQuery: any = await db
       .from("produk")
-      .select("id, nama, harga, toko_id, aktif, berat_gram")
+      .select("id, nama, harga, toko_id, aktif, berat_gram, stok")
       .in("id", Array.from(pilihan.keys()));
     if (produkQuery.error && kolomBelumAda(produkQuery.error)) {
       produkQuery = await db
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
         .in("id", Array.from(pilihan.keys()));
     }
     const produk = produkQuery.data as
-      | { id: string; nama: string; harga: number; toko_id: string | null; aktif: boolean | null; berat_gram?: number | null }[]
+      | { id: string; nama: string; harga: number; toko_id: string | null; aktif: boolean | null; berat_gram?: number | null; stok?: number | null }[]
       | null;
     const produkError = produkQuery.error;
     if (produkError) return serverError();
@@ -114,10 +114,26 @@ export async function POST(req: NextRequest) {
           Number.isFinite(berat) && berat > 0 ? Math.round(berat) : BERAT_DEFAULT_GRAM,
         ...(pilih.catatan ? { catatan: pilih.catatan } : {}),
         aktif: p.aktif,
+        // Stok null = selalu tersedia; angka = terbatas dan wajib
+        // dipesan (dikurangi) saat pesanan dibuat, dilepas bila batal.
+        stok: p.stok === null || p.stok === undefined ? null : Number(p.stok),
+        stok_dipesan: !(p.stok === null || p.stok === undefined),
       };
     });
     if (items.some((it) => it.aktif === false)) {
       return badRequest("Ada produk yang sedang tidak dijual. Muat ulang halaman lalu coba lagi.");
+    }
+    // Stok habis/kurang ditolak di server, apa pun kata browser:
+    // pesanan tidak dibuat, jadi pembayaran tidak bisa diminta.
+    const stokKurang = items.find(
+      (it) => it.stok !== null && (!Number.isFinite(it.stok) || it.qty > it.stok)
+    );
+    if (stokKurang) {
+      return badRequest(
+        stokKurang.stok !== null && Number.isFinite(stokKurang.stok) && stokKurang.stok > 0
+          ? `Stok ${stokKurang.nama} tersisa ${stokKurang.stok}, tidak cukup untuk ${stokKurang.qty} barang. Kurangi jumlahnya lalu coba lagi.`
+          : `Stok ${stokKurang.nama} habis. Hapus dari keranjang atau pilih produk lain.`
+      );
     }
     if (items.some((it) => !(it.harga > 0))) return serverError();
 
@@ -143,7 +159,7 @@ export async function POST(req: NextRequest) {
     const totalBayar = totalHarga + ongkosKirim;
     if (totalBayar <= 0 || totalBayar > MAKS_TOTAL) return badRequest("Total pesanan tidak wajar.");
 
-    const itemsSimpan = items.map(({ aktif: _aktif, ...it }) => it);
+    const itemsSimpan = items.map(({ aktif: _aktif, stok: _stok, ...it }) => it);
     const dasar: Record<string, unknown> = {
       nama_pembeli: nama,
       no_wa: noWa,
@@ -172,6 +188,15 @@ export async function POST(req: NextRequest) {
       estimasi_kirim: pilihanEkspedisi?.estimasi ?? "",
       berat_total_gram: beratTotalGram,
     };
+
+    // Pesan stoknya dulu secara kondisional (anti-balapan unit
+    // terakhir). Gagal = stok baru saja habis diambil pembeli lain;
+    // pesanan tidak dibuat dan pembayaran tidak bisa diminta.
+    if (!(await pesanStokPesanan(db, itemsSimpan))) {
+      return badRequest(
+        "Stok salah satu produk baru saja habis. Muat ulang halaman, periksa keranjangmu, lalu coba lagi."
+      );
+    }
 
     // Nomor pesanan dibuat server; ulangi bila bentrok unik.
     for (let coba = 0; coba < 3; coba++) {
@@ -219,8 +244,13 @@ export async function POST(req: NextRequest) {
           items: itemsSimpan,
         });
       }
-      if (error.code !== "23505") return serverError();
+      if (error.code !== "23505") {
+        // Pesanan gagal disimpan: stok yang dipesan dilepas kembali.
+        await lepasStokPesanan(db, itemsSimpan);
+        return serverError();
+      }
     }
+    await lepasStokPesanan(db, itemsSimpan);
     return serverError();
   } catch {
     return serverError();

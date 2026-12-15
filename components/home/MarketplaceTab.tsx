@@ -77,9 +77,17 @@ function ikonKategori(tag: string) {
   return Package;
 }
 
+// Stok null/kosong = selalu tersedia; angka 0 = habis, tidak bisa
+// masuk keranjang, checkout, apalagi minta pembayaran (server juga
+// menolaknya di /api/pesanan/buat).
+const stokTerbatas = (p: { stok?: number | null }) =>
+  p.stok !== null && p.stok !== undefined && Number.isFinite(Number(p.stok));
+const stokHabis = (p: { stok?: number | null }) => stokTerbatas(p) && Number(p.stok) <= 0;
+const stokKurang = (item: CartItem) => stokTerbatas(item) && item.qty > Number(item.stok);
+
 function ProductCard({ p, photos, sellerName, onDetail, onAddToCart }: any) {
   const foto = photos?.find(Boolean);
-  const habis = p.stok !== null && p.stok !== undefined && Number(p.stok) <= 0;
+  const habis = stokHabis(p);
   const coret = Number(p.harga_coret) > Number(p.harga) ? Number(p.harga_coret) : 0;
   const diskon = coret ? Math.round((1 - Number(p.harga) / coret) * 100) : 0;
   const terjual = Number(p.terjual) > 0 ? Number(p.terjual) : 0;
@@ -200,18 +208,56 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     localStorage.setItem("ciburial_cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Fungsi tambah ke keranjang
-  const addToCart = (p: Produk, qty = 1) => {
+  // Keranjang lama (localStorage) bisa menyimpan stok basi: segarkan
+  // stok/harga dari data produk terbaru, dan item yang stoknya habis
+  // otomatis tidak terpilih supaya tidak ikut total/checkout.
+  useEffect(() => {
+    if (produk.length === 0) return;
+    setCart((prev) => {
+      let berubah = false;
+      const segar = prev.map((item) => {
+        const p = produk.find((x) => x.id === item.id);
+        if (!p) return item;
+        const baru = {
+          ...item,
+          nama: p.nama,
+          harga: p.harga,
+          stok: p.stok ?? null,
+          berat_gram: p.berat_gram,
+          selected: stokHabis(p) ? false : item.selected,
+        };
+        if (JSON.stringify(baru) !== JSON.stringify(item)) berubah = true;
+        return baru;
+      });
+      return berubah ? segar : prev;
+    });
+  }, [produk]);
+
+  // Fungsi tambah ke keranjang: stok habis ditolak, jumlah dibatasi stok.
+  const addToCart = (p: Produk, qty = 1): boolean => {
+    if (stokHabis(p)) {
+      alert(`Stok ${p.nama} habis, tidak bisa ditambahkan ke keranjang.`);
+      return false;
+    }
+    const maks = stokTerbatas(p) ? Number(p.stok) : Infinity;
+    const sudahAda = cart.find((item) => item.id === p.id)?.qty ?? 0;
+    if (sudahAda >= maks) {
+      alert(`Stok ${p.nama} tersisa ${maks} dan semuanya sudah ada di keranjangmu.`);
+      return false;
+    }
     playSound("pop");
     setCart((prev) => {
       const existing = prev.find((item) => item.id === p.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === p.id ? { ...item, qty: item.qty + qty } : item
+          item.id === p.id
+            ? { ...item, stok: p.stok ?? null, qty: Math.min(maks, item.qty + qty), selected: true }
+            : item
         );
       }
-      return [...prev, { ...p, qty, selected: true }];
+      return [...prev, { ...p, qty: Math.min(maks, qty), selected: true }];
     });
+    return true;
   };
 
   // Satu checkout satu toko: kunci toko per item (tanpa toko = kampung).
@@ -224,12 +270,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     return `Satu pesanan hanya bisa untuk satu toko. Produk pilihanmu berasal dari ${Array.from(toko.values()).join(" dan ")} — selesaikan pesanan satu toko dulu, lalu buat pesanan terpisah untuk toko lainnya.`;
   };
 
-  // Fungsi ubah jumlah barang di keranjang
+  // Fungsi ubah jumlah barang di keranjang: minimal 1, maksimal stok.
   const updateQty = (id: string, delta: number) => {
     setCart((prev) =>
       prev.map((item) => {
         if (item.id === id) {
-          const newQty = Math.max(1, item.qty + delta); // Minimal 1
+          const maks = stokTerbatas(item) ? Math.max(1, Number(item.stok)) : Infinity;
+          const newQty = Math.min(maks, Math.max(1, item.qty + delta));
           return { ...item, qty: newQty };
         }
         return item;
@@ -242,8 +289,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     setCart((prev) => prev.filter((item) => item.id !== id));
   };
 
-  // Hitung total harga keranjang
-  const totalCartPrice = cart.filter(c => c.selected !== false).reduce((total, item) => total + item.harga * item.qty, 0);
+  // Hitung total harga keranjang: item stok habis/kurang tidak dihitung.
+  const totalCartPrice = cart
+    .filter(c => c.selected !== false && !stokKurang(c))
+    .reduce((total, item) => total + item.harga * item.qty, 0);
 
   // Auto-scroll banner
   useEffect(() => {
@@ -295,9 +344,22 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     return 0;
   });
 
-  // Use directCheckout items if doing direct purchase, otherwise use cart
-  const itemsForCheckout = directCheckoutItems.length > 0 ? directCheckoutItems : cart.filter(c => c.selected !== false);
-  const beratTotalGram = itemsForCheckout.reduce(
+  // Use directCheckout items if doing direct purchase, otherwise use cart.
+  // Item keranjang yang stoknya habis/kurang dikeluarkan dari checkout;
+  // beli langsung yang stoknya habis tetap masuk daftar supaya gerbang
+  // stok di bawah menolaknya terang-terangan.
+  const itemsForCheckout = directCheckoutItems.length > 0
+    ? directCheckoutItems
+    : cart.filter(c => c.selected !== false && !stokKurang(c));
+  const itemStokBermasalah = itemsForCheckout.filter((it) => stokKurang(it));
+  const masalahStok = itemStokBermasalah.length > 0
+    ? itemStokBermasalah
+        .map((it) => stokHabis(it)
+          ? `Stok ${it.nama} habis.`
+          : `Stok ${it.nama} tersisa ${it.stok}, tidak cukup untuk ${it.qty} barang.`)
+        .join(" ") + " Hapus atau kurangi jumlahnya dulu, baru bisa checkout dan bayar."
+    : null;
+  const beratTotalGram = itemsForCheckout.filter((it) => !stokKurang(it)).reduce(
     (n, it) => n + (Number((it as any).berat_gram) > 0 ? Number((it as any).berat_gram) : BERAT_DEFAULT_GRAM) * it.qty,
     0
   );
@@ -338,7 +400,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       ? ekspedisiTerpilih?.harga ?? 0
       : METODE_KIRIM.find(m => m.v === orderForm.metode_kirim)?.harga || 0;
   const masalahMultiToko = cekSatuToko(itemsForCheckout);
-  const checkoutTotal = itemsForCheckout.reduce((total, item) => total + item.harga * item.qty, 0);
+  const checkoutTotal = itemsForCheckout
+    .filter((item) => !stokKurang(item))
+    .reduce((total, item) => total + item.harga * item.qty, 0);
   const totalBayar = checkoutTotal + ongkosKirim;
 
   // ─── LOAD REVIEWS ─────────────────────────────────────────────────────
@@ -404,6 +468,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     if (!orderForm.nama.trim()) return alert("Nama wajib diisi!");
     if (orderForm.no_wa.replace(/\D/g, "").length < 9) return alert("No. WhatsApp wajib diisi dengan benar!");
     if (itemsForCheckout.length === 0) return alert("Tidak ada produk yang dipilih untuk dibeli.");
+    if (masalahStok) return alert(masalahStok);
     const masalahToko = cekSatuToko(itemsForCheckout);
     if (masalahToko) return alert(masalahToko);
     if (orderForm.metode_kirim !== "ambil_sendiri") {
@@ -618,6 +683,11 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               {masalahMultiToko}
             </div>
           )}
+          {masalahStok && (
+            <div role="alert" style={{ background: "#FDECEA", color: "#8B2020", border: "1.5px solid rgba(184,72,48,.35)", borderRadius: 12, padding: "12px 16px", marginBottom: 20, fontSize: 13, fontWeight: 600, lineHeight: 1.6 }}>
+              {masalahStok}
+            </div>
+          )}
           <h2 className="fnt" style={{ margin: "0 0 6px", color: "#1C3A2B", fontSize: "clamp(24px,4vw,32px)", fontWeight: 700 }}>Checkout</h2>
           <p style={{ margin: "0 0 24px", fontSize: 13, color: "var(--warna-teks-lembut)" }}>
             {itemsForCheckout.length} produk dari {namaTokoItem(itemsForCheckout[0] ?? ({} as CartItem))} · berat total {(beratTotalGram / 1000).toLocaleString("id-ID")} kg
@@ -790,8 +860,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     </div>
                   </div>
                 ))}
-                <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
-                  style={{ width: "100%", padding: "14px", borderRadius: 14, background: orderLoading || masalahMultiToko || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit" }}>
+                <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || Boolean(masalahStok) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
+                  style={{ width: "100%", padding: "14px", borderRadius: 14, background: orderLoading || masalahMultiToko || masalahStok || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit" }}>
                   {orderLoading ? "Memproses..." : <><Lock size={14} style={{ display: "inline", marginRight: 4 }} /> Bayar {fRp(totalBayar)}</>}
                 </button>
                 <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.5, marginTop: 10 }}>
@@ -813,8 +883,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 : ongkosKirim === 0 ? "tanpa ongkir" : `termasuk ongkir ${fRp(ongkosKirim)}`}
             </div>
           </div>
-          <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
-            style={{ padding: "14px 22px", borderRadius: 14, background: orderLoading || masalahMultiToko || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+          <button onClick={prosesCheckout} disabled={orderLoading || Boolean(masalahMultiToko) || Boolean(masalahStok) || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih)}
+            style={{ padding: "14px 22px", borderRadius: 14, background: orderLoading || masalahMultiToko || masalahStok || (orderForm.metode_kirim === "ekspedisi" && !ekspedisiTerpilih) ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: "white", border: "none", fontSize: 15, fontWeight: 800, cursor: orderLoading ? "not-allowed" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
             {orderLoading ? "Memproses..." : "Bayar sekarang"}
           </button>
         </div>
@@ -832,6 +902,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       2: reviews.filter(r => r.rating === 2).length,
       1: reviews.filter(r => r.rating === 1).length,
     };
+    const detailHabis = stokHabis(selectedProduct);
+    const detailMaksQty = stokTerbatas(selectedProduct) ? Math.max(0, Number(selectedProduct.stok)) : Infinity;
 
     return (
       <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: "clamp(40px, 8vw, 80px)", minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)" }}>
@@ -980,7 +1052,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               {/* Stok, berat, ongkir mulai */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
                 {[
-                  { l: "Stok", v: selectedProduct.stok !== null && selectedProduct.stok !== undefined ? String(selectedProduct.stok) : "Tersedia" },
+                  { l: "Stok", v: detailHabis ? "Habis" : selectedProduct.stok !== null && selectedProduct.stok !== undefined ? String(selectedProduct.stok) : "Tersedia" },
                   { l: "Berat", v: Number(selectedProduct.berat_gram) > 0 ? (Number(selectedProduct.berat_gram) >= 1000 ? `${(Number(selectedProduct.berat_gram) / 1000).toLocaleString("id-ID")} kg` : `${selectedProduct.berat_gram} gram`) : "±500 gram" },
                   { l: "Ongkir mulai", v: fRp(hitungPilihanOngkir("44165", Number(selectedProduct.berat_gram) > 0 ? Number(selectedProduct.berat_gram) : BERAT_DEFAULT_GRAM)[0]?.harga ?? 0) },
                 ].map((x) => (
@@ -1014,10 +1086,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   >
                     −
                   </button>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: "#1C3A2B", minWidth: 30, textAlign: "center" }}>{detailQty}</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: "#1C3A2B", minWidth: 30, textAlign: "center" }}>{detailHabis ? 0 : detailQty}</span>
                   <button
-                    onClick={() => setDetailQty(detailQty + 1)}
-                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
+                    disabled={detailHabis || detailQty >= detailMaksQty}
+                    aria-label="Tambah jumlah"
+                    onClick={() => setDetailQty(Math.min(detailMaksQty, detailQty + 1))}
+                    style={{ background: "none", border: "none", fontSize: 18, cursor: detailHabis || detailQty >= detailMaksQty ? "not-allowed" : "pointer", color: detailHabis || detailQty >= detailMaksQty ? "#B9C4BB" : "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.2)"}
                     onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
                   >
@@ -1029,12 +1103,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               {/* Buttons Container */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 {/* Tambah ke Keranjang */}
-                <button onClick={() => {
-                  addToCart(selectedProduct, detailQty);
-                  setSelectedProduct(null);
-                  setDetailQty(1);
+                <button disabled={detailHabis} onClick={() => {
+                  if (addToCart(selectedProduct, detailQty)) {
+                    setSelectedProduct(null);
+                    setDetailQty(1);
+                  }
                 }}
-                  style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 12, color: "var(--warna-utama-sedang)", fontSize: 15, fontWeight: 700, cursor: "pointer", minHeight: 48 }}
+                  style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: detailHabis ? "var(--warna-permukaan-lembut)" : "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 12, color: detailHabis ? "var(--warna-teks-samar)" : "var(--warna-utama-sedang)", fontSize: 15, fontWeight: 700, cursor: detailHabis ? "not-allowed" : "pointer", minHeight: 48 }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-2px)";
                     e.currentTarget.style.boxShadow = "0 12px 28px rgba(46,125,79,.3)";
@@ -1044,17 +1119,17 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,.25)";
                   }}
                 >
-                  <ShoppingCart size={16} style={{ display: "inline", marginRight: 4 }} /> Tambah ke keranjang
+                  {detailHabis ? "Stok habis" : <><ShoppingCart size={16} style={{ display: "inline", marginRight: 4 }} /> Tambah ke keranjang</>}
                 </button>
 
                 {/* Beli Langsung */}
-                <button onClick={() => {
-                  setDirectCheckoutItems([{ ...selectedProduct!, qty: detailQty }]);
+                <button disabled={detailHabis} onClick={() => {
+                  setDirectCheckoutItems([{ ...selectedProduct!, qty: Math.min(detailMaksQty, detailQty) }]);
                   setSelectedProduct(null);
                   setDetailQty(1);
                   setShowCheckout(true);
                 }}
-                  style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: "var(--warna-aksi)", border: "none", borderRadius: 12, color: "#FFFDF8", fontSize: 15, fontWeight: 700, cursor: "pointer", minHeight: 48 }}
+                  style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: detailHabis ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", border: "none", borderRadius: 12, color: detailHabis ? "var(--warna-teks-samar)" : "#FFFDF8", fontSize: 15, fontWeight: 700, cursor: detailHabis ? "not-allowed" : "pointer", minHeight: 48 }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = "translateY(-2px)";
                     e.currentTarget.style.boxShadow = "0 12px 28px rgba(184,148,63,.3)";
@@ -1064,7 +1139,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     e.currentTarget.style.boxShadow = "0 8px 20px rgba(184,148,63,.25)";
                   }}
                 >
-                  Beli sekarang
+                  {detailHabis ? "Stok habis" : "Beli sekarang"}
                 </button>
               </div>
             </div>
@@ -1190,13 +1265,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             <div style={{ fontSize: 11, color: "var(--warna-teks-samar)", fontWeight: 700 }}>Total {detailQty} barang</div>
             <div style={{ fontSize: 17, fontWeight: 800, color: "var(--warna-utama)", whiteSpace: "nowrap" }}>{fRp(selectedProduct.harga * detailQty)}</div>
           </div>
-          <button type="button" onClick={() => { addToCart(selectedProduct, detailQty); setSelectedProduct(null); setDetailQty(1); }}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, border: "1.5px solid var(--warna-aksi)", background: "transparent", color: "var(--warna-aksi)", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
-            + Keranjang
+          <button type="button" disabled={detailHabis} onClick={() => { if (addToCart(selectedProduct, detailQty)) { setSelectedProduct(null); setDetailQty(1); } }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 12, border: `1.5px solid ${detailHabis ? "var(--warna-garis)" : "var(--warna-aksi)"}`, background: detailHabis ? "var(--warna-permukaan-lembut)" : "transparent", color: detailHabis ? "var(--warna-teks-samar)" : "var(--warna-aksi)", fontSize: 14, fontWeight: 800, cursor: detailHabis ? "not-allowed" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+            {detailHabis ? "Stok habis" : "+ Keranjang"}
           </button>
-          <button type="button" onClick={() => { setDirectCheckoutItems([{ ...selectedProduct!, qty: detailQty }]); setSelectedProduct(null); setDetailQty(1); setShowCheckout(true); }}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
-            Beli sekarang
+          <button type="button" disabled={detailHabis} onClick={() => { setDirectCheckoutItems([{ ...selectedProduct!, qty: Math.min(detailMaksQty, detailQty) }]); setSelectedProduct(null); setDetailQty(1); setShowCheckout(true); }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 12, border: "none", background: detailHabis ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: detailHabis ? "var(--warna-teks-samar)" : "#FFFDF8", fontSize: 14, fontWeight: 800, cursor: detailHabis ? "not-allowed" : "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+            {detailHabis ? "Stok habis" : "Beli sekarang"}
           </button>
         </div>
 
@@ -1239,29 +1314,35 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                   {/* PILIH SEMUA */}
                   <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 16, borderBottom: "1.5px solid rgba(46,125,79,.15)" }}>
-                    <input 
+                    <input
                       type="checkbox"
-                      checked={cart.length > 0 && cart.every(c => c.selected !== false)}
+                      aria-label="Pilih semua produk yang stoknya tersedia"
+                      checked={cart.some(c => !stokKurang(c)) && cart.filter(c => !stokKurang(c)).every(c => c.selected !== false)}
                       onChange={(e) => {
                         const checked = e.target.checked;
-                        setCart(prev => prev.map(c => ({ ...c, selected: checked })));
+                        setCart(prev => prev.map(c => ({ ...c, selected: stokKurang(c) ? false : checked })));
                       }}
                       style={{ width: 18, height: 18, accentColor: "#2E7D4F", cursor: "pointer" }}
                     />
                     <span style={{ fontSize: 14, fontWeight: 700, color: "#1C3A2B" }}>Pilih Semua Produk</span>
                   </div>
 
-                  {cart.map((item) => (
-                    <div key={item.id} style={{ display: "flex", gap: 12, borderBottom: "1.5px solid rgba(46,125,79,.15)", paddingBottom: 20 }}>
+                  {cart.map((item) => {
+                    const itemHabis = stokHabis(item);
+                    const itemKurang = stokKurang(item);
+                    return (
+                    <div key={item.id} style={{ display: "flex", gap: 12, borderBottom: "1.5px solid rgba(46,125,79,.15)", paddingBottom: 20, opacity: itemHabis ? 0.65 : 1 }}>
                       <div style={{ display: "flex", alignItems: "center" }}>
-                        <input 
+                        <input
                           type="checkbox"
-                          checked={item.selected !== false}
+                          aria-label={itemHabis ? `${item.nama} stok habis, tidak bisa dipilih` : `Pilih ${item.nama}`}
+                          disabled={itemKurang}
+                          checked={!itemKurang && item.selected !== false}
                           onChange={(e) => {
                             const checked = e.target.checked;
                             setCart(prev => prev.map(c => c.id === item.id ? { ...c, selected: checked } : c));
                           }}
-                          style={{ width: 18, height: 18, accentColor: "#2E7D4F", cursor: "pointer" }}
+                          style={{ width: 18, height: 18, accentColor: "#2E7D4F", cursor: itemKurang ? "not-allowed" : "pointer" }}
                         />
                       </div>
                       <div style={{ width: 70, height: 70, borderRadius: 8, background: "linear-gradient(135deg,rgba(111,175,135,.08),rgba(46,125,79,.04))", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0, border: "1.5px solid rgba(46,125,79,.12)" }}>
@@ -1270,6 +1351,11 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 700, color: "#1C3A2B", marginBottom: 2, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.nama}</div>
                         <div style={{ fontSize: 11, fontWeight: 600, color: "#4E5B52", marginBottom: 4 }}>{namaTokoItem(item)}</div>
+                        {itemKurang && (
+                          <div role="alert" style={{ display: "inline-block", fontSize: 11, fontWeight: 800, color: "#8B2020", background: "#FDECEA", borderRadius: 99, padding: "2px 9px", marginBottom: 6 }}>
+                            {itemHabis ? "Stok habis — tidak ikut total & checkout" : `Stok tersisa ${item.stok} — kurangi jumlahnya`}
+                          </div>
+                        )}
                         <div style={{ fontSize: 14, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 8 }}>{fRp(item.harga)}</div>
 
                         {/* Input Catatan */}
@@ -1292,17 +1378,18 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                           <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1.5px solid rgba(46,125,79,.2)", borderRadius: 6, padding: "4px 8px", background: "rgba(255,254,249,.8)" }}>
                             <button onClick={() => item.qty > 1 ? updateQty(item.id, -1) : removeFromCart(item.id)} style={{ background: "none", border: "none", color: item.qty > 1 ? "#2E7D4F" : "#5A4A40", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>−</button>
                             <span style={{ fontSize: 13, fontWeight: 600, color: "#1C3A2B", minWidth: 16, textAlign: "center" }}>{item.qty}</span>
-                            <button onClick={() => updateQty(item.id, 1)} style={{ background: "none", border: "none", color: "#2E7D4F", fontSize: 14, fontWeight: 700, cursor: "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>+</button>
+                            <button disabled={itemHabis || (stokTerbatas(item) && item.qty >= Number(item.stok))} aria-label={`Tambah jumlah ${item.nama}`} onClick={() => updateQty(item.id, 1)} style={{ background: "none", border: "none", color: itemHabis || (stokTerbatas(item) && item.qty >= Number(item.stok)) ? "#B9C4BB" : "#2E7D4F", fontSize: 14, fontWeight: 700, cursor: itemHabis || (stokTerbatas(item) && item.qty >= Number(item.stok)) ? "not-allowed" : "pointer", width: 20, transition: "all 0.3s", display: "flex", justifyContent: "center", alignItems: "center" }}>+</button>
                           </div>
                         </div>
 
                         <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(46,125,79,.1)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Subtotal</span>
-                          <span style={{ fontSize: 14, fontWeight: 800, color: "#2E7D4F" }}>{fRp(item.harga * item.qty)}</span>
+                          <span style={{ fontSize: 14, fontWeight: 800, color: itemKurang ? "#9A8C85" : "#2E7D4F", textDecoration: itemKurang ? "line-through" : "none" }}>{fRp(item.harga * item.qty)}</span>
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1311,7 +1398,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             <div style={{ flex: "1 1 30%", minWidth: 280, background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(250,248,243,.9))", borderRadius: 14, padding: 28, boxShadow: "0 8px 24px rgba(46,125,79,.12)", position: "sticky", top: 100, border: "1.5px solid rgba(46,125,79,.12)" }}>
               <h3 style={{ margin: "0 0 16px 0", color: "var(--warna-utama)", fontSize: 18, fontWeight: 800 }}>Ringkasan</h3>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
-                <span>Barang dipilih ({cart.filter(c => c.selected !== false).length})</span>
+                <span>Barang dipilih ({cart.filter(c => c.selected !== false && !stokKurang(c)).length})</span>
                 <span style={{ fontWeight: 600 }}>{fRp(totalCartPrice)}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, fontSize: 13, color: "#5A4A40", fontWeight: 500 }}>
@@ -1326,9 +1413,11 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
 
               <button
                 onClick={() => { 
-                  const dipilih = cart.filter(c => c.selected !== false);
+                  const dipilih = cart.filter(c => c.selected !== false && !stokKurang(c));
                   if (dipilih.length === 0) {
-                    alert("Pilih minimal 1 produk untuk checkout!");
+                    alert(cart.some(c => stokKurang(c))
+                      ? "Produk di keranjangmu stoknya habis, tidak bisa checkout. Hapus produk itu atau pilih produk lain."
+                      : "Pilih minimal 1 produk untuk checkout!");
                     return;
                   }
                   const masalah = cekSatuToko(dipilih);
@@ -1339,10 +1428,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   setDirectCheckoutItems([]);
                   setShowCart(false); setShowCheckout(true); 
                 }}
-                disabled={cart.filter(c => c.selected !== false).length === 0}
-                style={{ width: "100%", padding: "14px", borderRadius: 10, fontSize: 16, fontWeight: 700, border: "none", cursor: cart.filter(c => c.selected !== false).length === 0 ? "not-allowed" : "pointer", background: cart.filter(c => c.selected !== false).length === 0 ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: cart.filter(c => c.selected !== false).length === 0 ? "#5A4A40" : "#FFF", transition: "all 0.3s", letterSpacing: ".05em", boxShadow: cart.filter(c => c.selected !== false).length === 0 ? "none" : "0 8px 16px rgba(46,125,79,.2)" }}
+                disabled={cart.filter(c => c.selected !== false && !stokKurang(c)).length === 0}
+                style={{ width: "100%", padding: "14px", borderRadius: 10, fontSize: 16, fontWeight: 700, border: "none", cursor: cart.filter(c => c.selected !== false && !stokKurang(c)).length === 0 ? "not-allowed" : "pointer", background: cart.filter(c => c.selected !== false && !stokKurang(c)).length === 0 ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", color: cart.filter(c => c.selected !== false && !stokKurang(c)).length === 0 ? "#5A4A40" : "#FFF", transition: "all 0.3s", letterSpacing: ".05em", boxShadow: cart.filter(c => c.selected !== false && !stokKurang(c)).length === 0 ? "none" : "0 8px 16px rgba(46,125,79,.2)" }}
               >
-                {`Lanjut bayar (${cart.filter(c => c.selected !== false).length} barang)`}
+                {`Lanjut bayar (${cart.filter(c => c.selected !== false && !stokKurang(c)).length} barang)`}
               </button>
               <p style={{ margin: "14px 0 0", fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.55 }}>
                 Di checkout kamu memilih ekspedisi dan ongkirnya langsung tampil sebelum bayar. Satu pesanan hanya untuk satu toko.

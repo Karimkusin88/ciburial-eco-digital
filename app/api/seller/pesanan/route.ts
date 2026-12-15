@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
-import { STATUS_PESANAN } from "../../pesanan/_pesanan";
+import { STATUS_PESANAN, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
 
 const TRANSISI: Record<string, string[]> = {
   pending: ["dibatalkan"],
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     const db = getSupabaseAdmin();
     const { data: order, error: cariError } = await db
       .from("orders_marketplace")
-      .select("id, status")
+      .select("id, status, items")
       .eq("id", id)
       .eq("toko_id", tokoId)
       .limit(1)
@@ -69,6 +69,10 @@ export async function POST(req: NextRequest) {
     if (error) return serverError();
     if (!diubah || diubah.length === 0) {
       return badRequest("Status pesanan baru saja berubah. Muat ulang lalu coba lagi.");
+    }
+    // Dibatalkan penjual: stok yang dipesan saat checkout kembali.
+    if (status === "dibatalkan") {
+      await lepasStokPesanan(db, parseItems(order.items));
     }
     return NextResponse.json({ ok: true, status: status || order.status, no_resi: noResi });
   } catch {

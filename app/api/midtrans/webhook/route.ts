@@ -11,7 +11,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { teks, kolomBelumAda } from "../../pesanan/_pesanan";
+import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
 
 export async function POST(req: Request) {
   try {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     if (isMarketplace) {
       const { data: order, error: cariError } = await db
         .from("orders_marketplace")
-        .select("order_id, status, total_bayar")
+        .select("order_id, status, total_bayar, items")
         .eq("order_id", orderId)
         .limit(1)
         .maybeSingle();
@@ -89,19 +89,27 @@ export async function POST(req: Request) {
         ? { status: "dibayar", metode_bayar: teks(data.payment_type, 60) || undefined }
         : { status: "dibatalkan" };
       if (patch.metode_bayar === undefined) delete patch.metode_bayar;
-      let { error } = await db
+      let { data: diubah, error } = await db
         .from("orders_marketplace")
         .update(patch)
         .eq("order_id", orderId)
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .select("order_id");
       if (error && kolomBelumAda(error) && "metode_bayar" in patch) {
-        ({ error } = await db
+        ({ data: diubah, error } = await db
           .from("orders_marketplace")
           .update({ status: patch.status })
           .eq("order_id", orderId)
-          .eq("status", "pending"));
+          .eq("status", "pending")
+          .select("order_id"));
       }
       if (error) throw error;
+      // Batal/kedaluwarsa: stok yang dipesan saat checkout dilepas
+      // kembali, hanya oleh webhook yang benar-benar mengubah status
+      // (webhook ulangan tidak mengembalikan stok dua kali).
+      if (!lunas && diubah && diubah.length > 0) {
+        await lepasStokPesanan(db, parseItems(order.items));
+      }
       return NextResponse.json({ status: "success" });
     }
 
