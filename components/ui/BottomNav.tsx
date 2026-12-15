@@ -28,7 +28,7 @@ export default function BottomNav() {
   const router = useRouter();
   const activeTab = search?.get("tab");
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/seller")) return null;
 
   const items: Item[] = [
     { key: "home", label: "Beranda", href: "/", icon: <Home size={20} strokeWidth={1.7} /> },

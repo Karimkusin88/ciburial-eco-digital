@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
     if (!toko) return NextResponse.json({ ok: false, error: "Toko tidak ditemukan." }, { status: 404 });
 
     let pesanan: Record<string, unknown>[] | null = null;
+    let kolomEkspedisiAktif = false;
     const lengkap = await db
       .from("orders_marketplace")
       .select(KOLOM_LENGKAP)
@@ -60,7 +61,10 @@ export async function GET(req: NextRequest) {
       return serverError();
     } else {
       pesanan = lengkap.data;
+      kolomEkspedisiAktif = true;
     }
+    const tarif = await db.from("tarif_ongkir").select("ekspedisi_id", { head: true, count: "exact" });
+    const sqlEkspedisiAktif = kolomEkspedisiAktif && !tarif.error;
 
     const { data: penjualan, error: penjualanError } = await db
       .from("orders_marketplace")
@@ -80,6 +84,7 @@ export async function GET(req: NextRequest) {
       produk: produk ?? [],
       pesanan: (pesanan ?? []).map((o) => ({ ...o, items: parseItems(o.items) })),
       total_penjualan: totalPenjualan,
+      sql_ekspedisi_aktif: sqlEkspedisiAktif,
     });
   } catch {
     return serverError();

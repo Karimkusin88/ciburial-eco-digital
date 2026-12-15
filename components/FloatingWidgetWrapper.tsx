@@ -15,6 +15,7 @@ const SEMBUNYI_DI = [
   '/zakat',
   '/voting',
   '/tukar-poin',
+  '/seller',
 ];
 
 export default function FloatingWidgetWrapper() {

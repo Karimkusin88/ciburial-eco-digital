@@ -16,6 +16,7 @@ export default function SellerDashboard() {
   const [produk, setProduk] = useState<any[]>([]);
   const [pesanan, setPesanan] = useState<any[]>([]);
   const [totalPenjualan, setTotalPenjualan] = useState(0);
+  const [sqlAktif, setSqlAktif] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showFormProduk, setShowFormProduk] = useState(false);
@@ -50,6 +51,7 @@ export default function SellerDashboard() {
         setProduk(data.produk || []);
         setPesanan(data.pesanan || []);
         setTotalPenjualan(Number(data.total_penjualan) || 0);
+        setSqlAktif(data.sql_ekspedisi_aktif === true);
       }
     } catch {}
     setLoading(false);
@@ -216,10 +218,41 @@ export default function SellerDashboard() {
     return digit.startsWith("62") ? digit : "62" + digit.replace(/^0+/, "");
   };
 
+
+  const rupiah = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
+  const pesananDibayar = pesanan.filter(p => ["dibayar", "diproses", "selesai"].includes(p.status));
+  const perluProses = pesanan.filter(p => p.status === "dibayar");
+  const menungguBayar = pesanan.filter(p => p.status === "pending");
+  const perluResi = pesanan.filter(p => p.status === "diproses" && !p.no_resi && p.metode_kirim === "ekspedisi");
+  const stokMenipis = produk.filter(p => p.stok !== null && p.stok !== undefined && Number(p.stok) <= 5);
+  const beratBelumDiisi = produk.filter(p => !(Number(p.berat_gram) > 0));
+  const sekarang = new Date();
+  const penghasilanBulanIni = pesananDibayar
+    .filter(p => { const d = new Date(p.created_at); return d.getMonth() === sekarang.getMonth() && d.getFullYear() === sekarang.getFullYear(); })
+    .reduce((s2, p) => s2 + (Number(p.total_harga) || 0), 0);
+  const tujuhHari = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(sekarang); d.setDate(d.getDate() - (6 - i));
+    const total = pesananDibayar
+      .filter(p => { const t = new Date(p.created_at); return t.getDate() === d.getDate() && t.getMonth() === d.getMonth() && t.getFullYear() === d.getFullYear(); })
+      .reduce((s2, p) => s2 + (Number(p.total_harga) || 0), 0);
+    return { label: d.toLocaleDateString("id-ID", { weekday: "short" }), total };
+  });
+  const maksHarian = Math.max(...tujuhHari.map(h => h.total), 1);
+  const terlarisMap = new Map<string, { nama: string; qty: number; total: number }>();
+  pesananDibayar.forEach(p => (p.items || []).forEach((it: any) => {
+    const k = String(it.nama || "Produk");
+    const cur = terlarisMap.get(k) || { nama: k, qty: 0, total: 0 };
+    cur.qty += Number(it.qty) || 1;
+    cur.total += (Number(it.harga) || 0) * (Number(it.qty) || 1);
+    terlarisMap.set(k, cur);
+  }));
+  const produkTerlaris = [...terlarisMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
+  const pesananTerbaru = pesanan.slice(0, 5);
+
   if (loading && !toko) return <div className="min-h-screen flex items-center justify-center bg-[var(--cr)]"><Loader2 className="animate-spin text-[var(--accent)]" size={40} /></div>;
 
   return (
-    <div className="min-h-screen bg-[var(--cr)] font-sans flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[var(--cr)] font-sans flex flex-col md:flex-row overflow-x-clip">
       {/* Sidebar Mobile */}
       <div className="md:hidden bg-[var(--warna-permukaan)] border-b border-[var(--bo)] p-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="font-bold text-[var(--fo)] flex items-center gap-2">
@@ -244,7 +277,7 @@ export default function SellerDashboard() {
           {[
             { id: "dashboard", icon: <Wallet size={20}/>, label: "Dashboard" },
             { id: "produk", icon: <Package size={20}/>, label: "Katalog Produk" },
-            { id: "pesanan", icon: <ShoppingBag size={20}/>, label: "Pesanan Masuk" },
+            { id: "pesanan", icon: <ShoppingBag size={20}/>, label: "Pesanan Masuk", badge: perluProses.length + perluResi.length },
             { id: "pengaturan", icon: <Settings size={20}/>, label: "Pengaturan Toko" },
           ].map(item => (
             <button 
@@ -257,6 +290,7 @@ export default function SellerDashboard() {
               }`}
             >
               {item.icon} {item.label}
+              {(item as any).badge > 0 && <span className="ml-auto min-w-6 h-6 px-1.5 rounded-full bg-[var(--warna-aksen)] text-white text-xs font-black flex items-center justify-center">{(item as any).badge}</span>}
             </button>
           ))}
         </div>
@@ -268,10 +302,10 @@ export default function SellerDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 p-4 md:p-10 max-w-[1200px] mx-auto w-full">
+      <div className="flex-1 min-w-0 p-4 pb-24 md:p-10 md:pb-10 max-w-[1200px] mx-auto w-full">
         
         {/* Mobile Navigation Tabs */}
-        <div className="flex md:hidden bg-[var(--warna-permukaan)] p-1.5 rounded-2xl shadow-sm mb-6 border border-[var(--bo)] sticky top-[76px] z-40">
+        <div className="hidden">
           {[
             { id: "dashboard", label: "Ringkasan" },
             { id: "produk", label: "Produk" },
@@ -291,29 +325,137 @@ export default function SellerDashboard() {
         </div>
 
         {tab === "dashboard" && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-8">
-              Ringkasan Toko
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
-              <div className="card-heroic p-6 rounded-[24px] border border-[var(--accent)]/10 bg-[var(--warna-permukaan)] relative overflow-hidden group">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--fo)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[var(--fo)]/20"><Wallet size={24}/></div>
-                <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Total Penjualan Dibayar</div>
-                <div className="text-3xl font-black text-[var(--tp)] tracking-tight">Rp {totalPenjualan.toLocaleString("id-ID")}</div>
-                <div className="text-xs text-[var(--ts)] mt-1">Dari pesanan dibayar/diproses/selesai, belum termasuk ongkir</div>
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 pb-24 md:pb-0 min-w-0 max-w-full">
+            {/* Kepala toko ala Seller Center */}
+            <div className="rounded-[24px] bg-[var(--warna-utama)] text-[#FAF7F1] p-5 md:p-7 mb-5 flex items-center gap-4">
+              <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-[#FAF7F1]/10 border border-[#FAF7F1]/25 overflow-hidden flex items-center justify-center shrink-0">
+                {toko?.foto_toko ? <img src={toko.foto_toko} alt={toko.nama_toko} className="w-full h-full object-cover" /> : <Store size={28} />}
               </div>
-              <div className="card-heroic p-6 rounded-[24px] border border-[var(--go)]/10 bg-[var(--warna-permukaan)] relative overflow-hidden group">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--warna-aksen)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[var(--go)]/20"><Package size={24}/></div>
-                <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Total Produk</div>
-                <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{produk.length}</div>
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-lg md:text-2xl leading-tight truncate">{toko?.nama_toko}</div>
+                <div className="text-sm text-[#FAF7F1]/80 flex items-center gap-1.5 mt-0.5"><CheckCircle size={14} /> Toko warga Ciburial · {produk.length} produk</div>
               </div>
-              <div className="card-heroic p-6 rounded-[24px] border border-[#1C3A2B]/10 bg-[var(--warna-permukaan)] col-span-2 lg:col-span-1 relative overflow-hidden group">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--warna-utama)] flex items-center justify-center text-white mb-5 shadow-lg shadow-[#1C3A2B]/20"><ShoppingBag size={24}/></div>
-                <div className="text-[var(--ts)] text-sm font-bold mb-1 uppercase tracking-wider">Perlu Diproses</div>
-                <div className="text-3xl font-black text-[var(--tp)] tracking-tight">{pesanan.filter(p => p.status === "dibayar").length}</div>
-                <div className="text-xs text-[var(--ts)] mt-1">{pesanan.filter(p => p.status === "pending").length} menunggu pembayaran · {pesanan.filter(p => p.status === "diproses" && !p.no_resi && p.metode_kirim === "ekspedisi").length} perlu nomor resi</div>
-                <button onClick={() => setTab("pesanan")} className="mt-4 text-sm font-bold text-[var(--fo)] underline underline-offset-4">Lihat pesanan masuk</button>
+              <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); setTab("produk"); }}
+                className="hidden sm:flex items-center gap-2 bg-[var(--warna-aksen)] text-white font-bold text-sm px-4 py-3 rounded-xl shrink-0">
+                <Plus size={16} /> Tambah Produk
+              </button>
+            </div>
+
+            {/* Angka utama */}
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-4 gap-3 md:gap-4 mb-5">
+              {[
+                { label: "Penghasilan bulan ini", nilai: rupiah(penghasilanBulanIni), ket: "Pesanan dibayar, tanpa ongkir" },
+                { label: "Total penjualan", nilai: rupiah(totalPenjualan), ket: `${pesananDibayar.length} pesanan terbayar` },
+                { label: "Pesanan perlu diproses", nilai: String(perluProses.length), ket: `${menungguBayar.length} menunggu pembayaran` },
+                { label: "Stok menipis", nilai: String(stokMenipis.length), ket: stokMenipis.length ? "Stok 5 atau kurang, segera isi" : "Semua stok aman" },
+              ].map(k => (
+                <div key={k.label} className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5 min-w-0">
+                  <div className="text-[11px] font-bold text-[var(--ts)] uppercase">{k.label}</div>
+                  <div className="text-xl md:text-2xl font-black text-[var(--tp)] mt-1.5 leading-none">{k.nilai}</div>
+                  <div className="text-xs text-[var(--ts)] mt-1.5">{k.ket}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Perlu tindakan */}
+            {(perluProses.length > 0 || perluResi.length > 0 || stokMenipis.length > 0 || beratBelumDiisi.length > 0) && (
+              <div className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5 mb-5">
+                <h3 className="font-bold text-[var(--tp)] mb-3">Perlu tindakan</h3>
+                <div className="divide-y divide-[var(--bo)]">
+                  {perluProses.length > 0 && (
+                    <button onClick={() => { setFilterPesanan("dibayar"); setTab("pesanan"); }} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><ShoppingBag size={17} /></span>
+                      <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{perluProses.length} pesanan sudah dibayar, menunggu diproses</span>
+                      <span className="text-sm font-bold text-[var(--fo)]">Proses</span>
+                    </button>
+                  )}
+                  {perluResi.length > 0 && (
+                    <button onClick={() => { setFilterPesanan("diproses"); setTab("pesanan"); }} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Package size={17} /></span>
+                      <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{perluResi.length} pesanan ekspedisi belum ada nomor resi</span>
+                      <span className="text-sm font-bold text-[var(--fo)]">Isi resi</span>
+                    </button>
+                  )}
+                  {stokMenipis.length > 0 && (
+                    <button onClick={() => setTab("produk")} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
+                      <span className="w-9 h-9 rounded-xl bg-[var(--rb)] text-[var(--rt)] flex items-center justify-center shrink-0"><Package size={17} /></span>
+                      <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{stokMenipis.map(p => p.nama).slice(0, 2).join(", ")}{stokMenipis.length > 2 ? ` dan ${stokMenipis.length - 2} lainnya` : ""} stoknya menipis</span>
+                      <span className="text-sm font-bold text-[var(--fo)]">Cek stok</span>
+                    </button>
+                  )}
+                  {beratBelumDiisi.length > 0 && (
+                    <button onClick={() => setTab("produk")} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Settings size={17} /></span>
+                      <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{beratBelumDiisi.length} produk beratnya belum diisi, ongkir dihitung 500 gram</span>
+                      <span className="text-sm font-bold text-[var(--fo)]">Lengkapi</span>
+                    </button>
+                  )}
+                </div>
               </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-5">
+              {/* Penjualan 7 hari */}
+              <div className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5">
+                <div className="flex items-baseline justify-between mb-4">
+                  <h3 className="font-bold text-[var(--tp)]">Penjualan 7 hari terakhir</h3>
+                  <span className="text-sm font-black text-[var(--fo)]">{rupiah(tujuhHari.reduce((a, h) => a + h.total, 0))}</span>
+                </div>
+                <div className="flex items-end gap-2 h-32">
+                  {tujuhHari.map((h, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div className="text-[10px] font-bold text-[var(--ts)]">{h.total > 0 ? `${Math.round(h.total / 1000)}rb` : ""}</div>
+                      <div className="w-full max-w-9 rounded-t-lg bg-[var(--warna-aksi)]" style={{ height: `${Math.max(4, (h.total / maksHarian) * 72)}%`, opacity: h.total > 0 ? 1 : 0.18 }} />
+                      <div className="text-[11px] font-semibold text-[var(--ts)] capitalize">{h.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Produk terlaris */}
+              <div className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5">
+                <h3 className="font-bold text-[var(--tp)] mb-3">Produk terlaris</h3>
+                {produkTerlaris.length === 0 ? (
+                  <p className="text-sm text-[var(--ts)] py-6 text-center">Belum ada penjualan terbayar. Produk terlaris akan tampil di sini.</p>
+                ) : (
+                  <div className="divide-y divide-[var(--bo)]">
+                    {produkTerlaris.map((p, i) => (
+                      <div key={p.nama} className="flex items-center gap-3 py-2.5">
+                        <span className="w-7 h-7 rounded-full bg-[var(--gb)] text-[var(--fo)] text-xs font-black flex items-center justify-center shrink-0">{i + 1}</span>
+                        <span className="flex-1 text-sm font-semibold text-[var(--tp)] truncate">{p.nama}</span>
+                        <span className="text-xs font-bold text-[var(--ts)]">{p.qty} terjual</span>
+                        <span className="text-sm font-black text-[var(--fo)]">{rupiah(p.total)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Pesanan terbaru */}
+            <div className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-bold text-[var(--tp)]">Pesanan terbaru</h3>
+                <button onClick={() => setTab("pesanan")} className="text-sm font-bold text-[var(--fo)] min-h-[44px] px-2">Lihat semua</button>
+              </div>
+              {pesananTerbaru.length === 0 ? (
+                <p className="text-sm text-[var(--ts)] py-6 text-center">Belum ada pesanan masuk.</p>
+              ) : (
+                <div className="divide-y divide-[var(--bo)]">
+                  {pesananTerbaru.map(ord => (
+                    <button key={ord.id} onClick={() => setTab("pesanan")} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-bold text-[var(--tp)] truncate">{ord.nama_pembeli || "Pembeli"} · {(ord.items || []).map((it: any) => `${it.qty}x ${it.nama}`).join(", ")}</span>
+                        <span className="block text-xs text-[var(--ts)] mt-0.5">{ord.order_id || ""} · {new Date(ord.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{ord.ekspedisi ? ` · ${ord.ekspedisi}` : ""}</span>
+                      </span>
+                      <span className="text-right shrink-0">
+                        <span className="block text-sm font-black text-[var(--fo)]">{rupiah(Number(ord.total_bayar ?? ord.total_harga) || 0)}</span>
+                        <span className="block text-[11px] font-bold text-[var(--ts)]">{LABEL_STATUS[ord.status] || ord.status}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -709,6 +851,23 @@ export default function SellerDashboard() {
           </div>
         )}
       </div>
+
+      {/* Navigasi bawah HP ala Seller Center */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[var(--warna-permukaan)] border-t border-[var(--bo)] grid grid-cols-4" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} aria-label="Navigasi penjual">
+        {[
+          { id: "dashboard", icon: <Wallet size={20} />, label: "Beranda", badge: 0 },
+          { id: "pesanan", icon: <ShoppingBag size={20} />, label: "Pesanan", badge: perluProses.length + perluResi.length },
+          { id: "produk", icon: <Package size={20} />, label: "Produk", badge: stokMenipis.length },
+          { id: "pengaturan", icon: <Settings size={20} />, label: "Toko", badge: 0 },
+        ].map(item => (
+          <button key={item.id} onClick={() => setTab(item.id as any)}
+            className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[56px] text-[11px] font-bold ${tab === item.id ? "text-[var(--fo)]" : "text-[var(--ts)]"}`}>
+            {item.icon}
+            {item.label}
+            {item.badge > 0 && <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-5 h-5 px-1 rounded-full bg-[var(--warna-aksen)] text-white text-[10px] font-black flex items-center justify-center">{item.badge}</span>}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
