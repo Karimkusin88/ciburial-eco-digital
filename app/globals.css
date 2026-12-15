@@ -1121,16 +1121,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   /* Hero mengisi sisa layar (100svh − navbar 70 − strip ±32 −
      bottom nav 74) dan isinya diratakan di tengah, supaya tidak
      terlalu naik dan tidak ada ruang kosong di bawah strip. */
-  .hero-kiva{min-height:calc(100svh - 176px);display:flex;align-items:center;box-sizing:border-box;padding:clamp(12px,3svh,26px) 16px clamp(14px,3svh,26px);}
-  .hero-kiva-grid{width:100%;gap:clamp(16px,3svh,30px);}
-  .hero-kiva .hero-title{font-size:clamp(38px,5.5svh,46px) !important;margin-bottom:2px !important;}
+  .hero-kiva{min-height:calc(100svh - 176px);min-height:calc(100dvh - 176px);display:flex;align-items:center;box-sizing:border-box;padding:clamp(10px,2dvh,18px) 16px clamp(12px,2dvh,18px);}
+  .hero-kiva-grid{width:100%;gap:clamp(14px,2.4dvh,22px);}
+  .hero-kiva .hero-title{font-size:clamp(36px,5.2dvh,44px) !important;margin-bottom:2px !important;}
   .hero-kiva .hero-sub{font-size:clamp(20px,3svh,25px) !important;}
-  .hero-kiva .hero-divider{width:48px;margin:10px auto !important;}
+  .hero-kiva .hero-divider{width:48px;margin:6px auto !important;}
   .hero-kiva .hero-tagline{font-size:13.5px !important;line-height:1.4 !important;margin-bottom:6px !important;}
-  .hero-kiva .hero-desc{font-size:12.5px !important;line-height:1.5 !important;margin-bottom:14px !important;}
-  .hero-kiva .hero-cta-btn{min-height:40px !important;padding:9px 24px !important;font-size:14px !important;}
+  .hero-kiva .hero-desc{font-size:12px !important;line-height:1.45 !important;margin-bottom:10px !important;}
+  .hero-kiva .hero-cta-btn{min-height:36px !important;padding:7px 22px !important;font-size:14px !important;}
   .hero-kiva-teks{padding:0 !important;}
-  .hero-kiva .sirkular{width:min(82vw,calc(100svh - 500px),340px);}
+  .hero-kiva .sirkular{width:min(74vw,calc(100dvh - 495px),290px);}
   .hero-kiva .sirkular-kartu{font-size:10px;padding:7px 6px;letter-spacing:0;}
   .hero-kiva .sirkular-bawah{height:52px;}
 }
