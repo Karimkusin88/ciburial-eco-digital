@@ -146,11 +146,11 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
     );
   };
 
-  const backBtn = <button className="lh-btn" onClick={() => setActiveTab(null)} style={{ padding: "8px 18px", borderRadius: 10, background: "var(--warna-permukaan-lembut)", color: "var(--warna-teks-lembut)", fontSize: 12, fontWeight: 600, marginBottom: 20, border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={14}/> Kembali ke Menu</button>;
+  const backBtn = <button className="lh-btn" onClick={() => setActiveTab(null)} style={{ padding: "10px 18px", borderRadius: 99, minHeight: 44, background: "var(--warna-permukaan-lembut)", color: "var(--warna-teks-lembut)", fontSize: 12, fontWeight: 600, marginBottom: 20, border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={14}/> Kembali ke Menu</button>;
   const empty = (t: string) => <div style={{ textAlign: "center", padding: "56px 20px", color: "var(--warna-teks-samar)", fontSize: 14, opacity: .6, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}><Inbox size={40} style={{ opacity: .3 }}/>{t}</div>;
-  const secTitle = (t: string, icon?: React.ReactNode) => <h3 className="fnt" style={{ fontSize: 24, fontWeight: 600, color: "var(--warna-utama)", marginBottom: 16, display: "flex", alignItems: "center", gap: 10 }}>{icon} {t}</h3>;
+  const secTitle = (t: string, icon?: React.ReactNode) => <h3 className="fnt" style={{ fontSize: "clamp(26px,4vw,32px)", fontWeight: 500, color: "var(--warna-utama)", marginBottom: 18, display: "flex", alignItems: "center", gap: 10 }}>{icon} {t}</h3>;
   const searchBar = (
-    <div style={{ marginBottom: 24, position: "relative" }}>
+    <div className="lh-search"><div style={{ position: "relative" }}>
       <input 
         type="text" 
         placeholder="Cari judul, penulis, atau kategori..." 
@@ -159,7 +159,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         style={{ width: "100%", padding: "14px 20px 14px 44px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", fontSize: 15, outline: "none", color: "var(--warna-teks)", boxShadow: "var(--bayangan-kartu)", WebkitAppearance: "none" }}
       />
       <Search size={18} style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "var(--warna-aksi)" }} />
-    </div>
+    </div></div>
   );
 
   function getYtId(url: string) {
@@ -174,12 +174,12 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         {FEATURES.map((f, i) => (
           <button key={f.key} className="lh-feature" onClick={() => { if (f.key === "ai") { window.open("/ai", "_blank"); return; } setActiveTab(f.key); }}
             style={{ animationDelay: `${i * 60}ms`, animation: "fadeInUp .5s ease both" }}>
-            <div style={{ width: 52, height: 52, borderRadius: 16, background: "var(--warna-permukaan-lembut)", border: "1.5px solid var(--warna-garis)", color: f.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, transition: "transform .3s" }}>{f.icon}</div>
+            <div className="lh-feature-ikon" style={{ width: 52, height: 52, borderRadius: 16, background: "var(--warna-permukaan-lembut)", border: "1.5px solid var(--warna-garis)", color: f.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, transition: "transform .3s" }}>{f.icon}</div>
             <div>
               <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-teks)", marginBottom: 4 }}>{f.title}</div>
               <div style={{ fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.5 }}>{f.desc}</div>
             </div>
-            <div style={{ marginTop: "auto", paddingTop: 8, fontSize: 12, fontWeight: 700, color: f.color, display: "flex", alignItems: "center", gap: 4 }}>Buka <span>→</span></div>
+            <div className="lh-feature-buka" style={{ marginTop: "auto", paddingTop: 8, fontSize: 12, fontWeight: 700, color: f.color, display: "flex", alignItems: "center", gap: 4 }}>Buka <span>→</span></div>
           </button>
         ))}
       </div>
@@ -190,71 +190,28 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       const filtered = eBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
 
       const renderGrid = (list: any[]) => (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(110px,1fr))", gap: 12 }}>
+        <div className="lh-book-grid">
           {list.map(b => (
-            <div 
-              key={b.id} 
-              style={{ 
-                position: "relative", 
-                borderRadius: 14, 
-                overflow: "hidden", 
-                aspectRatio: "3/4", 
-                boxShadow: "var(--bayangan-kartu)",
-                border: "1px solid var(--warna-garis)",
-                background: "var(--warna-permukaan-lembut)",
-                cursor: "pointer"
-              }}
-              onMouseEnter={(e) => {
-                const overlay = e.currentTarget.querySelector('.ebook-overlay') as HTMLElement;
-                const info = e.currentTarget.querySelector('.ebook-info') as HTMLElement;
-                if (overlay) overlay.style.opacity = '1';
-                if (info) info.style.transform = 'translateY(0)';
-              }}
-              onMouseLeave={(e) => {
-                const overlay = e.currentTarget.querySelector('.ebook-overlay') as HTMLElement;
-                const info = e.currentTarget.querySelector('.ebook-info') as HTMLElement;
-                if (overlay) overlay.style.opacity = '0';
-                if (info) info.style.transform = 'translateY(20px)';
-              }}
-            >
-              {/* PDF Preview via Iframe atau Foto Sampul */}
-              {b.foto_sampul ? (
-                 <img src={b.foto_sampul} alt="" style={{width: "100%", height: "100%", objectFit: "cover"}} />
-              ) : (
-                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, var(--warna-utama-pekat) 0%, var(--warna-aksi-gelap) 100%)", display: "flex", flexDirection: "column", padding: "16px 12px", color: "var(--warna-latar)" }}>
-                  <div style={{ fontSize: 9, fontWeight: 800, color: "var(--warna-aksi-terang)", marginBottom: "auto", textTransform: "uppercase", letterSpacing: "1px" }}>PDF • {b.kategori || "Buku Digital"}</div>
-                  <h3 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 6px", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h3>
-                  <div style={{ fontSize: 10, opacity: 0.8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "Ruang Belajar Ciburial"}</div>
-                </div>
-              )}
-
-              {/* Hover Overlay Animation */}
-              <div 
-                className="ebook-overlay"
-                style={{ 
-                  position: "absolute", inset: 0, 
-                  background: "linear-gradient(to top, color-mix(in srgb, var(--warna-utama-pekat) 95%, transparent) 0%, color-mix(in srgb, var(--warna-utama-pekat) 70%, transparent) 40%, color-mix(in srgb, var(--warna-utama-pekat) 20%, transparent) 100%)", 
-                  opacity: 0, transition: "all 0.3s ease",
-                  display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: 12,
-                  zIndex: 2
-                }}
-              >
-                <div 
-                  className="ebook-info"
-                  style={{ transform: "translateY(20px)", transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)", color: "var(--warna-latar)" }}
-                >
-                  <div style={{ fontSize: 9, fontWeight: 800, color: "var(--warna-aksi-terang)", marginBottom: 4, letterSpacing: "0.5px", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori}</div>
-                  <h3 style={{ fontSize: 13, fontWeight: 800, margin: "0 0 4px", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h3>
-                  <div style={{ fontSize: 10, color: "color-mix(in srgb, var(--warna-latar) 80%, transparent)", marginBottom: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}</div>
-                  
-                  {b.file_url && (
-                    <a href={b.file_url} target="_blank" rel="noopener noreferrer" style={{ display: "block", background: "var(--warna-aksi)", color: "var(--warna-latar)", padding: "8px", borderRadius: 8, fontSize: 11, fontWeight: 700, textDecoration: "none", textAlign: "center", transition: "background 0.2s", boxShadow: "var(--bayangan-angkat)" }}>
-                      Baca
-                    </a>
-                  )}
-                </div>
+            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 18 }}>
+              <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 12, overflow: "hidden", marginBottom: 12, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
+                {b.foto_sampul ? (
+                  <img src={b.foto_sampul} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
+                ) : (
+                  <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", padding: "16px 14px", color: "#FFFDF8" }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--warna-aksen-terang)", marginBottom: "auto" }}>{b.kategori || "Buku Digital"}</div>
+                    <div className="fnt" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</div>
+                  </div>
+                )}
               </div>
-            </div>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori || "Umum"}</div>
+              <h4 style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)", lineHeight: 1.35, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h4>
+              <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", lineHeight: 1.5, marginBottom: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}</div>
+              {b.file_url && (
+                <a href={b.file_url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "10px 14px", borderRadius: 99, fontSize: 13.5, fontWeight: 700, textDecoration: "none" }}>
+                  Baca
+                </a>
+              )}
+            </article>
           ))}
         </div>
       );
@@ -266,10 +223,10 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             {secTitle("Rak Buku Digital", <Smartphone size={24} />)}
             {searchBar}
             {filtered.length === 0 ? empty("Buku tidak ditemukan") : searchQuery ? renderGrid(filtered) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
                 {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).sort().map(kat => (
                   <div key={kat as string}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: "var(--warna-teks)", marginBottom: 12, display: "flex", alignItems: "center", gap: 8, paddingBottom: 8, borderBottom: "1.5px dashed var(--warna-garis)" }}>
+                    <div className="lh-rak-judul">
                       <Bookmark size={16} color="var(--warna-aksi)" /> Rak: {kat}
                     </div>
                     {renderGrid(filtered.filter(b => (b.kategori || "Umum") === kat))}
@@ -288,7 +245,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       const filtered = fisikBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
 
       const renderGrid = (list: any[]) => (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(140px,1fr))", gap: 16 }}>
+        <div className="lh-book-grid">
           {list.map(b => (
             <div key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 12, borderRadius: 16 }}>
               <div style={{ width: "100%", aspectRatio: "3/4", borderRadius: 10, overflow: "hidden", marginBottom: 12, background: "var(--warna-latar)", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--warna-garis)" }}>
@@ -316,10 +273,10 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             {secTitle("Perpustakaan Desa", <Book size={24} />)}
             {searchBar}
             {filtered.length === 0 ? empty("Buku fisik tidak ditemukan") : searchQuery ? renderGrid(filtered) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
                 {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).sort().map(kat => (
                   <div key={kat as string}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: "var(--warna-teks)", marginBottom: 12, display: "flex", alignItems: "center", gap: 8, paddingBottom: 8, borderBottom: "1.5px dashed var(--warna-garis)" }}>
+                    <div className="lh-rak-judul">
                       <Bookmark size={16} color="var(--warna-aksi)" /> Rak: {kat}
                     </div>
                     {renderGrid(filtered.filter(b => (b.kategori || "Umum") === kat))}
@@ -347,7 +304,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         {backBtn}
         {secTitle("Video Pembelajaran", <PlaySquare size={24} />)}
         {videos.length === 0 ? empty("Video belum tersedia") : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(260px,100%),1fr))", gap: 20 }}>
             {videos.map(v => {
               const ytId = getYtId(v.url);
               const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
@@ -390,7 +347,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
         <span style={{ fontSize: 12, color: "var(--warna-bahaya)", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>Unduh <ChevronRight size={14}/></span>
       </a>))}</div>}{tombolSelesai("dokumen")}</div>;
 
-    if (activeTab === "galeri") return <div>{backBtn}{secTitle("Galeri Kegiatan", <ImageIcon size={24} />)}{galeri.length === 0 ? empty("Galeri belum tersedia") : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>{galeri.map(g => (
+    if (activeTab === "galeri") return <div>{backBtn}{secTitle("Galeri Kegiatan", <ImageIcon size={24} />)}{galeri.length === 0 ? empty("Galeri belum tersedia") : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(220px,100%),1fr))", gap: 12 }}>{galeri.map(g => (
       <div key={g.id} style={{ borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", position: "relative", border: "1.5px solid var(--warna-garis)" }}>
         <img src={g.url} alt={g.judul || ""} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
         {g.judul && <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "10px 14px", background: "linear-gradient(transparent, color-mix(in srgb, var(--warna-pekat) 65%, transparent))", fontSize: 12, color: "var(--warna-latar)", fontWeight: 600 }}>{g.judul}</div>}
@@ -402,11 +359,12 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
       {/* Dashboard Header */}
-      <header style={{ background: "var(--warna-permukaan)", borderBottom: "1.5px solid var(--warna-garis)", padding: "16px clamp(16px, 4vw, 24px)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 10, boxShadow: "var(--bayangan-kartu)" }}>
+      <header style={{ background: "color-mix(in srgb, var(--warna-latar) 94%, transparent)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--warna-garis)", padding: "14px clamp(16px, 4vw, 24px)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 10 }}>
+        <div style={{ width: "100%", maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".2em", color: "var(--warna-aksi)", textTransform: "uppercase" }}>CIBURIAL · RUANG BELAJAR</div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: "var(--warna-utama)", letterSpacing: "-.03em", marginTop: 2 }}>
-            Ruang Belajar<span style={{ color: "var(--warna-aksi)" }}>.</span>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--warna-teks-lembut)" }}>Ciburial Eco Digital</div>
+          <div className="fnt" style={{ fontSize: 26, fontWeight: 500, color: "var(--warna-utama)", lineHeight: 1.15 }}>
+            Ruang Belajar
           </div>
         </div>
         {user.tipe === "warga" && (<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -416,17 +374,18 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
               {user.tipe === "warga" ? `${poinUser} poin` : "Pengguna Umum"}
             </div>
           </div>
-          <button onClick={onLogout} className="lh-btn" style={{ padding: "7px 12px", borderRadius: 8, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontSize: 11, fontWeight: 700 }}>Keluar</button>
+          <button onClick={onLogout} className="lh-btn" style={{ padding: "9px 16px", borderRadius: 99, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontSize: 13, fontWeight: 700 }}>Keluar</button>
         </div>)}
+        </div>
       </header>
 
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "28px clamp(16px, 4vw, 24px) 60px" }}>
+      <div className="lh-isi">
         {!activeTab && (
           <div style={{ marginBottom: 28, animation: "fadeInUp .5s ease both" }}>
-            <h2 className="fnt" style={{ fontSize: "clamp(24px,4vw,36px)", fontWeight: 300, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 6 }}>
+            <h2 className="fnt" style={{ fontSize: "clamp(28px,4.5vw,40px)", fontWeight: 500, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 6 }}>
               {user.tipe === "warga" ? <>Wilujeng sumping, <span style={{ fontWeight: 600 }}>{user.nama}</span></> : "Wilujeng sumping di Ruang Belajar"}
             </h2>
-            <p style={{ fontSize: 14, color: "var(--warna-teks-samar)", lineHeight: 1.6 }}>Pilih layanan pembelajaran yang ingin kamu akses hari ini. Terbuka untuk umum, tanpa perlu masuk atau menempel kartu.</p>
+            <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.7, maxWidth: "56ch" }}>Pilih layanan pembelajaran yang ingin kamu akses hari ini. Terbuka untuk umum, tanpa perlu masuk atau menempel kartu.</p>
           </div>
         )}
         {renderContent()}

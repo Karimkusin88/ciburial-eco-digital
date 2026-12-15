@@ -22,7 +22,7 @@ function pct(votes: number, total: number) {
   return total > 0 ? Math.round((votes / total) * 100) : 0;
 }
 
-const CANDS = ["#1C3A2B", "#B8943F", "#3A5A6B", "#8B2020", "#1C3A2B", "#1A5A3A"];
+const CANDS = ["var(--warna-aksi)", "var(--warna-aksen)", "var(--warna-info)", "var(--warna-bahaya)", "var(--warna-utama-sedang)", "var(--warna-tanah)"];
 
 export default function LiveVotingBroadcast() {
   const [votings, setVotings] = useState<Voting[]>([]);
@@ -90,304 +90,202 @@ export default function LiveVotingBroadcast() {
   const leading = aktifPilihan[0];
 
   return (
-    <div className="min-h-screen bg-[var(--cr)] text-[var(--tp)] font-sans flex flex-col relative overflow-hidden">
-      {/* ─── CINEMATIC BACKGROUND (HEROIC) ─── */}
-      <div className="fixed inset-0 opacity-[0.03] bg-[radial-gradient(circle,_var(--fo)_1px,_transparent_1px)] bg-[size:28px_28px] pointer-events-none z-0" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_10%,_rgba(184,148,63,0.1)_0%,_transparent_55%),_radial-gradient(ellipse_at_10%_90%,_rgba(46,125,79,0.08)_0%,_transparent_55%)] pointer-events-none z-0" />
-      <div className="fixed inset-0 bg-gradient-to-b from-[var(--fo)]/5 to-transparent pointer-events-none z-0" />
+    <div className="papan-live">
+      <style>{`
+        .papan-live{min-height:100vh;display:flex;flex-direction:column;color:var(--warna-teks);font-family:var(--font-dm-sans,'DM Sans'),sans-serif}
+        .papan-header{background-color:var(--warna-hijau-kiva);background-image:linear-gradient(rgba(23,138,76,.9),rgba(23,138,76,.9)),var(--tekstur-terrazzo);background-size:auto,520px auto;color:#FFFDF8}
+        .papan-header-in{max-width:1152px;margin:0 auto;padding:28px 20px 22px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 32px}
+        .papan-live-pill{display:inline-flex;align-items:center;gap:8px;background:#FFFDF8;color:var(--warna-utama-pekat);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:.14em}
+        .papan-live-dot{width:9px;height:9px;border-radius:50%;background:var(--warna-bahaya);animation:papanKedip 1.6s ease-in-out infinite}
+        @keyframes papanKedip{0%,100%{opacity:1}50%{opacity:.25}}
+        .papan-judul{font-size:clamp(30px,5vw,44px);font-weight:500;line-height:1.08;margin-top:12px}
+        .papan-sub{font-size:14px;color:rgba(255,253,248,.85);margin-top:6px}
+        .papan-jam{margin-left:auto;text-align:right}
+        .papan-jam-angka{font-size:clamp(28px,4vw,40px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+        .papan-jam-tanggal{font-size:13px;color:rgba(255,253,248,.85);margin-top:5px}
+        .papan-status{background:var(--warna-permukaan-lembut);border-bottom:1px solid var(--warna-garis)}
+        .papan-status-in{max-width:1152px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--warna-teks-lembut)}
+        .papan-tab{border:1px solid var(--warna-garis);background:var(--warna-permukaan);color:var(--warna-teks-lembut);border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;min-height:36px}
+        .papan-tab-aktif{background:var(--warna-utama-pekat);border-color:var(--warna-utama-pekat);color:#FFFDF8}
+        .papan-main{flex:1;width:100%;max-width:1152px;margin:0 auto;padding:28px 20px 110px}
+        @media(min-width:1024px){.papan-main{padding-bottom:48px}}
+        .papan-ringkas{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:28px}
+        @media(min-width:860px){.papan-ringkas{grid-template-columns:1.5fr 1fr 1fr}}
+        .papan-kartu{background:var(--warna-permukaan);border:1px solid var(--warna-garis);border-radius:18px;box-shadow:var(--bayangan-kartu);padding:24px}
+        .papan-kartu-agenda{background-color:var(--warna-utama-pekat);background-image:linear-gradient(rgba(14,77,46,.92),rgba(14,77,46,.92)),var(--tekstur-terrazzo);background-size:auto,520px auto;border-color:var(--warna-utama-pekat);color:#FFFDF8}
+        .papan-label{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--warna-teks-samar)}
+        .papan-kartu-agenda .papan-label{color:var(--warna-aksen-terang)}
+        .papan-agenda-judul{font-size:clamp(24px,3.4vw,34px);font-weight:500;line-height:1.15;margin-top:10px}
+        .papan-agenda-desc{font-size:14.5px;line-height:1.65;color:rgba(255,253,248,.85);margin-top:10px;max-width:52ch}
+        .papan-angka{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1;color:var(--warna-utama);margin-top:12px;font-variant-numeric:tabular-nums}
+        .papan-ket{font-size:13.5px;line-height:1.55;color:var(--warna-teks-lembut);margin-top:10px}
+        .papan-bar{height:8px;border-radius:99px;background:var(--warna-permukaan-lembut);overflow:hidden;margin-top:16px}
+        .papan-bar-isi{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+        .papan-grid{display:grid;grid-template-columns:1fr;gap:16px}
+        @media(min-width:640px){.papan-grid{grid-template-columns:1fr 1fr}}
+        @media(min-width:1024px){.papan-grid{grid-template-columns:repeat(3,1fr)}}
+        .papan-kandidat{background:var(--warna-permukaan);border:1px solid var(--warna-garis);border-radius:18px;overflow:hidden;box-shadow:var(--bayangan-kartu)}
+        .papan-kandidat-unggul{border:2px solid var(--warna-aksen)}
+        .papan-foto{position:relative;aspect-ratio:4/3;background:var(--warna-permukaan-lembut);display:flex;align-items:center;justify-content:center;color:var(--warna-utama-lembut)}
+        .papan-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+        .papan-nomor{position:absolute;top:12px;left:12px;z-index:2;background:#FFFDF8;color:var(--warna-utama);border:1px solid var(--warna-garis);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700}
+        .papan-tertinggi{position:absolute;top:12px;right:12px;z-index:2;background:var(--warna-aksen);color:#FFFDF8;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+        .papan-kandidat-isi{padding:20px 22px 22px}
+        .papan-nama{font-size:22px;font-weight:600;line-height:1.2;color:var(--warna-utama)}
+        .papan-persen{font-size:48px;font-weight:600;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
+        .papan-suara{font-size:13.5px;color:var(--warna-teks-lembut);margin-top:10px}
+        .papan-kosong{text-align:center;padding:64px 20px;color:var(--warna-teks-lembut);display:flex;flex-direction:column;align-items:center;gap:14px}
+        .papan-kosong h2{font-size:clamp(24px,4vw,34px);font-weight:500;color:var(--warna-utama);max-width:26ch;line-height:1.25}
+        .papan-musyawarah{display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto}
+        .papan-ticker{background:var(--warna-utama-pekat);color:#FFFDF8;display:flex;align-items:stretch;overflow:hidden}
+        .papan-ticker-label{background:var(--warna-aksen);color:#FFFDF8;font-weight:700;font-size:13px;padding:14px 18px;display:flex;align-items:center;gap:8px;white-space:nowrap;z-index:2}
+        .papan-ticker-jalan{flex:1;overflow:hidden;display:flex;align-items:center}
+        .papan-ticker-isi{display:flex;gap:48px;white-space:nowrap;font-size:14px;padding-left:48px;animation:papanTicker 46s linear infinite}
+        .papan-ticker-isi span{display:inline-flex;align-items:center;gap:8px}
+        @keyframes papanTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+        @media(max-width:1023px){.papan-ticker{margin-bottom:76px}}
+        @media(max-width:640px){.papan-jam{margin-left:0;text-align:left}.papan-main{padding-top:20px}}
+        @media(prefers-reduced-motion:reduce){.papan-ticker-isi,.papan-live-dot{animation:none}}
+      `}</style>
 
-      {/* ─── HEADER KPU (GLASSMORPHISM) ─── */}
-      <header className="relative z-10 bg-[var(--fo)] text-white shadow-[0_12px_40px_rgba(28,58,43,0.3)] border-b border-[var(--go)]/20">
-        <div className="flex flex-col md:flex-row items-center justify-between min-h-[100px]">
-          
-          {/* Left: Live Badge */}
-          <div className="bg-[#B23A2A] self-stretch px-8 md:px-12 flex items-center justify-center gap-4 relative overflow-hidden group min-w-[200px]">
-            <div className="absolute inset-0 bg-[#F9ECE8]0 opacity-0 group-hover:opacity-20 transition-opacity" />
-            <div className="w-4 h-4 rounded-full bg-white animate-pulse shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
-            <span className="font-black text-xl md:text-2xl tracking-[0.25em] relative z-10">{isFinal ? "FINAL" : active ? "LIVE" : "STANDBY"}</span>
+      <header className="papan-header">
+        <div className="papan-header-in">
+          <div>
+            <span className="papan-live-pill"><span className="papan-live-dot" />{isFinal ? "FINAL" : active ? "LIVE" : "STANDBY"}</span>
+            <h1 className="fnt papan-judul">Papan Hasil E-Voting</h1>
+            <div className="papan-sub">Ciburial Eco Digital · RW 08</div>
           </div>
-
-          {/* Center: Title Area (Expanded & Centered) */}
-          <div className="flex-1 py-6 px-4 md:px-12 flex flex-col items-center text-center justify-center bg-gradient-to-b from-transparent to-black/5">
-            <div className="text-xs md:text-sm text-[var(--gl)] font-extrabold tracking-[0.3em] uppercase mb-2 flex items-center justify-center gap-2">
-              <ShieldIcon /> KOMISI PEMILIHAN KAMPUNG (KPK)
-            </div>
-            <h1 className="fnt text-3xl md:text-[40px] font-black leading-none bg-gradient-to-br from-white to-[#E3DCCF] bg-clip-text text-transparent tracking-wide">
-              Kampung Ciburial RW 08
-            </h1>
+          <div className="papan-jam">
+            <div className="papan-jam-angka">{clockStr}</div>
+            <div className="papan-jam-tanggal">{dateStr}</div>
           </div>
-
-          {/* Right: Digital Clock */}
-          <div className="bg-black/20 self-stretch px-8 md:px-12 flex flex-col justify-center items-center md:items-end border-t md:border-t-0 md:border-l border-white/10 min-w-[280px]">
-            <div className="text-4xl md:text-[44px] font-black font-mono text-[var(--gl)] tracking-widest leading-none drop-shadow-[0_0_20px_rgba(212,172,90,0.4)]">
-              {clockStr}
-            </div>
-            <div className="text-[13px] text-white/60 font-bold uppercase tracking-[0.2em] mt-2">
-              {dateStr}
-            </div>
-          </div>
-        </div>
-
-        {/* Slim Status Bar */}
-        <div className="bg-black/30 backdrop-blur-md px-6 md:px-10 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-          <div className="flex items-center gap-2.5">
-            <div className={`w-2 h-2 rounded-full ${live ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#6FAF87]' : 'bg-[#9C8B76]'}`} />
-            <span className={`font-bold tracking-widest ${live ? 'text-green-400' : 'text-[#9C8B76]'}`}>
-              {live ? (isFinal ? 'AGENDA DITUTUP — HASIL FINAL' : 'AGENDA BERJALAN — HASIL SEMENTARA') : 'MENGHUBUNGKAN...'}
-            </span>
-          </div>
-          <span className="text-white/40 font-medium">Update: {lastUpdate}</span>
-          <span className="text-white/40 hidden md:inline">•</span>
-          <span className="text-white/40 font-medium flex items-center gap-1.5">
-            <Clock size={12} /> Diperbarui tiap 5 detik
-          </span>
-
-          {votings.length > 1 && (
-            <div className="ml-auto flex gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-hide">
-              {votings.map((v, i) => {
-                const p = parseJudul(v.judul);
-                return (
-                  <button 
-                    key={v.id} 
-                    onClick={() => setActiveIdx(i)} 
-                    className={`px-3.5 py-1.5 rounded-md text-[10px] font-extrabold tracking-wider whitespace-nowrap transition-all duration-300 border ${
-                      i === activeIdx 
-                        ? 'bg-[var(--gl)] text-[var(--fo)] border-[var(--gl)] shadow-[0_0_15px_rgba(212,172,90,0.3)]' 
-                        : 'bg-transparent text-white/60 border-white/20 hover:bg-white/5 hover:text-white'
-                    }`}
-                  >
-                    {p.text}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       </header>
 
-      {/* ─── MAIN CONTENT ─── */}
-      <main className="flex-1 relative z-1 p-4 md:p-8 lg:p-10 max-w-[1600px] mx-auto w-full">
-        {!active && live && (
-          <div className="flex flex-col items-center justify-center min-h-[60vh] animate-masuk">
-            <div className="w-32 h-32 rounded-full bg-[var(--cd)] border-2 border-dashed border-[var(--fo)]/20 flex items-center justify-center text-[var(--fm)] mb-8 relative">
-              <div className="absolute inset-0 rounded-full border-4 border-[var(--accent)] border-t-transparent animate-spin opacity-20" />
-              <Signal size={56} className="animate-pulse" />
+      <div className="papan-status">
+        <div className="papan-status-in">
+          <strong style={{ color: "var(--warna-utama)" }}>
+            {live ? (isFinal ? "Agenda ditutup — hasil final" : active ? "Agenda berjalan — hasil sementara" : "Belum ada agenda") : "Menghubungkan…"}
+          </strong>
+          {lastUpdate && <span>Diperbarui {lastUpdate}</span>}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Clock size={13} /> tiap 5 detik</span>
+          {votings.length > 1 && (
+            <div style={{ marginLeft: "auto", display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+              {votings.map((v, i) => (
+                <button key={v.id} onClick={() => setActiveIdx(i)} className={`papan-tab${i === activeIdx ? " papan-tab-aktif" : ""}`}>
+                  {parseJudul(v.judul).text}
+                </button>
+              ))}
             </div>
-            <h2 className="fnt text-4xl md:text-5xl lg:text-6xl font-light text-[var(--fm)] text-center max-w-2xl leading-tight">
-              Belum ada agenda berjalan atau hasil final yang ditampilkan.
-            </h2>
+          )}
+        </div>
+      </div>
+
+      <main className="papan-main">
+        {!live && (
+          <div className="papan-kosong">
+            <Signal size={44} />
+            <h2 className="fnt">Menghubungkan ke papan hasil…</h2>
+          </div>
+        )}
+        {!active && live && (
+          <div className="papan-kosong animate-masuk">
+            <Signal size={44} />
+            <h2 className="fnt">Belum ada agenda berjalan atau hasil final yang ditampilkan.</h2>
           </div>
         )}
 
         {active && (
           <div className="animate-masuk">
-            {/* META DASHBOARD (HEROIC) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
-              {/* Card 1: Info Agenda */}
-              <div className="lg:col-span-2 relative overflow-hidden rounded-2xl p-6 md:p-8 shadow-[0_8px_30px_rgba(28,58,43,0.15)] group">
-                <div className="absolute inset-0 bg-gradient-to-br from-[var(--fo)] to-[var(--accent-dark)] transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-[url('/padi.jpeg')] bg-cover bg-center opacity-10 mix-blend-overlay" />
-                <div className="relative z-10 flex flex-col h-full justify-center">
-                  <div className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-sm rounded-full px-4 py-1.5 text-[10px] md:text-xs font-black text-[var(--gl)] tracking-[0.15em] mb-4 w-fit border border-white/10">
-                    {isPemilu ? <><Vote size={14}/> PEMILIHAN DIGITAL</> : <><Scale size={14}/> MUSYAWARAH DIGITAL</>}
-                  </div>
-                  <h2 className="fnt text-3xl md:text-4xl lg:text-[42px] font-black text-white leading-[1.1] drop-shadow-md">
-                    {parsed?.text}
-                  </h2>
-                  {active.deskripsi && (
-                    <p className="mt-3 text-sm md:text-base text-white/70 font-medium max-w-xl">
-                      {active.deskripsi}
-                    </p>
-                  )}
+            <div className="papan-ringkas">
+              <section className="papan-kartu papan-kartu-agenda">
+                <div className="papan-label" style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                  {isPemilu ? <><Vote size={15} /> Pemilihan</> : <><Scale size={15} /> Musyawarah</>}
                 </div>
-              </div>
+                <h2 className="fnt papan-agenda-judul">{parsed?.text}</h2>
+                {active.deskripsi && <p className="papan-agenda-desc">{active.deskripsi}</p>}
+              </section>
 
-              {/* Card 2: Suara Masuk */}
-              <div className="bg-white rounded-2xl p-6 md:p-8 border border-[var(--cr)] shadow-[0_8px_25px_rgba(28,58,43,0.06)] flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--fo)]/5 rounded-full blur-3xl -mr-10 -mt-10 transition-transform group-hover:scale-150" />
-                <div className="text-[10px] md:text-xs font-black text-[var(--ts)] tracking-[0.2em] mb-2 relative z-10">SUARA MASUK</div>
-                <div className="fnt text-[56px] md:text-[72px] lg:text-[84px] font-black text-[var(--fo)] leading-none tracking-tight relative z-10 drop-shadow-sm">
-                  {totalVotes.toLocaleString("id-ID")}
-                </div>
-                <div className="text-xs md:text-sm text-[var(--ts)] font-bold mt-2 relative z-10 bg-[var(--cr)] px-3 py-1 rounded-full">
+              <section className="papan-kartu">
+                <div className="papan-label">Suara masuk</div>
+                <div className="fnt papan-angka">{totalVotes.toLocaleString("id-ID")}</div>
+                <div className="papan-ket">
                   {totalDPT === null ? "DPT belum termuat" : `dari ${totalDPT.toLocaleString("id-ID")} DPT 18+ terverifikasi tanggal lahir`}
                 </div>
-              </div>
+              </section>
 
-              {/* Card 3: Partisipasi / Leading */}
               {isPemilu && leading ? (
-                <div className="bg-gradient-to-br from-[var(--go)] to-[var(--ea)] rounded-2xl p-6 md:p-8 shadow-[0_12px_35px_rgba(184,148,63,0.25)] flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-[url('/anyaman-bambu.jpg')] bg-cover opacity-10 mix-blend-overlay transition-transform duration-700 group-hover:scale-110" />
-                  <div className="absolute -right-4 -bottom-4 opacity-20 transform rotate-12 transition-transform duration-500 group-hover:rotate-0">
-                    <Trophy size={120} color="#fff" />
-                  </div>
-                  <div className="text-[10px] md:text-xs font-black text-white/80 tracking-[0.2em] mb-2 relative z-10">{isFinal ? "PEROLEHAN TERBANYAK (FINAL)" : "KANDIDAT UNGGUL SEMENTARA"}</div>
-                  <div className="fnt text-xl md:text-2xl font-black text-white leading-tight relative z-10 drop-shadow-md px-4">
+                <section className="papan-kartu">
+                  <div className="papan-label">{isFinal ? "Perolehan terbanyak" : "Unggul sementara"}</div>
+                  <div className="fnt" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2, color: "var(--warna-utama)", marginTop: 12 }}>
                     {parseKandidat(leading.teks).nama}
                   </div>
-                  <div className="fnt text-4xl md:text-5xl lg:text-[56px] font-black text-[var(--cr)] mt-1 relative z-10 drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
+                  <div className="fnt papan-angka" style={{ color: "var(--warna-aksen)", fontSize: "clamp(38px,5vw,52px)" }}>
                     {pct(leading.jumlah_vote, totalVotes)}%
                   </div>
-                </div>
+                </section>
               ) : (
-                <div className="bg-white rounded-2xl p-6 md:p-8 border border-[var(--cr)] shadow-[0_8px_25px_rgba(28,58,43,0.06)] flex flex-col items-center justify-center text-center relative overflow-hidden">
-                   <div className="text-[10px] md:text-xs font-black text-[var(--ts)] tracking-[0.2em] mb-2">PARTISIPASI</div>
-                   <div className={`fnt text-[56px] md:text-[72px] lg:text-[84px] font-black leading-none tracking-tight drop-shadow-sm ${partisipasi >= 50 ? 'text-[var(--accent)]' : 'text-[var(--go)]'}`}>
-                     {partisipasi}%
-                   </div>
-                   <div className="w-4/5 h-2 bg-[var(--cr)] rounded-full mt-4 overflow-hidden shadow-inner">
-                     <div 
-                       className={`h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden ${partisipasi >= 50 ? 'bg-[var(--accent)]' : 'bg-[var(--go)]'}`} 
-                       style={{ width: `${Math.min(100, partisipasi)}%` }}
-                     >
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
-                     </div>
-                   </div>
-                </div>
+                <section className="papan-kartu">
+                  <div className="papan-label">Partisipasi</div>
+                  <div className="fnt papan-angka">{partisipasi}%</div>
+                  <div className="papan-bar">
+                    <div className="papan-bar-isi" style={{ width: `${Math.min(100, partisipasi)}%`, background: "var(--warna-aksi)" }} />
+                  </div>
+                </section>
               )}
             </div>
 
-            {/* ══ KANDIDAT & HASIL VOTING (HEROIC) ══ */}
             {aktifPilihan.length === 0 ? (
-              <div className="text-center py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-[var(--fo)]/10 text-[var(--ts)] text-xl font-medium shadow-sm">
-                <Inbox size={48} className="mx-auto mb-4 opacity-50" />
-                Belum ada pilihan tercatat untuk agenda ini.
+              <div className="papan-kosong papan-kartu">
+                <Inbox size={40} />
+                <p>Belum ada pilihan tercatat untuk agenda ini.</p>
               </div>
             ) : isPemilu ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+              <div className="papan-grid">
                 {aktifPilihan.map((p, i) => {
                   const { nama, foto } = parseKandidat(p.teks);
                   const perc = pct(p.jumlah_vote, totalVotes);
                   const isGolput = nama.toLowerCase().includes("golput") || nama.toLowerCase().includes("kosong");
                   const isLeading = i === 0 && p.jumlah_vote > 0;
                   const col = CANDS[i % CANDS.length];
-
                   return (
-                    <div 
-                      key={p.id} 
-                      className={`group relative bg-black rounded-3xl overflow-hidden transition-all duration-500 hover:-translate-y-2 ${
-                        isLeading 
-                          ? 'shadow-[0_20px_50px_rgba(46,125,79,0.3),_0_0_0_4px_var(--accent)]' 
-                          : 'shadow-[0_10px_30px_rgba(0,0,0,0.15)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)]'
-                      }`}
-                    >
-                      {/* Rank Badge */}
-                      <div className="absolute top-5 left-5 z-20 bg-white/90 backdrop-blur-md text-black px-3 py-1.5 rounded-xl text-xs font-black tracking-wider shadow-lg flex items-center gap-2">
-                        {isLeading ? <Trophy size={14} className="text-[var(--go)]" /> : `#${i+1}`}
-                        NOMOR {i + 1}
+                    <article key={p.id} className={`papan-kandidat${isLeading ? " papan-kandidat-unggul" : ""}`}>
+                      <div className="papan-foto">
+                        <span className="papan-nomor">Nomor {i + 1}</span>
+                        {isLeading && <span className="papan-tertinggi"><Trophy size={13} /> Tertinggi</span>}
+                        {foto ? <img src={foto} alt={nama} /> : isGolput ? <Inbox size={72} /> : <User size={72} />}
                       </div>
-
-                      {isLeading && (
-                        <div className="absolute top-5 right-5 z-20 bg-[#B23A2A] text-white px-3 py-1.5 rounded-full text-[10px] font-black tracking-[0.15em] shadow-[0_4px_15px_rgba(178,58,42,0.5)] animate-pulse">
-                          TERTINGGI
+                      <div className="papan-kandidat-isi">
+                        <h3 className="fnt papan-nama">{nama}</h3>
+                        <div className="fnt papan-persen" style={{ color: col }}>{perc}%</div>
+                        <div className="papan-bar">
+                          <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
                         </div>
-                      )}
-
-                      {/* Photo Area */}
-                      <div className="relative h-[380px] md:h-[450px] lg:h-[500px] w-full overflow-hidden bg-[var(--cr)]">
-                        {foto ? (
-                          <img 
-                            src={foto} 
-                            alt={nama} 
-                            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" 
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[var(--fo)] opacity-10 transition-transform duration-700 group-hover:scale-110">
-                            {isGolput ? <Inbox size={140} /> : <User size={140} />}
-                          </div>
-                        )}
-
-                        {/* Grand Gradient Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100" />
-                        
-                        {/* Content Overlay */}
-                        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 z-10 flex flex-col justify-end">
-                          <h3 className="fnt text-2xl md:text-3xl font-black text-white leading-[1.1] mb-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                            {nama}
-                          </h3>
-
-                          <div className="flex items-baseline gap-1.5 mb-4">
-                            <span 
-                              className="fnt text-[56px] md:text-[72px] font-black leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]"
-                              style={{ color: col }}
-                            >
-                              {perc}
-                            </span>
-                            <span className="text-2xl md:text-3xl font-bold" style={{ color: col }}>%</span>
-                          </div>
-
-                          {/* Progress Bar Glow */}
-                          <div className="h-2.5 w-full bg-white/10 rounded-full overflow-hidden mb-3 shadow-inner">
-                            <div 
-                              className="h-full rounded-full relative overflow-hidden transition-all duration-1000 cubic-bezier(0.22, 1, 0.36, 1)"
-                              style={{ width: `${perc}%`, backgroundColor: col, boxShadow: `0 0 15px ${col}` }}
-                            >
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
-                            </div>
-                          </div>
-
-                          <div className="text-sm font-bold text-white/60 tracking-wide">
-                            {p.jumlah_vote.toLocaleString("id-ID")} SUARA TERCATAT
-                          </div>
-                        </div>
+                        <div className="papan-suara">{p.jumlah_vote.toLocaleString("id-ID")} suara tercatat</div>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             ) : (
-              /* MUSYAWARAH LIST (Premium Bars) */
-              <div className="flex flex-col gap-5 max-w-4xl mx-auto">
+              <div className="papan-musyawarah">
                 {aktifPilihan.map((p) => {
                   const { nama } = parseKandidat(p.teks);
                   const perc = pct(p.jumlah_vote, totalVotes);
                   const isSetuju = nama.toLowerCase().includes("setuju") && !nama.toLowerCase().includes("tidak");
                   const isTolak = nama.toLowerCase().includes("tidak") || nama.toLowerCase().includes("tolak");
-                  const col = isSetuju ? "var(--accent)" : isTolak ? "#C4533A" : "var(--go)";
-                  const isWinner = perc > 50;
-
+                  const col = isSetuju ? "var(--warna-aksi)" : isTolak ? "var(--warna-bahaya)" : "var(--warna-aksen)";
                   return (
-                    <div 
-                      key={p.id} 
-                      className={`bg-white rounded-2xl p-6 md:p-8 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 ${
-                        isWinner 
-                          ? 'border-2 shadow-[0_12px_30px_rgba(28,58,43,0.1)]' 
-                          : 'border border-[var(--bo)] shadow-[0_4px_15px_rgba(0,0,0,0.03)]'
-                      }`}
-                      style={{ borderColor: isWinner ? col : 'var(--bo)' }}
-                    >
-                      {/* Status Accent Line */}
-                      <div className="absolute left-0 top-0 bottom-0 w-2" style={{ backgroundColor: col }} />
-                      
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pl-4 relative z-10">
-                        <span className="fnt text-2xl md:text-3xl font-black text-[var(--tp)] mb-2 sm:mb-0">
-                          {nama}
-                        </span>
-                        <div className="text-left sm:text-right">
-                          <div className="fnt text-4xl md:text-[48px] font-black leading-none mb-1" style={{ color: col }}>
-                            {perc}%
-                          </div>
-                          <div className="text-xs font-black tracking-widest text-[var(--ts)] bg-[var(--cr)] px-3 py-1 rounded-md inline-block">
-                            {p.jumlah_vote} SUARA
-                          </div>
-                        </div>
+                    <article key={p.id} className="papan-kartu" style={perc > 50 ? { border: `2px solid ${col}` } : undefined}>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                        <h3 className="fnt papan-nama">{nama}</h3>
+                        <div className="fnt" style={{ fontSize: 40, fontWeight: 600, lineHeight: 1, color: col }}>{perc}%</div>
                       </div>
-                      
-                      {/* Premium Progress */}
-                      <div className="ml-4 h-3.5 bg-[var(--cr)] rounded-full overflow-hidden shadow-inner relative z-10">
-                        <div 
-                          className="h-full rounded-full relative overflow-hidden transition-all duration-1000"
-                          style={{ width: `${perc}%`, backgroundColor: col }}
-                        >
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full animate-[shimmer_2.5s_infinite]" />
-                        </div>
+                      <div className="papan-bar">
+                        <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
                       </div>
-                      
-                      {/* Background highlight for winner */}
-                      {isWinner && (
-                        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-current to-transparent opacity-5 pointer-events-none" style={{ color: col }} />
-                      )}
-                    </div>
+                      <div className="papan-suara">{p.jumlah_vote.toLocaleString("id-ID")} suara</div>
+                    </article>
                   );
                 })}
               </div>
@@ -396,58 +294,22 @@ export default function LiveVotingBroadcast() {
         )}
       </main>
 
-      {/* ─── PREMIUM TICKER ─── */}
-      <footer className="relative z-20 bg-[var(--fo)] border-t-[3px] border-[var(--gl)] overflow-hidden h-14 flex items-stretch shadow-[0_-8px_20px_rgba(0,0,0,0.2)]">
-        {/* Ticker Label */}
-        <div className="bg-gradient-to-r from-[var(--go)] to-[var(--gl)] text-[var(--fo)] font-black px-6 md:px-8 flex items-center text-xs md:text-sm tracking-[0.15em] whitespace-nowrap z-10 shadow-[4px_0_15px_rgba(0,0,0,0.4)] gap-2.5 uppercase relative">
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-black/20 to-transparent" />
-          <Megaphone size={18} className="animate-pulse" />
-          <span className="hidden sm:inline">INFO</span> KPK
-        </div>
-        
-        {/* Ticker Scroll */}
-        <div className="flex-1 overflow-hidden flex items-center bg-black/20">
-          <div className="whitespace-nowrap text-sm md:text-[15px] font-bold text-white/90 flex items-center gap-12 animate-[ticker_40s_linear_infinite] hover:[animation-play-state:paused]">
-            <span className="flex items-center gap-3 ml-12">
-              <Leaf size={16} className="text-[var(--gl)]" /> Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC Anda di bilik suara saat agenda berjalan.
-            </span>
-            <span className="flex items-center gap-3">
-              <CheckCircle size={16} className="text-green-400" /> Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.
-            </span>
-            <span className="flex items-center gap-3">
-              <Smartphone size={16} className="text-[var(--gl)]" /> Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.
-            </span>
-            <span className="flex items-center gap-3">
-              <Lock size={16} className="text-[var(--gl)]" /> Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.
-            </span>
-            <span className="flex items-center gap-3">
-              <Trophy size={16} className="text-[var(--gl)]" /> Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.
-            </span>
+      <footer className="papan-ticker">
+        <div className="papan-ticker-label"><Megaphone size={16} /> Info</div>
+        <div className="papan-ticker-jalan">
+          <div className="papan-ticker-isi">
+            {[0, 1].map((dup) => (
+              <span key={dup} style={{ display: "contents" }}>
+                <span><Leaf size={15} /> Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC Anda di bilik suara saat agenda berjalan.</span>
+                <span><CheckCircle size={15} /> Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.</span>
+                <span><Smartphone size={15} /> Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.</span>
+                <span><Lock size={15} /> Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.</span>
+                <span><Trophy size={15} /> Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.</span>
+              </span>
+            ))}
           </div>
         </div>
       </footer>
-
-      {/* Inline styles for custom animations that Tailwind doesn't have by default */}
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes shimmer {
-          100% { transform: translateX(100%); }
-        }
-        @keyframes ticker {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        /* Custom scrollbar hiding for the horizontal tab buttons */
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-      `}} />
     </div>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-    </svg>
   );
 }
