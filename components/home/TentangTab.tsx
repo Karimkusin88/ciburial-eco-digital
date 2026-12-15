@@ -214,55 +214,57 @@ function AlurSirkular() {
 }
 
 
-/* Diagram versi HP (arahan Ubay 15 Des 2026): model lingkaran
-   label di sisi bikin kapsul menimpa ikon di layar kecil, jadi
-   di HP alurnya 4 kartu vertikal ikon + teks dihubungkan panah
-   kecil ke bawah. Kartu manfaat tetap bergiliran tiga hasil
-   (PJU/drainase/pengolahan sampah) foto + labelnya. Lingkaran
-   tetap dipakai di desktop. */
-function AlurVertikal() {
+/* Diagram versi HP (arahan Ubay 15 Des 2026): grid 2x2 ringkas,
+   urutan searah jarum jam — Donatur Berkontribusi (kiri atas) ->
+   Pengelolaan transparan dan terukur (kanan atas) -> Masyarakat
+   merasakan manfaatnya (kanan bawah, foto + label bergiliran
+   PJU/drainase/pengolahan sampah) -> Laporan terbuka (kiri
+   bawah). Panah kecil di celah antar kartu. Lingkaran tetap
+   dipakai di desktop. */
+function AlurGrid() {
     const hasil = [
         { label: "Masyarakat merasakan manfaatnya: PJU", foto: FOTO_PJU },
         { label: "Masyarakat merasakan manfaatnya: drainase", foto: FOTO_DRAINASE },
         { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: FOTO_SAMPAH },
     ];
-    const panahBawah = (
-        <div className="alur-vertikal-panah" aria-hidden="true">
-            <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
-                <path d="M11 2c.6 6-.4 12 .3 17.5M4.5 14.5c2.4 2.2 4.7 4.4 6.8 6.7 2-2.4 4.2-4.7 6.4-6.9" stroke="#DFF6E6" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    const panah = (arah: string) => (
+        <span className={`alur-grid-panah alur-grid-panah-${arah}`} aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M2.5 9c4-.5 8 .4 12-.2M10.5 4c1.5 1.8 3 3.4 4.6 5-1.7 1.5-3.3 3-4.8 4.6" stroke="#DFF6E6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-        </div>
+        </span>
     );
     return (
-        <div className="alur-vertikal" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
-            <div className="alur-vertikal-kartu">
-                <span className="alur-vertikal-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={40} /></span>
+        <div className="alur-grid" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
+            <div className="alur-grid-kartu">
+                <span className="alur-grid-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={34} /></span>
                 <span>Donatur Berkontribusi</span>
             </div>
-            {panahBawah}
-            <div className="alur-vertikal-kartu">
-                <span className="alur-vertikal-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={40} /></span>
+            <div className="alur-grid-kartu">
+                <span className="alur-grid-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={34} /></span>
                 <span>Pengelolaan transparan dan terukur</span>
             </div>
-            {panahBawah}
-            <div className="alur-vertikal-kartu">
-                <span className="alur-vertikal-foto" aria-hidden="true">
-                    {hasil.map((h, i) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={h.foto} src={h.foto} alt="" className="alur-vertikal-ganti" style={{ animationDelay: `${i * 12}s` }} />
-                    ))}
-                </span>
-                <span className="alur-vertikal-label-ganti" aria-hidden="true">
-                    {hasil.map((h, i) => (
-                        <span key={h.label} className="alur-vertikal-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</span>
-                    ))}
-                </span>
-            </div>
-            {panahBawah}
-            <div className="alur-vertikal-kartu">
-                <span className="alur-vertikal-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={40} /></span>
+            <div className="alur-grid-kartu">
+                <span className="alur-grid-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={34} /></span>
                 <span>Laporan terbuka</span>
             </div>
+            <div className="alur-grid-kartu">
+                <span className="alur-grid-foto" aria-hidden="true">
+                    {hasil.map((h, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={h.foto} src={h.foto} alt="" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
+                    ))}
+                </span>
+                <span className="alur-grid-label-ganti" aria-hidden="true">
+                    {hasil.map((h, i) => (
+                        <span key={h.label} className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</span>
+                    ))}
+                </span>
+            </div>
+            {panah("kanan")}
+            {panah("bawah")}
+            {panah("kiri")}
+            {panah("atas")}
         </div>
     );
 }
@@ -408,7 +410,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
 
                     <div className="mt-12 md:mt-0">
                         <div className="hidden md:block"><AlurSirkular /></div>
-                        <div className="md:hidden"><AlurVertikal /></div>
+                        <div className="md:hidden"><AlurGrid /></div>
                     </div>
                 </div>
             </section>

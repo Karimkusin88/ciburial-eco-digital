@@ -1129,19 +1129,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:15px !important;}
 }
 
-/* Diagram vertikal HP (arahan Ubay 15 Des 2026): 4 kartu ikon +
-   teks, panah kecil ke bawah, kartu manfaat bergiliran 3 hasil. */
-.alur-vertikal{display:flex;flex-direction:column;align-items:stretch;max-width:340px;margin:0 auto;}
-.alur-vertikal-kartu{display:flex;align-items:center;gap:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:18px;padding:14px 18px;font-size:15px;font-weight:700;line-height:1.35;text-align:left;box-shadow:0 8px 22px rgba(8,61,35,.25);}
-.alur-vertikal-ikon{background:#F7EEDD;padding:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 5px 14px rgba(8,61,35,.18);}
-.alur-vertikal-panah{display:flex;justify-content:center;padding:5px 0;}
-.alur-vertikal-foto{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid #FFFDF8;box-shadow:0 8px 20px rgba(8,61,35,.3);flex-shrink:0;}
-.alur-vertikal-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
-.alur-vertikal-label-ganti{position:relative;flex:1;min-height:40px;display:flex;align-items:center;}
-.alur-vertikal-label-ganti>span{position:absolute;left:0;top:50%;transform:translateY(-50%);opacity:0;}
-.alur-vertikal-ganti{animation:alurVertikalGanti 36s ease-in-out infinite;}
-@keyframes alurVertikalGanti{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
+/* Diagram grid HP (arahan Ubay 15 Des 2026): 2 ke samping,
+   2 ke bawah, kartu ringkas ikon + teks, panah kecil di celah
+   antar kartu searah jarum jam, kartu manfaat (kanan bawah)
+   bergiliran 3 hasil. */
+.alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px 26px;max-width:340px;margin:0 auto;}
+.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:16px;padding:14px 10px 12px;font-size:13px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 8px 22px rgba(8,61,35,.25);}
+.alur-grid-ikon{background:#F7EEDD;padding:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 5px 14px rgba(8,61,35,.18);}
+.alur-grid-foto{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid #FFFDF8;box-shadow:0 8px 20px rgba(8,61,35,.3);flex-shrink:0;}
+.alur-grid-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
+.alur-grid-label-ganti{position:relative;width:100%;min-height:54px;}
+.alur-grid-label-ganti>span{position:absolute;left:0;right:0;top:0;opacity:0;}
+.alur-grid-ganti{animation:alurGridGanti 36s ease-in-out infinite;}
+@keyframes alurGridGanti{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
+.alur-grid-panah{position:absolute;display:flex;pointer-events:none;}
+.alur-grid-panah-kanan{left:50%;top:25%;transform:translate(-50%,-50%);}
+.alur-grid-panah-bawah{left:75%;top:50%;transform:translate(-50%,-50%) rotate(90deg);}
+.alur-grid-panah-kiri{left:50%;top:75%;transform:translate(-50%,-50%) rotate(180deg);}
+.alur-grid-panah-atas{left:25%;top:50%;transform:translate(-50%,-50%) rotate(270deg);}
 @media (prefers-reduced-motion:reduce){
-  .alur-vertikal-ganti{animation:none;}
-  .alur-vertikal-foto img:first-child,.alur-vertikal-label-ganti>span:first-child{opacity:1;}
+  .alur-grid-ganti{animation:none;}
+  .alur-grid-foto img:first-child,.alur-grid-label-ganti>span:first-child{opacity:1;}
 }
