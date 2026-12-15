@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Kegiatan, KAT_CFG } from "./types";
-import { CalendarDays, X, ChevronLeft, ChevronRight, ZoomIn } from "@/components/ui/IkonTangan";
+import { Image as ImageIcon, X, ChevronLeft, ChevronRight } from "@/components/ui/IkonTangan";
 
 /* ─── LIGHTBOX ─── */
 interface LightboxProps {
@@ -213,18 +213,13 @@ function KegiatanSlider({ fotos, judul, onOpenLightbox }: SliderProps) {
           <div
             key={idx}
             onClick={() => onOpenLightbox(idx)}
-            style={{ scrollSnapAlign: "center", flex: "0 0 100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: `url('${url}') center/cover no-repeat`, position: "relative" }}
+            style={{ scrollSnapAlign: "center", flex: "0 0 100%", height: "100%", position: "relative" }}
           >
-            <div style={{ position: "absolute", inset: 0, background: "rgba(28,58,43,0.8)", backdropFilter: "blur(16px)" }} />
             {(url.toLowerCase().includes(".mp4") || url.toLowerCase().includes(".webm")) ? (
-              <video src={url} playsInline style={{ width: "100%", height: "100%", objectFit: "contain", position: "relative", zIndex: 1 }} />
+              <video src={url} playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             ) : (
-              <img src={url} alt={`${judul} ${idx}`} style={{ width: "100%", height: "100%", objectFit: "contain", position: "relative", zIndex: 1 }} />
+              <img src={url} alt={`${judul} ${idx}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             )}
-            {/* Zoom hint */}
-            <div style={{ position: "absolute", bottom: 10, right: 10, zIndex: 2, background: "rgba(0,0,0,0.45)", borderRadius: 8, padding: "4px 8px", display: "flex", alignItems: "center", gap: 4, color: "rgba(255,255,255,0.8)", fontSize: 10, fontWeight: 700, backdropFilter: "blur(4px)" }}>
-              <ZoomIn size={12} strokeWidth={2} /> Tap untuk perbesar
-            </div>
           </div>
         ))}
       </div>
@@ -294,7 +289,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
   const closeLightbox = () => setLightbox(null);
 
   return (
-    <div className="pi" style={{ paddingTop: "clamp(60px,8vw,100px)", paddingBottom: "clamp(60px,8vw,100px)", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)", minHeight: "100vh" }}>
+    <div className="pi latar-terrazzo" style={{ paddingTop: "clamp(48px,7vw,84px)", paddingBottom: "clamp(56px,8vw,96px)", minHeight: "100vh" }}>
 
       {/* Lightbox */}
       {lightbox && (
@@ -309,18 +304,18 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
 
         {/* Header */}
-        <div style={{ marginBottom: 56, textAlign: "center" }}>
+        <div style={{ marginBottom: 36, textAlign: "center" }}>
           <div style={{ display: "inline-block", width: "44px", height: "3px", background: "var(--warna-aksen)", borderRadius: "99px", marginBottom: "24px" }} />
-          <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,72px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 16 }}>
-            Kegiatan<br />Kampung
+          <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
+            Galeri
           </h1>
-          <p style={{ maxWidth: 480, fontSize: 14, lineHeight: 1.8, color: "var(--warna-teks-lembut)", fontWeight: 500, margin: "0 auto" }}>Pengajian, kerja bakti, posyandu, dan kegiatan warga RW 08 yang sudah berjalan.</p>
+          <p style={{ maxWidth: 440, fontSize: 14, lineHeight: 1.7, color: "var(--warna-teks-lembut)", margin: "0 auto" }}>Foto pengajian, kerja bakti, posyandu, dan kegiatan warga RW 08.</p>
         </div>
 
         {/* Filter */}
-        <div style={{ display: "flex", gap: "clamp(8px, 2vw, 12px)", flexWrap: "wrap", marginBottom: 44, justifyContent: "center" }}>
+        <div style={{ display: "flex", gap: "clamp(8px, 2vw, 12px)", flexWrap: "wrap", marginBottom: 32, justifyContent: "center" }}>
           {[{ k: "semua", l: "Semua" }, ...Object.entries(KAT_CFG).map(([k, v]) => ({ k, l: v.label }))].map(item => (
-            <button key={item.k} onClick={() => setFKat(item.k)} style={{ padding: "11px 20px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", border: fKat === item.k ? "1.5px solid var(--warna-aksi)" : "1.5px solid var(--warna-garis)", borderRadius: 10, cursor: "pointer", transition: "all 0.3s cubic-bezier(.22,1,.36,1)", background: fKat === item.k ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: fKat === item.k ? "#FAF7F1" : "var(--warna-utama)", transform: fKat === item.k ? "translateY(-2px)" : "translateY(0)", boxShadow: "var(--bayangan-kartu)" }}>
+            <button key={item.k} onClick={() => setFKat(item.k)} style={{ padding: "9px 18px", fontSize: 12.5, fontWeight: 600, border: fKat === item.k ? "1.5px solid var(--warna-aksi)" : "1.5px solid var(--warna-garis)", borderRadius: 99, cursor: "pointer", transition: "all 0.3s cubic-bezier(.22,1,.36,1)", background: fKat === item.k ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: fKat === item.k ? "#FAF7F1" : "var(--warna-utama)", boxShadow: "none" }}>
               {item.l}
             </button>
           ))}
@@ -328,8 +323,8 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
 
         {/* Skeleton */}
         {dataLoad && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 160px),1fr))", gap: "clamp(10px, 2vw, 20px)" }}>
-            {[1, 2, 3].map(i => <div key={i} className="sk" style={{ height: 200, borderRadius: 14 }} />)}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px),1fr))", gap: 24 }}>
+            {[1, 2, 3].map(i => <div key={i} className="sk" style={{ aspectRatio: "4/3", borderRadius: 16 }} />)}
           </div>
         )}
 
@@ -337,12 +332,12 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
         {!dataLoad && (
           kegFil.length === 0 ? (
             <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><CalendarDays size={44} strokeWidth={1.5} /></div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada kegiatan di kategori ini.</div>
-              <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>Kegiatan berikutnya akan tampil di sini.</div>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={44} strokeWidth={1.5} /></div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada foto di kategori ini.</div>
+              <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>Foto kegiatan berikutnya akan tampil di sini.</div>
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 160px),1fr))", gap: "clamp(10px, 2vw, 20px)" }} className="kegiatan-grid">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px),1fr))", gap: 24 }} className="kegiatan-grid">
               {kegFil.map((k) => {
                 const kat = KAT_CFG[k.kategori] || { label: "Lainnya", bg: "rgba(90,74,64,.08)", color: "var(--warna-teks-lembut)" };
                 const d = new Date(k.tanggal);
@@ -354,17 +349,17 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                     style={{
                       background: "var(--warna-permukaan)",
                       border: "1px solid var(--warna-garis)",
-                      borderRadius: 12, overflow: "hidden",
+                      borderRadius: 16, overflow: "hidden",
                       transition: "all 0.35s cubic-bezier(.22,1,.36,1)",
-                      boxShadow: "0 4px 12px rgba(0,0,0,.04)"
+                      boxShadow: "var(--bayangan-kartu)"
                     }}
                     onMouseEnter={e => {
-                      (e.currentTarget as HTMLElement).style.transform = "translateY(-6px) scale(1.01)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 28px rgba(46,125,79,.12)";
+                      (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
+                      (e.currentTarget as HTMLElement).style.boxShadow = "var(--bayangan-angkat)";
                     }}
                     onMouseLeave={e => {
-                      (e.currentTarget as HTMLElement).style.transform = "translateY(0) scale(1)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 12px rgba(0,0,0,.04)";
+                      (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+                      (e.currentTarget as HTMLElement).style.boxShadow = "var(--bayangan-kartu)";
                     }}
                   >
                     {/* Media area */}
@@ -373,35 +368,25 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                     ) : fotoList.length === 1 ? (
                       <div
                         onClick={() => openLightbox(fotoList, k.judul, 0)}
-                        style={{ position: "relative", width: "100%", aspectRatio: "4/3", background: `url('${fotoList[0]}') center/cover no-repeat`, overflow: "hidden", cursor: "zoom-in" }}
+                        style={{ position: "relative", width: "100%", aspectRatio: "4/3", overflow: "hidden", cursor: "zoom-in", background: "var(--warna-permukaan-lembut)" }}
                       >
-                        <div style={{ position: "absolute", inset: 0, background: "rgba(28,58,43,0.8)", backdropFilter: "blur(16px)" }} />
                         {(fotoList[0].toLowerCase().includes(".mp4") || fotoList[0].toLowerCase().includes(".webm")) ? (
-                          <video src={fotoList[0]} playsInline style={{ width: "100%", height: "100%", objectFit: "contain", position: "relative", zIndex: 1 }} />
+                          <video src={fotoList[0]} playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                         ) : (
-                          <img src={fotoList[0]} alt={k.judul} style={{ width: "100%", height: "100%", objectFit: "contain", position: "relative", zIndex: 1 }} />
+                          <img src={fotoList[0]} alt={k.judul} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                         )}
-                        {/* Zoom hint */}
-                        <div style={{ position: "absolute", bottom: 10, right: 10, zIndex: 2, background: "rgba(0,0,0,0.45)", borderRadius: 8, padding: "4px 8px", display: "flex", alignItems: "center", gap: 4, color: "rgba(255,255,255,0.8)", fontSize: 10, fontWeight: 700, backdropFilter: "blur(4px)" }}>
-                          <ZoomIn size={12} strokeWidth={2} /> Tap untuk perbesar
-                        </div>
                       </div>
                     ) : (
-                      <div style={{ aspectRatio: "4/3", background: `linear-gradient(135deg,${kat.color}30,${kat.color}10)`, borderBottom: `4px solid ${kat.color}` }} />
+                      <div style={{ aspectRatio: "4/3", background: "var(--warna-permukaan-lembut)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-lembut)" }}><ImageIcon size={40} strokeWidth={1.5} /></div>
                     )}
 
                     {/* Info */}
-                    <div style={{ padding: "clamp(12px, 3vw, 22px) clamp(12px, 3vw, 24px)" }}>
+                    <div style={{ padding: "16px 18px 18px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 8 }}>
                         <span style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".08em", padding: "clamp(4px, 1vw, 6px) clamp(8px, 2vw, 13px)", borderRadius: 6, background: kat.bg, color: kat.color }}>{kat.label}</span>
-                        <div style={{ textAlign: "right", flexShrink: 0 }}>
-                          <div className="fnt" style={{ fontSize: "clamp(20px, 5vw, 28px)", fontWeight: 300, color: "var(--warna-aksi)", lineHeight: 1, marginBottom: 2 }}>{d.getDate()}</div>
-                          <div style={{ fontSize: "clamp(8px, 2vw, 10px)", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-lembut)" }}>
-                            {d.toLocaleDateString("id-ID", { month: "short" })} {d.getFullYear()}
-                          </div>
-                        </div>
+                        <span style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", whiteSpace: "nowrap" }}>{d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span>
                       </div>
-                      <h3 style={{ fontSize: "clamp(13px, 3.5vw, 16px)", fontWeight: 700, color: "var(--warna-utama)", marginBottom: 6, lineHeight: 1.3 }}>{k.judul}</h3>
+                      <h3 style={{ fontSize: 15.5, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 5, lineHeight: 1.35 }}>{k.judul}</h3>
                       {k.deskripsi && <ExpandableText text={k.deskripsi} />}
                     </div>
                   </div>

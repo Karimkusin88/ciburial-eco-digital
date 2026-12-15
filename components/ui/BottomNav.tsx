@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { Home, ShoppingBag, LayoutGrid, CalendarDays, Info } from "@/components/ui/IkonTangan";
+import { Home, ShoppingBag, LayoutGrid, Image as ImageIcon, Info } from "@/components/ui/IkonTangan";
 
 /**
  * Navigasi bawah (HP saja). Label jujur sesuai isi tujuan:
- * - "Kegiatan" → tab kegiatan (bukan "Galeri")
+ * - "Galeri" → tab galeri foto kegiatan warga
  * - "Tentang"  → /tentang, halaman profil kampung (bukan akun warga)
  * - "Layanan"  → tombol tengah membuka palet layanan warga
  *   (voting, posyandu, ronda, zakat, aduan, tukar poin, belajar,
@@ -34,7 +34,7 @@ export default function BottomNav() {
     { key: "home", label: "Beranda", href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
     { key: "market", label: "Produk", href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
     { key: "layanan", label: "Layanan", icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
-    { key: "kegiatan", label: "Kegiatan", href: "/?tab=kegiatan", icon: <CalendarDays size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
+    { key: "kegiatan", label: "Galeri", href: "/?tab=kegiatan", icon: <ImageIcon size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
     { key: "tentang", label: "Tentang", href: "/tentang", icon: <Info size={20} strokeWidth={1.7} /> },
   ];
 

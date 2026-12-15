@@ -438,47 +438,34 @@ vercel-toolbar,
   }
 }
 
-/* ─── KEGIATAN GRID MOBILE ─── */
+/* ─── GALERI GRID MOBILE ─── */
 @media(max-width:640px){
   .kegiatan-grid{
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
+    gap: 12px !important;
   }
   .kegiatan-grid .keg-card{
-    border-radius: 10px !important;
+    border-radius: 14px !important;
   }
   .kegiatan-grid .keg-card > div:last-child{
-    padding: 10px 10px !important;
+    padding: 12px !important;
   }
   .kegiatan-grid .keg-card h3{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     margin-bottom: 4px !important;
   }
   .kegiatan-grid .keg-card p{
-    font-size: 10px !important;
-    line-height: 1.3 !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
   }
   .kegiatan-grid .keg-card span{
-    font-size: 8px !important;
-    padding: 3px 6px !important;
-  }
-  /* Date number smaller */
-  .kegiatan-grid .keg-card .fnt{
-    font-size: 18px !important;
+    font-size: 9px !important;
+    padding: 3px 7px !important;
   }
 }
 @media(max-width:380px){
   .kegiatan-grid{
-    gap: 6px !important;
-  }
-  .kegiatan-grid .keg-card > div:last-child{
-    padding: 8px 8px !important;
-  }
-  .kegiatan-grid .keg-card h3{
-    font-size: 10px !important;
-  }
-  .kegiatan-grid .keg-card .fnt{
-    font-size: 16px !important;
+    gap: 10px !important;
   }
 }
 

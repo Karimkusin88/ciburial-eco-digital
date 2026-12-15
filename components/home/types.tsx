@@ -65,7 +65,7 @@ export interface Iklan {
 export const fRp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
 export const TABS = [
-  { key: "kegiatan" as TabType, label: "Kegiatan" },
+  { key: "kegiatan" as TabType, label: "Galeri" },
   { key: "proposal" as TabType, label: "Proposal" },
   { key: "transparansi" as TabType, label: "Transparansi Dana" },
   { key: "marketplace" as TabType, label: "Marketplace" },

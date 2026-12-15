@@ -67,7 +67,7 @@ export default function CommandPalette() {
   const items: CommandItem[] = useMemo(() => [
     // Halaman utama
     { id: "home", group: "Halaman", title: "Beranda", subtitle: "Landing & visi desa", icon: <Home size={16} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama" },
-    { id: "kegiatan", group: "Halaman", title: "Kegiatan", subtitle: "Agenda & liputan warga", icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/?tab=kegiatan") },
+    { id: "kegiatan", group: "Halaman", title: "Galeri", subtitle: "Foto kegiatan warga", icon: <ImageIcon size={16} strokeWidth={1.7} />, action: () => go("/?tab=kegiatan") },
     { id: "proposal", group: "Halaman", title: "Proposal", subtitle: "Dokumen resmi & RAB", icon: <FileText size={16} strokeWidth={1.7} />, action: () => go("/?tab=proposal") },
     { id: "transparansi", group: "Halaman", title: "Transparansi Dana", subtitle: "Keuangan real-time", icon: <Wallet size={16} strokeWidth={1.7} />, action: () => go("/?tab=transparansi") },
     { id: "marketplace", group: "Halaman", title: "Marketplace", subtitle: "Produk warga", icon: <ShoppingBag size={16} strokeWidth={1.7} />, action: () => go("/?tab=marketplace") },
