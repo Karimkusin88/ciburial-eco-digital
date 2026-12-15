@@ -1133,8 +1133,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    2 ke bawah, kartu ringkas ikon + teks, panah kecil di celah
    antar kartu searah jarum jam, kartu manfaat (kanan bawah)
    bergiliran 3 hasil. */
-.alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;max-width:248px;align-items:start;margin:0 auto;}
-.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:9px;padding:5px 4px;font-size:10px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 4px 10px rgba(8,61,35,.25);}
+.alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px 18px;max-width:256px;align-items:stretch;margin:0 auto;}
+.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;color:#FFFDF8;border-radius:9px;padding:5px 4px;font-size:10.5px;font-weight:700;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(8,61,35,.45);}
 .alur-grid-ikon{background:#F7EEDD;padding:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 7px rgba(8,61,35,.18);}
 .alur-grid-foto{position:relative;width:24px;height:24px;border-radius:50%;overflow:hidden;border:1.5px solid #FFFDF8;box-shadow:0 4px 9px rgba(8,61,35,.3);flex-shrink:0;}
 .alur-grid-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
