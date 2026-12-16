@@ -1,369 +1,388 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 
-interface ZakatRow { id:string; kk_id:string; tahun:number; jumlah_jiwa:number; jenis:string; nominal_kg:number; nominal_uang:number; infaq_uang:number; tgl_bayar:string; keluarga:{kepala_keluarga:string;rt:string;golongan_zakat:string}; }
-interface KK { id:string; kepala_keluarga:string; rt:string; golongan_zakat:string; kategori_mustahiq:string; no_wa:string; }
-interface Anggota { id:string; kk_id:string; nama:string; hubungan:string; is_yatim:boolean; }
-interface AmbilZakat { id:string; kk_id:string; tipe:string; jumlah:number; tahun?:number; tgl_ambil:string; keluarga:{kepala_keluarga:string;rt?:string}; }
+// Admin Zakat lengkap (17 Des 2026): satu sistem Ciburial seperti
+// Posyandu/Ronda. Semua data lewat /api/zakat/admin (sesi admin,
+// server-side); angka kewajiban/jatah dari pengaturan tahunan yang
+// sama dengan kiosk dan WA. Dana zakat terpisah dari Dukung Ciburial.
 
-// Selaras lib/zakat-server.ts: kewajiban 2,5 kg atau Rp40.000 per jiwa.
-const KEWAJIBAN_KG_PER_JIWA = 2.5;
-const KEWAJIBAN_UANG_PER_JIWA = 40000;
-function hariWib(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-}
+const ASNAF = [
+  ["fakir", "Fakir"], ["miskin", "Miskin"], ["amil", "Amil"], ["muallaf", "Muallaf"],
+  ["riqab", "Riqab"], ["gharimin", "Gharimin"], ["fisabilillah", "Fisabilillah"],
+  ["ibnu_sabil", "Ibnu Sabil"],
+] as const;
+const labelAsnaf = (v: string) => ASNAF.find(([k]) => k === v)?.[1] ?? "Belum dikategorikan";
+const hariWib = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 const TAHUN_INI = Number(hariWib().slice(0, 4));
+const fmtRp = (n: number) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
+const fmtKg = (n: number) => (Number(n) || 0).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " kg";
 
-const emptyForm = { id: "", kk_id:"", tahun:TAHUN_INI, jumlah_jiwa:1, jenis:"beras", nominal_kg:0, nominal_uang:0, infaq_uang:0, tgl_bayar:hariWib() };
+const LS = { fontSize: 11, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
+const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 16, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
+const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
+const BTN_LEMBUT = { ...BTN, background: "var(--warna-permukaan)", color: "var(--warna-utama)", border: "1.5px solid var(--warna-garis)" } as const;
+const BTN_BAHAYA = { ...BTN, background: "var(--warna-bahaya-latar)", color: "var(--warna-bahaya)", border: "1.5px solid var(--warna-garis)" } as const;
+const KARTU = { background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, padding: 18, boxShadow: "var(--bayangan-kartu)" } as const;
 
-const LS={fontSize:11,fontWeight:700 as const,color:"#4E5B52",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
-const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
-
-
-// Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
-function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
+function unduhCsv(nama: string, baris: (string | number)[][]) {
   const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = namaBerkas; a.click();
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = nama; a.click();
   URL.revokeObjectURL(url);
 }
 
-export default function AdminZakatV2Page(){
-  const[kkList,setKkList]=useState<KK[]>([]);
-  const[zakatList,setZakatList]=useState<ZakatRow[]>([]);
-  const[anggotaList,setAnggotaList]=useState<Anggota[]>([]);
-  const[ambilList,setAmbilList]=useState<AmbilZakat[]>([]);
-  const[tab,setTab]=useState<"rekap"|"input"|"distribusi"|"infaq_khusus"|"pengambilan">("rekap");
-  const[loading,setLoading]=useState(false);
-  const[toast,setToast]=useState({msg:"",ok:true});
-  const[tahunFilter,setTahunFilter]=useState(TAHUN_INI);
-  const[cari,setCari]=useState("");
-  // Jatah beras per jiwa TETAP 2,0 kg — sama persis dengan yang dipakai
-  // kiosk warga (JATAH_ZAKAT_PER_JIWA di lib/zakat-server.ts). Dulu ada
-  // isian "pengaturan" di sini yang tidak tersimpan & tidak dipakai kiosk,
-  // jadi angkanya bisa beda antara admin dan warga. Sekarang ditampilkan
-  // apa adanya; mengubahnya harus lewat perubahan kode server.
-  const jatahKgPerJiwa = 2.0;
-  
-  // State form HARUS ada di sini
-  const[form,setForm]=useState(emptyForm);
+export default function AdminZakatPage() {
+  const [tab, setTab] = useState<"rekap" | "setoran" | "pembagian" | "mal" | "pengambilan" | "pengaturan">("rekap");
+  const [tahun, setTahun] = useState(TAHUN_INI);
+  const [data, setData] = useState<any>(null);
+  const [toast, setToast] = useState({ msg: "", ok: true });
+  const [sibuk, setSibuk] = useState(false);
+  const [cari, setCari] = useState("");
+  const [form, setForm] = useState<any>({ id: "", kk_id: "", jumlah_jiwa: 1, jenis: "beras", nominal_kg: "", nominal_uang: "", infaq_uang: "", tgl_bayar: hariWib() });
+  const [formMal, setFormMal] = useState<any>({ kk_id: "", nama: "", jenis: "mal", nominal: "", metode: "tunai", tgl_bayar: hariWib(), catatan: "" });
+  const [atur, setAtur] = useState<any>(null);
+  const [serah, setSerah] = useState<any>({ kk_id: "", tipe: "zakat_beras", jumlah: "", amil_nama: "" });
+  const [kkYatim, setKkYatim] = useState("");
 
-  const[selectedKKForYatim,setSelectedKKForYatim]=useState<string>("");
+  const showToast = (msg: string, ok = true) => {
+    setToast({ msg, ok }); setTimeout(() => setToast({ msg: "", ok: true }), 4500);
+  };
+  const muat = useCallback(async () => {
+    const res = await fetch(`/api/zakat/admin?tahun=${tahun}`);
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) { showToast(d.error || "Data zakat gagal dimuat.", false); return; }
+    setData(d); setAtur(d.ringkas.pengaturan);
+  }, [tahun]);
+  useEffect(() => { muat(); }, [muat]);
 
-  function showToast(msg:string,ok=true){setToast({msg,ok});setTimeout(()=>setToast({msg:"",ok:true}),3500);}
-
-  async function fetchAll(){
-    if(!isSupabaseReady())return;
-    const[kk,z,ang,am]=await Promise.all([
-      supabase.from("keluarga").select("id,kepala_keluarga,rt,golongan_zakat,kategori_mustahiq,no_wa").order("rt").order("kepala_keluarga"),
-      supabase.from("zakat_fitrah").select("*,keluarga(kepala_keluarga,rt,golongan_zakat)").order("tgl_bayar",{ascending:false}),
-      supabase.from("anggota_kk").select("id,kk_id,nama,hubungan,is_yatim"),
-      supabase.from("pengambilan_zakat").select("*,keluarga(kepala_keluarga)").order("tgl_ambil",{ascending:false})
-    ]);
-    if(kk.data)setKkList(kk.data as KK[]);
-    if(z.data)setZakatList(z.data as any);
-    if(ang.data)setAnggotaList(ang.data as Anggota[]);
-    if(am.data)setAmbilList(am.data as any);
+  async function aksi(body: any) {
+    setSibuk(true);
+    try {
+      const res = await fetch("/api/zakat/admin", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tahun, ...body }),
+      });
+      const d = await res.json().catch(() => ({}));
+      showToast(d.msg || d.error || "Selesai.", res.ok && d.ok);
+      if (res.ok && d.ok) await muat();
+      return res.ok && d.ok;
+    } catch { showToast("Tidak bisa menghubungi server.", false); return false; }
+    finally { setSibuk(false); }
   }
 
-  useEffect(()=>{fetchAll();},[]);
+  const kk: any[] = data?.kk ?? [];
+  const anggota: any[] = data?.anggota ?? [];
+  const setoran: any[] = data?.setoran ?? [];
+  const mal: any[] = data?.mal ?? [];
+  const ambil: any[] = data?.pengambilan ?? [];
+  const ringkas = data?.ringkas;
+  const p = ringkas?.pengaturan ?? {};
+  const jiwaPerKk = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const a of anggota) m.set(a.kk_id, (m.get(a.kk_id) ?? 0) + 1);
+    return m;
+  }, [anggota]);
+  const namaKk = (id: string) => kk.find((k) => k.id === id)?.kepala_keluarga ?? "-";
+  const rtKk = (id: string) => kk.find((k) => k.id === id)?.rt ?? "";
+  const porsiKk = (id: string) => {
+    const jiwa = jiwaPerKk.get(id) || 1;
+    return setoran.filter((z) => z.kk_id === id && z.status !== "dibatalkan")
+      .reduce((s, z) => s + (z.jenis === "beras"
+        ? (Number(z.nominal_kg) || 0) / (jiwa * (p.kewajibanKgPerJiwa || 2.5))
+        : (Number(z.nominal_uang) || 0) / (jiwa * (p.kewajibanUangPerJiwa || 40000))), 0);
+  };
+  const belumLunas = kk.filter((k) => k.golongan_zakat === "muzakki" && porsiKk(k.id) < 1);
+  const mustahiq = kk.filter((k) => ["mustahiq", "amil"].includes(k.golongan_zakat));
+  const cocok = (nama: string) => !cari.trim() || nama.toLowerCase().includes(cari.trim().toLowerCase());
 
-  function hitungZakat(){
-    if(form.jenis==="beras")return{kg:form.jumlah_jiwa*KEWAJIBAN_KG_PER_JIWA,uang:0};
-    return{kg:0,uang:form.jumlah_jiwa*KEWAJIBAN_UANG_PER_JIWA};
-  }
+  const tabs = [
+    ["rekap", "Rekap"], ["setoran", "Catat Setoran"], ["pembagian", "Pembagian"],
+    ["mal", "Zakat Mal"], ["pengambilan", "Pengambilan"], ["pengaturan", "Pengaturan"],
+  ] as const;
 
-  async function simpan(){
-    if(!form.kk_id)return showToast("❌ Pilih warga dulu!",false);
-    setLoading(true);
-    const{kg,uang}=hitungZakat();
-    const payload:any = {
-       kk_id: form.kk_id,
-       tahun: form.tahun,
-       jumlah_jiwa: form.jumlah_jiwa,
-       jenis: form.jenis,
-       nominal_kg: kg,
-       nominal_uang: uang,
-       infaq_uang: form.infaq_uang,
-       tgl_bayar: form.tgl_bayar
-    };
-    
-    let res;
-    if(form.id) res = await supabase.from("zakat_fitrah").update(payload).eq("id", form.id);
-    else res = await supabase.from("zakat_fitrah").insert(payload);
-
-    if(res.error) showToast(`❌ ${res.error.message}`,false);
-    else { showToast("✅ Data Berhasil Disimpan!"); setForm(emptyForm); fetchAll(); }
-    setLoading(false);
-  }
-
-  async function hapusZakat(id:string){
-    if(!confirm("Hapus data setoran ini? Data yang terhapus tidak bisa dikembalikan.")) return;
-    const {error} = await supabase.from("zakat_fitrah").delete().eq("id", id);
-    if(error) showToast(`❌ Gagal menghapus setoran: ${error.message}`,false);
-    else { showToast("🗑️ Data dihapus"); fetchAll(); }
-  }
-
-  async function toggleMustahiq(kkId: string, currentStatus: string) {
-    const nextStatus = currentStatus === "mustahiq" ? "muzakki" : "mustahiq";
-    const { error } = await supabase.from("keluarga").update({ golongan_zakat: nextStatus }).eq("id", kkId);
-    if (error) showToast("❌ Gagal update status", false);
-    else { showToast(`✅ Status KK diubah menjadi ${nextStatus==="mustahiq"?"Mustahiq (berhak menerima)":"Muzakki (wajib membayar)"}`); fetchAll(); }
-  }
-
-  async function toggleYatimIndividu(id:string, val:boolean){
-    const {error} = await supabase.from("anggota_kk").update({is_yatim: !val}).eq("id", id);
-    if(error) showToast(`❌ Gagal mengubah data santunan: ${error.message}`,false);
-    else fetchAll();
-  }
-
-  // --- DATA KALKULASI ---
-  const zakatTahunIni = zakatList.filter(z=>z.tahun===tahunFilter);
-  const totalKgMasuk = zakatTahunIni.filter(z=>z.jenis==="beras").reduce((s,z)=>s+Number(z.nominal_kg),0);
-  const totalUangZakat = zakatTahunIni.filter(z=>z.jenis==="uang").reduce((s,z)=>s+Number(z.nominal_uang),0);
-  const totalInfaq = zakatTahunIni.reduce((s,z)=>s+Number(z.infaq_uang||0),0);
-  
-  const mustahiqList = kkList.filter(k=> k.golongan_zakat==="mustahiq");
-  const totalJiwaMustahiq = mustahiqList.reduce((acc, kk) => acc + (anggotaList.filter(a => a.kk_id === kk.id).length || 1), 0);
-  const totalKgTargetDistribusi = totalJiwaMustahiq * jatahKgPerJiwa;
-  // Keluar dihitung dari tahun yang sama dengan yang dipilih di saringan,
-  // supaya masuk vs keluar tidak campur antar-tahun.
-  const ambilTahunIni = ambilList.filter(a=>(a.tahun ?? new Date(a.tgl_ambil).getFullYear())===tahunFilter);
-  const totalKgKeluar = ambilTahunIni.filter(a=>a.tipe==='zakat_beras').reduce((s,a)=>s+Number(a.jumlah),0);
-  const totalUangKeluar = ambilTahunIni.filter(a=>a.tipe==='santunan_uang').reduce((s,a)=>s+Number(a.jumlah),0);
-  const daftarTahun = Array.from(new Set([TAHUN_INI, ...zakatList.map(z=>z.tahun), ...ambilList.map(a=>a.tahun ?? new Date(a.tgl_ambil).getFullYear())])).sort((a,b)=>b-a);
-  
-  const progressAmbil = totalKgTargetDistribusi > 0 ? (totalKgKeluar / totalKgTargetDistribusi) * 100 : 0;
-  const sudahBayar = new Set(zakatTahunIni.map(z=>z.kk_id));
-  const belumBayar = kkList.filter(k=>!sudahBayar.has(k.id));
-  const yatimList = anggotaList.filter(a => a.is_yatim);
-
-  const {kg:prevKg,uang:prevUang}=hitungZakat();
-
-  // --- CHART COMPONENT ---
-  function MiniBarChart({label, masuk, keluar, unit}: {label:string, masuk:number, keluar:number, unit:string}) {
-     const max = Math.max(masuk, keluar, 1);
-     return (
-        <div className="card-heroic">
-           <div style={{fontSize:11, fontWeight:800, color:"#999", marginBottom:16}}>{label.toUpperCase()}</div>
-           <div style={{display:"flex", alignItems:"flex-end", gap:20, height:100, marginBottom:12}}>
-              <div style={{flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:8}}>
-                 <div style={{width:"100%", background:"#2d5a40", borderRadius:"4px 4px 0 0", height:`${(masuk/max)*100}%`, minHeight:4}}/>
-                 <span style={{fontSize:10, fontWeight:700, color:"#2d5a40"}}>{masuk.toFixed(0)}{unit}</span>
-                 <span style={{fontSize:9, color:"#999"}}>MASUK</span>
-              </div>
-              <div style={{flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:8}}>
-                 <div style={{width:"100%", background:"#b8943f", borderRadius:"4px 4px 0 0", height:`${(keluar/max)*100}%`, minHeight:4}}/>
-                 <span style={{fontSize:10, fontWeight:700, color:"#b8943f"}}>{keluar.toFixed(0)}{unit}</span>
-                 <span style={{fontSize:9, color:"#999"}}>KELUAR</span>
-              </div>
-           </div>
-        </div>
-     )
-  }
-
-  return(
-    <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#B23A2A",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.15)"}}>{toast.msg}</div>}
-
-      <header style={{background:"#f5f0e8",borderBottom:"1px solid rgba(45,90,64,0.12)",padding:"14px 20px",position:"sticky",top:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-        <div style={{display:"flex",alignItems:"center",gap:12}}>
-          <div>
-            <div style={{fontWeight:800,fontSize:15,color:"#1a2e1f"}}>🕌 Zakat & Infaq Ciburial</div>
-            <div style={{fontSize:10,color:"#7a9a7e",textTransform:"uppercase"}}>Pengelola Zakat Kampung</div>
-          </div>
-        </div>
-        <div style={{display:"flex",gap:6, flexWrap:"wrap"}}>
-          {(["rekap","input","distribusi","infaq_khusus","pengambilan"] as const).map(t=>(
-            <button key={t} onClick={()=>setTab(t)} style={{padding:"0 14px",minHeight:44,borderRadius:20,fontSize:11,fontWeight:700,border:"1.5px solid rgba(45,90,64,0.2)",cursor:"pointer",background:tab===t?"#2d5a40":"transparent",color:tab===t?"white":"#4E5B52"}}>
-              {{rekap:"📊 Rekap",input:"📥 Catat Setoran",distribusi:"⚖️ Pembagian",infaq_khusus:"🧡 Santunan",pengambilan:"✅ Pengambilan"}[t]}
-            </button>
-          ))}
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--warna-latar, #FAF7F1)", color: "var(--warna-teks)", fontFamily: "inherit" }}>
+      {toast.msg && <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 14, fontWeight: 700, width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>{toast.msg}</div>}
+      <header style={{ background: "var(--warna-utama-pekat)", color: "#FFFDF8", padding: "22px 20px 44px", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: -28 }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", opacity: 0.75 }}>ADMIN ZAKAT · CIBURIAL ECO DIGITAL</div>
+          <h1 style={{ margin: "6px 0 4px", fontSize: 26 }}>Zakat {p.musim || tahun}</h1>
+          <div style={{ fontSize: 14, opacity: 0.85 }}>Fitrah, mal, pembagian asnaf, dan stok dalam satu catatan. Terpisah dari dana dukungan.</div>
         </div>
       </header>
 
-      <div style={{maxWidth:1000,margin:"0 auto",padding:"24px 16px"}}>
-
-        <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:20}}>
-          <label style={{fontSize:13,fontWeight:800,color:"#1a2e1f"}}>Tahun
-            <select value={tahunFilter} onChange={e=>setTahunFilter(Number(e.target.value))}
-              style={{marginLeft:8,minHeight:44,padding:"0 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.3)",background:"white",fontWeight:700}}>
-              {daftarTahun.map(t=><option key={t} value={t}>{t}</option>)}
-            </select>
-          </label>
-          <span style={{fontSize:12,color:"#4E5B52"}}>Semua total masuk & keluar di bawah mengikuti tahun ini.</span>
-          <button onClick={()=>unduhCsv(`zakat-ciburial-${tahunFilter}.csv`,[["Kepala Keluarga","RT","Tahun","Jiwa","Jenis","Beras (kg)","Uang (Rp)","Infaq Tambahan (Rp)","Tanggal Bayar"],...zakatTahunIni.map(z=>[z.keluarga?.kepala_keluarga||"",z.keluarga?.rt||"",z.tahun,z.jumlah_jiwa,z.jenis,z.nominal_kg||0,z.nominal_uang||0,z.infaq_uang||0,z.tgl_bayar||""]),[],["Pengambilan / Penyaluran","","","","","","","",""],["Kepala Keluarga","RT","Tahun","Jenis","","Jumlah","","","Tanggal Ambil"],...ambilTahunIni.map(a=>[a.keluarga?.kepala_keluarga||"",a.keluarga?.rt||"",a.tahun??new Date(a.tgl_ambil).getFullYear(),a.tipe==="zakat_beras"?"Beras zakat":"Santunan uang","",a.jumlah,"","",a.tgl_ambil||""])])}
-            style={{marginLeft:"auto",minHeight:44,padding:"0 16px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.3)",background:"white",color:"#2d5a40",fontSize:13,fontWeight:800,cursor:"pointer"}}>
-            ⬇ Unduh CSV {tahunFilter}
-          </button>
+      <main style={{ maxWidth: 1000, margin: "0 auto", padding: "0 16px 40px", position: "relative" }}>
+        <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "6px 2px 14px", position: "sticky", top: 0, zIndex: 5 }}>
+          {tabs.map(([k, l]) => (
+            <button key={k} onClick={() => setTab(k)} style={{ ...BTN, whiteSpace: "nowrap", background: tab === k ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: tab === k ? "white" : "var(--warna-utama)", border: "1.5px solid var(--warna-garis)" }}>{l}</button>
+          ))}
         </div>
 
-        {/* ── DASHBOARD TAB ── */}
-        {tab==="rekap"&&(
-          <div style={{display:"flex", flexDirection:"column", gap:24}}>
-             <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))", gap:16}}>
-                <div style={{background:"white", padding:24, borderRadius:20, border:"1px solid #eee"}}>
-                   <div style={{fontSize:12, fontWeight:800, color:"#999", marginBottom:8}}>KEMAJUAN PENYALURAN BERAS {tahunFilter}</div>
-                   <div style={{fontSize:32, fontWeight:900, color:"#2d5a40", marginBottom:12}}>{progressAmbil.toFixed(1)}%</div>
-                   <div style={{height:12, background:"#F1ECE1", borderRadius:99, overflow:"hidden"}}>
-                      <div style={{height:"100%", width:`${Math.min(100, progressAmbil)}%`, background:"linear-gradient(90deg, #2d5a40, #6FAF87)", borderRadius:99}}/>
-                   </div>
-                   <div style={{marginTop:12, fontSize:11, color:"#777"}}>{totalKgKeluar.toFixed(1)}kg disalurkan dari {totalKgTargetDistribusi.toFixed(1)}kg target jatah mustahiq{progressAmbil > 100 ? " — penyaluran melebihi target jatah, periksa catatan pengambilan" : ""}.</div>
-                </div>
-                <MiniBarChart label={`Beras ${tahunFilter} (kg)`} masuk={totalKgMasuk} keluar={totalKgKeluar} unit="kg" />
-                <MiniBarChart label={`Uang masuk (zakat uang + infaq) vs santunan keluar ${tahunFilter} (Rp)`} masuk={totalUangZakat + totalInfaq} keluar={totalUangKeluar} unit="" />
-             </div>
-
-             <div style={{background:"white",borderRadius:20,border:"1px solid rgba(0,0,0,0.05)",overflow:"hidden"}}>
-                <div style={{padding:"18px 24px",borderBottom:"1px solid #eee",display:"flex",justifyContent:"space-between"}}>
-                   <h3 style={{fontSize:14,fontWeight:800}}>RIWAYAT SETORAN {tahunFilter}</h3>
-                   <input type="search" value={cari} onChange={e=>setCari(e.target.value)} placeholder="Cari nama kepala keluarga…" aria-label="Cari setoran zakat" style={{padding:"10px 12px",borderRadius:10,border:"1px solid rgba(45,90,64,0.25)",minWidth:200}}/>
-                </div>
-                {zakatTahunIni.filter(z=>!cari.trim()||(z.keluarga?.kepala_keluarga||"").toLowerCase().includes(cari.trim().toLowerCase())).map((z,i)=>(
-                    <div key={z.id} style={{padding:"14px 24px",borderBottom:"1px solid #F1ECE1",display:"flex",alignItems:"center",gap:16}}>
-                        <div style={{width:36,height:36,borderRadius:10,background:"#f9f9f7",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>{z.jenis==="beras"?"🌾":"💰"}</div>
-                        <div style={{flex:1}}>
-                            <div style={{fontWeight:700,fontSize:14}}>{z.keluarga?.kepala_keluarga}</div>
-                            <div style={{fontSize:11,color:"#999"}}>RT {z.keluarga?.rt} · {new Date(z.tgl_bayar).toLocaleDateString("id-ID")}</div>
-                        </div>
-                        <div style={{textAlign:"right", marginRight:12}}>
-                            <div style={{fontWeight:800,fontSize:14,color:"#2d5a40"}}>{z.jenis==="beras"?`${z.nominal_kg}kg`:`Rp${z.nominal_uang.toLocaleString()}`}</div>
-                            {z.infaq_uang > 0 && <div style={{fontSize:10,fontWeight:700,color:"#b8943f"}}>+ Infaq Rp{z.infaq_uang.toLocaleString()}</div>}
-                        </div>
-                        <div style={{display:"flex", gap:4}}>
-                            <button onClick={()=>{setForm({...z as any, id:z.id}); setTab("input");}} style={{padding:6, border:"none", background:"#F1ECE1", borderRadius:6, cursor:"pointer"}}>✏️</button>
-                            <button onClick={()=>hapusZakat(z.id)} style={{padding:6, border:"none", background:"#fff0f0", color:"#B23A2A", borderRadius:6, cursor:"pointer"}}>🗑️</button>
-                        </div>
-                    </div>
-                ))}
-             </div>
+        <div style={{ ...KARTU, display: "flex", gap: 12, alignItems: "end", flexWrap: "wrap", marginBottom: 16 }}>
+          <label style={{ minWidth: 140 }}><span style={LS}>Tahun</span>
+            <select value={tahun} onChange={(e) => setTahun(Number(e.target.value))} style={IS}>
+              {[TAHUN_INI + 1, TAHUN_INI, TAHUN_INI - 1, TAHUN_INI - 2].map((t) => <option key={t} value={t}>{t}</option>)}
+            </select></label>
+          <div style={{ fontSize: 13, lineHeight: 1.6, flex: "1 1 260px" }}>
+            Kewajiban {fmtKg(p.kewajibanKgPerJiwa || 2.5)} atau {fmtRp(p.kewajibanUangPerJiwa || 40000)} per jiwa.
+            Jatah dasar {fmtKg(p.jatahKgPerJiwa || 2)} per jiwa, bobot asnaf dan pro-rata stok berlaku.
+            {!data?.sqlSiap && <b> SQL zakat lengkap belum dijalankan, pengaturan dan zakat mal belum tersimpan.</b>}
           </div>
-        )}
+          <button style={BTN_LEMBUT} onClick={() => unduhCsv(`zakat-ciburial-${tahun}.csv`, [
+            ["Kepala Keluarga", "RT", "Jenis", "Beras kg", "Uang Rp", "Infaq Rp", "Tanggal", "Sumber"],
+            ...setoran.map((z) => [namaKk(z.kk_id), rtKk(z.kk_id), z.jenis, z.nominal_kg || 0, z.nominal_uang || 0, z.infaq_uang || 0, z.tgl_bayar || "", z.sumber || "manual"]),
+            [], ["Zakat Mal", "", "Jenis", "", "Nominal Rp", "", "Tanggal", "Metode"],
+            ...mal.map((m) => [m.nama, "", m.jenis, "", m.nominal, "", m.tgl_bayar || "", m.metode || ""]),
+            [], ["Penyerahan", "RT", "Tipe", "Jumlah", "Asnaf", "Amil", "Status", "Tanggal"],
+            ...ambil.map((a) => [namaKk(a.kk_id), rtKk(a.kk_id), a.tipe, a.jumlah, a.kategori_asnaf || "", a.amil_nama || "", a.status || "aktif", a.tgl_ambil || ""]),
+          ])}>Unduh CSV</button>
+        </div>
 
-        {/* ── INPUT TAB ── */}
-        {tab==="input"&&(
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(320px, 1fr))",gap:20}}>
-            <div style={{background:"white",borderRadius:20,padding:28,boxShadow:"0 4px 12px rgba(0,0,0,0.03)"}}>
-              <h3 style={{margin:"0 0 24px",color:"#1a2e1f",fontSize:17,fontWeight:800}}>{form.id ? "✏️ Ubah Setoran" : "📥 Catat Setoran"}</h3>
-              <div style={{marginBottom:16}}>
-                <label style={LS}>Kepala Keluarga *</label>
-                <select value={form.kk_id} onChange={e=>{
-                  const jml = anggotaList.filter(a => a.kk_id === e.target.value).length || 1;
-                  setForm({...form, kk_id:e.target.value, jumlah_jiwa: jml});
-                }} style={IS}>
-                  <option value="">-- Pilih KK --</option>
-                  {kkList.map(k=>(<option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}){sudahBayar.has(k.id)?" ✅":""}</option>))}
-                </select>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
-                <div><label style={LS}>Jiwa</label><input type="number" value={form.jumlah_jiwa} onChange={e=>setForm({...form,jumlah_jiwa:Number(e.target.value)})} style={IS}/></div>
-                <div><label style={LS}>Media</label><select value={form.jenis} onChange={e=>setForm({...form,jenis:e.target.value})} style={IS}><option value="beras">🌾 Beras</option><option value="uang">💰 Uang</option></select></div>
-              </div>
-              <div style={{background:"#f9f9f7",padding:20,borderRadius:14,marginBottom:20,border:"1px solid #eee"}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}><span style={{fontSize:12,fontWeight:700,color:"#777"}}>WAJIB ZAKAT</span><span style={{fontSize:14,fontWeight:900,color:"#2d5a40"}}>{form.jenis==="beras"?`${prevKg} kg`:`Rp ${prevUang.toLocaleString()}`}</span></div>
-                <label style={LS}>INFAQ TAMBAHAN</label><input type="number" value={form.infaq_uang} onChange={e=>setForm({...form,infaq_uang:Number(e.target.value)})} style={{...IS, border:"1.5px solid #b8943f40", fontWeight:800}}/>
-              </div>
-              <div style={{display:"flex", gap:10}}>
-                 <button onClick={simpan} disabled={loading} className="btn-heroic">💾 SIMPAN</button>
-                 {form.id && <button onClick={()=>setForm(emptyForm)} style={{flex:1, background:"#eee", border:"none", borderRadius:12, fontWeight:700, cursor:"pointer"}}>BATAL</button>}
-              </div>
+        {!data ? <div style={KARTU}>Memuat data zakat...</div> : (<>
+        {tab === "rekap" && (
+          <div style={{ display: "grid", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+              {[
+                ["Beras terkumpul", fmtKg(ringkas.berasMasukKg)],
+                ["Beras disalurkan", fmtKg(ringkas.berasKeluarKg)],
+                ["Stok beras", fmtKg(ringkas.stokBerasKg)],
+                ["Target jatah asnaf", fmtKg(ringkas.targetJatahKg)],
+                ["Uang zakat fitrah", fmtRp(ringkas.uangFitrah)],
+                ["Zakat mal", fmtRp(ringkas.uangMal)],
+                ["Infaq", fmtRp(ringkas.infaq)],
+                ["Sisa uang zakat", fmtRp(ringkas.sisaUang)],
+              ].map(([l, v]) => (
+                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
+              ))}
             </div>
-            <div style={{background:"white",borderRadius:20,overflow:"hidden"}}>
-              <div style={{padding:"16px 20px",background:"#B23A2A",color:"white",fontSize:11,fontWeight:900}}>BELUM SETOR {tahunFilter} ({belumBayar.length})</div>
-              <div style={{maxHeight:500, overflowY:"auto"}}>
-                {belumBayar.map(k=>(
-                    <div key={k.id} onClick={()=>setForm({...form, kk_id:k.id, jumlah_jiwa: anggotaList.filter(a => a.kk_id === k.id).length || 1})} style={{padding:"12px 20px",borderBottom:"1px solid #F1ECE1",cursor:"pointer",display:"flex",justifyContent:"space-between"}}>
-                    <div><div style={{fontWeight:700,fontSize:13}}>{k.kepala_keluarga}</div><div style={{fontSize:11,color:"#999"}}>RT {k.rt}</div></div>
-                    <span style={{fontSize:10,fontWeight:800,color:"#B23A2A"}}>PILIH →</span>
-                    </div>
-                ))}
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Pembagian per asnaf</h3>
+              <p style={{ fontSize: 14, lineHeight: 1.7 }}>Faktor pro-rata stok saat ini <b>{Math.round((ringkas.faktorProRata || 0) * 100)}%</b>. Selisih kewajiban dan jatah dasar menjadi cadangan amil/operasional penyaluran serta sisa stok yang tetap terlihat di rekap.</p>
+              {(ringkas.perAsnaf ?? []).map((a: any) => (
+                <div key={a.kategori} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 14 }}>
+                  <span>{a.label}</span><b>{a.kk} KK · {a.jiwa} jiwa · bobot {a.bobot}</b>
+                </div>
+              ))}
+              {!ringkas.perAsnaf?.length && <p>Belum ada mustahiq terdaftar.</p>}
+            </div>
+            <div style={KARTU}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <h3 style={{ margin: 0 }}>Riwayat setoran</h3>
+                <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari kepala keluarga" style={{ ...IS, maxWidth: 280 }} />
               </div>
+              {setoran.filter((z) => cocok(namaKk(z.kk_id))).map((z) => (
+                <div key={z.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                  <div><b>{namaKk(z.kk_id)}</b><div style={{ fontSize: 12, opacity: 0.7 }}>RT {rtKk(z.kk_id)} · {z.tgl_bayar} · {z.sumber || "manual"}</div></div>
+                  <b>{z.jenis === "beras" ? fmtKg(z.nominal_kg) : fmtRp(z.nominal_uang)}{z.infaq_uang > 0 ? ` + infaq ${fmtRp(z.infaq_uang)}` : ""}</b>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button style={BTN_LEMBUT} onClick={() => { setForm({ ...z, nominal_kg: z.nominal_kg || "", nominal_uang: z.nominal_uang || "", infaq_uang: z.infaq_uang || "" }); setTab("setoran"); }}>Ubah</button>
+                    <button style={BTN_BAHAYA} onClick={() => confirm("Hapus setoran ini? Jejaknya tetap ada di audit.") && aksi({ aksi: "hapus_setoran", id: z.id })}>Hapus</button>
+                  </div>
+                </div>
+              ))}
+              {!setoran.length && <p>Belum ada setoran tahun ini.</p>}
             </div>
           </div>
         )}
 
-        {/* ── DISTRIBUSI TAB ── */}
-        {tab==="distribusi"&&(
-          <div style={{background:"white",borderRadius:20,padding:24}}>
-             <h3 style={{fontSize:16, fontWeight:800, marginBottom:16}}>⚖️ Manajemen Pembagian Beras</h3>
-             <div style={{background:"#f9f9f7", padding:16, borderRadius:12, marginBottom:24, display:"flex", alignItems:"center", gap:20, flexWrap:"wrap"}}>
-                <div style={{flex:1,minWidth:160}}><label style={LS}>Jatah Per Jiwa</label><div style={{fontSize:20,fontWeight:900,color:"#2d5a40"}}>{jatahKgPerJiwa.toFixed(1).replace(".",",")} kg</div></div>
-                <div style={{flex:2, minWidth:220, fontSize:12, color:"#666", lineHeight:1.6}}>Nilai tetap yang sama dengan yang ditampilkan kiosk zakat warga, jadi angka di sini dan di kiosk tidak pernah beda. Santunan anak yatim tetap Rp50.000 per anak.</div>
-             </div>
-             <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(300px, 1fr))", gap:12}}>
-                {kkList.map(k => {
-                   const isMustahiq = k.golongan_zakat === "mustahiq";
-                   const jiwa = anggotaList.filter(a => a.kk_id === k.id).length || 1;
-                   return (
-                      <div key={k.id} style={{padding:16, background: isMustahiq ? "white" : "#f9f9f9", border: isMustahiq ? "1.5px solid #2d5a40" : "1px solid #eee", borderRadius:12, display:"flex", justifyContent:"space-between", opacity: isMustahiq ? 1 : 0.6}}>
-                         <div>
-                            <div style={{fontWeight:700}}>{k.kepala_keluarga} {isMustahiq && "🤲"}</div>
-                            <div style={{fontSize:11,color:"#999"}}>RT {k.rt} · {jiwa} Jiwa</div>
-                            {isMustahiq && <div style={{fontSize:14, fontWeight:900, color:"#2d5a40", marginTop:4}}>{(jiwa * jatahKgPerJiwa).toFixed(1)} kg</div>}
-                         </div>
-                         <button onClick={()=>toggleMustahiq(k.id, k.golongan_zakat)} style={{padding:"6px 10px", borderRadius:8, border:"none", background: isMustahiq ? "#fff0f0" : "#2d5a40", color: isMustahiq ? "#B23A2A" : "white", fontSize:10, fontWeight:800, cursor:"pointer"}}>
-                            {isMustahiq ? "✕ HAPUS" : "+ MASUK"}
-                         </button>
-                      </div>
-                   )
-                })}
-             </div>
+        {tab === "setoran" && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>{form.id ? "Ubah setoran" : "Catat setoran fitrah"}</h3>
+              <label><span style={LS}>Kepala keluarga</span>
+                <select value={form.kk_id} onChange={(e) => setForm({ ...form, kk_id: e.target.value, jumlah_jiwa: jiwaPerKk.get(e.target.value) || 1 })} style={IS}>
+                  <option value="">Pilih KK</option>
+                  {kk.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}){porsiKk(k.id) >= 1 ? " · lunas" : ""}</option>)}
+                </select></label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
+                <label><span style={LS}>Jiwa</span><input type="number" min="1" value={form.jumlah_jiwa} onChange={(e) => setForm({ ...form, jumlah_jiwa: e.target.value })} style={IS} /></label>
+                <label><span style={LS}>Media</span><select value={form.jenis} onChange={(e) => setForm({ ...form, jenis: e.target.value })} style={IS}><option value="beras">Beras</option><option value="uang">Uang</option></select></label>
+                {form.jenis === "beras"
+                  ? <label><span style={LS}>Beras diterima (kg)</span><input type="number" step="0.1" min="0" value={form.nominal_kg} onChange={(e) => setForm({ ...form, nominal_kg: e.target.value })} style={IS} /></label>
+                  : <label><span style={LS}>Uang diterima (Rp)</span><input type="number" min="0" value={form.nominal_uang} onChange={(e) => setForm({ ...form, nominal_uang: e.target.value })} style={IS} /></label>}
+                <label><span style={LS}>Infaq tambahan (Rp)</span><input type="number" min="0" value={form.infaq_uang} onChange={(e) => setForm({ ...form, infaq_uang: e.target.value })} style={IS} /></label>
+                <label><span style={LS}>Tanggal bayar</span><input type="date" value={form.tgl_bayar} onChange={(e) => setForm({ ...form, tgl_bayar: e.target.value })} style={IS} /></label>
+              </div>
+              <p style={{ fontSize: 13, lineHeight: 1.6 }}>Isi jumlah yang benar-benar diterima. Bayar sebagian/cicilan boleh; status lunas dihitung server. Kwitansi WA pribadi terkirim ke keluarga.</p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button disabled={sibuk} style={BTN} onClick={async () => {
+                  if (await aksi({ aksi: form.id ? "ubah_setoran" : "setoran", ...form })) setForm({ id: "", kk_id: "", jumlah_jiwa: 1, jenis: "beras", nominal_kg: "", nominal_uang: "", infaq_uang: "", tgl_bayar: hariWib() });
+                }}>Simpan setoran</button>
+                {form.id && <button style={BTN_LEMBUT} onClick={() => setForm({ id: "", kk_id: "", jumlah_jiwa: 1, jenis: "beras", nominal_kg: "", nominal_uang: "", infaq_uang: "", tgl_bayar: hariWib() })}>Batal ubah</button>}
+              </div>
+            </div>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Muzakki belum lunas ({belumLunas.length})</h3>
+              {belumLunas.map((k) => (
+                <button key={k.id} onClick={() => setForm({ ...form, id: "", kk_id: k.id, jumlah_jiwa: jiwaPerKk.get(k.id) || 1 })}
+                  style={{ display: "flex", width: "100%", justifyContent: "space-between", padding: "12px 0", border: "none", borderTop: "1px solid var(--warna-garis)", background: "transparent", color: "inherit", cursor: "pointer", fontSize: 14, textAlign: "left" }}>
+                  <span><b>{k.kepala_keluarga}</b><br /><small>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</small></span>
+                  <b>{Math.round(porsiKk(k.id) * 100)}%</b>
+                </button>
+              ))}
+              {!belumLunas.length && <p>Semua muzakki terdaftar sudah lunas.</p>}
+            </div>
           </div>
         )}
 
-        {/* ── INFAQ KHUSUS TAB ── */}
-        {tab==="infaq_khusus"&&(
-          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:20}}>
-             <div style={{background:"white", padding:24, borderRadius:20}}>
-                <h3 style={{fontSize:15, fontWeight:800, marginBottom:16}}>🧡 Kelola Penerima Santunan (Anak)</h3>
-                <label style={LS}>Pilih KK</label>
-                <select value={selectedKKForYatim} onChange={e=>setSelectedKKForYatim(e.target.value)} style={IS}>
-                   <option value="">-- Pilih KK --</option>
-                   {kkList.map(k=>(<option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>))}
-                </select>
-                {selectedKKForYatim && (
-                   <div style={{marginTop:20, background:"#f9f9f7", padding:16, borderRadius:12}}>
-                      {anggotaList.filter(a=>a.kk_id===selectedKKForYatim).map(a=>(
-                         <div key={a.id} style={{display:"flex", justifyContent:"space-between", padding:"10px 0", borderBottom:"1px solid #eee"}}>
-                            <div style={{fontSize:14, fontWeight:700}}>{a.nama}</div>
-                            <button onClick={()=>toggleYatimIndividu(a.id, a.is_yatim)} style={{padding:"5px 12px", borderRadius:20, border:"none", background:a.is_yatim?"#b8943f":"#eee", color:a.is_yatim?"white":"#777", fontSize:10, fontWeight:800, cursor:"pointer"}}>{a.is_yatim ? "🧡 TERDATA" : "+ TAMBAH"}</button>
-                         </div>
-                      ))}
-                   </div>
+        {tab === "pembagian" && (
+          <div style={{ display: "grid", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Serahkan jatah</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+                <label><span style={LS}>Penerima</span><select value={serah.kk_id} onChange={(e) => setSerah({ ...serah, kk_id: e.target.value })} style={IS}>
+                  <option value="">Pilih mustahiq/amil</option>
+                  {mustahiq.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}) · {labelAsnaf(k.golongan_zakat === "amil" ? "amil" : k.kategori_mustahiq)}</option>)}
+                </select></label>
+                <label><span style={LS}>Jenis</span><select value={serah.tipe} onChange={(e) => setSerah({ ...serah, tipe: e.target.value })} style={IS}>
+                  <option value="zakat_beras">Beras zakat</option><option value="santunan_uang">Santunan yatim</option><option value="zakat_uang">Uang zakat</option>
+                </select></label>
+                {serah.tipe === "zakat_uang" && <label><span style={LS}>Nominal uang</span><input type="number" value={serah.jumlah} onChange={(e) => setSerah({ ...serah, jumlah: e.target.value })} style={IS} /></label>}
+                <label><span style={LS}>Nama amil</span><input value={serah.amil_nama} onChange={(e) => setSerah({ ...serah, amil_nama: e.target.value })} style={IS} /></label>
+              </div>
+              <p style={{ fontSize: 13, lineHeight: 1.6 }}>Server menjaga stok dan saldo, menghitung pro-rata, mencatat amil, lalu mengirim tanda terima WA pribadi.</p>
+              <button disabled={sibuk} style={BTN} onClick={() => aksi({ aksi: "serahkan", ...serah })}>Catat penyerahan</button>
+            </div>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Golongan dan kategori asnaf</h3>
+              <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari kepala keluarga" style={{ ...IS, marginBottom: 12 }} />
+              {kk.filter((k) => cocok(k.kepala_keluarga)).map((k) => (
+                <div key={k.id} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)" }}>
+                  <div><b>{k.kepala_keluarga}</b><div style={{ fontSize: 12, opacity: 0.7 }}>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</div></div>
+                  <select aria-label={`Golongan ${k.kepala_keluarga}`} value={k.golongan_zakat || "netral"}
+                    onChange={(e) => aksi({ aksi: "kategori", kk_id: k.id, golongan: e.target.value, kategori: k.kategori_mustahiq || "miskin" })} style={IS}>
+                    <option value="muzakki">Muzakki</option><option value="mustahiq">Mustahiq</option>
+                    <option value="amil">Amil</option><option value="netral">Netral</option>
+                  </select>
+                  {k.golongan_zakat === "mustahiq" && (
+                    <select aria-label={`Asnaf ${k.kepala_keluarga}`} value={k.kategori_mustahiq || ""}
+                      onChange={(e) => aksi({ aksi: "kategori", kk_id: k.id, golongan: "mustahiq", kategori: e.target.value })} style={IS}>
+                      <option value="">Pilih asnaf</option>
+                      {ASNAF.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Santunan anak yatim</h3>
+              <select value={kkYatim} onChange={(e) => setKkYatim(e.target.value)} style={IS}>
+                <option value="">Pilih KK</option>
+                {kk.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
+              </select>
+              {anggota.filter((a) => a.kk_id === kkYatim).map((a) => (
+                <div key={a.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)" }}>
+                  <b>{a.nama}</b>
+                  <button style={a.is_yatim ? BTN : BTN_LEMBUT} onClick={() => aksi({ aksi: "yatim", anggota_id: a.id, is_yatim: !a.is_yatim })}>
+                    {a.is_yatim ? "Terdata yatim" : "Tandai yatim"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "mal" && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Catat zakat mal dan lainnya</h3>
+              <div style={{ display: "grid", gap: 12 }}>
+                <label><span style={LS}>Jenis</span><select value={formMal.jenis} onChange={(e) => setFormMal({ ...formMal, jenis: e.target.value })} style={IS}>
+                  <option value="mal">Zakat mal</option><option value="profesi">Zakat profesi</option>
+                  <option value="perdagangan">Zakat perdagangan</option><option value="fidyah">Fidyah</option>
+                  <option value="kafarat">Kafarat</option><option value="infaq">Infaq</option>
+                </select></label>
+                <label><span style={LS}>Keluarga (boleh kosong)</span><select value={formMal.kk_id} onChange={(e) => setFormMal({ ...formMal, kk_id: e.target.value })} style={IS}>
+                  <option value="">Bukan warga terdata / anonim</option>
+                  {kk.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
+                </select></label>
+                <label><span style={LS}>Nama pembayar</span><input value={formMal.nama} onChange={(e) => setFormMal({ ...formMal, nama: e.target.value })} style={IS} /></label>
+                <label><span style={LS}>Nominal (Rp)</span><input type="number" value={formMal.nominal} onChange={(e) => setFormMal({ ...formMal, nominal: e.target.value })} style={IS} /></label>
+                <label><span style={LS}>Metode</span><select value={formMal.metode} onChange={(e) => setFormMal({ ...formMal, metode: e.target.value })} style={IS}>
+                  <option value="tunai">Tunai</option><option value="transfer">Transfer</option><option value="qris">QRIS</option>
+                </select></label>
+                <label><span style={LS}>Tanggal</span><input type="date" value={formMal.tgl_bayar} onChange={(e) => setFormMal({ ...formMal, tgl_bayar: e.target.value })} style={IS} /></label>
+                <button disabled={sibuk} style={BTN} onClick={async () => {
+                  if (await aksi({ aksi: "mal", ...formMal })) setFormMal({ kk_id: "", nama: "", jenis: "mal", nominal: "", metode: "tunai", tgl_bayar: hariWib(), catatan: "" });
+                }}>Simpan zakat mal</button>
+              </div>
+            </div>
+            <div style={KARTU}>
+              <h3 style={{ marginTop: 0 }}>Riwayat zakat mal</h3>
+              {mal.map((m) => (
+                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 14 }}>
+                  <span><b>{m.nama}</b><br /><small>{m.jenis} · {m.tgl_bayar} · {m.metode}</small></span><b>{fmtRp(m.nominal)}</b>
+                </div>
+              ))}
+              {!mal.length && <p>Belum ada zakat mal tercatat.</p>}
+            </div>
+          </div>
+        )}
+
+        {tab === "pengambilan" && (
+          <div style={KARTU}>
+            <h3 style={{ marginTop: 0 }}>Catatan penyerahan</h3>
+            {ambil.map((a) => (
+              <div key={a.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap", opacity: a.status === "dibatalkan" ? 0.55 : 1 }}>
+                <div><b>{namaKk(a.kk_id)}</b>
+                  <div style={{ fontSize: 12, opacity: 0.75 }}>
+                    {a.tipe === "zakat_beras" ? "Beras zakat" : a.tipe === "santunan_uang" ? "Santunan yatim" : "Uang zakat"}
+                    {a.kategori_asnaf ? ` · ${labelAsnaf(a.kategori_asnaf)}` : ""}
+                    {a.amil_nama ? ` · amil ${a.amil_nama}` : ""} · {a.status || "aktif"}
+                    {a.alasan_batal ? ` · batal: ${a.alasan_batal}` : ""}
+                  </div></div>
+                <b>{a.tipe === "zakat_beras" ? fmtKg(a.jumlah) : fmtRp(a.jumlah)}</b>
+                {a.status !== "dibatalkan" && (
+                  <button style={BTN_BAHAYA} onClick={() => {
+                    const alasan = prompt("Alasan pembatalan penyerahan:");
+                    if (alasan) aksi({ aksi: "batal_serahkan", id: a.id, alasan });
+                  }}>Batalkan</button>
                 )}
-             </div>
-             <div style={{background:"white", padding:24, borderRadius:20}}>
-                <h3 style={{fontSize:15, fontWeight:800, marginBottom:16}}>📋 Daftar Santunan ({yatimList.length} Jiwa)</h3>
-                {yatimList.map(y=>(
-                   <div key={y.id} style={{padding:12, background:"#fff9f0", borderRadius:12, border:"1px solid #b8943f20", display:"flex", justifyContent:"space-between", marginBottom:8}}>
-                      <div><div style={{fontWeight:700,fontSize:14}}>{y.nama}</div><div style={{fontSize:10,color:"#999"}}>Keluarga: {kkList.find(k=>k.id===y.kk_id)?.kepala_keluarga}</div></div>
-                      <button onClick={()=>toggleYatimIndividu(y.id, true)} style={{color:"#B23A2A", background:"none", border:"none", cursor:"pointer"}}>✕</button>
-                   </div>
-                ))}
-             </div>
-          </div>
-        )}
-
-        {/* ── PENGAMBILAN LOG ── */}
-        {tab==="pengambilan"&&(
-          <div style={{background:"white",borderRadius:20,overflow:"hidden"}}>
-            <div style={{padding:"18px 24px",background:"#2d5a40", color:"white"}}><h3 style={{fontSize:14,fontWeight:800}}>CATATAN PENYALURAN {tahunFilter}</h3></div>
-            <div style={{maxHeight:600, overflowY:"auto"}}>
-                {ambilTahunIni.length===0?<div style={{padding:32,textAlign:"center",color:"#999",fontSize:13}}>Belum ada penyaluran pada {tahunFilter}.</div>:ambilTahunIni.map(a=>(
-                <div key={a.id} style={{padding:"14px 24px",borderBottom:"1px solid #F1ECE1",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                    <div><div style={{fontWeight:700}}>{a.keluarga?.kepala_keluarga}</div><div style={{fontSize:11,color:"#999"}}>{a.tipe==='zakat_beras'?'Beras Zakat':'Santunan Uang'} · {new Date(a.tgl_ambil).toLocaleString()}</div></div>
-                    <div style={{fontWeight:900,color:"#2d5a40"}}>{a.jumlah} {a.tipe==='zakat_beras'?'kg':'Rp'}</div>
+              </div>
+            ))}
+            {!ambil.length && <p>Belum ada penyerahan tahun ini.</p>}
+            {!!data.audit?.length && <>
+              <h3>Audit terakhir</h3>
+              {data.audit.slice(0, 20).map((a: any) => (
+                <div key={a.id} style={{ fontSize: 13, padding: "8px 0", borderTop: "1px solid var(--warna-garis)" }}>
+                  {new Date(a.created_at).toLocaleString("id-ID")} · {a.aksi} · {a.oleh}
                 </div>
-                ))}
-            </div>
+              ))}
+            </>}
           </div>
         )}
 
-      </div>
+        {tab === "pengaturan" && atur && (
+          <div style={KARTU}>
+            <h3 style={{ marginTop: 0 }}>Pengaturan musim {tahun}</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+              {([
+                ["musim", "Nama musim", "text"], ["kewajibanKgPerJiwa", "Kewajiban kg per jiwa", "number"],
+                ["kewajibanUangPerJiwa", "Kewajiban Rp per jiwa", "number"], ["jatahKgPerJiwa", "Jatah dasar kg per jiwa", "number"],
+                ["santunanPerYatim", "Santunan per yatim (Rp)", "number"], ["hargaEmasPerGram", "Harga emas per gram (Rp)", "number"],
+                ["nisabEmasGram", "Nisab emas (gram)", "number"], ["persenAmil", "Persen amil", "number"],
+                ["penerimaanMulai", "Penerimaan mulai", "date"], ["penerimaanSelesai", "Penerimaan selesai", "date"],
+                ["pembagianTanggal", "Tanggal pembagian", "date"],
+              ] as const).map(([k, l, tipe]) => (
+                <label key={k}><span style={LS}>{l}</span>
+                  <input type={tipe} step="any" value={atur[k] ?? ""} onChange={(e) => setAtur({ ...atur, [k]: tipe === "number" ? Number(e.target.value) : e.target.value })} style={IS} /></label>
+              ))}
+            </div>
+            <h4>Bobot asnaf</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+              {ASNAF.map(([v, l]) => (
+                <label key={v}><span style={LS}>{l}</span>
+                  <input type="number" step="0.05" min="0" value={atur.bobotAsnaf?.[v] ?? 1}
+                    onChange={(e) => setAtur({ ...atur, bobotAsnaf: { ...atur.bobotAsnaf, [v]: Number(e.target.value) } })} style={IS} /></label>
+              ))}
+            </div>
+            <p style={{ fontSize: 13, lineHeight: 1.7 }}>Pengingat WA muzakki terkirim H-3, H-1, dan hari terakhir penerimaan. Mustahiq diingatkan H-1 dan hari pembagian.</p>
+            <button disabled={sibuk} style={BTN} onClick={() => aksi({ aksi: "pengaturan", pengaturan: atur })}>Simpan pengaturan</button>
+          </div>
+        )}
+        </>)}
+      </main>
     </div>
   );
 }

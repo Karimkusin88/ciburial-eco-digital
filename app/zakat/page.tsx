@@ -72,7 +72,11 @@ function LiveZakatChart({ terkumpul, disalurkan }: { terkumpul: number, disalurk
 }
 
 export default function ZakatKioskPage() {
-  const [ringkasan, setRingkasan] = useState({ totalTerkumpulBeras: 0, totalDisalurkanBeras: 0, totalInfaq: 0, totalSantunanDisalurkan: 0, tahun: null as number | null });
+  const [ringkasan, setRingkasan] = useState<any>({ totalTerkumpulBeras: 0, totalDisalurkanBeras: 0, totalInfaq: 0, totalSantunanDisalurkan: 0, tahun: null });
+  const [amilNama, setAmilNama] = useState("");
+  const [bayar, setBayar] = useState({ jenis: "fitrah", nama: "", no_wa: "", jiwa: "1", nominal: "" });
+  const [hitung, setHitung] = useState({ harta: "", utang: "", penghasilan: "", modal: "", stok: "", piutang: "" });
+  const [pesanBayar, setPesanBayar] = useState("");
   const [konfirmasiTipe, setKonfirmasiTipe] = useState<'zakat_beras' | 'santunan_uang' | null>(null);
   const [nfcId, setNfcId] = useState<string>("");
   const [scanning, setScanning] = useState(false);
@@ -101,6 +105,11 @@ export default function ZakatKioskPage() {
   }
 
   useEffect(() => { fetchAll(); }, []);
+  useEffect(() => {
+    if (!hasilScan) return;
+    const t = setTimeout(() => { setHasilScan(null); setNfcId(""); setKonfirmasiTipe(null); }, 90000);
+    return () => clearTimeout(t);
+  }, [hasilScan]);
 
   async function prosesTap(nfcIdRaw: string) {
     try {
@@ -123,13 +132,39 @@ export default function ZakatKioskPage() {
       const res = await fetch("/api/zakat/ambil", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nfc_id: nfcId, tipe, konfirmasi_amil: true }),
+        body: JSON.stringify({ nfc_id: nfcId, tipe, konfirmasi_amil: true, amil_nama: amilNama.trim() }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) showToast("❌ Gagal: " + (data.error || "coba lagi"), false);
       else { showToast("✅ Penyerahan tercatat!"); await fetchAll(); setHasilScan(null); setNfcId(""); setKonfirmasiTipe(null); }
     } catch { showToast("❌ Koneksi ke server gagal", false); }
     setLoading(false);
+  }
+
+  async function bayarOnline() {
+    setLoading(true); setPesanBayar("");
+    try {
+      const res = await fetch("/api/midtrans/tokenize", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jenis: "zakat", jenis_zakat: bayar.jenis, nama: bayar.nama.trim(),
+          no_wa: bayar.no_wa.trim(), jumlah_jiwa: Number(bayar.jiwa) || 1,
+          gross_amount: Number(bayar.nominal.replace(/[^0-9]/g, "")) || 0,
+          nfc_id: hasilScan ? nfcId : undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) { setPesanBayar(data.error || "Pembayaran zakat gagal dimulai."); return; }
+      const snap = (window as any).snap;
+      if (snap?.pay) snap.pay(data.token, {
+        onSuccess: () => { setPesanBayar("Zakat diterima dan tercatat terpisah dari dana dukungan. Kwitansi WA dikirim bila nomor diisi."); fetchAll(); },
+        onPending: () => setPesanBayar("Menunggu pembayaran QRIS selesai."),
+        onError: () => setPesanBayar("Pembayaran gagal, silakan coba lagi."),
+        onClose: () => setPesanBayar("Popup pembayaran ditutup sebelum selesai."),
+      });
+      else if (data.redirect_url) window.open(data.redirect_url, "_blank", "noopener");
+    } catch { setPesanBayar("Tidak bisa menghubungi server."); }
+    finally { setLoading(false); }
   }
 
   async function startNFC() {
@@ -145,6 +180,15 @@ export default function ZakatKioskPage() {
   }
 
   const { totalTerkumpulBeras, totalDisalurkanBeras, totalInfaq, totalSantunanDisalurkan, tahun } = ringkasan;
+  const atur = ringkasan.pengaturan ?? {};
+  const angkaInput = (v: string) => Number(v.replace(/[^0-9]/g, "")) || 0;
+  const nisab = (atur.nisabEmasGram || 85) * (atur.hargaEmasPerGram || 1400000);
+  const hartaBersih = Math.max(0, angkaInput(hitung.harta) - angkaInput(hitung.utang));
+  const zakatMal = hartaBersih >= nisab ? Math.round(hartaBersih * 0.025) : 0;
+  const zakatProfesi = angkaInput(hitung.penghasilan) * 12 >= nisab ? Math.round(angkaInput(hitung.penghasilan) * 0.025) : 0;
+  const dagangBersih = Math.max(0, angkaInput(hitung.modal) + angkaInput(hitung.stok) + angkaInput(hitung.piutang) - angkaInput(hitung.utang));
+  const zakatDagang = dagangBersih >= nisab ? Math.round(dagangBersih * 0.025) : 0;
+  const inputBayar: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: "1.5px solid rgba(28,58,43,0.18)", background: "#FFFDF8", color: "#16211B", fontSize: 16, outline: "none" };
 
   return (
     <div style={{ minHeight: "100vh", background: "#FAF7F1", color: "#16211B", fontFamily: "sans-serif", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
@@ -209,6 +253,19 @@ export default function ZakatKioskPage() {
                      <div style={{ fontSize: 28, fontWeight: 900, color: "#16211B" }}>Rp {totalInfaq.toLocaleString("id-ID")}</div>
                      <div style={{ fontSize: 11, color: "rgba(78,91,82,0.75)", marginTop: 8 }}>Infaq tambahan di luar zakat fitrah. Santunan yatim sudah disalurkan Rp {totalSantunanDisalurkan.toLocaleString("id-ID")}.</div>
                   </div>
+                  <div className="heroic-card" style={{ padding: "clamp(16px, 4vw, 20px) clamp(16px, 4vw, 24px)" }}>
+                     <div style={{ fontSize: 10, fontWeight: 800, color: "#B8943F", letterSpacing: "0.1em", marginBottom: 8 }}>STOK DAN SISA DANA ZAKAT</div>
+                     <div style={{ fontSize: 14, lineHeight: 1.9 }}>
+                       <div>Stok beras: <b>{Number(ringkasan.stokBeras || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg</b> dari target jatah {Number(ringkasan.targetJatahBeras || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg</div>
+                       <div>Zakat mal terkumpul: <b>Rp {Number(ringkasan.totalZakatMal || 0).toLocaleString("id-ID")}</b></div>
+                       <div>Sisa uang zakat dan infaq: <b>Rp {Number(ringkasan.sisaUang || 0).toLocaleString("id-ID")}</b></div>
+                       <div>Penerima terdaftar: <b>{ringkasan.kkMustahiq || 0} KK</b> · {ringkasan.jiwaMustahiq || 0} jiwa</div>
+                       {(ringkasan.perAsnaf ?? []).map((a: any) => (
+                         <div key={a.kategori} style={{ opacity: 0.75 }}>{a.label}: {a.kk} KK · {a.jiwa} jiwa</div>
+                       ))}
+                       <div style={{ opacity: 0.75 }}>Kewajiban fitrah {(atur.kewajibanKgPerJiwa || 2.5).toLocaleString("id-ID")} kg atau Rp {Number(atur.kewajibanUangPerJiwa || 40000).toLocaleString("id-ID")} per jiwa. Jatah dasar {(atur.jatahKgPerJiwa || 2).toLocaleString("id-ID")} kg per jiwa, disesuaikan bobot asnaf dan pro-rata stok.</div>
+                     </div>
+                  </div>
                </div>
             </div>
           ) : (
@@ -216,7 +273,7 @@ export default function ZakatKioskPage() {
                {/* (Hasil Scan UI tetap lengkap seperti sebelumnya) */}
                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 32 }}>
                   <div><div style={{ fontSize: 11, fontWeight: 800, color: "#B8943F" }}>IDENTITAS WARGA</div><div style={{ fontSize: 32, fontWeight: 900, display: "flex", alignItems: "center", gap: 12 }}><User size={32} /> {hasilScan.kepala}</div><div style={{ fontSize: 14, opacity: 0.5 }}>RT {hasilScan.rt} · {hasilScan.jiwa} Jiwa</div></div>
-                  <button onClick={() => { setHasilScan(null); setNfcId(""); setKonfirmasiTipe(null); }} style={{ background: "rgba(28,58,43,0.1)", border: "none", color: "white", width: 44, height: 44, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={20} /></button>
+                  <button onClick={() => { setHasilScan(null); setNfcId(""); setKonfirmasiTipe(null); }} style={{ background: "rgba(28,58,43,0.1)", border: "none", color: "#16211B", width: 44, height: 44, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={20} /></button>
                </div>
                <div style={{ display: "grid", gridTemplateColumns: hasilScan.isMustahiq || hasilScan.yatimCount > 0 ? "1fr 1fr" : "1fr", gap: 24 }}>
                   <div style={{ background: "rgba(28,58,43,0.03)", padding: 24, borderRadius: 24, border: "1px solid rgba(28,58,43,0.04)" }}>
@@ -251,9 +308,11 @@ export default function ZakatKioskPage() {
                        ? `beras ${hasilScan.totalJatahBeras.toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg`
                        : `santunan Rp ${hasilScan.totalSantunanUang.toLocaleString("id-ID")}`} benar-benar diserahkan kepada keluarga {hasilScan.kepala} sekarang. Setelah ditegaskan, penyerahan tercatat dan tidak bisa diambil lagi tahun ini.
                    </p>
+                   <label style={{ display: "block", fontSize: 12, fontWeight: 800, marginBottom: 6 }}>Nama amil yang menyerahkan</label>
+                   <input value={amilNama} onChange={(e) => setAmilNama(e.target.value)} placeholder="Nama amil" style={{ ...inputBayar, marginBottom: 14 }} />
                    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                     <button disabled={loading} onClick={() => konfirmasiAmil(konfirmasiTipe)} style={{ flex: "1 1 200px", padding: "14px", borderRadius: 12, border: "none", background: "#2E7D4F", color: "white", fontSize: 14, fontWeight: 900, cursor: "pointer" }}>{loading ? "Mencatat..." : "Ya, Sudah Diserahkan"}</button>
-                     <button disabled={loading} onClick={() => setKonfirmasiTipe(null)} style={{ flex: "1 1 140px", padding: "14px", borderRadius: 12, border: "1.5px solid rgba(28,58,43,0.25)", background: "transparent", color: "white", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Batal</button>
+                     <button disabled={loading || !amilNama.trim()} onClick={() => konfirmasiAmil(konfirmasiTipe)} style={{ flex: "1 1 200px", padding: "14px", borderRadius: 12, border: "none", background: "#2E7D4F", color: "white", fontSize: 14, fontWeight: 900, cursor: "pointer" }}>{loading ? "Mencatat..." : "Ya, Sudah Diserahkan"}</button>
+                     <button disabled={loading} onClick={() => setKonfirmasiTipe(null)} style={{ flex: "1 1 140px", padding: "14px", borderRadius: 12, border: "1.5px solid rgba(28,58,43,0.25)", background: "transparent", color: "#16211B", fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Batal</button>
                    </div>
                  </div>
                )}
@@ -261,6 +320,50 @@ export default function ZakatKioskPage() {
           )}
         </div>
       </main>
+
+      <section style={{ maxWidth: 850, margin: "0 auto", padding: "8px clamp(16px, 4vw, 20px) 32px", width: "100%", boxSizing: "border-box", display: "grid", gap: 20 }}>
+        <div className="heroic-card" style={{ padding: "clamp(20px, 5vw, 32px)" }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: 22 }}>Bayar Zakat Online</h2>
+          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>QRIS zakat dicatat terpisah tegas dari Dukung Ciburial. Zakat fitrah dihitung dari pengaturan musim ini; tempel e-KTP dulu bila ingin status keluarga langsung lunas.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
+            <label>Jenis zakat<select value={bayar.jenis} onChange={(e) => setBayar({ ...bayar, jenis: e.target.value })} style={inputBayar}>
+              <option value="fitrah">Zakat fitrah</option><option value="mal">Zakat mal</option>
+              <option value="profesi">Zakat profesi</option><option value="perdagangan">Zakat perdagangan</option>
+              <option value="fidyah">Fidyah</option><option value="kafarat">Kafarat</option><option value="infaq">Infaq</option>
+            </select></label>
+            <label>Nama pembayar<input value={bayar.nama} onChange={(e) => setBayar({ ...bayar, nama: e.target.value })} placeholder="Kosongkan bila anonim" style={inputBayar} /></label>
+            <label>Nomor WhatsApp kwitansi<input value={bayar.no_wa} onChange={(e) => setBayar({ ...bayar, no_wa: e.target.value })} inputMode="tel" placeholder="08…" style={inputBayar} /></label>
+            {bayar.jenis === "fitrah"
+              ? <label>Jumlah jiwa<input value={bayar.jiwa} onChange={(e) => setBayar({ ...bayar, jiwa: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" style={inputBayar} /></label>
+              : <label>Nominal (Rp)<input value={bayar.nominal} onChange={(e) => setBayar({ ...bayar, nominal: e.target.value.replace(/[^0-9]/g, "") })} inputMode="numeric" style={inputBayar} /></label>}
+          </div>
+          {pesanBayar && <p role="alert" style={{ fontSize: 14, lineHeight: 1.6 }}>{pesanBayar}</p>}
+          <button disabled={loading} onClick={bayarOnline} style={{ marginTop: 16, width: "100%", padding: 15, borderRadius: 12, border: "none", background: "#178A4C", color: "white", fontSize: 15, fontWeight: 900, cursor: "pointer" }}>{loading ? "Memproses..." : "Bayar Zakat via QRIS"}</button>
+        </div>
+        <div className="heroic-card" style={{ padding: "clamp(20px, 5vw, 32px)" }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: 22 }}>Kalkulator Zakat Mal</h2>
+          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>Nisab {atur.nisabEmasGram || 85} gram emas = Rp {nisab.toLocaleString("id-ID")} dengan harga emas Rp {Number(atur.hargaEmasPerGram || 1400000).toLocaleString("id-ID")} per gram. Zakat 2,5% bila mencapai nisab dan haul.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
+            <label>Harta simpanan (Rp)<input value={hitung.harta} onChange={(e) => setHitung({ ...hitung, harta: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+            <label>Utang jatuh tempo (Rp)<input value={hitung.utang} onChange={(e) => setHitung({ ...hitung, utang: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+            <label>Penghasilan per bulan (Rp)<input value={hitung.penghasilan} onChange={(e) => setHitung({ ...hitung, penghasilan: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+            <label>Modal dagang (Rp)<input value={hitung.modal} onChange={(e) => setHitung({ ...hitung, modal: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+            <label>Stok barang dagang (Rp)<input value={hitung.stok} onChange={(e) => setHitung({ ...hitung, stok: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+            <label>Piutang lancar (Rp)<input value={hitung.piutang} onChange={(e) => setHitung({ ...hitung, piutang: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
+          </div>
+          <div style={{ marginTop: 18, fontSize: 15, lineHeight: 2 }}>
+            <div>Zakat mal: <b>Rp {zakatMal.toLocaleString("id-ID")}</b></div>
+            <div>Zakat profesi per bulan: <b>Rp {zakatProfesi.toLocaleString("id-ID")}</b></div>
+            <div>Zakat perdagangan: <b>Rp {zakatDagang.toLocaleString("id-ID")}</b></div>
+          </div>
+          {(zakatMal > 0 || zakatProfesi > 0 || zakatDagang > 0) && (
+            <button onClick={() => setBayar({ ...bayar, jenis: zakatMal > 0 ? "mal" : zakatProfesi > 0 ? "profesi" : "perdagangan", nominal: String(zakatMal || zakatProfesi || zakatDagang) })}
+              style={{ marginTop: 12, padding: "12px 18px", borderRadius: 12, border: "1.5px solid #178A4C", background: "transparent", color: "#0E4D2E", fontWeight: 900, cursor: "pointer" }}>
+              Pakai hasil hitungan untuk bayar
+            </button>
+          )}
+        </div>
+      </section>
 
       <div style={{ maxWidth: 850, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px)", width: "100%", boxSizing: "border-box" }}>
         <SelipanInfo topik="zakat" judul="Info Zakat & Kebaikan" />

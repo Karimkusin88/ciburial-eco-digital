@@ -15,6 +15,8 @@ import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems } from "../../pesanan
 import { namaDonaturBersih } from "@/lib/donasi";
 import { sinkronPesanan } from "@/lib/midtrans-sync-server";
 import { BATAS_BAYAR_MENIT, sisaBayarMs } from "@/lib/batas-bayar";
+import { ambilPengaturanZakat, statusZakatByNfc, tahunIniWib } from "@/lib/zakat-server";
+import { parseNfcId } from "@/lib/api-guard";
 
 const DONASI_MIN = 1_000;
 const DONASI_MAKS = 50_000_000;
@@ -62,7 +64,7 @@ export async function POST(req: NextRequest) {
   const jenisMentah = teks(body.jenis, 20);
   const orderIdKlien = teks(body.order_id, 40).toUpperCase();
   const jenis =
-    jenisMentah === "pesanan" || jenisMentah === "donasi"
+    jenisMentah === "pesanan" || jenisMentah === "donasi" || jenisMentah === "zakat"
       ? jenisMentah
       : orderIdKlien.startsWith("MKT-")
         ? "pesanan"
@@ -135,6 +137,61 @@ export async function POST(req: NextRequest) {
       });
       if (!hasil) return serverError("Gagal memulai pembayaran. Coba lagi nanti.");
       return NextResponse.json({ ok: true, token: hasil.token, redirect_url: hasil.redirect_url, order_id: order.order_id });
+    }
+
+    if (jenis === "zakat") {
+      // Zakat online TERPISAH tegas dari Dukung Ciburial: order ZAKAT-
+      // dicatat di pembayaran_zakat_online, webhook memasukkannya ke
+      // zakat_fitrah/zakat_mal, tidak pernah ke kas dukungan.
+      if (!isServiceRoleReady()) return serverError();
+      const db = getSupabaseAdmin();
+      const jenisZakat = ["fitrah", "mal", "profesi", "perdagangan", "fidyah", "kafarat", "infaq"].includes(teks(body.jenis_zakat, 20))
+        ? teks(body.jenis_zakat, 20) : "fitrah";
+      const nama = namaDonaturBersih(body.nama) || "Hamba Allah";
+      const noWa = teks(body.no_wa, 20).replace(/[^0-9+]/g, "");
+      let kkId: string | null = null;
+      let jiwa = Math.max(1, Math.min(50, Math.round(Number(body.jumlah_jiwa)) || 1));
+      let gross = Math.round(Number(body.gross_amount));
+      const nfcId = parseNfcId(body.nfc_id);
+      if (nfcId) {
+        const status = await statusZakatByNfc(db, nfcId);
+        if (status) {
+          kkId = status.kk_id;
+          jiwa = status.jiwa;
+          if (jenisZakat === "fitrah") {
+            if (status.lunas) return badRequest("Zakat fitrah keluarga ini sudah lunas tahun ini.");
+            gross = Math.ceil(status.kekuranganUang);
+          }
+        }
+      }
+      if (jenisZakat === "fitrah" && !kkId) {
+        const p = await ambilPengaturanZakat(db);
+        gross = jiwa * p.kewajibanUangPerJiwa;
+      }
+      if (!Number.isFinite(gross) || gross < 1000 || gross > 500000000) {
+        return badRequest("Nominal zakat tidak valid (minimal Rp1.000).");
+      }
+      const orderId = `ZAKAT-${Date.now()}-${randomInt(1000, 10000)}`;
+      const { error: simpanError } = await db.from("pembayaran_zakat_online").insert({
+        order_id: orderId, kk_id: kkId, nama, no_wa: noWa || null,
+        tahun: tahunIniWib(), jenis: jenisZakat, nominal: gross, jumlah_jiwa: jiwa,
+      });
+      if (simpanError) {
+        return serverError("Pembayaran zakat online belum aktif. Jalankan supabase/zakat-lengkap.sql dulu.");
+      }
+      const hasil = await mintaToken({
+        transaction_details: { order_id: orderId, gross_amount: gross },
+        customer_details: { first_name: nama.slice(0, 50), phone: noWa || undefined },
+        item_details: [{ id: "zakat", price: gross, quantity: 1, name: `Zakat ${jenisZakat} Ciburial`.slice(0, 50) }],
+        enabled_payments: kanalBayar("qris", gross),
+        custom_field1: "zakat",
+        custom_field2: nama,
+      });
+      if (!hasil) {
+        await db.from("pembayaran_zakat_online").update({ status: "gagal" }).eq("order_id", orderId);
+        return serverError("Gagal memulai pembayaran zakat. Coba lagi nanti.");
+      }
+      return NextResponse.json({ ok: true, token: hasil.token, redirect_url: hasil.redirect_url, order_id: orderId, gross_amount: gross });
     }
 
     // Donasi: nominal dari klien memang inti donasi, tetapi dibatasi wajar

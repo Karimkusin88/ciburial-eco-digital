@@ -17,6 +17,7 @@ import {
   pengingatPetugasRonda, type JadwalRonda,
 } from "@/lib/ronda-server";
 import { metaAgenda, rentangJadwal } from "@/lib/voting-meta";
+import { ambilPengaturanZakat, fmtKg, fmtRp } from "@/lib/zakat-server";
 
 if (typeof window !== "undefined") throw new Error("pengingat-wa-server hanya server.");
 
@@ -197,38 +198,88 @@ async function pengingatRonda(db: SupabaseClient, oleh: string): Promise<Ringkas
   return hasil;
 }
 
-/** Agenda zakat di kalender besok/hari ini → KK muzakki yang belum tercatat membayar tahun ini. */
+/** Zakat dua arah, pribadi per KK:
+ * - Muzakki belum lunas diingatkan H-3, H-1, dan hari terakhir
+ *   penerimaan menurut pengaturan tahunan admin (bukan agenda
+ *   kalender yang bisa lupa dibuat). Angka kewajiban dari pengaturan
+ *   yang sama dengan kiosk/admin.
+ * - Mustahiq diingatkan H-1 dan hari pembagian untuk mengambil jatah.
+ * Agenda kalender berjudul zakat tetap dihormati sebagai jadwal
+ * penerimaan/pembagian cadangan bila pengaturan belum diisi. */
 async function pengingatZakat(db: SupabaseClient, oleh: string): Promise<RingkasanPengingat[]> {
   const hariIni = hariWib();
-  const { data: kegiatan } = await db
-    .from("kegiatan")
-    .select("id, judul, tanggal, jam_mulai, lokasi")
-    .in("tanggal", [hariIni, geserHari(hariIni, 1)])
-    .limit(50);
-  const agenda = (kegiatan ?? []).filter((k: any) => /zakat/i.test(String(k.judul ?? "")));
-  const hasil: RingkasanPengingat[] = [];
   const tahun = Number(hariIni.slice(0, 4));
-  for (const k of agenda as any[]) {
-    const [{ data: kkRows }, { data: sudahBayar }] = await Promise.all([
-      db.from("keluarga").select("id, rt, golongan_zakat").eq("golongan_zakat", "muzakki").limit(2000),
-      db.from("zakat_fitrah").select("kk_id").eq("tahun", tahun).limit(5000),
+  const pengaturan = await ambilPengaturanZakat(db, tahun);
+  let selesai = pengaturan.penerimaanSelesai;
+  let pembagian = pengaturan.pembagianTanggal;
+  if (!selesai || !pembagian) {
+    const { data: kegiatan } = await db.from("kegiatan")
+      .select("judul, tanggal").gte("tanggal", hariIni).lte("tanggal", geserHari(hariIni, 7)).limit(50);
+    for (const k of (kegiatan ?? []) as any[]) {
+      if (!/zakat/i.test(String(k.judul ?? ""))) continue;
+      const tgl = String(k.tanggal).slice(0, 10);
+      if (/bagi|salur|ambil/i.test(String(k.judul))) pembagian ??= tgl;
+      else selesai ??= tgl;
+    }
+  }
+  const hasil: RingkasanPengingat[] = [];
+  const [{ data: kkRows }, { data: anggotaRows }, { data: setorRows }, { data: ambilRows }] =
+    await Promise.all([
+      db.from("keluarga").select("id, rt, golongan_zakat").limit(2000),
+      db.from("anggota_kk").select("kk_id").limit(10000),
+      db.from("zakat_fitrah").select("kk_id, jenis, nominal_kg, nominal_uang").eq("tahun", tahun).limit(5000),
+      db.from("pengambilan_zakat").select("kk_id, tipe").eq("tahun", tahun).limit(5000),
     ]);
-    const sudah = new Set((sudahBayar ?? []).map((z: any) => z.kk_id));
+  const jiwaPerKk = new Map<string, number>();
+  for (const a of (anggotaRows ?? []) as any[]) jiwaPerKk.set(a.kk_id, (jiwaPerKk.get(a.kk_id) ?? 0) + 1);
+  const porsiPerKk = new Map<string, number>();
+  for (const z of (setorRows ?? []) as any[]) {
+    const jiwa = jiwaPerKk.get(z.kk_id) || 1;
+    const tambah = z.jenis === "beras"
+      ? (Number(z.nominal_kg) || 0) / (jiwa * pengaturan.kewajibanKgPerJiwa || 1)
+      : (Number(z.nominal_uang) || 0) / (jiwa * pengaturan.kewajibanUangPerJiwa || 1);
+    porsiPerKk.set(z.kk_id, (porsiPerKk.get(z.kk_id) ?? 0) + tambah);
+  }
+
+  if (selesai && [geserHari(selesai, -3), geserHari(selesai, -1), selesai].includes(hariIni)) {
     const daftar = [];
     for (const kk of (kkRows ?? []) as any[]) {
-      if (sudah.has(kk.id)) continue;
+      if (kk.golongan_zakat !== "muzakki") continue;
+      if ((porsiPerKk.get(kk.id) ?? 0) >= 1) continue;
+      const jiwa = jiwaPerKk.get(kk.id) || 1;
       daftar.push({
-        kunci: `zakat:${k.id}:${kk.id}`,
+        kunci: `zakat:muzakki:${tahun}:${kk.id}:${hariIni}`,
         penerima: await nomorWaKk(db, kk.id, { hubungan: "kepala" }),
         pesan: [
-          "*Ciburial Eco Digital — Zakat*",
+          "*Ciburial Eco Digital — Zakat Fitrah*",
           "",
-          `Assalamu'alaikum, ${k.judul} ${String(k.tanggal).slice(0, 10) === hariIni ? "hari ini" : "besok"}, ${fmtTanggal(String(k.tanggal).slice(0, 10))}${k.jam_mulai ? ` pukul ${String(k.jam_mulai).slice(0, 5)} WIB` : ""}${k.lokasi ? ` di ${k.lokasi}` : ""}.`,
-          "Zakat fitrah 2,0 kg beras per jiwa. Bawa e-KTP agar tercatat rapi.",
+          `Assalamu'alaikum, penerimaan zakat fitrah ${pengaturan.musim} ditutup ${fmtTanggal(selesai)}.`,
+          `Kewajiban keluarga Bapak/Ibu: ${fmtKg(jiwa * pengaturan.kewajibanKgPerJiwa)} beras atau ${fmtRp(jiwa * pengaturan.kewajibanUangPerJiwa)} (${jiwa} jiwa).`,
+          "Bisa disetor ke amil dengan e-KTP, atau bayar QRIS di halaman Zakat website Ciburial. Dana zakat dicatat terpisah dari dana dukungan.",
         ].join("\n"),
       });
     }
-    hasil.push(await kirimBanyak(db, "zakat", daftar, oleh));
+    if (daftar.length) hasil.push(await kirimBanyak(db, "zakat", daftar, oleh));
+  }
+
+  if (pembagian && [geserHari(pembagian, -1), pembagian].includes(hariIni)) {
+    const sudahAmbil = new Set(((ambilRows ?? []) as any[])
+      .filter((a) => a.tipe === "zakat_beras").map((a) => a.kk_id));
+    const daftar = [];
+    for (const kk of (kkRows ?? []) as any[]) {
+      if (!["mustahiq", "amil"].includes(kk.golongan_zakat) || sudahAmbil.has(kk.id)) continue;
+      daftar.push({
+        kunci: `zakat:mustahiq:${tahun}:${kk.id}:${hariIni}`,
+        penerima: await nomorWaKk(db, kk.id, { hubungan: "kepala" }),
+        pesan: [
+          "*Ciburial Eco Digital — Pembagian Zakat*",
+          "",
+          `Assalamu'alaikum, pembagian zakat ${pengaturan.musim} ${hariIni === pembagian ? "hari ini" : "besok"}, ${fmtTanggal(pembagian)}.`,
+          "Silakan datang membawa e-KTP agar penyerahan jatah tercatat rapi oleh amil.",
+        ].join("\n"),
+      });
+    }
+    if (daftar.length) hasil.push(await kirimBanyak(db, "zakat", daftar, oleh));
   }
   return hasil;
 }

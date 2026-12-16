@@ -18,6 +18,9 @@ import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan
 import { labelMetodeBayar, namaDonaturBersih } from "@/lib/donasi";
 import { notifStatusPesanan } from "@/lib/wa-server";
 import { balikKomisiMarketplace, catatKomisiMarketplace } from "@/lib/komisi-server";
+import { catatAuditZakat, fmtRp } from "@/lib/zakat-server";
+import { kirimWa } from "@/lib/wa-server";
+import { hariWib } from "@/lib/warga-server";
 
 export async function POST(req: Request) {
   try {
@@ -57,8 +60,9 @@ export async function POST(req: Request) {
     // karena porsi barang vs ongkirnya tidak diketahui dari webhook.
     const uangKembali = statusTx === "refund" || statusTx === "chargeback";
     const isMarketplace = orderId.startsWith("MKT-");
+    const isZakat = orderId.startsWith("ZAKAT-");
 
-    if (!lunas && !(isMarketplace && (batal || uangKembali))) {
+    if (!lunas && !((isMarketplace || isZakat) && (batal || uangKembali))) {
       // pending/challenge/dll: belum ada yang perlu diubah.
       return NextResponse.json({ status: "success" });
     }
@@ -69,6 +73,75 @@ export async function POST(req: Request) {
     }
     const db = getSupabaseAdmin();
     const nominal = parseFloat(grossAmount);
+
+    if (isZakat) {
+      // Zakat online: masuk zakat_fitrah/zakat_mal, TIDAK PERNAH ke
+      // tabel transaksi (kas Dukung Ciburial). Dedupe per order_id.
+      const { data: bayar, error: cariError } = await db
+        .from("pembayaran_zakat_online").select("*").eq("order_id", orderId).maybeSingle();
+      if (cariError) throw cariError;
+      if (!bayar) {
+        console.error(`Midtrans Webhook: pembayaran zakat ${orderId} tidak ditemukan`);
+        return NextResponse.json({ error: "Pembayaran zakat tidak ditemukan" }, { status: 500 });
+      }
+      if (uangKembali) {
+        if (bayar.status !== "dibayar") return NextResponse.json({ status: "success" });
+        await db.from("pembayaran_zakat_online")
+          .update({ status: statusTx }).eq("order_id", orderId).eq("status", "dibayar");
+        await db.from("zakat_fitrah").update({ status: statusTx }).eq("order_id", orderId);
+        await db.from("zakat_mal").update({ status: statusTx }).eq("order_id", orderId);
+        await catatAuditZakat(db, "zakat_online_refund", "midtrans", { orderId, statusTx });
+        return NextResponse.json({ status: "success" });
+      }
+      if (bayar.status !== "pending") return NextResponse.json({ status: "success" });
+      if (!lunas) {
+        await db.from("pembayaran_zakat_online")
+          .update({ status: statusTx === "expire" ? "kedaluwarsa" : "gagal" })
+          .eq("order_id", orderId).eq("status", "pending");
+        return NextResponse.json({ status: "success" });
+      }
+      if (Math.abs(Number(bayar.nominal) - nominal) > 0.01) {
+        console.error(`Midtrans Webhook: nominal zakat ${orderId} tidak cocok`);
+        return NextResponse.json({ status: "success", catatan: "nominal tidak cocok, perlu dicek manual" });
+      }
+      const { data: diubah, error: ubahError } = await db
+        .from("pembayaran_zakat_online")
+        .update({ status: "dibayar", metode_bayar: teks(data.payment_type, 60) || null, dibayar_at: new Date().toISOString() })
+        .eq("order_id", orderId).eq("status", "pending").select("order_id");
+      if (ubahError) throw ubahError;
+      if (!diubah?.length) return NextResponse.json({ status: "success" });
+      if (bayar.jenis === "fitrah" && bayar.kk_id) {
+        const { error } = await db.from("zakat_fitrah").insert({
+          kk_id: bayar.kk_id, tahun: bayar.tahun, jumlah_jiwa: bayar.jumlah_jiwa,
+          jenis: "uang", nominal_kg: 0, nominal_uang: Math.round(nominal), infaq_uang: 0,
+          tgl_bayar: hariWib(), sumber: "online", order_id: orderId,
+          status: "aktif", dicatat_oleh: "midtrans",
+        });
+        if (error && error.code !== "23505") throw error;
+      } else {
+        const { error } = await db.from("zakat_mal").insert({
+          kk_id: bayar.kk_id, nama: bayar.nama, tahun: bayar.tahun,
+          jenis: bayar.jenis === "fitrah" ? "infaq" : bayar.jenis,
+          nominal: Math.round(nominal), metode: teks(data.payment_type, 40) || "qris",
+          order_id: orderId, status: "aktif", dicatat_oleh: "midtrans",
+          catatan: bayar.jenis === "fitrah" ? "Zakat fitrah online tanpa KK terverifikasi" : null,
+          tgl_bayar: hariWib(),
+        });
+        if (error && error.code !== "23505") throw error;
+      }
+      await catatAuditZakat(db, "zakat_online_lunas", "midtrans", { orderId, jenis: bayar.jenis, nominal });
+      if (bayar.no_wa) {
+        await kirimWa(String(bayar.no_wa), [
+          "*Ciburial Eco Digital — Kwitansi Zakat*",
+          "",
+          `Zakat ${bayar.jenis} sebesar ${fmtRp(nominal)} sudah diterima dan tercatat terpisah dari dana dukungan kampung.`,
+          `Nomor catatan: ${orderId}`,
+          "",
+          "Terima kasih, semoga berkah.",
+        ].join("\n"));
+      }
+      return NextResponse.json({ status: "success" });
+    }
 
     if (isMarketplace) {
       let cari: any = await db

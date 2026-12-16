@@ -1,33 +1,35 @@
-// GET /api/zakat/ringkasan — total transparansi zakat tahun berjalan
-// (WIB), angka saja tanpa data keluarga.
+// GET /api/zakat/ringkasan — transparansi zakat agregat saja:
+// stok, uang masuk/keluar/sisa, target pro-rata, asnaf agregat,
+// pengaturan tahunan. Tanpa nama keluarga/mustahiq.
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { serverError } from "@/lib/api-guard";
-import { tahunIniWib } from "@/lib/zakat-server";
+import { ringkasanZakat } from "@/lib/zakat-server";
 
 export async function GET() {
   try {
-    const db = getSupabaseAdmin();
-    const tahun = tahunIniWib();
-    const [{ data: zakat, error: errZakat }, { data: ambil, error: errAmbil }] = await Promise.all([
-      db.from("zakat_fitrah").select("jenis, nominal_kg, nominal_uang, infaq_uang").eq("tahun", tahun),
-      db.from("pengambilan_zakat").select("tipe, jumlah").eq("tahun", tahun),
-    ]);
-    if (errZakat || errAmbil) return serverError();
-
-    const jumlah = (rows: any[] | null, saring: (r: any) => boolean, kolom: string) =>
-      (rows ?? []).filter(saring).reduce((s, r) => s + (Number(r[kolom]) || 0), 0);
-
+    const r = await ringkasanZakat(getSupabaseAdmin());
     return NextResponse.json({
       ok: true,
-      tahun,
-      totalTerkumpulBeras: jumlah(zakat, (z) => z.jenis === "beras", "nominal_kg"),
-      totalDisalurkanBeras: jumlah(ambil, (p) => p.tipe === "zakat_beras", "jumlah"),
-      // Uang zakat hanya dari setoran jenis uang; nominal_uang setoran
-      // beras adalah nilai setara, bukan uang diterima.
-      totalUangZakat: jumlah(zakat, (z) => z.jenis === "uang", "nominal_uang"),
-      totalInfaq: jumlah(zakat, () => true, "infaq_uang"),
-      totalSantunanDisalurkan: jumlah(ambil, (p) => p.tipe === "santunan_uang", "jumlah"),
+      tahun: r.tahun,
+      musim: r.pengaturan.musim,
+      pengaturan: r.pengaturan,
+      totalTerkumpulBeras: r.berasMasukKg,
+      totalDisalurkanBeras: r.berasKeluarKg,
+      stokBeras: r.stokBerasKg,
+      targetJatahBeras: r.targetJatahKg,
+      faktorProRata: r.faktorProRata,
+      jatahAktualPerJiwa: r.jatahAktualPerJiwa,
+      totalUangZakat: r.uangFitrah,
+      totalZakatMal: r.uangMal,
+      totalInfaq: r.infaq,
+      totalUangMasuk: r.uangMasuk,
+      totalUangKeluar: r.uangKeluar,
+      sisaUang: r.sisaUang,
+      totalSantunanDisalurkan: r.santunanKeluar,
+      kkMustahiq: r.kkMustahiq,
+      jiwaMustahiq: r.jiwaMustahiq,
+      perAsnaf: r.perAsnaf,
     });
   } catch {
     return serverError();
