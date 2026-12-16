@@ -18,6 +18,7 @@ import {
   SUMBER_POIN_POSYANDU,
 } from "@/lib/warga-server";
 import { nilaiGiziWho, deteksiDuaT } from "@/lib/posyandu-gizi";
+import { kirimLaporanPosyanduWa } from "@/lib/posyandu-laporan-wa-server";
 
 const POIN_POSYANDU = 15;
 
@@ -131,9 +132,22 @@ export async function POST(req: NextRequest) {
     const peringatan = penilaian.perluRujukan || duaT.duaT
       ? ` Perlu perhatian: ${penilaian.ringkasan}${duaT.duaT ? " " + duaT.keterangan : ""}`
       : "";
+    // Laporan WA pribadi ke ibu; catatan tanggal lampau dilewati lib.
+    const laporanWa = await kirimLaporanPosyanduWa(db, {
+      anakId: anak.id,
+      kunciPeristiwa: `timbangan:${simpan.data.id}`,
+      tanggal,
+      dikirimOleh: sesi.email,
+    });
+    const catatanWa = laporanWa.terkirim
+      ? " Laporan WA terkirim ke ibu."
+      : laporanWa.tanpaNomor
+        ? " Ibu belum punya nomor WA tercatat, laporan WA tidak terkirim."
+        : "";
     return balas({
       ok: true, id: simpan.data.id, poin, penilaian, dua_t: duaT,
-      msg: `Timbangan ${anak.nama} tersimpan.${catatanPoin}${peringatan}`,
+      laporan_wa_terkirim: laporanWa.terkirim,
+      msg: `Timbangan ${anak.nama} tersimpan.${catatanPoin}${catatanWa}${peringatan}`,
     });
   } catch {
     return balas({ ok: false, error: "Gagal menyimpan timbangan. Coba lagi." }, 503);

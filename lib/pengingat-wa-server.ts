@@ -62,7 +62,8 @@ async function kirimBanyak(
   return hasil;
 }
 
-/** Ibu balita (≤60 bulan): jadwal Posyandu H-1/Hari-H + imunisasi jatuh tempo. */
+/** Ibu balita (≤60 bulan): jadwal Posyandu H-1 saja (keputusan Ubay
+ * 16 Des 2026, hari-H tidak diingatkan) + imunisasi jatuh tempo. */
 async function pengingatPosyandu(db: SupabaseClient, oleh: string): Promise<RingkasanPengingat[]> {
   const hariIni = hariWib();
   const besok = geserHari(hariIni, 1);
@@ -85,9 +86,9 @@ async function pengingatPosyandu(db: SupabaseClient, oleh: string): Promise<Ring
 
   const hasil: RingkasanPengingat[] = [];
   const jadwal = (await jadwalPosyanduTerdekat(db, 5))
-    .filter((j) => j.tanggal === hariIni || j.tanggal === besok);
+    .filter((j) => j.tanggal === besok);
   for (const j of jadwal) {
-    const kapan = j.tanggal === hariIni ? "hari ini" : "besok";
+    const kapan = "besok";
     const daftar = [];
     const kkSudah = new Set<string>();
     for (const a of anak as any[]) {

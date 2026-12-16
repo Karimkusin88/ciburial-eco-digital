@@ -12,6 +12,7 @@ import {
   cariWargaByNfc, hariWib, penerimaPoin, tambahPoinHarianDetail, SUMBER_POIN_POSYANDU,
 } from "@/lib/warga-server";
 import { nilaiGiziWho, deteksiDuaT } from "@/lib/posyandu-gizi";
+import { kirimLaporanPosyanduWa } from "@/lib/posyandu-laporan-wa-server";
 
 const POIN_POSYANDU = 15;
 
@@ -96,6 +97,15 @@ export async function POST(req: NextRequest) {
       tanggal: String(r.tanggal).slice(0, 10), bb_kg: Number(r.bb_kg),
     })));
 
+    // Laporan WA pribadi ke ibu (data anaknya sendiri, anti dobel
+    // per baris timbangan). Gagal kirim tidak menggagalkan timbangan.
+    const laporanWa = await kirimLaporanPosyanduWa(db, {
+      anakId: anak.id,
+      kunciPeristiwa: `timbangan:${simpan.data.id}`,
+      tanggal: hariWib(),
+      dikirimOleh: "kiosk-posyandu",
+    });
+
     return NextResponse.json({
       ok: true,
       status_gizi: gz,
@@ -103,6 +113,7 @@ export async function POST(req: NextRequest) {
       dua_t: duaT,
       poin: hasilPoin.diberi ? POIN_POSYANDU : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
+      laporan_wa_terkirim: laporanWa.terkirim,
     });
   } catch {
     return serverError();
