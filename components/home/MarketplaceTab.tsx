@@ -39,14 +39,15 @@ interface OrderForm {
 }
 
 // Ongkir tampil langsung sebelum bayar, ala Tokopedia: ambil sendiri
-// gratis, kurir kampung area Ciburial tetap Rp5.000, ekspedisi dihitung
+// gratis, kurir kampung hanya melayani sebagian area Bungbulang
+// tetap Rp5.000, ekspedisi dihitung
 // dari berat + kode pos memakai tabel tarif kampung (lib/ongkir.ts,
 // bisa diubah admin) — bukan tarif resmi ekspedisi, dan server
 // menghitung ulang angka finalnya saat pesanan dibuat.
 const METODE_KIRIM = [
   { v: "ambil_sendiri", l: <><Home size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ambil Sendiri di Pos Kampung</>, harga: 0, catatan: "Gratis" },
-  { v: "kurir_kampung", l: <><Truck size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Kurir Kampung (area Ciburial saja)</>, harga: 5000, catatan: "+Rp 5.000" },
-  { v: "ekspedisi", l: <><Package size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ekspedisi (luar area Ciburial)</>, harga: 0, catatan: "Ongkir tampil di bawah" },
+  { v: "kurir_kampung", l: <><Truck size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Kurir Kampung hanya melayani sebagian area Bungbulang</>, harga: 5000, catatan: "+Rp 5.000" },
+  { v: "ekspedisi", l: <><Package size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-bottom' }} /> Ekspedisi</>, harga: 0, catatan: "Ongkir tampil di bawah" },
 ];
 
 const METODE_BAYAR = [
@@ -91,6 +92,13 @@ const stokTerbatas = (p: { stok?: number | null }) =>
   p.stok !== null && p.stok !== undefined && Number.isFinite(Number(p.stok));
 const stokHabis = (p: { stok?: number | null }) => stokTerbatas(p) && Number(p.stok) <= 0;
 const stokKurang = (item: CartItem) => stokTerbatas(item) && item.qty > Number(item.stok);
+
+
+// Nama toko resmi kampung: "Ciburial Official" (bukan "Warga
+// Ciburial" — data lama yang masih memakai nama itu ditampilkan
+// dengan nama resmi).
+const namaTokoResmi = (nama?: string | null) =>
+  !nama || nama.trim().toLowerCase() === "warga ciburial" ? "Ciburial Official" : nama;
 
 function ProductCard({ p, photos, sellerName, onDetail, onAddToCart }: any) {
   const foto = photos?.find(Boolean);
@@ -269,7 +277,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
 
   // Satu checkout satu toko: kunci toko per item (tanpa toko = kampung).
   const kunciToko = (item: CartItem) => item.toko_id || "kampung";
-  const namaTokoItem = (item: CartItem) => item.toko?.nama_toko || "Ciburial Official";
+  const namaTokoItem = (item: CartItem) => namaTokoResmi(item.toko?.nama_toko);
   const cekSatuToko = (items: CartItem[]): string | null => {
     const toko = new Map<string, string>();
     items.forEach((it) => toko.set(kunciToko(it), namaTokoItem(it)));
@@ -448,8 +456,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
   const submitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProduct) return;
-    if (!newReview.order_id.trim() || !newReview.no_wa.trim() || !newReview.komentar.trim()) {
-      alert("Isi nomor pesanan, nomor WhatsApp saat memesan, dan komentar ulasan.");
+    if (!newReview.komentar.trim() || Boolean(newReview.order_id.trim()) !== Boolean(newReview.no_wa.trim())) {
+      alert("Isi komentar ulasan, plus nomor pesanan dan nomor WhatsApp saat memesan sebagai bukti beli (atau kosongkan keduanya bila sudah masuk lewat riwayat pembelian).");
       return;
     }
     setSubmittingReview(true);
@@ -920,20 +928,31 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       1: reviews.filter(r => r.rating === 1).length,
     };
     const detailHabis = stokHabis(selectedProduct);
+    // Rekomendasi barang lain: kategori sama didahulukan, lalu produk
+    // lain yang stoknya tersedia; produk ini sendiri tidak ditampilkan.
+    const katDetail = normalisasiKategoriProduk(selectedProduct.tag, selectedProduct.nama);
+    const produkLainnya = produk
+      .filter((p) => p.id !== selectedProduct.id && !stokHabis(p))
+      .sort((a, b) => {
+        const samaA = normalisasiKategoriProduk(a.tag, a.nama) === katDetail ? 0 : 1;
+        const samaB = normalisasiKategoriProduk(b.tag, b.nama) === katDetail ? 0 : 1;
+        return samaA - samaB;
+      })
+      .slice(0, 8);
     const detailMaksQty = stokTerbatas(selectedProduct) ? Math.max(0, Number(selectedProduct.stok)) : Infinity;
 
     return (
-      <div className="pi" style={{ paddingTop: "clamp(64px,10vw,120px)", paddingBottom: "clamp(40px, 8vw, 80px)", minHeight: "100vh", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)" }}>
+      <div className="pi latar-terrazzo" style={{ paddingTop: "clamp(56px,8vw,96px)", paddingBottom: "clamp(32px, 6vw, 64px)", minHeight: "100vh", background: "transparent" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
           {/* Close Button */}
-          <button onClick={() => { setSelectedProduct(null); setDetailQty(1); setActivePhotoIndex(0); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#2E7D4F", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 24, transition: "all 0.3s" }}
+          <button onClick={() => { setSelectedProduct(null); setDetailQty(1); setActivePhotoIndex(0); }} style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, color: "var(--warna-aksi)", padding: "clamp(4px, 1vw, 6px) 0", marginBottom: 24, transition: "all 0.3s" }}
             onMouseEnter={(e) => e.currentTarget.style.transform = "translateX(-4px)"}
             onMouseLeave={(e) => e.currentTarget.style.transform = "translateX(0)"}
           >
             ← Kembali ke Marketplace
           </button>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginBottom: 40 }} className="responsive-grid">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(20px,4vw,40px)", marginBottom: "clamp(24px,5vw,40px)" }} className="responsive-grid">
             {/* Foto Produk Besar (Left) */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {/* Get photos from fotos array or fallback to foto */}
@@ -945,13 +964,13 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 return (
                   <>
                     {/* Main Photo */}
-                    <div style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "1/1", background: "linear-gradient(135deg,rgba(111,175,135,.08),rgba(46,125,79,.04))", display: "flex", alignItems: "center", justifyContent: "center", border: "1.5px solid rgba(46,125,79,.15)", position: "relative" }}>
+                    <div style={{ borderRadius: 18, overflow: "hidden", aspectRatio: "1/1", background: "linear-gradient(135deg,var(--warna-sukses-latar),var(--warna-sukses-latar))", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--warna-garis)", position: "relative" }}>
                       {photos.length > 0 && photos[activePhotoIndex] ? (
                         <>
                           <img src={photos[activePhotoIndex]} alt={selectedProduct!.nama} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                           {/* Photo Counter */}
                           {photos.length > 1 && (
-                            <div style={{ position: "absolute", bottom: 14, right: 14, background: "rgba(0,0,0,.5)", color: "white", padding: "clamp(4px, 1vw, 6px) clamp(8px, 2vw, 12px)", borderRadius: 20, fontSize: 11, fontWeight: 700, letterSpacing: "0.05em" }}>
+                            <div style={{ position: "absolute", bottom: 14, right: 14, background: "rgba(0,0,0,.5)", color: "var(--warna-permukaan)", padding: "clamp(4px, 1vw, 6px) clamp(8px, 2vw, 12px)", borderRadius: 20, fontSize: 11, fontWeight: 700, letterSpacing: "0.05em" }}>
                               {activePhotoIndex + 1}/{photos.length}
                             </div>
                           )}
@@ -960,7 +979,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                             <>
                               <button
                                 onClick={() => setActivePhotoIndex(Math.max(0, activePhotoIndex - 1))}
-                                style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,.4)", border: "none", color: "white", fontSize: 20, width: 40, height: 40, borderRadius: 8, cursor: "pointer", transition: "all 0.2s" }}
+                                style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,.4)", border: "none", color: "var(--warna-permukaan)", fontSize: 20, width: 40, height: 40, borderRadius: 8, cursor: "pointer", transition: "all 0.2s" }}
                                 onMouseEnter={(e) => e.currentTarget.style.background = "rgba(0,0,0,.6)"}
                                 onMouseLeave={(e) => e.currentTarget.style.background = "rgba(0,0,0,.4)"}
                               >
@@ -968,7 +987,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                               </button>
                               <button
                                 onClick={() => setActivePhotoIndex(Math.min(photos.length - 1, activePhotoIndex + 1))}
-                                style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,.4)", border: "none", color: "white", fontSize: 20, width: 40, height: 40, borderRadius: 8, cursor: "pointer", transition: "all 0.2s" }}
+                                style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "rgba(0,0,0,.4)", border: "none", color: "var(--warna-permukaan)", fontSize: 20, width: 40, height: 40, borderRadius: 8, cursor: "pointer", transition: "all 0.2s" }}
                                 onMouseEnter={(e) => e.currentTarget.style.background = "rgba(0,0,0,.6)"}
                                 onMouseLeave={(e) => e.currentTarget.style.background = "rgba(0,0,0,.4)"}
                               >
@@ -990,7 +1009,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                           <button
                             key={idx}
                             onClick={() => setActivePhotoIndex(idx)}
-                            style={{ width: 70, height: 70, borderRadius: 10, overflow: "hidden", border: `3px solid ${activePhotoIndex === idx ? "#2E7D4F" : "rgba(46,125,79,.2)"}`, cursor: "pointer", flexShrink: 0, transition: "all 0.2s", padding: 0, background: "none" }}
+                            style={{ width: 70, height: 70, borderRadius: 10, overflow: "hidden", border: `3px solid ${activePhotoIndex === idx ? "var(--warna-aksi)" : "var(--warna-garis)"}`, cursor: "pointer", flexShrink: 0, transition: "all 0.2s", padding: 0, background: "none" }}
                           >
                             <img src={photo} alt={`${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                           </button>
@@ -1003,10 +1022,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             </div>
 
             {/* Info Produk (Right) */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {/* Header: Nama & Rating */}
               <div>
-                <h1 style={{ margin: "0 0 12px", color: "#1C3A2B", fontSize: "clamp(24px,5vw,32px)", fontWeight: 800, lineHeight: 1.2 }}>
+                <h1 className="fnt" style={{ margin: "0 0 8px", letterSpacing: "-0.01em", color: "var(--warna-utama)", fontSize: "clamp(28px,6vw,38px)", fontWeight: 700, lineHeight: 1.2 }}>
                   {selectedProduct.nama}
                 </h1>
 
@@ -1014,8 +1033,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Star size={20} fill="var(--warna-aksen)" color="var(--warna-aksen)" />
-                    <span style={{ fontSize: 20, fontWeight: 800, color: "#2E7D4F" }}>{totalRating}</span>
-                    <span style={{ fontSize: 13, color: "#4E5B52" }}>({reviews.length} ulasan)</span>
+                    <span style={{ fontSize: 20, fontWeight: 800, color: "var(--warna-aksi)" }}>{totalRating}</span>
+                    <span style={{ fontSize: 13, color: "var(--warna-teks-lembut)" }}>({reviews.length} ulasan)</span>
                   </div>
                 </div>
 
@@ -1023,9 +1042,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <MapPin size={14} />
-                    <span style={{ fontSize: 14, color: "#5A4A40", fontWeight: 500 }}>Kampung Ciburial</span>
+                    <span style={{ fontSize: 14, color: "var(--warna-teks-lembut)", fontWeight: 500 }}>Kampung Ciburial</span>
                   </div>
-                  <div style={{ width: 4, height: 4, borderRadius: "50%", background: "#ccc" }}></div>
+                  <div style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--warna-garis)" }}></div>
                   <div 
                     style={{ display: "flex", alignItems: "center", gap: 6, cursor: selectedProduct.toko_id ? "pointer" : "default" }}
                     onClick={() => {
@@ -1033,8 +1052,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     }}
                   >
                     <Store size={14} />
-                    <span style={{ fontSize: 14, color: "#2E7D4F", fontWeight: 700, textDecoration: selectedProduct.toko_id ? "underline" : "none" }}>
-                      {selectedProduct.toko?.nama_toko || (selectedProduct as any).penjual || "Ciburial Official"}
+                    <span style={{ fontSize: 14, color: "var(--warna-aksi)", fontWeight: 700, textDecoration: selectedProduct.toko_id ? "underline" : "none" }}>
+                      {namaTokoResmi(selectedProduct.toko?.nama_toko || (selectedProduct as any).penjual)}
                     </span>
                   </div>
                   
@@ -1042,8 +1061,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               </div>
 
               {/* Harga Besar */}
-              <div style={{ padding: "clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,rgba(111,175,135,.1),rgba(46,125,79,.05))", borderRadius: 12, border: "1.5px solid rgba(46,125,79,.15)" }}>
-                <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, marginBottom: 8 }}>HARGA</div>
+              <div style={{ padding: "clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,var(--warna-sukses-latar),rgba(46,125,79,.05))", borderRadius: 12, border: "1px solid var(--warna-garis)" }}>
+                <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)", fontWeight: 600, marginBottom: 8 }}>HARGA</div>
                 <div className="fnt" style={{ fontSize: "clamp(28px,5vw,40px)", fontWeight: 800, color: "var(--warna-utama-sedang)" }}>
                   {fRp(selectedProduct.harga)}
                   {Number((selectedProduct as any).harga_coret) > selectedProduct.harga && (
@@ -1071,9 +1090,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   { l: "Berat", v: Number(selectedProduct.berat_gram) > 0 ? (Number(selectedProduct.berat_gram) >= 1000 ? `${(Number(selectedProduct.berat_gram) / 1000).toLocaleString("id-ID")} kg` : `${selectedProduct.berat_gram} gram`) : "±500 gram" },
                   { l: "Ongkir mulai", v: fRp(hitungPilihanOngkir("44165", Number(selectedProduct.berat_gram) > 0 ? Number(selectedProduct.berat_gram) : BERAT_DEFAULT_GRAM)[0]?.harga ?? 0) },
                 ].map((x) => (
-                  <div key={x.l} style={{ background: "white", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 12, padding: "10px 12px" }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.05em" }}>{x.l}</div>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: "#1C3A2B", marginTop: 2 }}>{x.v}</div>
+                  <div key={x.l} style={{ background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 12, padding: "10px 12px" }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: "var(--warna-teks-lembut)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{x.l}</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: "var(--warna-utama)", marginTop: 2 }}>{x.v}</div>
                   </div>
                 ))}
               </div>
@@ -1083,30 +1102,30 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
 
               {/* Deskripsi */}
               <div>
-                <h3 style={{ margin: "0 0 10px", color: "#1C3A2B", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Deskripsi</h3>
-                <p style={{ margin: 0, color: "#5A4A40", fontSize: 14, lineHeight: 1.6, fontWeight: 500 }}>
+                <h3 style={{ margin: "0 0 10px", color: "var(--warna-utama)", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Deskripsi</h3>
+                <p style={{ margin: 0, color: "var(--warna-teks-lembut)", fontSize: 14, lineHeight: 1.6, fontWeight: 500 }}>
                   {selectedProduct.deskripsi || "Tidak ada deskripsi tersedia untuk produk ini."}
                 </p>
               </div>
 
               {/* Quantity Selector */}
-              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "clamp(12px, 3vw, 16px)", background: "rgba(46,125,79,.06)", borderRadius: 12, border: "1.5px solid rgba(46,125,79,.15)" }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.05em" }}>Jumlah</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "white", borderRadius: 8, padding: "clamp(2px, 1vw, 4px) clamp(6px, 2vw, 8px)", border: "1.5px solid rgba(46,125,79,.2)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "clamp(12px, 3vw, 16px)", background: "rgba(28,58,43,.05)", borderRadius: 12, border: "1px solid var(--warna-garis)" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--warna-teks-lembut)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Jumlah</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, background: "var(--warna-permukaan)", borderRadius: 8, padding: "clamp(2px, 1vw, 4px) clamp(6px, 2vw, 8px)", border: "1px solid var(--warna-garis)" }}>
                   <button
                     onClick={() => setDetailQty(Math.max(1, detailQty - 1))}
-                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
+                    style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", color: "var(--warna-aksi)", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.2)"}
                     onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
                   >
                     −
                   </button>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: "#1C3A2B", minWidth: 30, textAlign: "center" }}>{detailHabis ? 0 : detailQty}</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: "var(--warna-utama)", minWidth: 30, textAlign: "center" }}>{detailHabis ? 0 : detailQty}</span>
                   <button
                     disabled={detailHabis || detailQty >= detailMaksQty}
                     aria-label="Tambah jumlah"
                     onClick={() => setDetailQty(Math.min(detailMaksQty, detailQty + 1))}
-                    style={{ background: "none", border: "none", fontSize: 18, cursor: detailHabis || detailQty >= detailMaksQty ? "not-allowed" : "pointer", color: detailHabis || detailQty >= detailMaksQty ? "#B9C4BB" : "#2E7D4F", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
+                    style={{ background: "none", border: "none", fontSize: 18, cursor: detailHabis || detailQty >= detailMaksQty ? "not-allowed" : "pointer", color: detailHabis || detailQty >= detailMaksQty ? "var(--warna-teks-samar)" : "var(--warna-aksi)", fontWeight: 800, width: 24, textAlign: "center", transition: "all 0.2s", padding: 0 }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.2)"}
                     onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
                   >
@@ -1126,12 +1145,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 }}
                   style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: detailHabis ? "var(--warna-permukaan-lembut)" : "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 12, color: detailHabis ? "var(--warna-teks-samar)" : "var(--warna-utama-sedang)", fontSize: 15, fontWeight: 700, cursor: detailHabis ? "not-allowed" : "pointer", minHeight: 48 }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(46,125,79,.3)";
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(28,58,43,.18)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(46,125,79,.25)";
+                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(28,58,43,.12)";
                   }}
                 >
                   {detailHabis ? "Stok habis" : <><ShoppingCart size={16} style={{ display: "inline", marginRight: 4 }} /> Tambah ke keranjang</>}
@@ -1146,12 +1165,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 }}
                   style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 24px)", background: detailHabis ? "var(--warna-permukaan-lembut)" : "var(--warna-aksi)", border: "none", borderRadius: 12, color: detailHabis ? "var(--warna-teks-samar)" : "#FFFDF8", fontSize: 15, fontWeight: 700, cursor: detailHabis ? "not-allowed" : "pointer", minHeight: 48 }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(184,148,63,.3)";
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                    e.currentTarget.style.boxShadow = "0 12px 28px rgba(28,58,43,.18)";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(184,148,63,.25)";
+                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(28,58,43,.12)";
                   }}
                 >
                   {detailHabis ? "Stok habis" : "Beli sekarang"}
@@ -1163,56 +1182,56 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           {/* Reviews Section */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(20px, 5vw, 40px)" }} className="responsive-grid">
             {/* Rating Distribution (Left) */}
-            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
-              <h3 style={{ margin: "0 0 24px", color: "#1C3A2B", fontSize: "clamp(14px, 3.5vw, 16px)", fontWeight: 800 }}>Rating &amp; ulasan</h3>
+            <div style={{ background: "var(--warna-permukaan)", borderRadius: 18, padding: "clamp(16px, 4vw, 28px)", border: "1px solid var(--warna-garis)", boxShadow: "0 2px 10px rgba(28,58,43,.05)" }}>
+              <h3 style={{ margin: "0 0 24px", color: "var(--warna-utama)", fontSize: "clamp(14px, 3.5vw, 16px)", fontWeight: 800 }}>Rating &amp; ulasan</h3>
 
               {/* Big Rating Display */}
-              <div style={{ textAlign: "center", marginBottom: 24, paddingBottom: 24, borderBottom: "2px solid rgba(46,125,79,.15)" }}>
-                <div style={{ fontSize: "clamp(36px, 10vw, 56px)", fontWeight: 900, color: "#2E7D4F", marginBottom: 4, lineHeight: 1 }}>{totalRating}</div>
+              <div style={{ textAlign: "center", marginBottom: 24, paddingBottom: 24, borderBottom: "2px solid var(--warna-garis)" }}>
+                <div style={{ fontSize: "clamp(36px, 10vw, 56px)", fontWeight: 900, color: "var(--warna-aksi)", marginBottom: 4, lineHeight: 1 }}>{totalRating}</div>
                 <div style={{ fontSize: "clamp(18px, 6vw, 28px)", color: "var(--warna-aksen)", marginBottom: 8 }}>{"★".repeat(Math.round(parseFloat(totalRating)))}{"☆".repeat(5 - Math.round(parseFloat(totalRating)))}</div>
-                <div style={{ fontSize: "clamp(11px, 3vw, 13px)", color: "#4E5B52", fontWeight: 600 }}>Berdasarkan {reviews.length} ulasan</div>
+                <div style={{ fontSize: "clamp(11px, 3vw, 13px)", color: "var(--warna-teks-lembut)", fontWeight: 600 }}>Berdasarkan {reviews.length} ulasan</div>
               </div>
 
               {/* Rating Distribution Bars */}
               {[5, 4, 3, 2, 1].map(star => (
                 <div key={star} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-                  <span style={{ fontSize: "clamp(11px, 3vw, 13px)", fontWeight: 700, color: "#1C3A2B", minWidth: 26 }}>{star} ★</span>
-                  <div style={{ flex: 1, height: 8, background: "rgba(46,125,79,.1)", borderRadius: 4, overflow: "hidden" }}>
+                  <span style={{ fontSize: "clamp(11px, 3vw, 13px)", fontWeight: 700, color: "var(--warna-utama)", minWidth: 26 }}>{star} ★</span>
+                  <div style={{ flex: 1, height: 8, background: "var(--warna-sukses-latar)", borderRadius: 4, overflow: "hidden" }}>
                     <div style={{ height: "100%", background: "var(--warna-aksi)", width: `${reviews.length > 0 ? (ratingDist[star as keyof typeof ratingDist] / reviews.length * 100) : 0}%`, transition: "width 0.6s ease" }} />
                   </div>
-                  <span style={{ fontSize: "clamp(10px, 2.5vw, 12px)", color: "#4E5B52", fontWeight: 600, minWidth: 24 }}>{ratingDist[star as keyof typeof ratingDist]}</span>
+                  <span style={{ fontSize: "clamp(10px, 2.5vw, 12px)", color: "var(--warna-teks-lembut)", fontWeight: 600, minWidth: 24 }}>{ratingDist[star as keyof typeof ratingDist]}</span>
                 </div>
               ))}
             </div>
 
             {/* Form Tambah Review (Right): bukti beli = pesanan selesai
                 dengan nomor pesanan + nomor WA yang cocok (dicek server) */}
-            <div style={{ background: "white", borderRadius: 16, padding: "clamp(16px, 4vw, 28px)", border: "1.5px solid rgba(46,125,79,.12)", boxShadow: "0 4px 16px rgba(46,125,79,.06)" }}>
+            <div style={{ background: "var(--warna-permukaan)", borderRadius: 18, padding: "clamp(16px, 4vw, 28px)", border: "1px solid var(--warna-garis)", boxShadow: "0 2px 10px rgba(28,58,43,.05)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showReviewForm ? 20 : 0 }}>
-                <h3 style={{ margin: 0, color: "#1C3A2B", fontSize: 16, fontWeight: 800 }}>Tulis ulasan</h3>
-                <button onClick={() => setShowReviewForm(!showReviewForm)} style={{ background: "none", border: "1.5px solid #2E7D4F", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, color: "#2E7D4F", cursor: "pointer", transition: "all 0.3s" }}>{showReviewForm ? "Batal" : "Tulis Ulasan"}</button>
+                <h3 style={{ margin: 0, color: "var(--warna-utama)", fontSize: 16, fontWeight: 800 }}>Tulis ulasan</h3>
+                <button onClick={() => setShowReviewForm(!showReviewForm)} style={{ background: "none", border: "1.5px solid var(--warna-aksi)", borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 700, color: "var(--warna-aksi)", cursor: "pointer", transition: "all 0.3s" }}>{showReviewForm ? "Batal" : "Tulis Ulasan"}</button>
               </div>
               {showReviewForm ? (
                 <form onSubmit={submitReview} style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 20 }}>
-                  <p style={{ margin: 0, fontSize: 12, color: "#4E5B52", lineHeight: 1.6 }}>
-                    Ulasan hanya diterima dari pembeli yang pesanannya sudah selesai. Isi nomor pesanan dan nomor WhatsApp yang dipakai saat memesan sebagai bukti.
+                  <p style={{ margin: 0, fontSize: 12, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                    Ulasan hanya diterima dari pembeli yang pesanannya sudah dibayar atau selesai. Isi nomor pesanan dan nomor WhatsApp yang dipakai saat memesan sebagai bukti, atau kosongkan keduanya bila kamu sudah masuk lewat riwayat pembelian (OTP WhatsApp).
                   </p>
                   <input
                     type="text"
                     placeholder="Nomor pesanan (contoh: MKT-…)"
                     value={newReview.order_id}
                     onChange={(e) => setNewReview({ ...newReview, order_id: e.target.value.toUpperCase() })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
+                    style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid var(--warna-garis)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
                   />
                   <input
                     type="tel"
                     placeholder="Nomor WhatsApp saat memesan"
                     value={newReview.no_wa}
                     onChange={(e) => setNewReview({ ...newReview, no_wa: e.target.value })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
+                    style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid var(--warna-garis)", fontSize: 13, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
                   />
                   <div>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#4E5B52", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Rating</label>
+                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--warna-teks-lembut)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Rating</label>
                     <div style={{ display: "flex", gap: 8 }}>
                       {[1, 2, 3, 4, 5].map(star => (
                         <button
@@ -1230,7 +1249,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     placeholder="Ceritakan pengalamanmu memakai produk ini"
                     value={newReview.komentar}
                     onChange={(e) => setNewReview({ ...newReview, komentar: e.target.value })}
-                    style={{ padding: "10px 14px", borderRadius: 8, border: "1.5px solid rgba(46,125,79,.2)", fontSize: 13, outline: "none", boxSizing: "border-box", minHeight: 80, fontFamily: "inherit", resize: "vertical" }}
+                    style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid var(--warna-garis)", fontSize: 13, outline: "none", boxSizing: "border-box", minHeight: 80, fontFamily: "inherit", resize: "vertical" }}
                   />
                   <button
                     type="submit"
@@ -1241,8 +1260,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   </button>
                 </form>
               ) : (
-                <p style={{ margin: "12px 0 0", fontSize: 13, color: "#4E5B52", lineHeight: 1.5 }}>
-                  Sudah membeli produk ini dan pesananmu selesai? Tulis ulasan dengan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.
+                <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.5 }}>
+                  Sudah membeli produk ini? Ulasan hanya bisa ditulis pembeli yang pesanannya terbayar, dibuktikan dengan nomor pesanan dan nomor WhatsApp saat memesan, atau lewat masuk riwayat pembelian.
                 </p>
               )}
             </div>
@@ -1251,20 +1270,20 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           {/* Recent Reviews */}
           {reviews.length > 0 && (
             <div style={{ marginTop: 40 }}>
-              <h3 style={{ margin: "0 0 20px", color: "#1C3A2B", fontSize: 16, fontWeight: 800 }}>Ulasan Terbaru</h3>
+              <h3 style={{ margin: "0 0 20px", color: "var(--warna-utama)", fontSize: 16, fontWeight: 800 }}>Ulasan Terbaru</h3>
               <div style={{ display: "grid", gap: 16 }}>
                 {reviews.slice(0, 5).map((review, i) => (
-                  <div key={i} style={{ background: "white", borderRadius: 12, padding: 20, border: "1px solid rgba(46,125,79,.12)", boxShadow: "0 2px 8px rgba(0,0,0,.04)" }}>
+                  <div key={i} style={{ background: "var(--warna-permukaan)", borderRadius: 12, padding: 20, border: "1px solid var(--warna-garis)", boxShadow: "0 1px 6px rgba(28,58,43,.05)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
                       <div>
-                        <h4 style={{ margin: "0 0 4px", color: "#1C3A2B", fontSize: 14, fontWeight: 700 }}>{review.nama}</h4>
+                        <h4 style={{ margin: "0 0 4px", color: "var(--warna-utama)", fontSize: 14, fontWeight: 700 }}>{review.nama}</h4>
                         <div style={{ fontSize: 12, color: "var(--warna-aksen)" }}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
                       </div>
-                      <div style={{ fontSize: 11, color: "#9A8C85" }}>
+                      <div style={{ fontSize: 11, color: "var(--warna-teks-samar)" }}>
                         {new Date(review.created_at).toLocaleDateString("id-ID")}
                       </div>
                     </div>
-                    <p style={{ margin: "10px 0 0", color: "#5A4A40", fontSize: 13, lineHeight: 1.5 }}>
+                    <p style={{ margin: "10px 0 0", color: "var(--warna-teks-lembut)", fontSize: 13, lineHeight: 1.5 }}>
                       {review.komentar}
                     </p>
                   </div>
@@ -1274,8 +1293,31 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           )}
         </div>
 
+        {/* Rekomendasi barang lain di bawah detail produk */}
+        {produkLainnya.length > 0 && (
+          <div style={{ marginTop: 44 }}>
+            <h3 className="fnt" style={{ margin: "0 0 14px", color: "var(--warna-utama)", fontSize: 24, fontWeight: 700 }}>Produk lainnya</h3>
+            <div className="mp-grid">
+              {produkLainnya.map((p) => {
+                const sellerName = namaTokoResmi(p.toko?.nama_toko || (p as any).penjual);
+                const photos = (p as any)?.fotos && Array.isArray((p as any).fotos) && (p as any).fotos.length > 0 ? (p as any).fotos : [p.foto];
+                return (
+                  <ProductCard
+                    key={p.id}
+                    p={p}
+                    photos={photos}
+                    sellerName={sellerName}
+                    onDetail={() => { setSelectedProduct(p); setDetailQty(1); setActivePhotoIndex(0); setShowReviewForm(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                    onAddToCart={() => addToCart(p)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Bilah aksi menempel ala Tokopedia */}
-        <div style={{ position: "sticky", bottom: 12, zIndex: 45, maxWidth: 720, margin: "28px auto 0", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 16, boxShadow: "0 12px 32px rgba(28,58,43,.18)", padding: "10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ position: "sticky", bottom: 12, zIndex: 45, maxWidth: 720, margin: "28px auto 0", background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, boxShadow: "0 12px 32px rgba(28,58,43,.18)", padding: "10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ flex: "0 1 auto", minWidth: 0 }}>
             <div style={{ fontSize: 11, color: "var(--warna-teks-samar)", fontWeight: 700 }}>Total {detailQty} barang</div>
             <div style={{ fontSize: 17, fontWeight: 800, color: "var(--warna-utama)", whiteSpace: "nowrap" }}>{fRp(selectedProduct.harga * detailQty)}</div>
@@ -1675,7 +1717,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         ) : (
           <div className="mp-grid">
             {filteredProduk.map((p) => {
-              const sellerName = p.toko?.nama_toko || (p as any).penjual || "Warga Ciburial";
+              const sellerName = namaTokoResmi(p.toko?.nama_toko || (p as any).penjual);
               const photos = (p as any)?.fotos && Array.isArray((p as any).fotos) && (p as any).fotos.length > 0 ? (p as any).fotos : [p.foto];
               return (
                 <ProductCard
