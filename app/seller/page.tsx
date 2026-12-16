@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CreditCard, Store, AlertTriangle, Smartphone, User } from "@/components/ui/IkonTangan";
@@ -20,7 +21,7 @@ export default function SellerLoginPage() {
 
   async function startNFC() {
     if (!("NDEFReader" in window)) {
-      setError("HP atau browser ini tidak bisa membaca Kartu Warga. Pakai Chrome di Android yang ada NFC-nya, atau masuk dengan nomor WhatsApp.");
+      setError("HP atau browser ini tidak bisa membaca e-KTP. Pakai Chrome di Android yang ada NFC-nya, atau masuk dengan nomor WhatsApp.");
       return;
     }
 
@@ -42,7 +43,7 @@ export default function SellerLoginPage() {
           });
           const data = await res.json().catch(() => null);
           if (!res.ok || !data?.ok) {
-            setError(data?.error || "Kartu Warga ini belum terdaftar sebagai penjual. Hubungi admin kampung untuk didaftarkan.");
+            setError(data?.error || "e-KTP ini belum terdaftar sebagai penjual. Hubungi admin kampung untuk didaftarkan.");
             return;
           }
           router.push("/seller/dashboard");
@@ -148,7 +149,7 @@ export default function SellerLoginPage() {
         
         <h1 className="fnt text-3xl font-bold text-[var(--warna-teks)] mb-2">Masuk sebagai penjual</h1>
         <p className="text-[var(--warna-teks-lembut)] mb-8 text-[15px]">
-          Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel Kartu Warga di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
+          Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
         </p>
 
         {error && (
@@ -164,7 +165,7 @@ export default function SellerLoginPage() {
             onClick={() => { setLoginMethod("nfc"); setError(""); }}
             className={`flex-1 py-3 min-h-[44px] text-sm font-bold rounded-xl transition-all ${loginMethod === "nfc" ? "bg-[var(--warna-utama-pekat)] text-white shadow-md" : "text-[var(--warna-teks-lembut)]"}`}
           >
-            Kartu Warga
+            e-KTP
           </button>
           <button 
             onClick={() => { setLoginMethod("wa"); setError(""); }}
@@ -185,18 +186,10 @@ export default function SellerLoginPage() {
               }`}
             >
               <CreditCard size={20} className={scanning ? "animate-pulse" : ""} />
-              {scanning ? "Batal" : "Tempel Kartu Warga"}
+              {scanning ? "Batal" : "Tempel e-KTP"}
             </button>
 
-            {scanning && (
-              <div className="mt-8 relative">
-                <div className="absolute inset-0 bg-[var(--warna-aksi-terang)] opacity-30 rounded-full "></div>
-                <div className="w-32 h-32 bg-[var(--warna-permukaan)] rounded-full flex items-center justify-center shadow-lg relative z-10 border-4 border-[var(--warna-garis)]">
-                  <CreditCard size={40} className="text-[var(--warna-aksi)]" />
-                </div>
-                <p className="text-[var(--warna-utama)] font-semibold mt-6">Tempelkan Kartu Warga di belakang HP, tahan sampai terbaca…</p>
-              </div>
-            )}
+            <div className="mt-6"><AnimasiTempelKartu scanning={scanning} label="Penjual" /><p className="text-[var(--warna-utama)] font-semibold mt-2">{scanning ? "Tempelkan e-KTP di belakang HP, tahan sampai terbaca…" : "Aktifkan pemindai lalu tempelkan e-KTP"}</p></div>
           </>
         )}
 

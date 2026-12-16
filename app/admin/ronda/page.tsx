@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
@@ -576,10 +577,10 @@ export default function AdminRondaPage() {
               {/* NFC Scanner panel */}
               <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(46,125,79,0.4)":"rgba(46,125,79,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(46,125,79,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
                 <div style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
-                  {scanning ? "◉ NFC AKTIF — TEMPELKAN KARTU WARGA" : "○ PEMINDAI NFC"}
+                  {scanning ? "◉ NFC AKTIF — TEMPELKAN E-KTP" : "○ PEMINDAI NFC"}
                 </div>
 
-                <RadarPing active={scanning}/>
+                <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
 
                 {/* Last scan result */}
                 {lastScan && (
@@ -595,7 +596,7 @@ export default function AdminRondaPage() {
                 </button>
 
                 <div style={{ marginTop:12, fontSize:10, color:"rgba(46,125,79,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
-                  Kartu Warga · NFC · Chrome Android<br/>NFC harus aktif di HP
+                  e-KTP · NFC · Chrome Android<br/>NFC harus aktif di HP
                 </div>
               </div>
 

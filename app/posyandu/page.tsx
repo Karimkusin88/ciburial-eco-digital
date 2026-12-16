@@ -6,6 +6,7 @@ import {
   LayoutDashboard, LogOut, ArrowLeft, PartyPopper, Smile, 
   Smartphone, CreditCard, Scale, X
 } from "@/components/ui/IkonTangan";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 
 // Poin ditampilkan dari respons server, bukan angka tetap di layar.
 
@@ -24,42 +25,10 @@ function statusGiziWHO(bb: number, umurBulan: number): { status: string; color: 
   return { status: "buruk", color: "var(--warna-bahaya)", label: "Gizi Buruk" };
 }
 
-// ─── RADAR ANIMATION ─────────────────────────────────────────────────────────
-function RadarPing({ active }: { active: boolean }) {
-  return (
-    <div style={{ position: "relative", width: 160, height: 160, margin: "0 auto" }}>
-      {[1, 2, 3].map(i => (
-        <div key={i} style={{
-          position: "absolute", inset: 0, borderRadius: "50%",
-          border: `1px solid rgba(196,83,58,${active ? 0.3 : 0.1})`,
-          transform: `scale(${i * 0.33})`, transformOrigin: "center",
-          animation: active ? `ping ${1 + i * 0.5}s infinite` : "none"
-        }} />
-      ))}
-      {active && (
-        <div style={{
-          position: "absolute", inset: 0, borderRadius: "50%",
-          background: "conic-gradient(from 0deg, transparent 270deg, rgba(46,125,79,0.15) 360deg)",
-          animation: "sweep 2s linear infinite",
-        }} />
-      )}
-      <div style={{
-        position: "absolute", top: "50%", left: "50%",
-        transform: "translate(-50%,-50%)",
-        width: active ? 32 : 24, height: active ? 32 : 24,
-        borderRadius: "50%",
-        background: active ? "var(--warna-aksi)" : "var(--warna-garis)",
-        boxShadow: active ? "0 0 30px var(--warna-aksi), 0 0 60px rgba(46,125,79,0.3)" : "none",
-        transition: "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-      }} />
-    </div>
-  );
-}
-
 // ─── CARA KERJA ──────────────────────────────────────────────────────────────
 function CaraKerja() {
   const steps = [
-    { i: "01", t: "TEMPEL KARTU WARGA", d: "Tempelkan Kartu Warga Bunda di belakang HP atau sensor NFC." },
+    { i: "01", t: "TEMPEL E-KTP", d: "Tempelkan e-KTP Bunda di belakang HP atau sensor NFC." },
     { i: "02", t: "CEK DATA", d: "Sistem akan membuka data Bunda & Si Kecil secara pribadi." },
     { i: "03", t: "TIMBANG", d: "Input berat & tinggi badan Si Kecil untuk pantau gizi." },
     { i: "04", t: "DAPAT POIN", d: "Kunjungan rutin Bunda akan mendapatkan Poin Posyandu." },
@@ -124,7 +93,7 @@ export default function PosyanduKioskPage() {
     try {
       const ndef = new (window as any).NDEFReader();
       nfcRef.current = ndef; await ndef.scan(); setScanning(true);
-      showToast("Kiosk aktif. Silakan tempelkan Kartu Warga Bunda.");
+      showToast("Kiosk aktif. Silakan tempelkan e-KTP Bunda.");
       ndef.addEventListener("reading", ({ serialNumber }: any) => nfcAbsensi(serialNumber));
     } catch { showToast("Gagal mengaktifkan NFC.", false); }
   }
@@ -229,29 +198,14 @@ export default function PosyanduKioskPage() {
             <div style={{ background: "var(--warna-permukaan)", borderRadius: 32, padding: "clamp(24px, 5vw, 48px) clamp(16px, 4vw, 32px)", boxShadow: "var(--bayangan-kartu)", textAlign: "center", border: "1px solid var(--warna-permukaan-lembut)" }}>
               <h3 style={{ margin: "0 0 12px", fontSize: 24, fontWeight: 900, color: "var(--warna-teks)" }}>Selamat Datang Bunda!</h3>
               <p style={{ margin: "0 0 40px", fontSize: 15, color: "var(--warna-teks-lembut)", fontWeight: 600, lineHeight: 1.6 }}>
-                Tempelkan Kartu Warga Bunda untuk membuka data anak dan mencatat timbangan hari ini.
+                Tempelkan e-KTP Bunda untuk membuka data anak dan mencatat timbangan hari ini.
               </p>
 
-              <div style={{ position: "relative", width: 140, height: 140, margin: "0 auto 20px" }}>
-                {scanning && <>
-                  <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "2px solid rgba(46,125,79,0.5)", animation: "nfc-pulse 2.2s ease-out infinite" }} />
-                  <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(46,125,79,0.25)", animation: "nfc-pulse 2.2s ease-out infinite 0.5s" }} />
-                  <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(46,125,79,0.12)", animation: "nfc-pulse 2.2s ease-out infinite 1s" }} />
-                </>}
-                <div style={{
-                  position: "absolute", inset: 0, borderRadius: "50%",
-                  background: scanning ? "var(--warna-sukses-latar)" : "var(--warna-permukaan)",
-                  border: `2px solid ${scanning ? "rgba(46,125,79,0.6)" : "rgba(46,125,79,0.2)"}`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  transition: "all 0.5s",
-                  boxShadow: scanning ? "0 0 32px rgba(46,125,79,0.2)" : "none",
-                  color: scanning ? "var(--warna-aksi)" : "rgba(46,125,79,0.4)"
-                }}>
-                  <Scan size={52} strokeWidth={1.3} />
-                </div>
+              <div style={{ margin: "0 auto 8px" }}>
+                <AnimasiTempelKartu scanning={scanning} berhasil={!!authenticatedIbu} label="Posyandu" />
               </div>
               <div style={{ fontSize: 13, fontWeight: 600, color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)", marginBottom: 20, transition: "color 0.4s", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                {scanning ? <><Info size={14}/> Tempelkan Kartu Warga ke belakang HP...</> : <><Power size={14}/> Pemindai NFC belum aktif</>}
+                {scanning ? <><Info size={14}/> Tempelkan e-KTP ke belakang HP...</> : <><Power size={14}/> Pemindai NFC belum aktif</>}
               </div>
               <button onClick={scanning ? stopNFC : startNFC} className="posyandu-btn"
                 style={{ width: "100%", borderRadius: 14, padding: "16px 24px", border: scanning ? "1px solid rgba(46,125,79,0.3)" : "none",
@@ -262,12 +216,6 @@ export default function PosyanduKioskPage() {
                 {scanning ? <><X size={18} /> Berhenti Memindai</> : <><Scan size={18} /> Aktifkan Pemindai Kartu</>}
               </button>
               {!scanning && <div style={{ marginTop: 10, fontSize: 10, color: "var(--warna-teks-samar)", textAlign: "center" }}>Chrome Android · NFC harus aktif</div>}
-              <style>{`
-                @keyframes nfc-pulse {
-                  0%  { transform: scale(0.85); opacity: 0.75; }
-                  100% { transform: scale(2.2); opacity: 0; }
-                }
-              `}</style>
             </div>
 
             <CaraKerja />

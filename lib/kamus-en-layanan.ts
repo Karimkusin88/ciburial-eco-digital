@@ -24,13 +24,13 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Memuat...": "Loading...",
   "Koneksi ke server gagal. Coba lagi.": "Connection to the server failed. Please try again.",
   "Gagal mengaktifkan NFC.": "Failed to activate NFC.",
-  "Tempelkan Kartu Warga ke belakang HP...": "Hold your Resident Card against the back of the phone...",
-  "Tempelkan Kartu Warga ke HP…": "Hold your Resident Card against the phone…",
+  "Tempelkan e-KTP ke belakang HP...": "Hold your e-KTP against the back of the phone...",
+  "Tempelkan e-KTP ke HP…": "Hold your e-KTP against the phone…",
   "Pemindai NFC belum aktif": "NFC scanner is not active yet",
   "Berhenti Memindai": "Stop Scanning",
   "Aktifkan Pemindai Kartu": "Activate Card Scanner",
   "Chrome Android · NFC harus aktif": "Chrome Android · NFC must be on",
-  "Aktifkan NFC Kartu Warga": "Activate Resident Card NFC",
+  "Aktifkan NFC e-KTP": "Activate e-KTP NFC",
   "poin": "points",
   "Poin": "Points",
   "jiwa": "people",
@@ -175,8 +175,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "bln": "mos",
   "LANGKAH": "STEP",
   "TEMPEL KARTU WARGA": "TAP YOUR RESIDENT CARD",
-  "Tempelkan Kartu Warga Bunda di belakang HP atau sensor NFC.":
-    "Hold your Resident Card against the back of the phone or the NFC sensor.",
+  "Tempelkan e-KTP Bunda di belakang HP atau sensor NFC.":
+    "Hold your e-KTP against the back of the phone or the NFC sensor.",
   "CEK DATA": "CHECK THE DATA",
   "Sistem akan membuka data Bunda & Si Kecil secara pribadi.":
     "The system will privately open your and your little one's data.",
@@ -193,8 +193,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Poin kunjungan": "Visit points",
   "Pakai Chrome Android dan aktifkan NFC, Bunda.":
     "Please use Chrome on Android and turn on NFC.",
-  "Kiosk aktif. Silakan tempelkan Kartu Warga Bunda.":
-    "Kiosk is active. Please tap your Resident Card.",
+  "Kiosk aktif. Silakan tempelkan e-KTP Bunda.":
+    "Kiosk is active. Please tap your e-KTP.",
   "Sesi berakhir, data dikunci.": "Session ended, data locked.",
   "Isi berat badan dulu, Bunda.": "Please fill in the weight first.",
   "Gagal menyimpan timbangan.": "Failed to save the weighing record.",
@@ -205,8 +205,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Pantau tumbuh kembang si kecil secara digital":
     "Monitor your little one's growth and development digitally",
   "Selamat Datang Bunda!": "Welcome!",
-  "Tempelkan Kartu Warga Bunda untuk membuka data anak dan mencatat timbangan hari ini.":
-    "Tap your Resident Card to open your child's data and record today's weighing.",
+  "Tempelkan e-KTP Bunda untuk membuka data anak dan mencatat timbangan hari ini.":
+    "Tap your e-KTP to open your child's data and record today's weighing.",
   "Pilih Buah Hati": "Choose Your Little One",
   "Poin kunjungan hari ini:": "Today's visit points:",
   "Bunda belum mendaftarkan data balita.": "You have not registered your toddler's data yet.",
@@ -235,8 +235,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Petugas ronda bersiap di pos dengan perlengkapan patroli.":
     "Patrol officers get ready at the post with their patrol gear.",
   "Tempel kartu": "Tap the card",
-  "Tempelkan Kartu Warga pada sensor NFC di HP.":
-    "Tap your Resident Card on the phone's NFC sensor.",
+  "Tempelkan e-KTP pada sensor NFC di HP.":
+    "Tap your e-KTP on the phone's NFC sensor.",
   "Tercatat": "Recorded",
   "Sistem mencatat kehadiran & waktu patroli secara real-time.":
     "The system records attendance & patrol times in real time.",
@@ -261,8 +261,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Sudah hadir": "Already present",
   "orang": "people",
   "Belum ada yang absen": "No one has checked in yet",
-  "Tempel Kartu Warga untuk catat kehadiran": "Tap a Resident Card to record attendance",
-  "Kartu Warga": "Resident Card",
+  "Tempel e-KTP untuk catat kehadiran": "Tap a e-KTP to record attendance",
+  "e-KTP": "e-KTP",
   "Manual": "Manual",
   "Hadir": "Present",
   "Absensi ronda · data aman di server": "Patrol attendance · data is safe on the server",
@@ -285,7 +285,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "✅ Penyerahan tercatat!": "✅ Handover recorded!",
   "Kiosk Zakat": "Zakat Kiosk",
   "Siap Digunakan": "Ready to Use",
-  "Tempel Kartu Warga untuk mulai": "Tap a Resident Card to start",
+  "Tempel e-KTP untuk mulai": "Tap a e-KTP to start",
   "TRANSPARANSI ZAKAT": "ZAKAT TRANSPARENCY",
   "Angka dari catatan panitia, dimuat saat halaman dibuka dan setelah penyerahan tercatat.":
     "Figures from the committee's records, loaded when the page opens and after a handover is recorded.",
@@ -393,10 +393,10 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Ini saldo poin kamu sendiri.": "This is your own points balance.",
   "Browser tidak support NFC. Gunakan Chrome Android.":
     "This browser does not support NFC. Please use Chrome on Android.",
-  "📡 NFC siap! Tempelkan Kartu Warga kamu…": "📡 NFC is ready! Tap your Resident Card…",
+  "📡 NFC siap! Tempelkan e-KTP kamu…": "📡 NFC is ready! Tap your e-KTP…",
   "Gagal aktifkan NFC": "Failed to activate NFC",
   "Pemindai NFC dimatikan": "NFC scanner turned off",
-  "Tap Kartu Warga kamu dulu!": "Tap your Resident Card first!",
+  "Tap e-KTP kamu dulu!": "Tap your e-KTP first!",
   "Poin tidak cukup!": "Not enough points!",
   "Permintaan belum tercatat, silakan coba lagi.":
     "Your request has not been recorded yet, please try again.",
@@ -408,13 +408,13 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Poin langsung dipotong dan stok dipesan untuk kamu, tetapi hadiah":
     "Points are deducted right away and stock is reserved for you, but the reward",
   "belum bisa diambil": "cannot be collected yet",
-  "permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui, ambil hadiahnya ke pengurus dengan membawa Kartu Warga yang sama. Bila ditolak, poin dan stok dikembalikan.":
-    "your request awaits approval from the waste bank managers. Once approved, collect your reward from the managers by bringing the same Resident Card. If rejected, your points and the stock are returned.",
+  "permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui, ambil hadiahnya ke pengurus dengan membawa e-KTP yang sama. Bila ditolak, poin dan stok dikembalikan.":
+    "your request awaits approval from the waste bank managers. Once approved, collect your reward from the managers by bringing the same e-KTP. If rejected, your points and the stock are returned.",
   "Mengirim permintaan…": "Sending request…",
   "KIRIM PERMINTAAN": "SEND REQUEST",
   "Web Publik": "Public Web",
   "Tukar Poin": "Redeem Points",
-  "Kartu Warga Kamu": "Your Resident Card",
+  "e-KTP Kamu": "Your e-KTP",
   "Tap NFC Belum Aktif": "NFC Tap Not Active Yet",
   "Stop Scanning": "Stop Scanning",
   "Atau ketik ID...": "Or type the ID...",
@@ -425,7 +425,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Milik kamu sendiri, bukan gabungan keluarga": "Yours alone, not combined with your family",
   "KONTRIBUSI": "CONTRIBUTION",
   "Sampah Terdaur": "Recycled Waste",
-  "Tap Kartu Warga kamu di samping": "Tap your Resident Card beside this",
+  "Tap e-KTP kamu di samping": "Tap your e-KTP beside this",
   "untuk melihat saldo poinmu": "to see your points balance",
   "Stok belum diatur pengurus": "Stock has not been set by the managers yet",
   "Stok tersedia:": "Available stock:",
@@ -441,8 +441,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Belum ada hadiah yang tersedia. Pengurus belum mengisi katalog hadiah.":
     "No rewards are available yet. The managers have not filled in the reward catalog.",
   "Belum ada hadiah pada kategori ini.": "There are no rewards in this category yet.",
-  "Tap Kartu Warga kamu dulu untuk melihat riwayat penukaranmu":
-    "Tap your Resident Card first to see your redemption history",
+  "Tap e-KTP kamu dulu untuk melihat riwayat penukaranmu":
+    "Tap your e-KTP first to see your redemption history",
   "Belum ada riwayat penukaran": "No redemption history yet",
   "Hadiah Poin": "Points Reward",
   "Menunggu persetujuan": "Awaiting approval",
@@ -452,8 +452,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Status": "Status",
   "berarti permintaanmu sudah tercatat dan stoknya dipesan, tetapi hadiah belum bisa diambil. Setelah status berubah menjadi":
     "means your request has been recorded and the stock reserved, but the reward cannot be collected yet. Once the status changes to",
-  "ambil hadiahnya ke pengurus bank sampah dengan membawa Kartu Warga yang sama. Bila":
-    "collect your reward from the waste bank managers by bringing the same Resident Card. If",
+  "ambil hadiahnya ke pengurus bank sampah dengan membawa e-KTP yang sama. Bila":
+    "collect your reward from the waste bank managers by bringing the same e-KTP. If",
   "poinmu dikembalikan ke saldo.": "your points are returned to your balance.",
 
   /* ── app/voting/page.tsx ── */
@@ -518,14 +518,14 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Buka Live Results": "Open Live Results",
   "Cara Menggunakan Bilik Suara Digital": "How to Use the Digital Voting Booth",
   "Pilih agenda pemilihan yang aktif": "Choose an active election agenda",
-  "Tempelkan Kartu Warga NFC ke HP petugas": "Tap your NFC Resident Card on the officer's phone",
+  "Tempelkan e-KTP NFC ke HP petugas": "Tap your NFC e-KTP on the officer's phone",
   "Sistem verifikasi identitas & umur (18+)": "The system verifies identity & age (18+)",
   "Pilih kandidat/opsi yang Anda yakini": "Choose the candidate/option you believe in",
   "Konfirmasi pilihan pada layar berikutnya — FINAL!":
     "Confirm your choice on the next screen — FINAL!",
-  "Belum Punya Kartu Warga Digital?": "Don't Have a Digital Resident Card Yet?",
-  "Kartu Warga NFC Ciburial diterbitkan untuk seluruh warga RW 08 yang terdaftar. Ambil di:":
-    "Ciburial NFC Resident Cards are issued to all registered RW 08 residents. Pick yours up at:",
+  "Belum Punya e-KTP Digital?": "Don't Have a Digital e-KTP Yet?",
+  "e-KTP NFC Ciburial diterbitkan untuk seluruh warga RW 08 yang terdaftar. Ambil di:":
+    "Ciburial NFC e-KTPs are issued to all registered RW 08 residents. Pick yours up at:",
   "Ketua RT masing-masing (RT 01, 02, 03)": "Your respective RT head (RT 01, 02, 03)",
   "Pos Digital Warga RW 08": "RW 08 Residents' Digital Post",
   "Daftar via Email: ciburial.smarthub@gmail.com": "Register via Email: ciburial.smarthub@gmail.com",
@@ -545,7 +545,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "hanya warga terdaftar (DPT) berusia 18+ tahun":
     "only registered residents (DPT) aged 18+",
   "yang dapat memberikan suara menggunakan": "may cast a vote using a",
-  "Kartu Warga NFC Ciburial": "Ciburial NFC Resident Card",
+  "e-KTP NFC Ciburial": "Ciburial NFC e-KTP",
   "NFC Scanner Belum Aktif": "NFC Scanner Not Active Yet",
   "Kembali ke Daftar Agenda": "Back to the Agenda List",
   "Identitas Anda digunakan untuk pengecekan hak pilih (anti coblos ganda). Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.":
@@ -592,12 +592,12 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Tertinggi": "Highest",
   "suara tercatat": "votes recorded",
   "suara": "votes",
-  "Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC Anda di bilik suara saat agenda berjalan.":
-    "Ciburial Village Election — use your NFC Resident Card in the voting booth while an agenda is running.",
+  "Pemilihan Kampung Ciburial — gunakan e-KTP NFC Anda di bilik suara saat agenda berjalan.":
+    "Ciburial Village Election — use your NFC e-KTP in the voting booth while an agenda is running.",
   "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.":
     "The has-voted marker and the choice counts are stored separately; the counts do not contain voters' names.",
-  "Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.":
-    "Don't have a Resident Card yet? Contact your local RT/RW managers.",
+  "Belum punya e-KTP? Hubungi pengurus RT/RW setempat.":
+    "Don't have a e-KTP yet? Contact your local RT/RW managers.",
   "Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.":
     "One person, one vote per agenda — the family card and the head of family's member card cannot vote twice.",
   "Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.":
@@ -613,8 +613,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Panduan teknis, aturan, dan proposal desa": "Technical guides, rules, and village proposals",
   "Asisten Ciburial": "Ciburial Assistant",
   "Tanya apa pun soal administrasi desa": "Ask anything about village administration",
-  "Poin sesi hanya untuk warga berkartu. Masuk dengan Kartu Warga untuk mengumpulkan poin.":
-    "Session points are only for residents with a card. Sign in with a Resident Card to collect points.",
+  "Poin sesi hanya untuk warga berkartu. Masuk dengan e-KTP untuk mengumpulkan poin.":
+    "Session points are only for residents with a card. Sign in with a e-KTP to collect points.",
   "Sesi belum tercatat. Coba lagi sebentar.":
     "The session has not been recorded yet. Please try again in a moment.",
   "Sesi tercatat.": "Session recorded.",
@@ -654,15 +654,15 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "NFC butuh HP Android dengan Chrome ya": "NFC needs an Android phone with Chrome",
   "Kartu tidak terdaftar di sistem desa!": "Card not registered in the village system!",
   "Masuk Email Sedang Ditutup": "Email Sign-In Is Currently Closed",
-  "Demi keamanan, masuk dengan email dan password kami matikan sementara sampai sistem akun yang aman siap. Warga Ciburial tetap bisa masuk dengan menempelkan Kartu Warga. Pengguna umum, mohon tunggu kabar berikutnya dari pengelola Ruang Belajar.":
-    "For security, sign-in with email and password is temporarily disabled until a secure account system is ready. Ciburial residents can still sign in by tapping their Resident Card. General users, please wait for the next update from the Learning Space managers.",
+  "Demi keamanan, masuk dengan email dan password kami matikan sementara sampai sistem akun yang aman siap. Warga Ciburial tetap bisa masuk dengan menempelkan e-KTP. Pengguna umum, mohon tunggu kabar berikutnya dari pengelola Ruang Belajar.":
+    "For security, sign-in with email and password is temporarily disabled until a secure account system is ready. Ciburial residents can still sign in by tapping their e-KTP. General users, please wait for the next update from the Learning Space managers.",
   "Ruang Belajar Warga Ciburial": "Ciburial Residents' Learning Space",
   "Akses perpustakaan digital, lab komputer, video pelatihan, dan materi belajar lainnya untuk warga Ciburial.":
     "Access the digital library, computer lab, training videos, and other learning materials for Ciburial residents.",
   "Warga Ciburial": "Ciburial Residents",
-  "Masuk dengan Kartu Warga": "Sign In with a Resident Card",
-  "Tempelkan Kartu Warga di HP untuk masuk langsung — khusus warga Kampung Ciburial.":
-    "Tap your Resident Card on the phone to sign in directly — for Ciburial Village residents only.",
+  "Masuk dengan e-KTP": "Sign In with a e-KTP",
+  "Tempelkan e-KTP di HP untuk masuk langsung — khusus warga Kampung Ciburial.":
+    "Tap your e-KTP on the phone to sign in directly — for Ciburial Village residents only.",
   "MEMINDAI…": "SCANNING…",
   "TEMPEL KARTU": "TAP CARD",
   "HP Android · NFC aktif": "Android phone · NFC on",

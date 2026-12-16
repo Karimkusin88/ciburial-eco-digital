@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
   Shield, CreditCard, CheckCircle, Clock, Users, Calendar, 
@@ -11,7 +12,7 @@ import {
 function CaraKerja() {
   const steps = [
     { i: "01", t: "Siaga petugas", d: "Petugas ronda bersiap di pos dengan perlengkapan patroli.", icon: <Shield size={16} /> },
-    { i: "02", t: "Tempel kartu", d: "Tempelkan Kartu Warga pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
+    { i: "02", t: "Tempel kartu", d: "Tempelkan e-KTP pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
     { i: "03", t: "Tercatat", d: "Sistem mencatat kehadiran & waktu patroli secara real-time.", icon: <CheckCircle size={16} /> },
     { i: "04", t: "Poin ronda", d: "Petugas yang aktif akan mendapatkan poin apresiasi warga.", icon: <Sparkles size={16} /> },
   ];
@@ -322,38 +323,10 @@ export default function RondaKioskPage() {
             borderColor: scanning ? "var(--warna-aksi)" : "var(--warna-garis)",
             transition:"border-color 0.5s",
           }}>
-            {/* Pulse Rings */}
-            <div style={{ position:"relative", width:140, height:140, margin:"0 auto 28px" }}>
-              {scanning && <>
-                <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"2px solid rgba(46,125,79,0.6)", animation:"pulse-ring 2.2s ease-out infinite" }} />
-                <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"1px solid rgba(46,125,79,0.3)", animation:"pulse-ring2 2.2s ease-out infinite 0.5s" }} />
-                <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"1px solid rgba(46,125,79,0.15)", animation:"pulse-ring3 2.2s ease-out infinite 1s" }} />
-              </>}
-
-              {/* Core circle */}
-              <div style={{
-                position:"absolute", inset:0, borderRadius:"50%",
-                background: scanning ? "var(--warna-sukses-latar)" : "var(--warna-permukaan-lembut)",
-                border:`2px solid ${scanning ? "var(--warna-aksi)" : "var(--warna-garis)"}`,
-                display:"flex", alignItems:"center", justifyContent:"center",
-                transition:"all 0.5s",
-
-              }}>
-                {/* Scan line when active */}
-                {scanning && (
-                  <div style={{ position:"absolute", inset:12, borderRadius:"50%", overflow:"hidden" }}>
-                    <div style={{ position:"absolute", left:0, right:0, height:2, background:"linear-gradient(90deg,transparent,rgba(46,125,79,0.7),transparent)", animation:"scan-sweep 1.8s ease-in-out infinite alternate" }} />
-                  </div>
-                )}
-                <div style={{ color: scanning ? "var(--warna-aksi)" : "var(--warna-utama-lembut)", transition: "color 0.5s", position: "relative" }}>
-                  <Scan size={52} strokeWidth={1.3} />
-                </div>
-              </div>
-            </div>
-
+            <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
             {/* Status label */}
             <div style={{ fontSize:15, fontWeight:600, color: scanning ? "var(--warna-utama-sedang)" : "var(--warna-teks-lembut)", marginBottom:22, transition:"color 0.4s" }}>
-              {scanning ? "Tempelkan Kartu Warga ke belakang HP..." : "Pemindai NFC belum aktif"}
+              {scanning ? "Tempelkan e-KTP ke belakang HP..." : "Pemindai NFC belum aktif"}
             </div>
 
             {/* CTA Button */}
@@ -435,7 +408,7 @@ export default function RondaKioskPage() {
                   <Moon size={40} />
                 </div>
                 <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", fontWeight:500 }}>Belum ada yang absen</div>
-                <div style={{ fontSize:13, color:"var(--warna-teks-samar)", marginTop:6 }}>Tempel Kartu Warga untuk catat kehadiran</div>
+                <div style={{ fontSize:13, color:"var(--warna-teks-samar)", marginTop:6 }}>Tempel e-KTP untuk catat kehadiran</div>
               </div>
             ) : (
               hadir.map((a, i) => (

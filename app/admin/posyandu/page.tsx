@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 
 interface Anak { id:string; nama:string; tgl_lahir:string; jenis_kelamin:string; nama_ibu:string; no_wa_ibu:string; kk_id:string; }
 interface TK { id:string; anak_id:string; tanggal:string; bb_kg:number; tb_cm:number; lila_cm:number; lk_cm:number; status_gizi:string; catatan:string; anggota_id?:string|null; poin_diberi?:number|null; }
@@ -352,15 +353,17 @@ export default function AdminPosyanduPage(){
 
         {/* ── NFC SCAN ── */}
         {tab==="scan"&&(
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:24}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24}}>
             <div className="card-heroic">
               <div style={{width:64,height:64,background:"#F9ECE8",borderRadius:20,display:"flex",alignItems:"center",justifyContent:"center",fontSize:32,margin:"0 auto 20px"}}>🤱</div>
               <h3 style={{margin:"0 0 8px",color:"#16211B",fontSize:22,fontWeight:900}}>Verifikasi Kehadiran Bunda</h3>
               <p style={{fontSize:14,color:"#4E5B52",margin:"0 0 32px",lineHeight:1.6}}>Sentuhkan Kartu Warga ke belakang layar untuk absensi. Ibu akan otomatis menerima poin apresiasi kader kesejahteraan.</p>
               
-              <div style={{position:"relative",width:160,height:160,borderRadius:"50%",margin:"0 auto 30px",background:scanning?"#F9ECE8":"#F1ECE1",border:`4px ${scanning?"solid":"dashed"} ${scanning?"#C4533A":"#E3DCCF"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:60}}>
-                {scanning?"📡":"💳"}
-                {scanning&&<div style={{position:"absolute",inset:-10,borderRadius:"50%",border:"2px solid rgba(196,83,58,0.4)",animation:"ping 1.5s infinite"}}/>}
+              <div style={{margin:"0 auto 18px"}}>
+                <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Posyandu" />
+              </div>
+              <div style={{fontSize:13,fontWeight:600,color:scanning?"var(--warna-aksi)":"var(--warna-teks-samar)",marginBottom:20,textAlign:"center"}}>
+                {scanning?"Tempelkan e-KTP ke belakang HP…":"Pemindai NFC belum aktif"}
               </div>
               
               {lastScan&&(
@@ -372,9 +375,9 @@ export default function AdminPosyanduPage(){
               )}
               <button 
                 onClick={scanning?stopNFC:startNFC} 
-                style={{width:"100%",background:scanning?"#F9ECE8":"linear-gradient(135deg, #C4533A 0%, #B23A2A 100%)",color:scanning?"#B23A2A":"white",border:scanning?"2px solid #F9ECE8":"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:scanning?"none":"0 8px 20px rgba(178,58,42,0.3)"}}
+                style={{width:"100%",background:scanning?"var(--warna-sukses-latar)":"var(--warna-aksi)",color:scanning?"var(--warna-aksi)":"white",border:scanning?"1px solid var(--warna-garis)":"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:"var(--bayangan-kartu)"}}
               >
-                {scanning?"⏹ Matikan Pindai":"Mulai Pindai Kartu Bunda ▶"}
+                {scanning?"Berhenti Memindai":"Aktifkan Pemindai Kartu"}
               </button>
             </div>
           </div>

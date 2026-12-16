@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useRef } from "react";
 import { 
   Smartphone, Mail, Lock, User, CheckCircle, XCircle, 
@@ -46,7 +47,7 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
   // ── Email + Password DIMATIKAN ──
   // Password lama tersimpan polos dan dibandingkan di browser; jalur itu
   // ditutup demi keamanan sampai ada autentikasi server yang benar
-  // (Supabase Auth). Warga tetap bisa masuk via Kartu Warga/NFC.
+  // (Supabase Auth). Warga tetap bisa masuk via e-KTP/NFC.
 
   // ── Email dinonaktifkan: pesan jujur, tanpa form password ──
   if (mode === "email-login" || mode === "email-register") return (
@@ -57,7 +58,7 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
         <p style={{ fontSize: 14, color: "var(--warna-teks-samar)", lineHeight: 1.7 }}>
           Demi keamanan, masuk dengan email dan password kami matikan sementara
           sampai sistem akun yang aman siap. Warga Ciburial tetap bisa masuk
-          dengan menempelkan Kartu Warga. Pengguna umum, mohon tunggu kabar berikutnya
+          dengan menempelkan e-KTP. Pengguna umum, mohon tunggu kabar berikutnya
           dari pengelola Ruang Belajar.
         </p>
         <button onClick={() => setMode("landing")} className="lh-btn lh-btn-primary" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "24px auto 0", padding: "12px 28px" }}><ArrowLeft size={16}/> Kembali</button>
@@ -87,26 +88,13 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
         {/* Warga Ciburial — NFC */}
         <div className="lh-card" style={{ flex: 1, padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 28px)", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: "var(--warna-sukses)" }}><Home size={14}/> Warga Ciburial</div>
-          <h3 className="fnt" style={{ fontSize: 22, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk dengan Kartu Warga</h3>
+          <h3 className="fnt" style={{ fontSize: 22, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk dengan e-KTP</h3>
           <p style={{ fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.6, maxWidth: 260 }}>
-            Tempelkan Kartu Warga di HP untuk masuk langsung — khusus warga Kampung Ciburial.
+            Tempelkan e-KTP di HP untuk masuk langsung — khusus warga Kampung Ciburial.
           </p>
 
-          <div style={{ position: "relative", margin: "8px 0" }}>
-            {scanning && <>
-              <div style={{ position: "absolute", inset: -8, borderRadius: "50%", border: "2px solid var(--warna-aksi-terang)", animation: "pulse-ring 2.2s ease-out infinite" }} />
-              <div style={{ position: "absolute", inset: -8, borderRadius: "50%", border: "1px solid var(--warna-garis)", animation: "pulse-ring2 2.2s ease-out infinite .5s" }} />
-            </>}
-            <button onClick={scanning ? stopNFC : startNFC} className={`nfc-circle ${scanning ? "scanning" : ""}`}>
-              <div style={{ color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)", transition: "color .4s" }}>
-                <Scan size={44} strokeWidth={1.3} />
-              </div>
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)" }}>
-                {scanning ? "MEMINDAI…" : "TEMPEL KARTU"}
-              </span>
-            </button>
-          </div>
-
+          <AnimasiTempelKartu scanning={scanning} label="Ruang Belajar" />
+          <button onClick={scanning ? stopNFC : startNFC} className="lh-btn lh-btn-primary" style={{ padding: "12px 28px" }}>{scanning ? "Berhenti Memindai" : "Aktifkan Pemindai e-KTP"}</button>
           <div style={{ fontSize: 10, color: "var(--warna-teks-samar)", opacity: .6, display: "flex", alignItems: "center", gap: 4 }}><Info size={10}/> HP Android · NFC aktif</div>
         </div>
 

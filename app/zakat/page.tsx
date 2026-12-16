@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
   HandHeart, Landmark, CheckCircle, AlertTriangle, Scan, 
@@ -172,30 +173,12 @@ export default function ZakatKioskPage() {
             <div style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "center" }}>
                {/* LEFT: SCANNER */}
                <div className="heroic-card" style={{ flex: "1 1 350px", padding: "clamp(30px, 6vw, 60px) clamp(20px, 4vw, 40px)", textAlign: "center" }}>
-                  <div style={{ position: "relative", width: 140, height: 140, margin: "0 auto 20px" }}>
-                    {scanning && <>
-                      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "2px solid rgba(184,148,63,0.5)", animation: "nfc-pulse-z 2.2s ease-out infinite" }} />
-                      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(184,148,63,0.25)", animation: "nfc-pulse-z 2.2s ease-out infinite 0.5s" }} />
-                      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(184,148,63,0.12)", animation: "nfc-pulse-z 2.2s ease-out infinite 1s" }} />
-                    </>}
-                    <div style={{
-                      position: "absolute", inset: 0, borderRadius: "50%",
-                      background: scanning ? "rgba(184,148,63,0.12)" : "rgba(28,58,43,0.04)",
-                      border: `2px solid ${scanning ? "rgba(184,148,63,0.7)" : "rgba(184,148,63,0.25)"}`,
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      transition: "all 0.5s",
-                      backdropFilter: "blur(12px)",
-                      boxShadow: scanning ? "0 0 40px rgba(184,148,63,0.25)" : "none",
-                      color: scanning ? "#B8943F" : "rgba(184,148,63,0.4)"
-                    }}>
-                      <Scan size={52} strokeWidth={1.3} />
-                    </div>
-                  </div>
+                  <AnimasiTempelKartu scanning={scanning} berhasil={!!hasilScan} label="Zakat" />
                   <h2 style={{ marginTop: 8, fontSize: 20, fontWeight: 800, color: scanning ? "#D4AC5A" : "#16211B", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                    {scanning ? <><Info size={20}/> Tempelkan Kartu Warga ke HP...</> : <><Power size={20}/> Siap Digunakan</>}
+                    {scanning ? <><Info size={20}/> Tempelkan e-KTP ke HP...</> : <><Power size={20}/> Siap Digunakan</>}
                   </h2>
                   <div style={{ fontSize: 12, color: "rgba(78,91,82,0.75)", marginBottom: 24, marginTop: 4, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                    <Info size={12} /> {scanning ? "Chrome Android · NFC harus aktif" : "Tempel Kartu Warga untuk mulai"}
+                    <Info size={12} /> {scanning ? "Chrome Android · NFC harus aktif" : "Tempel e-KTP untuk mulai"}
                   </div>
                   <button onClick={scanning ? () => setScanning(false) : startNFC}
                     style={{ padding: "14px 32px", borderRadius: 12,

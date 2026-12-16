@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
   Store, Plus, X, Edit2, Trash2, Smartphone, 
@@ -261,7 +262,7 @@ export default function AdminTokoPage() {
                     <CreditCard size={14} /> {scanning ? "Batal Scan" : "Scan NFC"}
                   </button>
                 </div>
-                {scanning && <div style={{ fontSize: 11, color: "#2D5A40", marginTop: 6 }}>Menunggu scan kartu…</div>}
+                {scanning && <div style={{ marginTop: 10 }}><AnimasiTempelKartu scanning={scanning} label="Toko" /><div style={{ fontSize: 11, color: "#2D5A40", textAlign: "center" }}>Tempelkan e-KTP penjual…</div></div>}
                 <p style={{ fontSize: 12, color: "#4E5B52", margin: "6px 0 0", lineHeight: 1.55 }}>
                   ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan.
                   Kosongkan bila kartu tidak diganti.

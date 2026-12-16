@@ -9,14 +9,14 @@ export const KAMUS_PENJUAL: Record<string, string> = {
   // ---- Masuk penjual (app/seller/page.tsx) ----
   "Kembali": "Back",
   "Masuk sebagai penjual": "Log in as a seller",
-  "Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel Kartu Warga di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.":
-    "For Ciburial resident sellers registered by the admin: tap your Resident Card on the back of your phone, or log in with your registered WhatsApp number using an OTP code / password.",
-  "Kartu Warga": "Resident Card",
+  "Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.":
+    "For Ciburial resident sellers registered by the admin: tap your e-KTP on the back of your phone, or log in with your registered WhatsApp number using an OTP code / password.",
+  "e-KTP": "e-KTP",
   "Nomor WA": "WhatsApp Number",
   "Batal": "Cancel",
-  "Tempel Kartu Warga": "Tap Resident Card",
-  "Tempelkan Kartu Warga di belakang HP, tahan sampai terbaca…":
-    "Tap your Resident Card on the back of your phone and hold it until it is read…",
+  "Tempel e-KTP": "Tap e-KTP",
+  "Tempelkan e-KTP di belakang HP, tahan sampai terbaca…":
+    "Tap your e-KTP on the back of your phone and hold it until it is read…",
   "Kode OTP": "OTP Code",
   "Nomor WhatsApp terdaftar": "Registered WhatsApp number",
   "Contoh: 08123456789": "Example: 08123456789",
@@ -37,10 +37,10 @@ export const KAMUS_PENJUAL: Record<string, string> = {
   "Periksa kode & masuk": "Verify code & log in",
 
   // Pesan galat masuk penjual
-  "HP atau browser ini tidak bisa membaca Kartu Warga. Pakai Chrome di Android yang ada NFC-nya, atau masuk dengan nomor WhatsApp.":
-    "This phone or browser cannot read Resident Cards. Use Chrome on an Android phone with NFC, or log in with your WhatsApp number.",
-  "Kartu Warga ini belum terdaftar sebagai penjual. Hubungi admin kampung untuk didaftarkan.":
-    "This Resident Card is not registered as a seller yet. Contact the village admin to get registered.",
+  "HP atau browser ini tidak bisa membaca e-KTP. Pakai Chrome di Android yang ada NFC-nya, atau masuk dengan nomor WhatsApp.":
+    "This phone or browser cannot read e-KTPs. Use Chrome on an Android phone with NFC, or log in with your WhatsApp number.",
+  "e-KTP ini belum terdaftar sebagai penjual. Hubungi admin kampung untuk didaftarkan.":
+    "This e-KTP is not registered as a seller yet. Contact the village admin to get registered.",
   "Gagal memeriksa kartu:": "Failed to check the card:",
   "Gagal menyalakan pembaca kartu:": "Failed to turn on the card reader:",
   "Kode masuk gagal dikirim. Coba lagi sebentar lagi.":

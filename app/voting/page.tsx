@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
   Vote, Lock, CheckCircle, XCircle, Info, Scan, Power, 
@@ -291,7 +292,7 @@ export default function VotingPage() {
                 <div style={{ fontSize: 14, fontWeight: 900, color: C.darkGreen, marginBottom: 12 }}>Cara Menggunakan Bilik Suara Digital</div>
                 {[
                   "Pilih agenda pemilihan yang aktif",
-                  "Tempelkan Kartu Warga NFC ke HP petugas",
+                  "Tempelkan e-KTP NFC ke HP petugas",
                   "Sistem verifikasi identitas & umur (18+)",
                   "Pilih kandidat/opsi yang Anda yakini",
                   "Konfirmasi pilihan pada layar berikutnya — FINAL!",
@@ -349,30 +350,12 @@ export default function VotingPage() {
             <div style={{ color: C.green, marginBottom: 16, display: "flex", justifyContent: "center" }}><Landmark size={52} /></div>
             <h2 style={{ margin: "0 0 8px", fontSize: 24, fontWeight: 900, color: C.darkGreen }}>{parseJudul(activeVoting.judul).text}</h2>
             <p style={{ color: C.lightGreen, fontSize: 14, lineHeight: 1.7, margin: "0 0 36px" }}>
-              Anda memasuki Bilik Suara Resmi. Untuk menjaga keadilan pemilihan, <b>hanya warga terdaftar (DPT) berusia 18+ tahun</b> yang dapat memberikan suara menggunakan <b>Kartu Warga NFC Ciburial</b>.
+              Anda memasuki Bilik Suara Resmi. Untuk menjaga keadilan pemilihan, <b>hanya warga terdaftar (DPT) berusia 18+ tahun</b> yang dapat memberikan suara menggunakan <b>e-KTP</b>.
             </p>
 
-            {/* NFC Circle — seragam dengan Learning Hub & Ronda */}
-            <div style={{ position: "relative", width: 140, height: 140, margin: "0 auto 24px" }}>
-              {scanning && <>
-                <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "2px solid rgba(45,90,64,0.5)", animation: "pulse-ring-v 2.2s ease-out infinite" }} />
-                <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(45,90,64,0.25)", animation: "pulse-ring-v 2.2s ease-out infinite 0.5s" }} />
-                <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "1px solid rgba(45,90,64,0.12)", animation: "pulse-ring-v 2.2s ease-out infinite 1s" }} />
-              </>}
-              <div style={{
-                position: "absolute", inset: 0, borderRadius: "50%",
-                background: scanning ? `rgba(45,90,64,0.1)` : C.cream,
-                border: `2px solid ${scanning ? "rgba(45,90,64,0.6)" : "rgba(45,90,64,0.2)"}`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transition: "all 0.5s",
-                boxShadow: scanning ? "0 0 32px rgba(45,90,64,0.2)" : "none",
-                color: scanning ? C.green : "rgba(45,90,64,0.4)"
-              }}>
-                <Scan size={52} strokeWidth={1.3} />
-              </div>
-            </div>
+            <AnimasiTempelKartu scanning={scanning} berhasil={!!terverifikasi} label="E-Voting" />
             <div style={{ fontSize: 13, fontWeight: 600, color: scanning ? C.green : C.lightGreen, marginBottom: 20, transition: "color 0.4s", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              {scanning ? <><Info size={18}/> Tempelkan Kartu Warga ke belakang HP...</> : <><Power size={18}/> NFC Scanner Belum Aktif</>}
+              {scanning ? <><Info size={18}/> Tempelkan e-KTP ke belakang HP...</> : <><Power size={18}/> NFC Scanner Belum Aktif</>}
             </div>
             <button onClick={scanning ? stopNFC : startNFC}
               style={{
@@ -385,7 +368,7 @@ export default function VotingPage() {
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
                 margin: "0 auto 12px"
               }}>
-              {scanning ? <><XCircle size={18} /> Stop Scanning</> : <><Scan size={18} /> Aktifkan NFC Kartu Warga</>}
+              {scanning ? <><XCircle size={18} /> Stop Scanning</> : <><Scan size={18} /> Aktifkan NFC e-KTP</>}
             </button>
             <div style={{ marginBottom: 12 }}>
               <button onClick={() => setActiveVoting(null)} style={{ color: C.lightGreen, background: "transparent", border: "none", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, margin: "0 auto" }}><ArrowLeft size={14}/> Kembali ke Daftar Agenda</button>

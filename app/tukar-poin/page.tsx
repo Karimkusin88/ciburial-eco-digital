@@ -1,4 +1,5 @@
 "use client";
+import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
   Banknote, Smartphone, CreditCard, ShoppingCart, Package, 
@@ -92,7 +93,7 @@ export default function TukarPoinPage() {
       nfcRef.current = ndef;
       await ndef.scan();
       setScanning(true);
-      showToast("📡 NFC siap! Tempelkan Kartu Warga kamu…");
+      showToast("📡 NFC siap! Tempelkan e-KTP kamu…");
       ndef.addEventListener("reading", ({ serialNumber }: any) => nfcAbsensi(serialNumber));
     } catch { 
       showToast("Gagal aktifkan NFC", "error");
@@ -107,7 +108,7 @@ export default function TukarPoinPage() {
   }
 
   async function requestTukar(h: Hadiah) {
-    if (!selectedKK) return showToast("Tap Kartu Warga kamu dulu!", "error");
+    if (!selectedKK) return showToast("Tap e-KTP kamu dulu!", "error");
     if (!saldo || saldo.total_poin < h.poin_dibutuhkan) return showToast("Poin tidak cukup!", "error");
     setLoading(true);
     try {
@@ -155,7 +156,7 @@ export default function TukarPoinPage() {
             <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", lineHeight: 1.6 }}>
               Poin langsung dipotong dan stok dipesan untuk kamu, tetapi hadiah <strong>belum bisa diambil</strong>:
               permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui,
-              ambil hadiahnya ke pengurus dengan membawa Kartu Warga yang sama.
+              ambil hadiahnya ke pengurus dengan membawa e-KTP yang sama.
               Bila ditolak, poin dan stok dikembalikan.
             </p>
             <div style={{ display: "flex", gap: 12 }}>
@@ -188,32 +189,11 @@ export default function TukarPoinPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
             {/* Kolom Kiri: NFC Tap Area */}
             <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRight: "1px solid rgba(46,125,79,0.1)", paddingRight: 24 }}>
-               <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>Kartu Warga Kamu</label>
+               <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>e-KTP Kamu</label>
                
-               {/* NFC Anim */}
-               <div style={{ position:"relative", width:120, height:120, margin:"0 auto 24px" }}>
-                 {scanning && <>
-                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"2px solid rgba(46,125,79,0.4)", animation:"pulse-ring 2.2s ease-out infinite" }} />
-                   <div style={{ position:"absolute", inset:0, borderRadius:"50%", border:"1px solid rgba(46,125,79,0.2)", animation:"pulse-ring2 2.2s ease-out infinite 0.5s" }} />
-                 </>}
-                 <div style={{
-                   position:"absolute", inset:0, borderRadius:"50%",
-                   background: scanning ? "rgba(46,125,79,0.08)" : "rgba(250,248,243,1)",
-                   border:`2px solid ${scanning ? "rgba(46,125,79,0.6)" : "rgba(46,125,79,0.2)"}`,
-                   display:"flex", alignItems:"center", justifyContent:"center",
-                   transition:"all 0.5s",
-                   boxShadow: scanning ? "0 0 24px rgba(46,125,79,0.1)" : "none",
-                 }}>
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={scanning ? "#2E7D4F" : "rgba(46,125,79,0.4)"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transition:"stroke 0.5s" }}>
-                      <path d="M2 7V5a2 2 0 0 1 2-2h2"/><path d="M2 17v2a2 2 0 0 0 2 2h2"/>
-                      <path d="M22 7V5a2 2 0 0 0-2-2h-2"/><path d="M22 17v2a2 2 0 0 1-2 2h-2"/>
-                      <rect x="7" y="7" width="10" height="10" rx="1.5"/>
-                    </svg>
-                 </div>
-               </div>
-
+               <AnimasiTempelKartu scanning={scanning} berhasil={!!selectedKK} label="Tukar Poin" />
                <div style={{ fontSize:13, fontWeight:600, letterSpacing:".02em", color: scanning ? "#2E7D4F" : "#4A7C59", marginBottom:16, transition:"color 0.4s", textAlign: "center" }}>
-                 {scanning ? "Tempelkan Kartu Warga ke HP…" : "Tap NFC Belum Aktif"}
+                 {scanning ? "Tempelkan e-KTP ke HP…" : "Tap NFC Belum Aktif"}
                </div>
 
                <button onClick={scanning ? stopNFC : startNFC} 
@@ -225,7 +205,7 @@ export default function TukarPoinPage() {
                    fontSize:13, fontWeight:800, cursor: "pointer",
                    boxShadow: scanning ? "none" : "0 8px 24px rgba(46,125,79,0.25)",
                  }}>
-                 {scanning ? "Stop Scanning" : "Aktifkan NFC Kartu Warga"}
+                 {scanning ? "Stop Scanning" : "Aktifkan NFC e-KTP"}
                </button>
 
                {/* Manual Input Fallback */}
@@ -263,7 +243,7 @@ export default function TukarPoinPage() {
             ) : (
               <div style={{ padding: "40px 20px", textAlign: "center", background: "#FAF8F3", border: "2px dashed rgba(46,125,79,0.2)", borderRadius: 16, color: "rgba(46,125,79,0.6)", fontSize: 14, fontWeight: 700, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
                 <Info size={32} />
-                <p>Tap Kartu Warga kamu di samping<br/>untuk melihat saldo poinmu</p>
+                <p>Tap e-KTP kamu di samping<br/>untuk melihat saldo poinmu</p>
               </div>
             )}
             </div>          </div>
@@ -305,7 +285,7 @@ export default function TukarPoinPage() {
                         ? "Stok belum diatur pengurus"
                         : stokAda ? `Stok tersedia: ${h.stok}` : "Stok habis"}
                     </div>
-                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tap Kartu Warga kamu dulu!", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
+                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tap e-KTP kamu dulu!", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
                       style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(46,125,79,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                       {!stokAda ? "STOK HABIS" : cukup ? <><Zap size={16}/> TUKAR POIN</> : selectedKK ? "POIN KURANG" : "TAP KARTU DULU"}
                     </button>
@@ -332,7 +312,7 @@ export default function TukarPoinPage() {
           <div>
             {!selectedKK ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-<Info size={32} /> Tap Kartu Warga kamu dulu untuk melihat riwayat penukaranmu
+<Info size={32} /> Tap e-KTP kamu dulu untuk melihat riwayat penukaranmu
               </div>
             ) : riwayat.length === 0 ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
@@ -367,7 +347,7 @@ export default function TukarPoinPage() {
               <p style={{ fontSize: 13, color: "#4A7C59", lineHeight: 1.6, marginTop: 16 }}>
                 Status <strong>Menunggu persetujuan</strong> berarti permintaanmu sudah tercatat dan stoknya dipesan,
                 tetapi hadiah belum bisa diambil. Setelah status berubah menjadi <strong>Disetujui</strong>,
-                ambil hadiahnya ke pengurus bank sampah dengan membawa Kartu Warga yang sama.
+                ambil hadiahnya ke pengurus bank sampah dengan membawa e-KTP yang sama.
                 Bila <strong>Ditolak</strong>, poinmu dikembalikan ke saldo.
               </p>
             )}
