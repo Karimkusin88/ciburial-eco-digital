@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
-import { METODE_BAYAR, teks, parseItems } from "../../pesanan/_pesanan";
+import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems } from "../../pesanan/_pesanan";
 
 const DONASI_MIN = 1_000;
 const DONASI_MAKS = 50_000_000;
@@ -80,6 +80,11 @@ export async function POST(req: NextRequest) {
       }
       const gross = Math.round(Number(order.total_bayar));
       if (!(gross > 0)) return serverError();
+      if (gross < TOTAL_BAYAR_MINIMUM) {
+        return badRequest(
+          `Total pesanan Rp${gross.toLocaleString("id-ID")} di bawah minimum pembayaran online Rp${TOTAL_BAYAR_MINIMUM.toLocaleString("id-ID")}. Tambah barang atau pilih pengiriman berbayar, lalu buat pesanan baru.`
+        );
+      }
 
       const itemDetails = parseItems(order.items).map((it) => ({
         id: it.id.slice(0, 50),
@@ -106,7 +111,7 @@ export async function POST(req: NextRequest) {
           phone: teks(order.no_wa, 20) || undefined,
         },
         item_details: itemsFinal,
-        enabled_payments: METODE_BAYAR[teks(order.metode_bayar, 40)],
+        enabled_payments: kanalBayar(teks(order.metode_bayar, 40), gross),
       });
       if (!hasil) return serverError("Gagal memulai pembayaran. Coba lagi nanti.");
       return NextResponse.json({ ok: true, token: hasil.token, redirect_url: hasil.redirect_url, order_id: order.order_id });
@@ -123,7 +128,7 @@ export async function POST(req: NextRequest) {
     const hasil = await mintaToken({
       transaction_details: { order_id: orderId, gross_amount: gross },
       item_details: [
-        { id: "donasi", price: gross, quantity: 1, name: program ? `Donasi ${program}`.slice(0, 50) : "Donasi Ciburial Eco-Digital" },
+        { id: "donasi", price: gross, quantity: 1, name: program ? `Donasi ${program}`.slice(0, 50) : "Donasi Ciburial Eco Digital" },
       ],
       ...(program ? { custom_field1: program } : {}),
     });

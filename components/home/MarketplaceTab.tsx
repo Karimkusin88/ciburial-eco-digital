@@ -866,6 +866,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 </button>
                 <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", textAlign: "center", lineHeight: 1.5, marginTop: 10 }}>
                   Bayar lewat Midtrans: QRIS, e-wallet, atau transfer bank.
+                  {totalBayar < 10000 ? " Transfer bank (virtual account) baru bisa untuk total Rp10.000 ke atas." : ""}
                 </div>
               </section>
             </div>

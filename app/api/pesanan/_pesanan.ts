@@ -31,7 +31,7 @@ export const ONGKIR: Record<string, number> = {
 
 /** Metode bayar yang ditawarkan UI -> enabled_payments Midtrans Snap. */
 export const METODE_BAYAR: Record<string, string[]> = {
-  qris: ["qris"],
+  qris: ["qris", "other_qris"],
   gopay: ["gopay"],
   shopeepay: ["shopeepay"],
   va_bca: ["bca_va"],
@@ -39,6 +39,33 @@ export const METODE_BAYAR: Record<string, string[]> = {
   va_bri: ["bri_va"],
   va_mandiri: ["echannel"],
 };
+
+/** Minimum total bayar online; di bawah ini kanal Midtrans menolak. */
+export const TOTAL_BAYAR_MINIMUM = 1_000;
+/** Virtual account Midtrans baru tampil mulai nominal ini. */
+export const VA_MINIMUM = 10_000;
+
+/**
+ * Kanal yang dikirim ke Snap. Pilihan pembeli ditaruh paling depan,
+ * tetapi kanal lain tetap ditawarkan: mengunci Snap ke satu kanal
+ * membuat popup "No payment channels available" bila kanal pilihan
+ * itu belum aktif di akun Midtrans atau nominalnya di bawah minimum
+ * kanal tersebut (kasus 16 Des 2026, pesanan Rp1.000 pilihan QRIS).
+ * VA hanya dikirim bila total mencapai minimumnya.
+ */
+export function kanalBayar(metodeBayar: string, totalBayar: number): string[] {
+  const semua = [
+    "qris",
+    "other_qris",
+    "gopay",
+    "shopeepay",
+    ...(totalBayar >= VA_MINIMUM
+      ? ["bca_va", "bni_va", "bri_va", "echannel", "permata_va", "other_va"]
+      : []),
+  ];
+  const pilihan = METODE_BAYAR[metodeBayar] ?? [];
+  return Array.from(new Set([...pilihan.filter((k) => semua.includes(k)), ...semua]));
+}
 
 export function teks(v: unknown, maks: number): string {
   return typeof v === "string" ? v.trim().slice(0, maks) : "";

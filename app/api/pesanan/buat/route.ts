@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson, parseUuid } from "@/lib/api-guard";
-import { ONGKIR, METODE_BAYAR, teks, normalisasiWa, kolomBelumAda, pesanStokPesanan, lepasStokPesanan } from "../_pesanan";
+import { ONGKIR, METODE_BAYAR, TOTAL_BAYAR_MINIMUM, teks, normalisasiWa, kolomBelumAda, pesanStokPesanan, lepasStokPesanan } from "../_pesanan";
 import { BERAT_DEFAULT_GRAM, labelEkspedisi } from "@/lib/ongkir";
 import { pilihanOngkirServer } from "@/lib/ongkir-server";
 
@@ -158,6 +158,11 @@ export async function POST(req: NextRequest) {
     }
     const totalBayar = totalHarga + ongkosKirim;
     if (totalBayar <= 0 || totalBayar > MAKS_TOTAL) return badRequest("Total pesanan tidak wajar.");
+    if (totalBayar < TOTAL_BAYAR_MINIMUM) {
+      return badRequest(
+        `Total pesanan Rp${totalBayar.toLocaleString("id-ID")} di bawah minimum pembayaran online Rp${TOTAL_BAYAR_MINIMUM.toLocaleString("id-ID")}. Tambah barang atau pilih pengiriman berbayar.`
+      );
+    }
 
     const itemsSimpan = items.map(({ aktif: _aktif, stok: _stok, ...it }) => it);
     const dasar: Record<string, unknown> = {
