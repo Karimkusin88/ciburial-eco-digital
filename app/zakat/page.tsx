@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
@@ -260,6 +261,10 @@ export default function ZakatKioskPage() {
           )}
         </div>
       </main>
+
+      <div style={{ maxWidth: 850, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px)", width: "100%", boxSizing: "border-box" }}>
+        <SelipanInfo topik="zakat" judul="Info Zakat & Kebaikan" />
+      </div>
 
       <footer style={{ padding: "32px 40px", textAlign: "center", borderTop: "1px solid rgba(28,58,43,0.04)", zIndex: 10 }}>
          <div style={{ fontSize: 11, fontWeight: 800, color: "rgba(78,91,82,0.75)", letterSpacing: "0.1em" }}>© {new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric" }).format(jam)} CIBURIAL ECO DIGITAL · DKM AL-HUSAIN</div>

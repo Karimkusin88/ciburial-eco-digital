@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
@@ -455,6 +456,9 @@ export default function RondaKioskPage() {
         </div>
 
       </div>{/* end kiosk-grid */}
+      <div style={{ width: "100%", maxWidth: 1152, margin: "0 auto", padding: "0 clamp(16px, 4vw, 24px) 32px", boxSizing: "border-box" }}>
+        <SelipanInfo topik="ronda" judul="Info Keamanan Lingkungan" />
+      </div>
     </div>
   );
 }

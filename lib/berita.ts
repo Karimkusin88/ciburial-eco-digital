@@ -49,7 +49,7 @@ function potong(s: string, maks: number): string {
 function parseRss(xml: string, sumber: string): Berita[] {
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
   const hasil: Berita[] = [];
-  for (const item of items.slice(0, 12)) {
+  for (const item of items.slice(0, 40)) {
     const judul = teksBersih(ambil(item, "title"));
     const tautan = teksBersih(ambil(item, "link"));
     if (!judul || !/^https:\/\//.test(tautan)) continue;
@@ -70,6 +70,17 @@ function parseRss(xml: string, sumber: string): Berita[] {
     });
   }
   return hasil;
+}
+
+// Ambil satu feed RSS (dipakai juga selipan info layanan).
+export async function ambilRss(url: string, sumber: string): Promise<Berita[]> {
+  const r = await fetch(url, {
+    headers: { "user-agent": "CiburialEcoDigital/1.0 (+https://www.ciburial.my.id)" },
+    signal: AbortSignal.timeout(8000),
+    next: { revalidate: 1800 },
+  });
+  if (!r.ok) throw new Error(`${sumber} ${r.status}`);
+  return parseRss(await r.text(), sumber);
 }
 
 export async function ambilBerita(): Promise<Berita[]> {

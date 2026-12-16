@@ -718,4 +718,17 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "It seems the road you are heading to is not on the Ciburial map yet.",
   "Yuk kembali ke beranda!": "Let's head back home!",
   "← Kembali ke Beranda": "← Back to Home",
+
+  /* ── components/SelipanInfo.tsx ── */
+  "Diperbarui otomatis": "Updated automatically",
+  "Baca di sumbernya →": "Read at the source →",
+  "Info Sehat Anak & Bunda": "Child & Mother Health Info",
+  "Info Keamanan Lingkungan": "Neighbourhood Safety Info",
+  "Info Zakat & Kebaikan": "Zakat & Giving Info",
+  "Info Lingkungan & Sampah": "Environment & Waste Info",
+  "Info Kampung & Daerah": "Village & Regional Info",
+  "Info Pelayanan & Kampung": "Public Services & Village Info",
+  "Info Usaha & Ekonomi Warga": "Local Business & Economy Info",
+  "Info Demokrasi & Musyawarah": "Democracy & Deliberation Info",
+  "Info Belajar & Pendidikan": "Learning & Education Info",
 };

@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 // Bank Sampah — halaman publik: total setoran warga, jenis sampah
 // yang diterima beserta poinnya, dan tautan tukar poin. Pencatatan
 // setoran tetap di admin; halaman ini hanya menampilkan agregat.
@@ -157,6 +158,7 @@ export default function BankSampahPage() {
             </a>
           </>
         )}
+        <SelipanInfo topik="bank-sampah" judul="Info Lingkungan & Sampah" />
       </main>
     </div>
   );

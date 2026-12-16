@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import { useState, useEffect, useRef } from "react";
 import { 
   Baby, Heart, CheckCircle, Info, Scan, Power, 
@@ -339,6 +340,8 @@ export default function PosyanduKioskPage() {
             </button>
           </div>
         )}
+
+        <SelipanInfo topik="posyandu" judul="Info Sehat Anak & Bunda" />
 
         <footer style={{ textAlign: "center", padding: "40px 0", opacity: 0.3 }}>
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".2em", color: "var(--warna-teks)" }}>

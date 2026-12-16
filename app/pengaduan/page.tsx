@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import { useState, useEffect, useCallback } from "react";
 import { ArrowLeft, RefreshCw } from "@/components/ui/IkonTangan";
 
@@ -351,6 +352,7 @@ export default function PengaduanPage() {
             )}
           </div>
         )}
+        <SelipanInfo topik="pengaduan" judul="Info Pelayanan & Kampung" />
       </div>
     </div>
   );

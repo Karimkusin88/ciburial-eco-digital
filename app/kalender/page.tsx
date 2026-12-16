@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import { useState, useEffect } from "react";
 import { CalendarDays, MapPin, ArrowLeft, ChevronLeft, ChevronRight, Clock, Info } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
@@ -197,6 +198,7 @@ export default function KalenderPage() {
             })}
           </div>
         </div>
+        <SelipanInfo topik="kalender" judul="Info Kampung & Daerah" />
       </div>
     </div>
   );

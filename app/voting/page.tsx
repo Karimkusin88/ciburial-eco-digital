@@ -1,4 +1,5 @@
 "use client";
+import SelipanInfo from "@/components/SelipanInfo";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
@@ -471,6 +472,7 @@ export default function VotingPage() {
             )}
           </div>
         )}
+        <SelipanInfo topik="voting" judul="Info Demokrasi & Musyawarah" />
       </main>
 
       <style>{`
