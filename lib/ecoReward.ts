@@ -22,7 +22,7 @@ export const POIN_CONFIG = {
 export const AKTIVITAS_LEARNING = {
   ebook: "E-Book Digital",
   perpus: "Perpustakaan Desa",
-  lab: "Lab Komputer",
+  lab: "Lab",
   video: "Video Pembelajaran",
   dokumen: "Dokumen & PDF",
   galeri: "Galeri Kegiatan",

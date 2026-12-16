@@ -89,7 +89,7 @@ const SUGGESTIONS = [
   "Siapa ketua pelaksana program ini?",
   "Cara donasi untuk PJU gimana?",
   "Bank sampah dapat poin berapa?",
-  "Learning Hub harus login dulu?",
+  "Ruang Belajar harus login dulu?",
   "Produk apa saja di Marketplace?",
   "Saldo kas kampung berapa?",
 ];

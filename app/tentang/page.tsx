@@ -13,7 +13,7 @@ const dwnPelindung = [
   { role: "Koordinator RT 03", name: "Mumun", icon: <User size={20} />, foto: "/uploads/pengurus/dewan/rt03.jpg" },
 ];
 const dwnPengawas = [
-  { role: "Pengelola Dana DKM", name: "Bpk. Pupu Apipudin", icon: <HandHeart size={20} />, foto: "/uploads/pengurus/dewan/kas-dkm.jpg" },
+  { role: "Pengawas Dana", name: "Bpk. Pupu Apipudin", icon: <HandHeart size={20} />, foto: "/uploads/pengurus/dewan/kas-dkm.jpg" },
 ];
 const timEksekutif = [
   { role: "Ketua Pelaksana", name: "— Hasil Voting —", icon: <Zap size={20} />, foto: "/uploads/pengurus/tim-eksekutif/ketua-pm.jpg" },
@@ -154,9 +154,9 @@ export default function TentangPage() {
 
           {/* DKM + Tim Eksekutif */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 40, marginBottom: 40 }}>
-            {/* Dewan Pengawas */}
+            {/* Pengawas Dana */}
             <div>
-              <div style={{ fontSize: "clamp(10px, 2.5vw, 13px)", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-aksi-terang)", marginBottom: 16, textAlign: "center" }}>B. Dewan Pengawas Kas</div>
+              <div style={{ fontSize: "clamp(10px, 2.5vw, 13px)", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-aksi-terang)", marginBottom: 16, textAlign: "center" }}>B. Pengawas Dana</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(10px, 2.5vw, 32px)", justifyContent: "center", maxWidth: 800, margin: "0 auto" }} className="pengurus-grid">
                 {(pengurusDb.filter(p => p.kategori === 'pengawas').length > 0 ? pengurusDb.filter(p => p.kategori === 'pengawas') : dwnPengawas.map((p, i) => ({ ...p, jabatan: p.role, nama: p.name, id: `w-${i}` }))).map((item: any, i) => (
                   <div key={item.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: "clamp(24px, 6vw, 40px)", position: 'relative', width: "clamp(100px, 28vw, 220px)", minWidth: 100 }}>

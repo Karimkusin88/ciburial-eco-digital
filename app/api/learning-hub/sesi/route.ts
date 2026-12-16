@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const aktivitasMentah = typeof body?.aktivitas === "string" ? body.aktivitas.trim() : "";
   if (!nfcId) return badRequest("Data sesi tidak valid.");
   if (!(aktivitasMentah in AKTIVITAS_LEARNING)) {
-    return badRequest("Aktivitas tidak dikenal. Poin hanya untuk sesi layanan Learning Hub yang resmi.");
+    return badRequest("Aktivitas tidak dikenal. Poin hanya untuk sesi layanan Ruang Belajar yang resmi.");
   }
   const aktivitas = aktivitasMentah as AktivitasLearning;
   const label = AKTIVITAS_LEARNING[aktivitas];
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (poin === 0) {
       return NextResponse.json({
         ok: true, poin: 0, plafon_habis: true,
-        pesan: `Sesi ${label} tercatat. Plafon poin Learning Hub hari ini (${PLAFON_POIN_LEARNING_HARIAN} poin) sudah tercapai, jadi sesi ini tanpa poin.`,
+        pesan: `Sesi ${label} tercatat. Plafon poin Ruang Belajar hari ini (${PLAFON_POIN_LEARNING_HARIAN} poin) sudah tercapai, jadi sesi ini tanpa poin.`,
       });
     }
 

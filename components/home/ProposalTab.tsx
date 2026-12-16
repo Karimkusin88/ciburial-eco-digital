@@ -29,8 +29,8 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           </div>
           <p style={{ marginBottom: 14 }}>Kepada Yth, <strong>[Instansi / Perusahaan / Donatur]</strong> di Tempat. Dengan hormat,</p>
           <p style={{ marginBottom: 14 }}>Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program <strong>"Ciburial Eco Digital"</strong>.</p>
-          <p style={{ marginBottom: 14 }}>Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Mengawinkan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.</p>
-          <p style={{ marginBottom: 28 }}>Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan cetak biru kemakmuran desa ini.</p>
+          <p style={{ marginBottom: 14 }}>Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.</p>
+          <p style={{ marginBottom: 28 }}>Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 180px),1fr))", gap: "clamp(8px, 2vw, 12px)" }}>
             {[
               { role: "Ketua Irmas Al Husain Ciburial", name: "— Soon —", label: "Tanda Tangan & Stempel" },
@@ -54,7 +54,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
           <p style={{ marginBottom: 16 }}>Dunia bergerak sangat cepat menuju era digital, namun masyarakat desa seringkali hanya menjadi penonton. Di Kampung Ciburial, kami menolak tertinggal. Kami memiliki kekayaan alam yang melimpah — pertanian organik, peternakan komunal — namun potensinya kerap tidak maksimal akibat minimnya infrastruktur dan panjangnya rantai distribusi.</p>
-          <p style={{ marginBottom: 16 }}>Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama <strong>"Ciburial Eco Digital"</strong>. Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata untuk mengawinkan kearifan lokal desa dengan teknologi tepat guna.</p>
+          <p style={{ marginBottom: 16 }}>Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama <strong>"Ciburial Eco Digital"</strong>. Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata memakai teknologi tepat guna untuk kampung.</p>
           <p>Hasil bumi warga ingin dijual lebih langsung, sampah dikelola jadi tabungan dan pupuk, dan anak-anak punya ruang belajar yang layak di kampung sendiri. Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.</p>
         </div>
       )
@@ -64,7 +64,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: "clamp(8px, 2vw, 10px)" }}>
           {[
-            { n: "01", t: "Kemakmuran Masjid & Warga", d: "Mendukung operasional DKM Al Husain dan menginisiasi program sosial keagamaan yang modern, mandiri, dan transparan." },
+            { n: "01", t: "Program Warga", d: "Menginisiasi program sosial keagamaan warga yang modern, mandiri, dan transparan." },
             { n: "02", t: "Keamanan & Kenyamanan Lingkungan", d: "Menerangi akses jalan warga menuju masjid dengan PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV." },
             { n: "03", t: "Peningkatan SDM Generasi Muda", d: "Menyediakan fasilitas belajar interaktif untuk mencetak generasi penerus yang kompeten dan melek teknologi." },
             { n: "04", t: "Kemandirian Ekonomi & Ketahanan Pangan", d: "Sistem perdagangan sirkular dari warga untuk warga, memadukan pertanian dan peternakan modern dengan pemesanan digital." },
@@ -85,10 +85,9 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12 }}>
           {[
-            { icon: <Lightbulb size={20} strokeWidth={1.5} color="currentColor" />, t: "Syiar Digital & Kemakmuran Masjid", d: "Menjadikan Masjid Al Husain sebagai pusat ibadah, sosial, dan pergerakan pemuda yang berdaya guna melalui sentuhan teknologi tepat guna." },
-            { icon: <BookOpen size={20} strokeWidth={1.5} color="currentColor" />, t: "SDM Unggul", d: "Lab Komputer & Perpustakaan sebagai inkubator pemuda Ciburial." },
-            { icon: <Leaf size={20} strokeWidth={1.5} color="currentColor" />, t: "Ekonomi Sirkular & Smart Farming", d: "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang." },
-            { icon: <BarChart2 size={20} strokeWidth={1.5} color="currentColor" />, t: "Tata Kelola Transparan", d: "Aliran dana umat dan kas swadaya yang terbuka secara real-time melalui dasbor digital desa terintegrasi." },
+            { icon: <BookOpen size={20} strokeWidth={1.5} color="currentColor" />, t: "SDM Unggul", d: "Lab & Perpustakaan sebagai inkubator pemuda Ciburial." },
+            { icon: <Leaf size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian Warga", d: "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang." },
+            { icon: <BarChart2 size={20} strokeWidth={1.5} color="currentColor" />, t: "Tata Kelola Transparan", d: "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital desa terintegrasi." },
           ].map((v, i) => (
             <div key={i} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--cr)", borderRadius: 13, border: "1px solid var(--bo)" }}>
               <div style={{ fontSize: 26, marginBottom: 10 }}>{v.icon}</div>
@@ -104,7 +103,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
-            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan inkubator melek teknologi." },
+            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan Kelas Teknologi." },
             { icon: <Wheat size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian dan Pengelolaan Sampah", d: "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah." },
             { icon: <Zap size={20} strokeWidth={1.5} color="currentColor" />, t: "Instalasi PJU & Pos Ronda Digital", d: "PJU dan jaringan CCTV untuk sistem keamanan lingkungan." },
             { icon: <ShoppingCart size={20} strokeWidth={1.5} color="currentColor" />, t: "Marketplace Ciburial", d: "Tempat warga menjual produk warga, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi." },
@@ -134,8 +133,8 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               ]
             },
             {
-              group: "B. Dewan Pengawas Kas & Donasi", items: [
-                "Pengelola Dana DKM: Bpk. Pupu Apipudin",
+              group: "B. Pengawas Dana", items: [
+                "Pengawas Dana Dukungan: Bpk. Pupu Apipudin",
               ]
             },
             {
@@ -149,7 +148,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               group: "D. 4 Divisi Operasional", items: [
                 "Syiar & Sosial — Keagamaan, Dana Sosial & Kebencanaan",
                 "Infrastruktur & Lingkungan — Konstruksi Hijau & Maintenance Aset",
-                "Ekonomi Terapan — Smart Farming, Bank Sampah & UMKM",
+                "Ekonomi Terapan — Pertanian Warga, Bank Sampah & UMKM",
                 "Digital & Humas — IT, Media, & Transparansi Publik",
               ]
             },

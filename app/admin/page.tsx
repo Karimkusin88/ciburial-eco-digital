@@ -1316,7 +1316,7 @@ export default function AdminPage() {
                   <label className="form-label-heroic">KATEGORI *</label>
                   <select className="form-input-heroic" value={pgForm.kategori} onChange={e => setPgForm({...pgForm, kategori:e.target.value as any})}>
                     <option value="pelindung">Dewan Pelindung & Penasihat</option>
-                    <option value="pengawas">Dewan Pengawas DKM</option>
+                    <option value="pengawas">Pengawas Dana</option>
                     <option value="eksekutif">Tim Eksekutif Lapangan</option>
                     <option value="divisi">5 Divisi Operasional (Garda Depan)</option>
                   </select>

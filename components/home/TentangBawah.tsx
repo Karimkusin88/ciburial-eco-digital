@@ -39,7 +39,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         <div style={{ textAlign: "center", marginBottom: 32 }}>
                             <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(23,138,76,0.1)", color: "#178A4C", border: "1px solid rgba(23,138,76,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>DIGITAL TRANSFORMATION</span>
                             <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 560, color: "#173D29", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Ciburial Smart Hub</h2>
-                            <p style={{ color: "#5C4A38", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis teknologi.</p>
+                            <p style={{ color: "#5C4A38", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis digital.</p>
                         </div>
                     </Reveal>
 
@@ -55,7 +55,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 comingSoon: false
                             },
                             {
-                                title: "Posyandu Pintar",
+                                title: "Posyandu",
                                 desc: "Tracking gizi & kesehatan balita",
                                 icon: <IkonArt jenis="sehat" ukuran={36} />,
                                 link: "/posyandu",
@@ -64,7 +64,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 comingSoon: false
                             },
                             {
-                                title: "Monitoring Ronda",
+                                title: "Ronda",
                                 desc: "Keamanan real-time berbasis E-KTP",
                                 icon: <IkonArt jenis="ronda" ukuran={36} />,
                                 link: "/ronda",
@@ -73,7 +73,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 comingSoon: false
                             },
                             {
-                                title: "Zakat Digital",
+                                title: "Zakat",
                                 desc: "Cek kewajiban & hak Zakat",
                                 icon: <IkonArt jenis="zakat" ukuran={36} />,
                                 link: "/zakat",
@@ -92,7 +92,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                             },
                             {
                                 title: "Tukar Poin",
-                                desc: "Mini ATM & dompet reward untuk semua layanan",
+                                desc: "Mini ATM & Poin Warga untuk semua layanan",
                                 icon: <IkonArt jenis="tukar" ukuran={36} />,
                                 link: "/tukar-poin",
                                 color: "#A9761F",
@@ -109,8 +109,8 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 comingSoon: false
                             },
                             {
-                                title: "Learning Hub",
-                                desc: "E-Perpus, Lab Komputer & video pelatihan digital",
+                                title: "Ruang Belajar",
+                                desc: "Buku, video, dan dokumen warga",
                                 icon: <IkonArt jenis="buku" ukuran={36} />,
                                 link: "/learning-hub",
                                 color: "#3E6B5E",

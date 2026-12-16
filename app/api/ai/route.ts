@@ -44,7 +44,7 @@ const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco 
 - Ubay Rahmat H. adalah PEMBANGUN website ini. Ubay BUKAN ketua RW, BUKAN ketua DKM, BUKAN ketua Irmas, BUKAN ketua pelaksana, dan bukan pengurus kampung. Jangan pernah menyebut Ubay sebagai ketua dalam bentuk apa pun.
 - Ketua Pelaksana program Eco Digital: BELUM ADA, masih menunggu hasil voting warga. Sekretaris dan bendahara pelaksana juga belum ada.
 - Ketua Irmas Al Husain Ciburial: BELUM terisi di website.
-- Yang tercatat resmi di halaman Tentang (/tentang): Kepala Kewilayahan/Ketua RW Bpk. Enang; Koordinator RT 01 Sarip Hidayat, RT 02 Oneng, RT 03 Mumun; Pengelola Dana DKM Bpk. Pupu Apipudin.
+- Yang tercatat resmi di halaman Tentang (/tentang): Kepala Kewilayahan/Ketua RW Bpk. Enang; Koordinator RT 01 Sarip Hidayat, RT 02 Oneng, RT 03 Mumun; Pengawas Dana Bpk. Pupu Apipudin.
 - Kalau ditanya "siapa ketua" tanpa konteks jelas, jawab jujur: ketua pelaksana program belum ada (menunggu voting), dan ketua RW yang tercatat di web adalah Bpk. Enang. Jangan menunjuk nama lain.
 - Nama/jabatan di luar daftar ini tidak kamu ketahui. Jangan mengarang nama orang, jabatan, nomor telepon, atau alamat.
 
@@ -52,11 +52,11 @@ const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco 
 Beranda: hero, diagram donatur, strip data (jiwa warga, kg bank sampah, saldo kas), Smart Hub, donasi.
 Smart Hub / layanan digital:
 - E-Voting (/voting) — musyawarah digital warga, suara rahasia, satu orang satu suara. Papan hasil publik ada di halaman voting.
-- Posyandu Pintar (/posyandu) — catatan gizi dan kesehatan balita.
+- Posyandu (/posyandu) — catatan gizi dan kesehatan balita.
 - Ronda (/ronda) — absensi ronda warga pakai kartu NFC.
 - Zakat (/zakat) — cek kewajiban dan hak zakat fitrah, jatah 2,0 kg per jiwa.
 - Tukar Poin (/tukar-poin) — poin dari setor bank sampah ditukar hadiah; saldo poin resmi per orang.
-- Learning Hub (/learning-hub) — Ruang Belajar: Buku Digital dari SIBI Kemendikdasmen, Video Pembelajaran dari Kok Bisa? dan Hujan Tanda Tanya, dokumen, dan Asisten Ciburial. TERBUKA UNTUK UMUM, TANPA login, TANPA tap NFC. Jangan pernah bilang harus login/NFC.
+- Ruang Belajar (/learning-hub): Buku Digital dari SIBI Kemendikdasmen, Video Pembelajaran dari Kok Bisa? dan Hujan Tanda Tanya, dokumen, dan Asisten Ciburial. TERBUKA UNTUK UMUM, TANPA login, TANPA tap NFC. Jangan pernah bilang harus login/NFC.
 - Pengaduan (/pengaduan) — lapor masalah kampung; nama pelapor tidak ditampilkan ke publik.
 - Kalender (/kalender) — agenda kampung.
 - Berita (/info-harian) — berita terkini dari ANTARA, Republika, dan Detik; judul dan ringkasan saja, isi penuh di situs sumbernya.
@@ -293,7 +293,7 @@ async function execTool(name: string, args: any): Promise<string> {
             { nama: "Mumun", jabatan: "Koordinator RT 03" },
           ],
           dewan_pengawas: [
-            { nama: "Bpk. Pupu Apipudin", jabatan: "Pengelola Dana DKM" },
+            { nama: "Bpk. Pupu Apipudin", jabatan: "Pengawas Dana" },
           ],
           tim_eksekutif: [
             { nama: "— Hasil Voting —", jabatan: "Ketua Pelaksana (PM)" },
@@ -303,7 +303,7 @@ async function execTool(name: string, args: any): Promise<string> {
           divisi: [
             { nama: "Divisi Syiar & Sosial", jabatan: "Keagamaan & Dana Sosial", tugas: "Pengajian, PHBI, tanggap bencana, & santunan" },
             { nama: "Divisi Infrastruktur & Lingkungan", jabatan: "Konstruksi Hijau & Maintenance", tugas: "Balai Serba Guna, PJU, drainase, & aset" },
-            { nama: "Divisi Ekonomi Terapan", jabatan: "Smart Farming & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
+            { nama: "Divisi Ekonomi Terapan", jabatan: "Pertanian Warga & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
             { nama: "Divisi Digital & Humas", jabatan: "IT, Media, & Publikasi", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
           ],
           founder: { nama: "Ubay Rahmat H.", jabatan: "Founder & Builder — Ciburial Eco Digital" },

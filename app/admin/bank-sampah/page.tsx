@@ -52,7 +52,7 @@ const SUMBER_LABEL: Record<string, string> = {
   bank_sampah: "Bank sampah", koreksi_admin: "Koreksi admin", reset_admin: "Reset admin",
   tukar_poin: "Tukar hadiah", refund_tukar: "Pengembalian tukar", posyandu: "Posyandu",
   posyandu_kunjungan: "Posyandu", posyandu_timbangan: "Posyandu", ronda: "Ronda",
-  learning_hub: "Learning Hub",
+  learning_hub: "Ruang Belajar",
 };
 /** Tanda riwayat lama bisa positif untuk keluar; normalkan untuk tampil. */
 function jumlahBertanda(r: Riwayat) {

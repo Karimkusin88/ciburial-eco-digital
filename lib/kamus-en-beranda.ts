@@ -25,28 +25,28 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Jelajahi": "Explore",
 
   /* ── components/home/TentangBawah.tsx (Smart Hub) ── */
-  "Pusat kendali dan layanan warga berbasis teknologi.":
-    "A technology-based control center and service hub for residents.",
+  "Pusat kendali dan layanan warga berbasis digital.":
+    "A digital control center and service hub for residents.",
   "Musyawarah digital & aman": "Safe digital deliberation",
   "MUSYAWARAH": "DELIBERATION",
-  "Posyandu Pintar": "Smart Posyandu (Community Health Post)",
+  "Posyandu": "Posyandu (Community Health Post)",
   "Tracking gizi & kesehatan balita": "Tracking toddler nutrition & health",
   "KESEHATAN": "HEALTH",
-  "Monitoring Ronda": "Night Patrol Monitoring",
+  "Ronda": "Night Patrol",
   "Keamanan real-time berbasis E-KTP": "Real-time security based on the national ID card (E-KTP)",
   "KEAMANAN": "SECURITY",
-  "Zakat Digital": "Digital Zakat",
+  "Zakat": "Zakat",
   "Cek kewajiban & hak Zakat": "Check your Zakat obligations & entitlements",
   "DKM / SOSIAL": "MOSQUE BOARD / SOCIAL",
   "Layanan Aduan": "Complaint Service",
   "Lapor masalah fasilitas publik": "Report problems with public facilities",
   "RESPONS CEPAT": "FAST RESPONSE",
   "Tukar Poin": "Redeem Points",
-  "Mini ATM & dompet reward untuk semua layanan": "Mini ATM & reward wallet for all services",
+  "Mini ATM & Poin Warga untuk semua layanan": "Mini ATM & Resident Points for all services",
   "Bank Sampah": "Waste Bank",
   "Setor sampah terpilah, jadi poin warga": "Deposit sorted waste, earn resident points",
   "LINGKUNGAN": "ENVIRONMENT",
-  "E-Perpus, Lab Komputer & video pelatihan digital": "E-Library, Computer Lab & digital training videos",
+  "Buku, video, dan dokumen warga": "Books, videos, and resident documents",
   "PENDIDIKAN": "EDUCATION",
   "BUKA": "OPEN",
 
@@ -162,10 +162,10 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "di Tempat. Dengan hormat,": "in Place. With respect,",
   "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program":
     "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Irmas Al Husain Ciburial would like to present the program proposal",
-  "Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Mengawinkan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.":
+  "Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.":
     "This program is a grassroots, community self-help initiative to build a village ecosystem that is self-reliant, smart, and environmentally friendly. It combines organic natural wealth with digital technology literacy to create food security, environmental safety, and better human resources for the younger generation.",
-  "Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan cetak biru kemakmuran desa ini.":
-    "Given the scale of this movement, we open the door to collaboration and respectfully request your support to realize this blueprint for village prosperity.",
+  "Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.":
+    "Given the scale of this movement, we open the door to collaboration and respectfully request your support to realize this Village Plan.",
   "Ketua Irmas Al Husain Ciburial": "Chair of Irmas Al Husain Ciburial",
   "Tanda Tangan & Stempel": "Signature & Stamp",
   "Ketua DKM Ciburial": "Chair of the Ciburial Mosque Board (DKM)",
@@ -176,14 +176,14 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "The world is moving very fast toward the digital era, yet village communities often remain mere spectators. In Ciburial Village, we refuse to be left behind. We have abundant natural wealth — organic farming, communal livestock — but its potential often goes unrealized due to minimal infrastructure and long distribution chains.",
   "Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama":
     "Therefore, through the mutual-cooperation spirit of the youth and IRMAS Al Husain, an initiative was born called",
-  ". Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata untuk mengawinkan kearifan lokal desa dengan teknologi tepat guna.":
-    ". This is not merely a physical program such as installing street lights or internet. It is a concrete step to combine the village's local wisdom with appropriate technology.",
+  ". Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata memakai teknologi tepat guna untuk kampung.":
+    ". This is not merely a physical program such as installing street lights or internet. It is a concrete step to use appropriate technology for the village.",
   "Hasil bumi warga ingin dijual lebih langsung, sampah dikelola jadi tabungan dan pupuk, dan anak-anak punya ruang belajar yang layak di kampung sendiri. Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.":
     "Residents' produce should be sold more directly, waste managed into savings and fertilizer, and children given a proper learning space in their own village. The goal is simple: residents can progress without having to leave the village and the values they uphold together.",
   "Bab II — Tujuan Program": "Chapter II — Program Objectives",
-  "Kemakmuran Masjid & Warga": "Prosperity of the Mosque & Residents",
-  "Mendukung operasional DKM Al Husain dan menginisiasi program sosial keagamaan yang modern, mandiri, dan transparan.":
-    "Supporting the operations of the Al Husain Mosque Board (DKM) and initiating modern, self-reliant, and transparent religious social programs.",
+  "Program Warga": "Resident Programs",
+  "Menginisiasi program sosial keagamaan warga yang modern, mandiri, dan transparan.":
+    "Initiating modern, self-reliant, and transparent religious and social programs for residents.",
   "Keamanan & Kenyamanan Lingkungan": "Neighborhood Safety & Comfort",
   "Menerangi akses jalan warga menuju masjid dengan PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV.":
     "Lighting residents' road access to the mosque with street lights (PJU) and creating a safe neighborhood through CCTV monitoring.",
@@ -194,22 +194,19 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Sistem perdagangan sirkular dari warga untuk warga, memadukan pertanian dan peternakan modern dengan pemesanan digital.":
     "A circular trading system from residents for residents, combining modern farming and livestock with digital ordering.",
   "Bab III — Visi & Misi": "Chapter III — Vision & Mission",
-  "Syiar Digital & Kemakmuran Masjid": "Digital Outreach & Mosque Prosperity",
-  "Menjadikan Masjid Al Husain sebagai pusat ibadah, sosial, dan pergerakan pemuda yang berdaya guna melalui sentuhan teknologi tepat guna.":
-    "Making Al Husain Mosque a center of worship, social activity, and youth movement, empowered through appropriate technology.",
   "SDM Unggul": "Excellent Human Resources",
-  "Lab Komputer & Perpustakaan sebagai inkubator pemuda Ciburial.":
-    "A Computer Lab & Library as an incubator for Ciburial's youth.",
-  "Ekonomi Sirkular & Smart Farming": "Circular Economy & Smart Farming",
+  "Lab & Perpustakaan sebagai inkubator pemuda Ciburial.":
+    "A Lab & Library as an incubator for Ciburial's youth.",
+  "Pertanian Warga": "Resident Farming",
   "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang.":
     "A local marketplace for organic vegetables, livestock products, and recycled goods.",
   "Tata Kelola Transparan": "Transparent Governance",
-  "Aliran dana umat dan kas swadaya yang terbuka secara real-time melalui dasbor digital desa terintegrasi.":
-    "Community funds and self-help cash flow open in real time through an integrated village digital dashboard.",
+  "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital desa terintegrasi.":
+    "Support Funds flow open in real time through an integrated village digital dashboard.",
   "Bab IV — Program Kerja Unggulan (5 Program)": "Chapter IV — Featured Work Programs (5 Programs)",
   "Serambi Belajar Ciburial & Balai Warga": "Ciburial Learning Veranda & Community Hall",
-  "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan inkubator melek teknologi.":
-    "An eco-friendly interaction space for youth religious study, a village library, and a tech-literacy incubator.",
+  "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan Kelas Teknologi.":
+    "An eco-friendly interaction space for youth religious study, a village library, and a Technology Class.",
   "Pertanian dan Pengelolaan Sampah": "Farming and Waste Management",
   "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah.":
     "Residents' vegetables and livestock are managed together. Animal manure becomes compost fertilizer, and plastic waste is sorted through the waste bank.",
@@ -225,7 +222,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Bab V — Tata Kelola & Struktur Kepengurusan": "Chapter V — Governance & Management Structure",
   "A. Dewan Pelindung & Penasihat": "A. Board of Patrons & Advisors",
   "Tokoh Agama: [Hasil Voting]": "Religious Figure: [Voting Result]",
-  "B. Dewan Pengawas Kas & Donasi": "B. Cash & Donation Supervisory Board",
+  "B. Pengawas Dana": "B. Fund Oversight",
   "C. Tim Eksekutif Lapangan (Irmas Al Husain Ciburial)": "C. Field Executive Team (Irmas Al Husain Ciburial)",
   "Ketua Pelaksana : [Hasil Voting]": "Executive Chair: [Voting Result]",
   "Sekretaris & Administrasi: [Hasil Voting]": "Secretary & Administration: [Voting Result]",
@@ -235,8 +232,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "Outreach & Social — Religious Affairs, Social Funds & Disaster Response",
   "Infrastruktur & Lingkungan — Konstruksi Hijau & Maintenance Aset":
     "Infrastructure & Environment — Green Construction & Asset Maintenance",
-  "Ekonomi Terapan — Smart Farming, Bank Sampah & UMKM":
-    "Applied Economy — Smart Farming, Waste Bank & MSMEs",
+  "Ekonomi Terapan — Pertanian Warga, Bank Sampah & UMKM":
+    "Applied Economy — Resident Farming, Waste Bank & MSMEs",
   "Digital & Humas — IT, Media, & Transparansi Publik":
     "Digital & Public Relations — IT, Media, & Public Transparency",
   "Bab VI — RAB Tahap 1 (Target Rp 12.955.000)": "Chapter VI — Phase 1 Budget (Target Rp 12,955,000)",
@@ -346,9 +343,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Keamanan NFC": "NFC security",
   "Kewajiban & hak": "Obligations & entitlements",
   "Lapor fasilitas publik": "Report public facilities",
-  "Dompet reward": "Reward wallet",
+  "Poin Warga": "Resident Points",
   "Setor sampah jadi poin": "Deposit waste, earn points",
-  "E-Perpus & video pelatihan": "E-Library & training videos",
   "Info Warga": "Resident Info",
   "Agenda kampung": "Village agenda",
   "Tentang Ciburial": "About Ciburial",

@@ -74,13 +74,13 @@ export default function CommandPalette() {
 
     // Layanan Smart Hub
     { id: "voting", group: "Smart Hub", title: "E-Voting", subtitle: "Musyawarah digital", icon: <Vote size={16} strokeWidth={1.7} />, action: () => go("/voting") },
-    { id: "posyandu", group: "Smart Hub", title: "Posyandu Pintar", subtitle: "Tracking gizi balita", icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
-    { id: "ronda", group: "Smart Hub", title: "Monitoring Ronda", subtitle: "Keamanan NFC", icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
-    { id: "zakat", group: "Smart Hub", title: "Zakat Digital", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
+    { id: "posyandu", group: "Smart Hub", title: "Posyandu", subtitle: "Tracking gizi balita", icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
+    { id: "ronda", group: "Smart Hub", title: "Ronda", subtitle: "Keamanan NFC", icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
+    { id: "zakat", group: "Smart Hub", title: "Zakat", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
     { id: "pengaduan", group: "Smart Hub", title: "Layanan Aduan", subtitle: "Lapor fasilitas publik", icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
-    { id: "tukar-poin", group: "Smart Hub", title: "Tukar Poin", subtitle: "Dompet reward", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
+    { id: "tukar-poin", group: "Smart Hub", title: "Tukar Poin", subtitle: "Poin Warga", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
     { id: "bank-sampah", group: "Smart Hub", title: "Bank Sampah", subtitle: "Setor sampah jadi poin", icon: <Recycle size={16} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
-    { id: "learning", group: "Smart Hub", title: "Learning Hub", subtitle: "E-Perpus & video pelatihan", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
+    { id: "learning", group: "Smart Hub", title: "Ruang Belajar", subtitle: "Buku, video, dan dokumen warga", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
 
     // Info warga
     { id: "kalender", group: "Info Warga", title: "Kalender Kegiatan", subtitle: "Agenda kampung", icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/kalender") },
