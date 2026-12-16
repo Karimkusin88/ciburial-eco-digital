@@ -34,6 +34,8 @@ export interface Produk {
   berat_gram?: number | null;
   rating_avg?: number;
   rating_count?: number;
+  // Dihitung server dari pesanan terbayar (/api/marketplace/terjual).
+  terjual?: number;
 }
 
 export interface Transaksi {

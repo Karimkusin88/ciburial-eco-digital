@@ -70,7 +70,7 @@ export default function Home() {
     if (!isSupabaseReady()) { setDataLoad(false); setDataGagal(true); return; }
     (async () => {
       setDataLoad(true);
-      const [k, p, t, tokoPublik, tm, ikl] = await Promise.all([
+      const [k, p, t, tokoPublik, tm, ikl, tj] = await Promise.all([
         supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }),
         // Tanpa embed toko(*): info toko digabung dari toko_publik di bawah
         // agar kolom sensitif toko tidak ikut terkirim ke browser.
@@ -79,8 +79,10 @@ export default function Home() {
         ambilTokoPublik(),
         supabase.from("testimoni").select("*").order("created_at", { ascending: false }),
         supabase.from("iklan").select("*").order("created_at", { ascending: false }),
+        // Jumlah terjual dihitung server dari pesanan terbayar.
+        fetch("/api/marketplace/terjual").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.terjual as Record<string, number>, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
       ]);
-      setDataGagal(Boolean(k.error || p.error || t.error || tm.error || ikl.error || tokoPublik === null));
+      setDataGagal(Boolean(k.error || p.error || t.error || tm.error || ikl.error || tj.error || tokoPublik === null));
       setKegiatan((k.data ?? []) as Kegiatan[]);
       // Bila daftar toko aktif berhasil dimuat, produk milik toko
       // nonaktif/terhapus disembunyikan. Bila gagal dimuat, produk tetap
@@ -90,6 +92,7 @@ export default function Home() {
         .filter((pr) => !peta || !pr.toko_id || peta.has(pr.toko_id))
         .map((pr) => ({
           ...pr,
+          terjual: tj.data?.[pr.id] ?? 0,
           toko: pr.toko_id && peta ? peta.get(pr.toko_id) : undefined,
         })));
       setTransaksi((t.data ?? []) as Transaksi[]);

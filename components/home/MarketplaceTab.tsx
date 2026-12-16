@@ -142,22 +142,20 @@ function ProductCard({ p, photos, sellerName, onDetail, onAddToCart }: any) {
             <span className="mp-harga-coret" style={{ marginLeft: 6, marginRight: 0 }}>{fRp(coret)}</span>
           )}
         </div>
-        {(p.rating_avg > 0 || terjual > 0 || p.stok !== null && p.stok !== undefined) && (
-          <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--warna-teks-lembut)", flexWrap: "wrap" }}>
-            {p.rating_avg > 0 && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                <Star size={11} fill="var(--warna-aksen)" color="var(--warna-aksen)" />
-                {Number(p.rating_avg).toFixed(1)}{p.rating_count ? ` (${p.rating_count})` : ""}
-              </span>
-            )}
-            {terjual > 0 && <span>{p.rating_avg > 0 ? "· " : ""}{terjual} terjual</span>}
-            {p.stok !== null && p.stok !== undefined && (
-              <span style={{ color: habis ? "var(--warna-bahaya)" : Number(p.stok) <= 5 ? "var(--warna-peringatan)" : "var(--warna-teks-samar)", fontWeight: Number(p.stok) <= 5 ? 700 : 400 }}>
-                {terjual > 0 || p.rating_avg > 0 ? "· " : ""}{habis ? "Habis" : `Stok ${p.stok}`}
-              </span>
-            )}
-          </div>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--warna-teks-lembut)", flexWrap: "wrap" }}>
+          {p.rating_avg > 0 && (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+              <Star size={11} fill="var(--warna-aksen)" color="var(--warna-aksen)" />
+              {Number(p.rating_avg).toFixed(1)}{p.rating_count ? ` (${p.rating_count})` : ""}
+            </span>
+          )}
+          <span>{p.rating_avg > 0 ? "· " : ""}{terjual.toLocaleString("id-ID")} terjual</span>
+          {p.stok !== null && p.stok !== undefined && (
+            <span style={{ color: habis ? "var(--warna-bahaya)" : Number(p.stok) <= 5 ? "var(--warna-peringatan)" : "var(--warna-teks-samar)", fontWeight: Number(p.stok) <= 5 ? 700 : 400 }}>
+              {"· "}{habis ? "Habis" : `Stok ${p.stok}`}
+            </span>
+          )}
+        </div>
         <div className="mp-penjual" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
           <MapPin size={11} style={{ flexShrink: 0 }} />
           <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -1076,11 +1074,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     </span>
                   )}
                 </div>
-                {Number((selectedProduct as any).terjual) > 0 && (
-                  <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
-                    {Number((selectedProduct as any).terjual)} terjual
-                  </div>
-                )}
+                <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
+                  {(Number(selectedProduct.terjual) || 0).toLocaleString("id-ID")} terjual
+                </div>
               </div>
 
               {/* Stok, berat, ongkir mulai */}
