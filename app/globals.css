@@ -1249,3 +1249,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .hero-kiva-diagram{margin-top:28px;}
   .sirkular{width:min(82vw,322px);}
 }
+/* Blok hero geser ke kiri rata tepi (panah merah Ubay 16 Des 2026 19:01). */
+@media (max-width:767px){
+  .hero-kiva{padding-left:12px !important;}
+}
