@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { formatHitungMundur, formatJadwalWib, parseKandidatVoting } from "@/lib/voting-meta";
 import { 
   Signal, Vote, Scale, Trophy, Inbox, User, 
@@ -25,6 +25,10 @@ function parseKandidat(teks: string) {
 }
 function pct(votes: number, total: number) {
   return total > 0 ? Math.round((votes / total) * 100) : 0;
+}
+function persenSatuDesimal(votes: number, total: number) {
+  if (total <= 0) return "0,0%";
+  return `${((votes / total) * 100).toFixed(1).replace(".", ",")}%`;
 }
 
 const CANDS = ["var(--warna-aksi)", "var(--warna-aksen)", "var(--warna-info)", "var(--warna-bahaya)", "var(--warna-utama-sedang)", "var(--warna-tanah)"];
@@ -100,6 +104,8 @@ export default function LiveVotingBroadcast() {
     ? aktifPilihan.filter(p => (p.jumlah_vote || 0) === suaraTertinggi) : [];
   const seri = pemenang.length > 1;
   const leading = pemenang.length === 1 ? pemenang[0] : undefined;
+  const kandidatPemenang = leading ? parseKandidat(leading.teks) : null;
+  const tampilSelamat = isFinal && isPemilu && (Boolean(leading) || seri);
   const belumMulai = active?.fase === "belum";
   const sisaMs = active?.jadwal_selesai ? Date.parse(active.jadwal_selesai) - now.getTime() : null;
   const mulaiMs = active?.jadwal_mulai ? Date.parse(active.jadwal_mulai) - now.getTime() : null;
@@ -166,6 +172,36 @@ export default function LiveVotingBroadcast() {
         .papan-ket{font-size:13.5px;line-height:1.55;color:var(--warna-teks-lembut);margin-top:10px}
         .papan-bar{height:8px;border-radius:99px;background:var(--warna-permukaan-lembut);overflow:hidden;margin-top:16px}
         .papan-bar-isi{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+        .papan-selamat{position:relative;overflow:hidden;background-color:var(--warna-utama-pekat);background-image:linear-gradient(rgba(14,77,46,.94),rgba(14,77,46,.94)),var(--tekstur-terrazzo);background-size:auto,520px auto;border:2px solid var(--warna-aksen);border-radius:22px;box-shadow:var(--bayangan-kartu);color:#FFFDF8;padding:28px 22px 24px;margin-bottom:16px}
+        .papan-confetti{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;pointer-events:none;animation:papanConfetti 3.6s ease-in 1 forwards}
+        @keyframes papanConfetti{0%{transform:translate3d(0,-16px,0) rotate(0deg);opacity:0}12%{opacity:.95}100%{transform:translate3d(var(--geser),430px,0) rotate(560deg);opacity:0}}
+        .papan-selamat-atas{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+        .papan-selamat-label{display:inline-flex;align-items:center;gap:8px;background:var(--warna-aksen);color:#FFFDF8;border-radius:99px;padding:8px 15px;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+        .papan-foto-pemenang{position:relative;width:132px;height:132px;border-radius:50%;border:4px solid var(--warna-aksen-terang);background:rgba(255,253,248,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#FFFDF8;box-shadow:0 16px 36px rgba(0,0,0,.22)}
+        .papan-foto-pemenang img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+        .papan-foto-seri{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+        .papan-foto-seri .papan-foto-pemenang{width:96px;height:96px}
+        .papan-selamat h3{font-size:clamp(30px,6vw,48px);font-weight:500;line-height:1.08;max-width:18ch}
+        .papan-selamat-nomor{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--warna-aksen-terang)}
+        .papan-selamat-ket{font-size:15px;line-height:1.65;color:rgba(255,253,248,.88);max-width:62ch}
+        .papan-stat-pemenang{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+        @media(min-width:760px){.papan-stat-pemenang{grid-template-columns:repeat(4,1fr)}}
+        .papan-stat{background:rgba(255,253,248,.1);border:1px solid rgba(255,253,248,.18);border-radius:16px;padding:16px 14px;text-align:center}
+        .papan-stat-label{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--warna-aksen-terang)}
+        .papan-stat-angka{font-size:clamp(27px,5vw,40px);font-weight:600;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+        .papan-stat-ket{font-size:12.5px;line-height:1.45;color:rgba(255,253,248,.82);margin-top:6px}
+        .papan-rekap{position:relative;z-index:1;background:#FFFDF8;color:var(--warna-teks);border-radius:18px;padding:20px;margin-top:16px}
+        .papan-rekap-judul{font-size:20px;font-weight:600;color:var(--warna-utama)}
+        .papan-rekap-baris{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--warna-garis)}
+        .papan-rekap-baris:last-child{border-bottom:0;padding-bottom:2px}
+        .papan-rekap-nama{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-weight:700;color:var(--warna-utama);min-width:0}
+        .papan-rekap-nomor{background:var(--warna-permukaan-lembut);border:1px solid var(--warna-garis);border-radius:99px;padding:3px 9px;font-size:11.5px;white-space:nowrap}
+        .papan-rekap-badge{background:var(--warna-aksen);color:#FFFDF8;border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
+        .papan-rekap-angka{text-align:right;font-weight:800;color:var(--warna-utama);font-variant-numeric:tabular-nums;white-space:nowrap}
+        .papan-rekap-angka span{display:block;font-size:12.5px;font-weight:600;color:var(--warna-teks-lembut);margin-top:2px}
+        .papan-rekap .papan-bar{grid-column:1/-1;margin-top:2px}
+        .papan-selamat-aksi{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:18px;text-align:center}
+        .papan-selamat-aksi .papan-ket{color:rgba(255,253,248,.85);margin-top:0;max-width:58ch}
         .papan-grid{display:grid;grid-template-columns:1fr;gap:16px}
         @media(min-width:640px){.papan-grid{grid-template-columns:1fr 1fr}}
         @media(min-width:1024px){.papan-grid{grid-template-columns:repeat(3,1fr)}}
@@ -190,7 +226,7 @@ export default function LiveVotingBroadcast() {
         @keyframes papanTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
         @media(max-width:1023px){.papan-ticker{margin-bottom:76px}}
         @media(max-width:640px){.papan-jam{margin-left:0;text-align:left}.papan-main{padding-top:20px}}
-        @media(prefers-reduced-motion:reduce){.papan-ticker-isi,.papan-live-dot{animation:none}}
+        @media(prefers-reduced-motion:reduce){.papan-ticker-isi,.papan-live-dot,.papan-confetti{animation:none}.papan-confetti{display:none}}
       `}</style>
 
       <header className="papan-header">
@@ -316,7 +352,135 @@ export default function LiveVotingBroadcast() {
               </section>
             )}
 
-            {isFinal && (
+            {tampilSelamat && (
+              <section className="papan-selamat" aria-label={seri ? "Hasil seri E-Voting" : "Selamat kepada pemenang E-Voting"}>
+                {Array.from({ length: 28 }).map((_, i) => (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    className="papan-confetti"
+                    style={{
+                      left: `${(i * 37 + 3) % 98}%`,
+                      background: CANDS[i % CANDS.length],
+                      animationDelay: `${(i % 9) * 0.16}s`,
+                      "--geser": `${((i % 7) - 3) * 18}px`,
+                    } as CSSProperties}
+                  />
+                ))}
+
+                <div className="papan-selamat-atas">
+                  <span className="papan-selamat-label">
+                    <Trophy size={15} /> {seri ? "Hasil Seri" : "Pemenang Terpilih"}
+                  </span>
+
+                  {leading && kandidatPemenang ? (
+                    <>
+                      <div className="papan-foto-pemenang">
+                        {kandidatPemenang.foto
+                          ? <img src={kandidatPemenang.foto} alt={kandidatPemenang.nama} />
+                          : <User size={64} />}
+                      </div>
+                      <div>
+                        <div className="papan-selamat-nomor">
+                          Nomor urut {kandidatPemenang.nomor ?? aktifPilihan.findIndex(p => p.id === leading.id) + 1}
+                        </div>
+                        <h3 className="fnt">Selamat, {kandidatPemenang.nama}!</h3>
+                      </div>
+                      <p className="papan-selamat-ket">
+                        Memperoleh suara terbanyak dalam {parsed?.text}. Terima kasih kepada seluruh warga yang telah menggunakan hak pilihnya.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="papan-foto-seri">
+                        {pemenang.map(p => {
+                          const k = parseKandidat(p.teks);
+                          return (
+                            <div className="papan-foto-pemenang" key={p.id}>
+                              {k.foto ? <img src={k.foto} alt={k.nama} /> : <User size={48} />}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <h3 className="fnt">
+                        {pemenang.map((p, i) => (
+                          <span key={p.id}>{i > 0 ? " dan " : ""}{parseKandidat(p.teks).nama}</span>
+                        ))}
+                      </h3>
+                      <p className="papan-selamat-ket">
+                        Perolehan suara tertinggi sama kuat, jadi belum ada pemenang yang ditetapkan. Penetapan dilanjutkan musyawarah warga.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                <div className="papan-stat-pemenang">
+                  <div className="papan-stat">
+                    <div className="papan-stat-label">{seri ? "Suara tertinggi" : "Total suara pemenang"}</div>
+                    <div className="fnt papan-stat-angka">{suaraTertinggi.toLocaleString("id-ID")}</div>
+                    <div className="papan-stat-ket">suara</div>
+                  </div>
+                  <div className="papan-stat">
+                    <div className="papan-stat-label">Perolehan</div>
+                    <div className="fnt papan-stat-angka">{persenSatuDesimal(suaraTertinggi, totalSuaraKandidat)}</div>
+                    <div className="papan-stat-ket">dari total suara kandidat</div>
+                  </div>
+                  <div className="papan-stat">
+                    <div className="papan-stat-label">Total suara masuk</div>
+                    <div className="fnt papan-stat-angka">{totalVotes.toLocaleString("id-ID")}</div>
+                    <div className="papan-stat-ket">suara</div>
+                  </div>
+                  <div className="papan-stat">
+                    <div className="papan-stat-label">Partisipasi</div>
+                    <div className="fnt papan-stat-angka">{partisipasi}%</div>
+                    <div className="papan-stat-ket">
+                      {totalVotes.toLocaleString("id-ID")} dari {totalDPT?.toLocaleString("id-ID") ?? "-"} DPT
+                    </div>
+                  </div>
+                </div>
+
+                <div className="papan-rekap">
+                  <h4 className="fnt papan-rekap-judul">Perolehan Semua Kandidat</h4>
+                  {aktifPilihan.map((p, i) => {
+                    const k = parseKandidat(p.teks);
+                    const suara = p.jumlah_vote || 0;
+                    const tertinggi = suara === suaraTertinggi && suaraTertinggi > 0;
+                    return (
+                      <div className="papan-rekap-baris" key={p.id}>
+                        <div className="papan-rekap-nama">
+                          <span className="papan-rekap-nomor">Nomor {k.nomor ?? i + 1}</span>
+                          <span>{k.nama}</span>
+                          {tertinggi && <span className="papan-rekap-badge">{seri ? "Seri tertinggi" : "Pemenang"}</span>}
+                        </div>
+                        <div className="papan-rekap-angka">
+                          {suara.toLocaleString("id-ID")} suara
+                          <span>{persenSatuDesimal(suara, totalSuaraKandidat)}</span>
+                        </div>
+                        <div className="papan-bar">
+                          <div
+                            className="papan-bar-isi"
+                            style={{ width: `${pct(suara, totalSuaraKandidat)}%`, background: CANDS[i % CANDS.length] }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="papan-selamat-aksi">
+                  <p className="papan-ket">
+                    {active.berita_acara
+                      ? <>Berita acara diterbitkan {formatJadwalWib(active.berita_acara.diterbitkanPada)}{active.berita_acara.catatan ? ` — ${active.berita_acara.catatan}` : ""}</>
+                      : "Pengumuman hasil resmi; berita acara panitia menyusul."}
+                  </p>
+                  <button onClick={unduhBeritaAcara} className="papan-tab papan-tab-aktif" style={{ minHeight: 44 }}>
+                    Unduh Berita Acara
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {isFinal && !tampilSelamat && (
               <section className="papan-kartu" style={{ marginBottom: 16, border: "2px solid var(--warna-aksen)" }}>
                 <div className="papan-label">Pengumuman Hasil Resmi</div>
                 <h3 className="fnt" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.25, color: "var(--warna-utama)", marginTop: 10 }}>

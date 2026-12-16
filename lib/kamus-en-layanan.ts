@@ -593,6 +593,27 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Hasil per kandidat dibuka sesudah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.":
     "Per-candidate results open after the agenda closes, so they do not influence later voters.",
   "Pengumuman Hasil Resmi": "Official Results Announcement",
+  "Hasil seri E-Voting": "Tied E-Voting result",
+  "Selamat kepada pemenang E-Voting": "Congratulations to the E-Voting winner",
+  "Hasil Seri": "Tie Result",
+  "Pemenang Terpilih": "Elected Winner",
+  "Nomor urut": "Ballot number",
+  "Selamat,": "Congratulations,",
+  "Memperoleh suara terbanyak dalam": "Received the most votes in",
+  "Terima kasih kepada seluruh warga yang telah menggunakan hak pilihnya.":
+    "Thank you to all residents who exercised their right to vote.",
+  "Perolehan suara tertinggi sama kuat, jadi belum ada pemenang yang ditetapkan. Penetapan dilanjutkan musyawarah warga.":
+    "The highest vote totals are tied, so no winner has been declared yet. The decision continues through village deliberation.",
+  "Suara tertinggi": "Highest votes",
+  "Total suara pemenang": "Winner's total votes",
+  "Perolehan": "Vote share",
+  "dari total suara kandidat": "of all candidate votes",
+  "Total suara masuk": "Total votes cast",
+  "Perolehan Semua Kandidat": "Results for All Candidates",
+  "Seri tertinggi": "Tied for highest",
+  "Pemenang": "Winner",
+  "Pengumuman hasil resmi; berita acara panitia menyusul.":
+    "Official results announcement; the committee's official report will follow.",
   "memperoleh suara terbanyak": "received the most votes",
   "Hasil seri:": "Tie result:",
   "Pemungutan suara selesai": "Voting has finished",
