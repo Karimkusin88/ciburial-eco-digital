@@ -111,62 +111,6 @@ function AlurSirkular() {
 }
 
 
-/* Diagram versi HP (arahan Ubay 15 Des 2026): grid 2x2 ringkas,
-   urutan searah jarum jam — Donatur Berkontribusi (kiri atas) ->
-   Pengelolaan transparan dan terukur (kanan atas) -> Masyarakat
-   merasakan manfaatnya (kanan bawah, foto + label bergiliran
-   PJU/drainase/pengolahan sampah) -> Laporan terbuka (kiri
-   bawah). Panah kecil di celah antar kartu. Lingkaran tetap
-   dipakai di desktop. */
-function AlurGrid() {
-    const fotoDiagram = useFotoDiagram();
-    const hasil = [
-        { label: "Masyarakat merasakan manfaatnya: PJU", foto: fotoDiagram[0] },
-        { label: "Masyarakat merasakan manfaatnya: drainase", foto: fotoDiagram[1] },
-        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: fotoDiagram[2] },
-    ];
-    const panah = (arah: string) => (
-        <span className={`alur-grid-panah alur-grid-panah-${arah}`} aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 18 18" fill="none">
-                <path d="M2.5 9c4-.5 8 .4 12-.2M10.5 4c1.5 1.8 3 3.4 4.6 5-1.7 1.5-3.3 3-4.8 4.6" stroke="#DFF6E6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        </span>
-    );
-    return (
-        <div className="alur-grid" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
-            <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(-2.5deg)", borderRadius: "62% 38% 58% 42% / 44% 62% 38% 56%" }}><IkonArt jenis="poin" ukuran={18} /></span>
-                <span>Donatur Berkontribusi</span>
-            </div>
-            <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(2deg)", borderRadius: "40% 60% 45% 55% / 60% 42% 58% 40%" }}><IkonArt jenis="kas" ukuran={18} /></span>
-                <span>Pengelolaan transparan dan terukur</span>
-            </div>
-            <div className="alur-grid-kartu">
-                <span className="alur-grid-ikon" style={{ transform: "rotate(-1.5deg)", borderRadius: "55% 45% 64% 36% / 42% 58% 42% 58%" }}><IkonArt jenis="hati" ukuran={18} /></span>
-                <span>Laporan terbuka</span>
-            </div>
-            <div className="alur-grid-kartu">
-                <span className="alur-grid-foto" aria-hidden="true">
-                    {hasil.map((h, i) => h.foto ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={h.label} src={h.foto} alt="" width={24} height={24} loading="lazy" decoding="async" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
-                    ) : null)}
-                </span>
-                <span className="alur-grid-label-ganti" aria-hidden="true">
-                    {hasil.map((h, i) => (
-                        <span key={h.label} className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }}>{h.label}</span>
-                    ))}
-                </span>
-            </div>
-            {panah("kanan")}
-            {panah("bawah")}
-            {panah("kiri")}
-            {panah("atas")}
-        </div>
-    );
-}
-
 interface TentangTabProps {
     onNavigate: (t: TabType) => void;
     onPaymentSuccess?: (total: number, isMkt: boolean, orderId: string, payType: string) => void;
@@ -182,14 +126,14 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                 <div className="hero-kiva-grid">
                     <div className="hero-content hero-kiva-teks">
                         <h1 className="fnt hero-title" style={{
-                            fontWeight: 480, lineHeight: 1.02, color: "#FFFDF8", letterSpacing: "-.01em",
-                            marginBottom: 4, fontSize: "clamp(44px,6vw,76px)",
+                            fontWeight: 430, lineHeight: 1.04, color: "#FFFDF8", letterSpacing: "-.01em",
+                            marginBottom: 2, fontSize: "clamp(42px,5.4vw,64px)",
                         }}>
                             Ciburial
                         </h1>
                         <h2 className="fnt hero-sub" style={{
-                            fontWeight: 480, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
-                            marginBottom: 0, fontSize: "clamp(24px,3.4vw,38px)", lineHeight: 1.1,
+                            fontWeight: 430, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
+                            marginBottom: 0, fontSize: "clamp(23px,3vw,34px)", lineHeight: 1.12,
                         }}>
                             Eco Digital
                         </h2>
@@ -242,9 +186,8 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                         </div>
                     </div>
 
-                    <div className="mt-12 md:mt-0">
-                        <div className="hidden md:block"><AlurSirkular /></div>
-                        <div className="md:hidden"><AlurGrid /></div>
+                    <div className="hero-kiva-diagram">
+                        <AlurSirkular />
                     </div>
                 </div>
             </section>
