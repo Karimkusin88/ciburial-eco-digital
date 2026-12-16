@@ -1469,9 +1469,6 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             <Store size={15} /> Masuk Penjual
           </button>
         </div>
-        <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--warna-teks-lembut)" }}>
-          Produk warga RW 08, dikirim dari Kampung Ciburial, Garut.
-        </p>
 
       </div>
 
@@ -1558,9 +1555,6 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                   <div className="promo-masuk" style={{ animationDelay: ".08s", fontFamily: "var(--font-cormorant,'Fraunces'),Georgia,serif", fontSize: "clamp(21px,5.4vw,38px)", fontWeight: 700, lineHeight: 1.12, marginTop: 9, maxWidth: 520 }}>
                     Rasa kampung,<br />sampai ke <span style={{ color: "var(--warna-aksen-terang)", fontStyle: "italic" }}>rumahmu.</span>
                   </div>
-                  <p className="promo-masuk" style={{ animationDelay: ".16s", margin: "7px 0 0", fontSize: "clamp(11.5px,2.8vw,14px)", lineHeight: 1.45, color: "rgba(250,247,241,.88)", maxWidth: 430 }}>
-                    Produk warga RW 08 — segar, buatan sendiri, harga jujur.
-                  </p>
                   <div className="promo-masuk" style={{ animationDelay: ".24s", display: "flex", gap: 6, flexWrap: "wrap", marginTop: 11, alignItems: "center" }}>
                     {["Ambil sendiri GRATIS", "Kurir kampung Rp5 rb", "Bayar QRIS"].map(x => (
                       <span key={x} style={{ fontSize: 10.5, fontWeight: 700, background: "rgba(250,247,241,.16)", border: "1px solid rgba(250,247,241,.4)", padding: "4px 9px", borderRadius: 99, whiteSpace: "nowrap" }}>{x}</span>
