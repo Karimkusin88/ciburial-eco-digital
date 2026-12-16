@@ -21,8 +21,11 @@ const JALUR = [
   ["panitia", "Panitia pembagian"], ["setoran_desa", "Setoran beras ke desa"],
   ["sendiri", "Catatan sendiri (judul bebas)"],
 ] as const;
+// Setoran ke desa dan catatan sendiri tidak wajib penerima KK
+// (Ubay 17 Des 2026 01:30 WIB): cukup judul + alasan.
+const TANPA_KK = ["setoran_desa", "sendiri"];
 const labelJalur = (a: any) =>
-  a?.jalur === "sendiri" && a?.judul ? a.judul
+  TANPA_KK.includes(a?.jalur) && a?.judul ? a.judul
   : JALUR.find(([k]) => k === a?.jalur)?.[1] ?? "Jatah utama asnaf";
 const hariWib = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 const TAHUN_INI = Number(hariWib().slice(0, 4));
@@ -194,7 +197,7 @@ export default function AdminZakatPage() {
             [], ["Zakat Mal", "", "Jenis", "", "Nominal Rp", "", "Tanggal", "Metode"],
             ...mal.map((m) => [m.nama, "", m.jenis, "", m.nominal, "", m.tgl_bayar || "", m.metode || ""]),
             [], ["Penyerahan", "RT", "Tipe", "Jumlah", "Asnaf", "Jalur", "Alasan jalur", "Amil", "Status", "Tanggal"],
-            ...ambil.map((a) => [namaKk(a.kk_id), rtKk(a.kk_id), a.tipe, a.jumlah, a.kategori_asnaf || "", labelJalur(a), a.alasan || "", a.amil_nama || "", a.status || "aktif", a.tgl_ambil || ""]),
+            ...ambil.map((a) => [a.kk_id ? namaKk(a.kk_id) : labelJalur(a), a.kk_id ? rtKk(a.kk_id) : "", a.tipe, a.jumlah, a.kategori_asnaf || "", labelJalur(a), a.alasan || "", a.amil_nama || "", a.status || "aktif", a.tgl_ambil || ""]),
           ])}>Unduh CSV</button>
         </div>
 
@@ -296,23 +299,33 @@ export default function AdminZakatPage() {
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>Serahkan jatah</h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-                <label><span style={LS}>Jalur pembagian</span><select value={serah.jalur} onChange={(e) => setSerah({ ...serah, jalur: e.target.value })} style={IS}>
+                <label><span style={LS}>Jalur pembagian</span><select value={serah.jalur} onChange={(e) => {
+                  const jalur = e.target.value;
+                  // Jalur tanpa KK: penerima dikosongkan, jumlah manual.
+                  setSerah(TANPA_KK.includes(jalur)
+                    ? { ...serah, jalur, kk_id: "", jumlah: "" }
+                    : { ...serah, jalur, judul: "" });
+                }} style={IS}>
                   {JALUR.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select></label>
+                {!TANPA_KK.includes(serah.jalur) && (
                 <label><span style={LS}>Penerima (atas nama KK)</span><select value={serah.kk_id} onChange={(e) => pilihPenerima(e.target.value)} style={IS}>
                   <option value="">{serah.jalur === "utama" ? "Pilih mustahiq/amil" : "Pilih KK penerima"}</option>
                   {(serah.jalur === "utama" ? mustahiq : kk).map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}) · {k.golongan_zakat === "amil" ? "Amil" : k.golongan_zakat === "mustahiq" ? labelAsnaf(k.kategori_mustahiq) : k.golongan_zakat || "netral"}</option>)}
-                </select></label>
-                <label><span style={LS}>Jenis</span><select value={serah.tipe} onChange={(e) => pilihPenerima(serah.kk_id, e.target.value)} style={IS}>
+                </select></label>)}
+                <label><span style={LS}>Jenis</span><select value={serah.tipe} onChange={(e) => TANPA_KK.includes(serah.jalur)
+                  ? setSerah({ ...serah, tipe: e.target.value })
+                  : pilihPenerima(serah.kk_id, e.target.value)} style={IS}>
                   <option value="zakat_beras">Beras zakat</option><option value="santunan_uang">Santunan yatim</option><option value="zakat_uang">Uang zakat</option>
                 </select></label>
                 <label><span style={LS}>{serah.tipe === "zakat_beras" ? "Beras diserahkan (kg)" : "Uang diserahkan (Rp)"}</span>
                   <input type="number" step="any" min="0" value={serah.jumlah} onChange={(e) => setSerah({ ...serah, jumlah: e.target.value })} style={IS} /></label>
-                {serah.jalur === "sendiri" && <label><span style={LS}>Judul catatan</span>
-                  <input value={serah.judul} onChange={(e) => setSerah({ ...serah, judul: e.target.value })} placeholder="Judul bebas, mis. Bantuan guru ngaji" style={IS} /></label>}
+                {TANPA_KK.includes(serah.jalur) && <label><span style={LS}>Judul catatan</span>
+                  <input value={serah.judul} onChange={(e) => setSerah({ ...serah, judul: e.target.value })}
+                    placeholder={serah.jalur === "setoran_desa" ? "Mis. Setoran ke Desa Hanjuang" : "Judul bebas, mis. Bantuan guru ngaji"} style={IS} /></label>}
                 <label><span style={LS}>Alasan jalur{serah.jalur === "utama" ? " (boleh kosong)" : ""}</span>
                   <input value={serah.alasan_jalur} onChange={(e) => setSerah({ ...serah, alasan_jalur: e.target.value })}
-                    placeholder="Mis. anaknya rajin bantu masjid, jadi panitia, setoran beras ke desa" style={IS} /></label>
+                    placeholder={TANPA_KK.includes(serah.jalur) ? "Kenapa penyerahan ini dicatat" : "Mis. anaknya rajin bantu masjid, jadi panitia"} style={IS} /></label>
                 <label><span style={LS}>Nama amil</span><input value={serah.amil_nama} onChange={(e) => setSerah({ ...serah, amil_nama: e.target.value })} style={IS} /></label>
               </div>
               <p style={{ fontSize: 13, lineHeight: 1.6 }}>
@@ -321,7 +334,10 @@ export default function AdminZakatPage() {
                   <b>{serah.tipe === "zakat_beras" ? `${fmtKg(j.berasKg)} beras` : serah.tipe === "santunan_uang" ? `${fmtRp(j.santunanRp)} santunan (${j.yatim} anak yatim)` : `${fmtRp(j.uangRp)} uang`}</b>
                   {serah.tipe === "zakat_beras" ? ` (jatah dasar ${fmtKg(p.jatahKgPerJiwa || 2)}/jiwa, pro-rata stok ${Math.round(j.proRata * 100)}%)` : serah.tipe === "zakat_uang" ? ", ubah manual bila perlu" : ""}.{" "}
                 </>; })() : null}
-                Server menjaga stok dan saldo, mencatat amil, lalu mengirim tanda terima WA pribadi.
+                {TANPA_KK.includes(serah.jalur)
+                  ? "Jalur ini tanpa penerima KK: cukup judul, alasan, jumlah manual, dan nama amil. "
+                  : ""}
+                Server menjaga stok dan saldo, mencatat amil{TANPA_KK.includes(serah.jalur) ? "." : ", lalu mengirim tanda terima WA pribadi."}
                 {serah.kk_id && jalurSudah(serah.kk_id, serah.tipe).length > 0 && <>
                   {" "}KK ini sudah menerima jenis ini {jalurSudah(serah.kk_id, serah.tipe).length} jalur
                   ({jalurSudah(serah.kk_id, serah.tipe).map((a) => labelJalur(a)).join(", ")}).
@@ -329,7 +345,7 @@ export default function AdminZakatPage() {
                 </>}
               </p>
               <button disabled={sibuk} style={BTN} onClick={async () => {
-                if (await aksi({ aksi: "serahkan", ...serah })) setSerah({ ...serah, judul: "", alasan_jalur: "" });
+                if (await aksi({ aksi: "serahkan", ...serah })) setSerah({ ...serah, judul: "", alasan_jalur: "", ...(TANPA_KK.includes(serah.jalur) ? { jumlah: "" } : {}) });
               }}>Catat penyerahan</button>
             </div>
             <div style={KARTU}>
@@ -470,7 +486,7 @@ export default function AdminZakatPage() {
             <h3 style={{ marginTop: 0 }}>Catatan penyerahan</h3>
             {ambil.map((a) => (
               <div key={a.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap", opacity: a.status === "dibatalkan" ? 0.55 : 1 }}>
-                <div><b>{namaKk(a.kk_id)}</b>
+                <div><b>{a.kk_id ? namaKk(a.kk_id) : labelJalur(a)}</b>
                   <div style={{ fontSize: 12, opacity: 0.75 }}>
                     {a.tipe === "zakat_beras" ? "Beras zakat" : a.tipe === "santunan_uang" ? "Santunan yatim" : "Uang zakat"}
                     {a.kategori_asnaf ? ` · ${labelAsnaf(a.kategori_asnaf)}` : ""}
@@ -504,10 +520,11 @@ export default function AdminZakatPage() {
                       <select value={editSerah.jalur} onChange={(e) => setEditSerah({ ...editSerah, jalur: e.target.value })} style={IS}>
                         {JALUR.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select></label>
-                    {editSerah.jalur === "sendiri" && <label><span style={LS}>Judul catatan</span>
+                    {TANPA_KK.includes(editSerah.jalur) && <label><span style={LS}>Judul catatan</span>
                       <input value={editSerah.judul} onChange={(e) => setEditSerah({ ...editSerah, judul: e.target.value })} placeholder="Judul bebas catatan ini" style={IS} /></label>}
                     <label><span style={LS}>Alasan jalur</span>
-                      <input value={editSerah.alasan_jalur} onChange={(e) => setEditSerah({ ...editSerah, alasan_jalur: e.target.value })} placeholder="Kenapa KK ini menerima jalur ini" style={IS} /></label>
+                      <input value={editSerah.alasan_jalur} onChange={(e) => setEditSerah({ ...editSerah, alasan_jalur: e.target.value })}
+                        placeholder={TANPA_KK.includes(editSerah.jalur) ? "Kenapa penyerahan ini dicatat" : "Kenapa KK ini menerima jalur ini"} style={IS} /></label>
                     <label><span style={LS}>Alasan perubahan</span>
                       <input value={editSerah.alasan} onChange={(e) => setEditSerah({ ...editSerah, alasan: e.target.value })} placeholder="Wajib, tercatat di audit" style={IS} /></label>
                     <div style={{ display: "flex", gap: 6, alignItems: "end" }}>

@@ -12,7 +12,7 @@ import { readJson } from "@/lib/api-guard";
 import { hariWib } from "@/lib/warga-server";
 import {
   ASNAF, JALUR_PEMBAGIAN, ambilPengaturanZakat, catatAuditZakat, fmtKg, fmtRp,
-  kwitansiWaZakat, labelJalur, ringkasanZakat, tahunIniWib,
+  kwitansiWaZakat, jalurTanpaKk, labelJalur, ringkasanZakat, tahunIniWib,
 } from "@/lib/zakat-server";
 
 async function konteks(req: NextRequest) {
@@ -299,24 +299,46 @@ export async function POST(req: NextRequest) {
       // KK, tiap jalur tercatat sendiri dengan alasan. Catatan kosong
       // berjudul bebas: admin memberi judulnya sendiri.
       const jalur = JALUR_PEMBAGIAN.some((j) => j.v === body?.jalur) ? body.jalur : "utama";
-      const judul = jalur === "sendiri" ? teks(body?.judul, 80) : "";
+      // Setoran ke desa dan catatan sendiri dibedakan (Ubay 17 Des
+      // 2026 01:30 WIB): tidak wajib penerima KK, cukup judul+alasan.
+      const tanpaKk = jalurTanpaKk(jalur);
+      const judul = tanpaKk ? teks(body?.judul, 80) : "";
       const alasanJalur = teks(body?.alasan_jalur, 300);
-      if (!kkId || !tipe || !amilNama) {
-        return balas({ ok: false, error: "Pilih penerima, jenis penyerahan, dan nama amil." }, 400);
+      if (!tipe || !amilNama || (!tanpaKk && !kkId)) {
+        return balas({ ok: false, error: tanpaKk
+          ? "Isi jenis penyerahan dan nama amil."
+          : "Pilih penerima, jenis penyerahan, dan nama amil." }, 400);
       }
-      if (jalur === "sendiri" && !judul) {
-        return balas({ ok: false, error: "Catatan sendiri wajib diberi judul." }, 400);
+      if (tanpaKk && !judul) {
+        return balas({ ok: false, error: jalur === "setoran_desa"
+          ? "Setoran ke desa wajib diberi judul, mis. Setoran ke Desa Hanjuang."
+          : "Catatan sendiri wajib diberi judul." }, 400);
+      }
+      if (tanpaKk && !alasanJalur) {
+        return balas({ ok: false, error: "Alasan jalur ini wajib diisi supaya catatannya jelas." }, 400);
       }
       const ringkas = await ringkasanZakat(db, tahun);
       const p = ringkas.pengaturan;
+      const qSudah = () => {
+        const q = db.from("pengambilan_zakat").select("id, status, jalur, judul, alasan")
+          .eq("tahun", tahun).eq("tipe", tipe);
+        return tanpaKk ? q.is("kk_id", null) : q.eq("kk_id", kkId);
+      };
       const [{ data: kk }, { data: anggota }, sudahQ] = await Promise.all([
-        db.from("keluarga").select("id, kepala_keluarga, golongan_zakat, kategori_mustahiq").eq("id", kkId).maybeSingle(),
-        db.from("anggota_kk").select("id, is_yatim").eq("kk_id", kkId),
-        db.from("pengambilan_zakat").select("id, status, jalur, judul, alasan").eq("kk_id", kkId).eq("tahun", tahun).eq("tipe", tipe),
+        tanpaKk
+          ? Promise.resolve({ data: null })
+          : db.from("keluarga").select("id, kepala_keluarga, golongan_zakat, kategori_mustahiq").eq("id", kkId).maybeSingle(),
+        tanpaKk
+          ? Promise.resolve({ data: [] as any[] })
+          : db.from("anggota_kk").select("id, is_yatim").eq("kk_id", kkId),
+        qSudah(),
       ]);
-      if (!kk) return balas({ ok: false, error: "Keluarga tidak ditemukan." }, 404);
+      if (!tanpaKk && !kk) return balas({ ok: false, error: "Keluarga tidak ditemukan." }, 404);
       const sudahAktif = ((sudahQ.error
-        ? (await db.from("pengambilan_zakat").select("id, status").eq("kk_id", kkId).eq("tahun", tahun).eq("tipe", tipe)).data
+        ? (await (() => {
+            const q = db.from("pengambilan_zakat").select("id, status").eq("tahun", tahun).eq("tipe", tipe);
+            return tanpaKk ? q.is("kk_id", null) : q.eq("kk_id", kkId);
+          })()).data
         : sudahQ.data) ?? []) as any[];
       const aktifRows = sudahAktif.filter((x) => x.status !== "dibatalkan");
       const urutan = aktifRows.length + 1;
@@ -324,25 +346,38 @@ export async function POST(req: NextRequest) {
       if (urutan > 1 && jalur === "utama" && !alasanJalur) {
         return balas({ ok: false, error: "KK ini sudah menerima jenis ini. Pilih jalur tambahannya (bantu masjid, panitia, setoran desa, atau catatan sendiri) atau isi alasan tambahannya." }, 400);
       }
-      if (jalur !== "utama" && !alasanJalur && jalur !== "sendiri") {
-        return balas({ ok: false, error: `Alasan jalur "${judulJalur}" wajib diisi supaya jelas kenapa KK ini menerima lagi.` }, 400);
+      if (jalur !== "utama" && !alasanJalur) {
+        return balas({ ok: false, error: `Alasan jalur "${judulJalur}" wajib diisi supaya catatannya jelas.` }, 400);
       }
       // Anti kepencet dobel: jalur + judul + alasan yang persis sama
       // tidak dicatat dua kali; jalur lain tetap bisa.
       const kunciJalur = `${jalur}|${judul.toLowerCase()}|${alasanJalur.toLowerCase()}`;
       if (aktifRows.some((x) => `${x.jalur || "utama"}|${String(x.judul || "").toLowerCase()}|${String(x.alasan || "").toLowerCase()}` === kunciJalur && (jalur !== "utama" || alasanJalur))) {
-        return balas({ ok: false, error: `Jalur "${judulJalur}" untuk KK ini sudah tercatat tahun ini. Bila memang jalur lain, ubah judul atau alasannya.` }, 409);
+        return balas({ ok: false, error: `Jalur "${judulJalur}"${tanpaKk ? "" : " untuk KK ini"} sudah tercatat tahun ini. Bila memang catatan lain, ubah judul atau alasannya.` }, 409);
       }
       const jiwa = (anggota ?? []).length || 1;
       const yatim = (anggota ?? []).filter((a: any) => a.is_yatim).length;
-      const kategori = kk.golongan_zakat === "amil" ? "amil" : String(kk.kategori_mustahiq || "");
+      const kategori = kk?.golongan_zakat === "amil" ? "amil" : String(kk?.kategori_mustahiq || "");
       const jumlahManual = angka(body?.jumlah);
       let jumlah = 0;
       let jatahIdeal: number | null = null;
-      if (tipe === "zakat_beras") {
+      if (tanpaKk) {
+        // Tanpa KK tidak ada jatah otomatis per jiwa: jumlah manual
+        // wajib, stok beras / saldo uang tetap dijaga server.
+        if (!(jumlahManual > 0)) {
+          return balas({ ok: false, error: tipe === "zakat_beras" ? "Isi beras yang diserahkan (kg)." : "Isi nominal uang yang diserahkan." }, 400);
+        }
+        jumlah = tipe === "zakat_beras" ? Math.round(jumlahManual * 100) / 100 : Math.round(jumlahManual);
+        if (tipe === "zakat_beras" && jumlah > ringkas.stokBerasKg + 0.0001) {
+          return balas({ ok: false, error: `Stok beras tidak cukup (stok ${fmtKg(ringkas.stokBerasKg)}).` }, 409);
+        }
+        if (tipe !== "zakat_beras" && jumlah > ringkas.sisaUang) {
+          return balas({ ok: false, error: `Saldo uang zakat tidak cukup (sisa ${fmtRp(Math.max(0, ringkas.sisaUang))}).` }, 409);
+        }
+      } else if (tipe === "zakat_beras") {
         // Jatah utama hanya mustahiq/amil; jalur tambahan boleh KK
         // mana pun asal alasannya tercatat (mis. panitia, bantu masjid).
-        if (jalur === "utama" && !["mustahiq", "amil"].includes(kk.golongan_zakat)) {
+        if (jalur === "utama" && !["mustahiq", "amil"].includes(kk?.golongan_zakat)) {
           return balas({ ok: false, error: "Keluarga ini bukan mustahiq/amil terdaftar. Untuk jalur tambahan pilih jalurnya dan isi alasannya." }, 403);
         }
         jatahIdeal = jiwa * p.jatahKgPerJiwa * (p.bobotAsnaf[kategori] ?? 1);
@@ -358,7 +393,7 @@ export async function POST(req: NextRequest) {
         if (!(jumlah > 0)) return balas({ ok: false, error: "Tidak ada anak yatim terdata di keluarga ini, atau isi nominal santunannya." }, 403);
         if (jumlah > ringkas.sisaUang) return balas({ ok: false, error: `Saldo uang zakat tidak cukup (sisa ${fmtRp(Math.max(0, ringkas.sisaUang))}).` }, 409);
       } else {
-        if (jalur === "utama" && !["mustahiq", "amil"].includes(kk.golongan_zakat)) {
+        if (jalur === "utama" && !["mustahiq", "amil"].includes(kk?.golongan_zakat)) {
           return balas({ ok: false, error: "Keluarga ini bukan mustahiq/amil terdaftar. Untuk jalur tambahan pilih jalurnya dan isi alasannya." }, 403);
         }
         jumlah = Math.round(jumlahManual);
@@ -366,7 +401,7 @@ export async function POST(req: NextRequest) {
         if (jumlah > ringkas.sisaUang) return balas({ ok: false, error: `Saldo uang zakat tidak cukup (sisa ${fmtRp(Math.max(0, ringkas.sisaUang))}).` }, 409);
       }
       const payload: Record<string, unknown> = {
-        kk_id: kkId, tahun, tipe, jumlah,
+        kk_id: tanpaKk ? null : kkId, tahun, tipe, jumlah,
         status: "aktif", amil_nama: amilNama, amil_email: oleh,
         kategori_asnaf: kategori || null, jatah_ideal: jatahIdeal,
         faktor_pro_rata: tipe === "zakat_beras" ? ringkas.faktorProRata : null,
@@ -383,12 +418,15 @@ export async function POST(req: NextRequest) {
       }
       if (hasil.error) {
         const perluSql = /jalur|judul|alasan|duplicate|unique/i.test(hasil.error.message);
-        return balas({ ok: false, error: perluSql
+        const perluSqlTanpaKk = tanpaKk && /kk_id|not-null|null value/i.test(hasil.error.message);
+        return balas({ ok: false, error: perluSqlTanpaKk
+          ? "Jalur tanpa penerima KK belum bisa dicatat. Jalankan supabase/zakat-tanpa-kk.sql sekali di Supabase SQL Editor."
+          : perluSql
           ? "Pembagian dobel/tripel belum bisa dicatat. Jalankan supabase/zakat-jalur.sql sekali di Supabase SQL Editor."
           : "Penyerahan gagal dicatat." }, 409);
       }
       await catatAuditZakat(db, "serahkan", oleh, { id: hasil.data?.id, urutan, ...payload });
-      const wa = await kwitansiWaZakat(db, {
+      const wa = tanpaKk ? { terkirim: false } : await kwitansiWaZakat(db, {
         kkId, kunci: `zakat:kwitansi:serah:${hasil.data?.id}`,
         judul: "Tanda Terima Zakat", oleh,
         baris: [
@@ -396,7 +434,7 @@ export async function POST(req: NextRequest) {
           `Jalur: ${judulJalur}${urutan > 1 ? ` (penerimaan ke-${urutan} jenis ini)` : ""}${alasanJalur ? `. Alasan: ${alasanJalur}` : ""}.`,
         ],
       });
-      return balas({ ok: true, msg: `Penyerahan jalur "${judulJalur}" tercatat oleh amil ${amilNama}${urutan > 1 ? ` (ke-${urutan} untuk KK ini)` : ""}.${wa.terkirim ? " Tanda terima WA terkirim." : ""}` });
+      return balas({ ok: true, msg: `Penyerahan jalur "${judulJalur}" tercatat oleh amil ${amilNama}${!tanpaKk && urutan > 1 ? ` (ke-${urutan} untuk KK ini)` : ""}.${wa.terkirim ? " Tanda terima WA terkirim." : ""}` });
     }
 
     // Ubah/hapus catatan pembagian (arahan Ubay 17 Des 2026): keliru
@@ -424,13 +462,21 @@ export async function POST(req: NextRequest) {
           : `Saldo uang zakat tidak cukup (tersedia ${fmtRp(Math.max(0, tersedia))} termasuk catatan ini).` }, 409);
       }
       const jalurBaru = JALUR_PEMBAGIAN.some((j) => j.v === body?.jalur) ? body.jalur : (lama.jalur || "utama");
-      const judulBaru = jalurBaru === "sendiri" ? teks(body?.judul, 80) : "";
-      if (jalurBaru === "sendiri" && !judulBaru) {
-        return balas({ ok: false, error: "Catatan sendiri wajib diberi judul." }, 400);
+      const tanpaKkBaru = jalurTanpaKk(jalurBaru);
+      const judulBaru = tanpaKkBaru ? teks(body?.judul, 80) : "";
+      if (tanpaKkBaru && !judulBaru) {
+        return balas({ ok: false, error: "Jalur tanpa penerima KK wajib diberi judul." }, 400);
       }
       const alasanJalurBaru = teks(body?.alasan_jalur, 300);
+      if (tanpaKkBaru && !alasanJalurBaru) {
+        return balas({ ok: false, error: "Alasan jalur ini wajib diisi supaya catatannya jelas." }, 400);
+      }
+      if (!tanpaKkBaru && !lama.kk_id) {
+        return balas({ ok: false, error: "Catatan tanpa penerima KK tidak bisa diubah jadi jalur KK. Buat catatan penyerahan baru untuk KK itu." }, 400);
+      }
       const ubahPayload: Record<string, unknown> = {
         jumlah, amil_nama: amilNama, amil_email: oleh,
+        kk_id: tanpaKkBaru ? null : lama.kk_id,
         jalur: jalurBaru, judul: judulBaru || null, alasan: alasanJalurBaru || null,
       };
       let { data, error } = await db.from("pengambilan_zakat")
@@ -444,11 +490,11 @@ export async function POST(req: NextRequest) {
       }
       if (error || !data) return balas({ ok: false, error: "Perubahan pembagian gagal disimpan." }, 500);
       await catatAuditZakat(db, "ubah_serahkan", oleh, { id, alasan, lama, baru: { jumlah, amil_nama: amilNama, jalur: jalurBaru, judul: judulBaru || null, alasan_jalur: alasanJalurBaru || null } });
-      const wa = await kwitansiWaZakat(db, {
+      const wa = lama.kk_id && !tanpaKkBaru ? await kwitansiWaZakat(db, {
         kkId: lama.kk_id, kunci: `zakat:kwitansi:serah-ubah:${id}:${jumlah}:${alasan.slice(0, 40)}`,
         judul: "Koreksi Penyerahan Zakat", oleh,
         baris: [`Catatan penyerahan zakat tahun ${tahun} dibetulkan menjadi ${lama.tipe === "zakat_beras" ? fmtKg(jumlah) + " beras zakat" : fmtRp(jumlah)}, diserahkan amil ${amilNama}.`],
-      });
+      }) : { terkirim: false };
       return balas({ ok: true, msg: `Pembagian dibetulkan dan tercatat di audit.${wa.terkirim ? " Koreksi WA terkirim ke keluarga." : ""}` });
     }
 

@@ -45,8 +45,13 @@ export const JALUR_PEMBAGIAN = [
   { v: "sendiri", l: "Catatan sendiri (judul bebas)" },
 ] as const;
 export type JalurPembagian = (typeof JALUR_PEMBAGIAN)[number]["v"];
+// Dua jalur tanpa penerima KK (keluhan Ubay 17 Des 2026 01:30 WIB):
+// setoran ke desa dan catatan sendiri cukup judul + alasan.
+export const JALUR_TANPA_KK = ["setoran_desa", "sendiri"] as const;
+export const jalurTanpaKk = (v?: string | null) =>
+  (JALUR_TANPA_KK as readonly string[]).includes(String(v || ""));
 export const labelJalur = (v?: string | null, judul?: string | null) =>
-  v === "sendiri" && judul?.trim()
+  jalurTanpaKk(v) && judul?.trim()
     ? judul.trim()
     : JALUR_PEMBAGIAN.find((j) => j.v === v)?.l ?? "Jatah utama asnaf";
 
