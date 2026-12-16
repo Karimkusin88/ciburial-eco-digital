@@ -3,6 +3,7 @@
 // checkout + OTP yang dikirim ke nomor itu. Tanpa akun/password.
 // Sesi cookie httpOnly 7 hari; riwayat hanya milik nomor tersebut.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BATAS_BAYAR_MENIT, sisaBayarMs, formatSisaBayar } from "@/lib/batas-bayar";
 
 interface Item {
   id: string;
@@ -71,6 +72,23 @@ const tombolUtama: React.CSSProperties = {
   cursor: "pointer",
   fontFamily: "inherit",
 };
+
+
+/** Hitung mundur batas bayar 60 menit; lewat batas pesanan batal otomatis. */
+function HitungMundurBayar({ createdAt }: { createdAt: string }) {
+  const [sisa, setSisa] = useState(() => sisaBayarMs(createdAt));
+  useEffect(() => {
+    const id = setInterval(() => setSisa(sisaBayarMs(createdAt)), 1000);
+    return () => clearInterval(id);
+  }, [createdAt]);
+  return (
+    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "var(--warna-peringatan-latar)", color: "var(--warna-peringatan)", fontSize: 13, fontWeight: 700, textAlign: "center" }}>
+      {sisa > 0
+        ? `Selesaikan pembayaran dalam ${formatSisaBayar(sisa)} — lewat batas ${BATAS_BAYAR_MENIT} menit pesanan batal otomatis.`
+        : "Batas pembayaran sudah lewat, pesanan dibatalkan otomatis. Muat ulang halaman ini."}
+    </div>
+  );
+}
 
 type Tahap = "memuat" | "nomor" | "otp" | "riwayat";
 
@@ -391,6 +409,7 @@ export default function RiwayatPembelianPage() {
                       )}
                     </div>
 
+                    {o.status === "pending" && <HitungMundurBayar createdAt={o.created_at} />}
                     {o.status === "pending" && (
                       <button
                         type="button"

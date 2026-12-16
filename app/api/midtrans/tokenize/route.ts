@@ -13,6 +13,8 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
 import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems } from "../../pesanan/_pesanan";
 import { namaDonaturBersih } from "@/lib/donasi";
+import { sinkronPesanan } from "@/lib/midtrans-sync-server";
+import { BATAS_BAYAR_MENIT, sisaBayarMs } from "@/lib/batas-bayar";
 
 const DONASI_MIN = 1_000;
 const DONASI_MAKS = 50_000_000;
@@ -22,6 +24,7 @@ interface SnapPayload {
   customer_details?: { first_name: string; phone?: string };
   item_details: { id: string; price: number; quantity: number; name: string }[];
   enabled_payments?: string[];
+  expiry?: { unit: string; duration: number };
   custom_field1?: string;
   custom_field2?: string;
 }
@@ -71,7 +74,7 @@ export async function POST(req: NextRequest) {
       if (!isServiceRoleReady()) return serverError();
       const { data: order, error } = await getSupabaseAdmin()
         .from("orders_marketplace")
-        .select("order_id, status, nama_pembeli, no_wa, metode_bayar, metode_kirim, items, ongkos_kirim, total_bayar")
+        .select("order_id, status, nama_pembeli, no_wa, metode_bayar, metode_kirim, items, ongkos_kirim, total_bayar, created_at")
         .eq("order_id", orderIdKlien)
         .limit(1)
         .maybeSingle();
@@ -79,6 +82,19 @@ export async function POST(req: NextRequest) {
       if (!order) return NextResponse.json({ ok: false, error: "Pesanan tidak ditemukan." }, { status: 404 });
       if (order.status !== "pending") {
         return badRequest("Pesanan ini sudah tidak menunggu pembayaran.");
+      }
+      // Batas bayar 60 menit sejak pesanan dibuat: lewat batas,
+      // sinkronkan dulu (mungkin sudah lunas di Midtrans), kalau
+      // belum lunas pesanan batal otomatis dan tidak bisa dibayar lagi.
+      const sisaMs = sisaBayarMs(String(order.created_at ?? ""));
+      if (sisaMs <= 0) {
+        const statusAkhir = await sinkronPesanan(getSupabaseAdmin(), order.order_id)
+          .catch(() => null);
+        return badRequest(
+          statusAkhir === "dibayar"
+            ? "Pesanan ini sudah dibayar."
+            : `Batas pembayaran ${BATAS_BAYAR_MENIT} menit sudah lewat, pesanan dibatalkan otomatis. Buat pesanan baru bila masih ingin membeli.`
+        );
       }
       const gross = Math.round(Number(order.total_bayar));
       if (!(gross > 0)) return serverError();
@@ -114,6 +130,8 @@ export async function POST(req: NextRequest) {
         },
         item_details: itemsFinal,
         enabled_payments: kanalBayar(teks(order.metode_bayar, 40), gross),
+        // Popup Snap ikut kedaluwarsa tepat di batas bayar pesanan.
+        expiry: { unit: "minutes", duration: Math.max(1, Math.ceil(sisaMs / 60_000)) },
       });
       if (!hasil) return serverError("Gagal memulai pembayaran. Coba lagi nanti.");
       return NextResponse.json({ ok: true, token: hasil.token, redirect_url: hasil.redirect_url, order_id: order.order_id });

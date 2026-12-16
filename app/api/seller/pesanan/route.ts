@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     if (cari.error && kolomBelumAda(cari.error)) {
       cari = await db
         .from("orders_marketplace")
-        .select("id, status, items, order_id, no_wa, no_resi, total_harga")
+        .select("id, status, items, order_id, no_wa, total_harga")
         .eq("id", id)
         .eq("toko_id", tokoId)
         .limit(1)
@@ -71,13 +71,29 @@ export async function POST(req: NextRequest) {
     const patch: Record<string, unknown> = {};
     if (status) patch.status = status;
     if (noResi !== null) patch.no_resi = noResi || null;
-    const { data: diubah, error } = await db
+    let { data: diubah, error } = await db
       .from("orders_marketplace")
       .update(patch)
       .eq("id", id)
       .eq("toko_id", tokoId)
       .eq("status", order.status)
       .select("id");
+    if (error && kolomBelumAda(error) && "no_resi" in patch) {
+      // Kolom no_resi belum ada di skema live
+      // (supabase/pesanan-no-resi.sql): status tetap disimpan,
+      // resi saja yang belum bisa.
+      if (!status) {
+        return serverError("Nomor resi belum bisa disimpan, kolomnya belum aktif di database.");
+      }
+      const { no_resi: _buang, ...patchTanpaResi } = patch;
+      ({ data: diubah, error } = await db
+        .from("orders_marketplace")
+        .update(patchTanpaResi)
+        .eq("id", id)
+        .eq("toko_id", tokoId)
+        .eq("status", order.status)
+        .select("id"));
+    }
     if (error) return serverError();
     if (!diubah || diubah.length === 0) {
       return badRequest("Status pesanan baru saja berubah. Muat ulang lalu coba lagi.");

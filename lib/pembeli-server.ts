@@ -2,8 +2,8 @@
 // masuk pakai nomor WhatsApp yang dipakai checkout + OTP yang dikirim
 // ke nomor itu (Fonnte). Tanpa akun/password. Cookie httpOnly
 // bertanda tangan HMAC (kunci: service role key, tidak ke browser),
-// OTP disimpan sebagai hash, kedaluwarsa 5 menit, maks 5 percobaan.
-import { createHmac, timingSafeEqual, randomInt } from "crypto";
+// OTP stateless per jendela 5 menit (lihat di bawah).
+import { createHmac, timingSafeEqual } from "crypto";
 import type { NextRequest } from "next/server";
 
 if (typeof window !== "undefined") throw new Error("pembeli-server hanya server.");
@@ -35,47 +35,42 @@ export function varianWaKanonis(kanonis: string): string[] {
   return Array.from(new Set([kanonis, "0" + kanonis.slice(2), "+" + kanonis]));
 }
 
-// ── OTP pembeli: 6 digit, hash bergaram service role, 5 menit,
-//    maks 5 percobaan, sekali pakai. In-memory skala kampung: OTP
-//    hilang karena instance bangun ulang tinggal minta kirim lagi.
-const otpStore = new Map<string, { hash: string; exp: number; coba: number }>();
+// ── OTP pembeli: 6 digit, diturunkan dari HMAC service role +
+//    nomor + jendela waktu 5 menit (stateless). OTP in-memory hilang
+//    bila permintaan kirim dan verifikasi mendarat di instance
+//    serverless berbeda — pembeli jadi tidak bisa masuk (kasus
+//    16 Des 2026). Kode jendela ini dan sebelumnya diterima supaya
+//    kode yang dikirim di ujung jendela tetap bisa dipakai; percobaan
+//    dibatasi rate limit route verifikasi + rem per nomor di sini.
+const JENDELA_OTP_MS = 5 * 60_000;
+const cobaOtp = new Map<string, { jendela: number; coba: number }>();
 
-function hashOtp(noWa: string, otp: string): string {
-  return createHmac("sha256", secret() ?? "dev")
-    .update(`pembeli:${noWa}:${otp}`)
+function kodeOtp(noWa: string, jendela: number): string {
+  const h = createHmac("sha256", secret() ?? "dev")
+    .update(`pembeli-otp:${noWa}:${jendela}`)
     .digest("hex");
+  return String(100000 + (parseInt(h.slice(0, 8), 16) % 900000));
 }
 
 export function buatOtpPembeli(noWaKanonis: string): string {
-  const otp = String(randomInt(100000, 1000000));
-  otpStore.set(noWaKanonis, {
-    hash: hashOtp(noWaKanonis, otp),
-    exp: Date.now() + 5 * 60_000,
-    coba: 0,
-  });
-  if (otpStore.size > 1000) {
-    const kini = Date.now();
-    for (const [k, v] of otpStore) if (v.exp < kini) otpStore.delete(k);
-  }
-  return otp;
+  return kodeOtp(noWaKanonis, Math.floor(Date.now() / JENDELA_OTP_MS));
 }
 
 export function cekOtpPembeli(noWaKanonis: string, otp: string): boolean {
-  const rec = otpStore.get(noWaKanonis);
-  if (!rec || rec.exp < Date.now()) {
-    otpStore.delete(noWaKanonis);
-    return false;
+  const jendela = Math.floor(Date.now() / JENDELA_OTP_MS);
+  const rem = cobaOtp.get(noWaKanonis);
+  if (rem && rem.jendela === jendela && rem.coba >= 10) return false;
+  cobaOtp.set(noWaKanonis, {
+    jendela,
+    coba: rem && rem.jendela === jendela ? rem.coba + 1 : 1,
+  });
+  if (cobaOtp.size > 1000) cobaOtp.clear();
+  for (const j of [jendela, jendela - 1]) {
+    const a = Buffer.from(kodeOtp(noWaKanonis, j));
+    const b = Buffer.from(otp);
+    if (a.length === b.length && timingSafeEqual(a, b)) return true;
   }
-  rec.coba++;
-  if (rec.coba > 5) {
-    otpStore.delete(noWaKanonis);
-    return false;
-  }
-  const a = Buffer.from(hashOtp(noWaKanonis, otp));
-  const b = Buffer.from(rec.hash);
-  const ok = a.length === b.length && timingSafeEqual(a, b);
-  if (ok) otpStore.delete(noWaKanonis);
-  return ok;
+  return false;
 }
 
 // ── Sesi pembeli: token v1.<noWa>.<exp>.<sig HMAC>. Nomor hanya ada

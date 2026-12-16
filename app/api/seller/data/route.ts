@@ -9,9 +9,12 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { serverError } from "@/lib/api-guard";
 import { kolomBelumAdaSeller, tokoDariRequest, waInternasional } from "@/lib/seller-server";
 import { parseItems, kolomBelumAda } from "../../pesanan/_pesanan";
+import { sinkronPesananPending } from "@/lib/midtrans-sync-server";
 
+// no_resi belum ada di skema live; menyertakannya di kolom dasar
+// membuat dashboard penjual 500 (16 Des 2026).
 const KOLOM_DASAR =
-  "id, order_id, status, created_at, total_harga, ongkos_kirim, total_bayar, items, catatan, nama_pembeli, no_wa, alamat, metode_kirim, metode_bayar, no_resi";
+  "id, order_id, status, created_at, total_harga, ongkos_kirim, total_bayar, items, catatan, nama_pembeli, no_wa, alamat, metode_kirim, metode_bayar";
 const KOLOM_LENGKAP = `${KOLOM_DASAR}, desa, kecamatan, kode_pos, kota, provinsi, ekspedisi, estimasi_kirim, berat_total_gram`;
 const KOLOM_SEDANG = `${KOLOM_DASAR}, desa, kecamatan, kode_pos`;
 
@@ -44,6 +47,9 @@ export async function GET(req: NextRequest) {
       return serverError();
     }
 
+    // Rekonsiliasi pending toko ini ke Midtrans + batas bayar 60
+    // menit sebelum ditampilkan (webhook bisa gagal sampai).
+    await sinkronPesananPending(db, { tokoId, maks: 20 });
     let pesanan: Record<string, unknown>[] | null = null;
     let kolomEkspedisiAktif = false;
     const lengkap = await db
@@ -99,7 +105,7 @@ export async function GET(req: NextRequest) {
       ok: true,
       toko,
       produk: produk ?? [],
-      pesanan: (pesanan ?? []).map((o) => ({ ...o, items: parseItems(o.items) })),
+      pesanan: (pesanan ?? []).map((o) => ({ no_resi: null, ...o, items: parseItems(o.items) })),
       total_penjualan: totalPenjualan,
       sql_ekspedisi_aktif: sqlEkspedisiAktif,
       password_terpasang: passwordTerpasang,

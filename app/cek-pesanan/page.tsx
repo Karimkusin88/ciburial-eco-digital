@@ -3,6 +3,7 @@
 // Bukti yang diminta: nomor pesanan DAN nomor WhatsApp yang dipakai saat
 // memesan — keduanya harus cocok, nomor WA saja tidak cukup.
 import { useState, useEffect } from "react";
+import { BATAS_BAYAR_MENIT, sisaBayarMs, formatSisaBayar } from "@/lib/batas-bayar";
 
 interface Item {
   id: string;
@@ -54,6 +55,23 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
   background: "white",
 };
+
+
+/** Hitung mundur batas bayar 60 menit; lewat batas pesanan batal otomatis. */
+function HitungMundurBayar({ createdAt }: { createdAt: string }) {
+  const [sisa, setSisa] = useState(() => sisaBayarMs(createdAt));
+  useEffect(() => {
+    const id = setInterval(() => setSisa(sisaBayarMs(createdAt)), 1000);
+    return () => clearInterval(id);
+  }, [createdAt]);
+  return (
+    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(201,169,97,.14)", color: "#8A6D2F", fontSize: 13, fontWeight: 700, textAlign: "center" }}>
+      {sisa > 0
+        ? `Selesaikan pembayaran dalam ${formatSisaBayar(sisa)} — lewat batas ${BATAS_BAYAR_MENIT} menit pesanan batal otomatis.`
+        : "Batas pembayaran sudah lewat, pesanan dibatalkan otomatis. Muat ulang halaman ini."}
+    </div>
+  );
+}
 
 export default function CekPesananPage() {
   const [orderId, setOrderId] = useState("");
@@ -172,6 +190,7 @@ export default function CekPesananPage() {
                 <div style={{ height: "100%", background: statusInfo.warna, width: `${statusInfo.progress}%`, transition: "width 0.6s ease" }} />
               </div>
               <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600 }}>{statusInfo.progress}% Selesai</div>
+              {order.status === "pending" && <HitungMundurBayar createdAt={order.created_at} />}
               {order.no_resi && order.status !== "pending" && order.status !== "dibatalkan" && (
                 <div style={{ marginTop: 16, padding: 14, background: "rgba(46,125,79,.06)", borderRadius: 10, border: "1.5px solid rgba(46,125,79,.15)" }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>

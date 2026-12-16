@@ -17,8 +17,7 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
 import { labelMetodeBayar, namaDonaturBersih } from "@/lib/donasi";
 import { notifStatusPesanan } from "@/lib/wa-server";
-import { hitungKomisi, KOMISI_MARKETPLACE_PERSEN } from "@/lib/komisi";
-import { balikKomisiMarketplace } from "@/lib/komisi-server";
+import { balikKomisiMarketplace, catatKomisiMarketplace } from "@/lib/komisi-server";
 
 export async function POST(req: Request) {
   try {
@@ -81,7 +80,7 @@ export async function POST(req: Request) {
       if (cari.error && kolomBelumAda(cari.error)) {
         cari = await db
           .from("orders_marketplace")
-          .select("order_id, status, total_bayar, total_harga, toko_id, items, no_wa, no_resi")
+          .select("order_id, status, total_bayar, total_harga, toko_id, items, no_wa")
           .eq("order_id", orderId)
           .limit(1)
           .maybeSingle();
@@ -166,37 +165,9 @@ export async function POST(req: Request) {
       // hanya oleh webhook yang benar-benar mengubah status (idempoten,
       // dedupe tambahan per order_id di keterangan).
       if (lunas && diubah && diubah.length > 0) {
-        const komisi = hitungKomisi(Number(order.total_harga) || 0);
-        if (komisi > 0) {
-          let namaToko = "";
-          if (order.toko_id) {
-            const { data: tokoRow } = await db
-              .from("toko")
-              .select("nama_toko")
-              .eq("id", order.toko_id)
-              .maybeSingle();
-            namaToko = teks(tokoRow?.nama_toko, 80);
-          }
-          const polaKomisi = `%${orderId.replace(/[%_\\]/g, "\\$&")}%`;
-          const { data: komisiAda } = await db
-            .from("transaksi")
-            .select("id")
-            .like("keterangan", polaKomisi)
-            .maybeSingle();
-          if (!komisiAda) {
-            const { error: komisiError } = await db.from("transaksi").insert({
-              tanggal: new Date().toISOString().split("T")[0],
-              keterangan:
-                `Komisi marketplace ${KOMISI_MARKETPLACE_PERSEN}%` +
-                (namaToko ? ` dari ${namaToko}` : "") +
-                ` (ID: ${orderId})`,
-              kategori: "Komisi Marketplace",
-              tipe: "masuk",
-              jumlah: komisi,
-            });
-            if (komisiError) throw komisiError;
-          }
-        }
+        await catatKomisiMarketplace(
+          db, orderId, Number(order.total_harga) || 0, order.toko_id
+        );
       }
       // Batal/kedaluwarsa: stok yang dipesan saat checkout dilepas
       // kembali, hanya oleh webhook yang benar-benar mengubah status

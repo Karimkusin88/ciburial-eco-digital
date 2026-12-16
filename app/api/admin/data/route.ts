@@ -4,6 +4,7 @@ import {
 } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
+import { sinkronPesananPending } from "@/lib/midtrans-sync-server";
 
 // API data admin: satu pintu server-side (service role) untuk UI admin lama.
 // Hanya tabel yang memang dipakai halaman admin; hanya setelah sesi admin
@@ -182,6 +183,13 @@ export async function POST(req: NextRequest) {
     return tolak("Filter wajib untuk ubah/hapus.");
 
   const db = getSupabaseAdmin();
+  // Membuka Kelola Pesanan menyinkronkan pesanan pending ke Midtrans:
+  // yang sudah dibayar tapi webhook-nya gagal berubah dibayar +
+  // komisi tercatat, yang lewat batas bayar 60 menit batal otomatis
+  // dan stoknya lepas. Best effort, tidak menggagalkan halaman.
+  if (table === "orders_marketplace" && op === "select") {
+    await sinkronPesananPending(db, { maks: 20 });
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let q: any;
   if (op === "select") {

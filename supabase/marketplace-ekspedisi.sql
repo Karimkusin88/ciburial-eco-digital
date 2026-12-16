@@ -15,7 +15,8 @@ alter table public.orders_marketplace
   add column if not exists provinsi text,
   add column if not exists ekspedisi text,
   add column if not exists estimasi_kirim text,
-  add column if not exists berat_total_gram integer;
+  add column if not exists berat_total_gram integer,
+  add column if not exists no_resi text;
 
 -- Tarif ongkir per ekspedisi per zona. Baris di sini menimpa tabel
 -- bawaan lib/ongkir.ts. Zona: garut, jabar, jabodetabek, jawa,

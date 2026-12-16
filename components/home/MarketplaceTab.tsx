@@ -635,7 +635,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           <p style={{ color: "var(--warna-teks-lembut)", fontSize: 14, margin: "0 0 18px", lineHeight: 1.65 }}>
             {lunas
               ? "Pembayaranmu diterima. Penjual akan memproses pesanan ini."
-              : "Jangan buat pesanan baru untuk barang yang sama. Bayar pesanan ini lewat tombol di bawah, atau cek statusnya kapan pun di halaman Cek Pesanan."}
+              : "Bayar dalam 60 menit ya, lewat batas itu pesanan batal otomatis. Jangan buat pesanan baru untuk barang yang sama, bayar pesanan ini lewat tombol di bawah."}
           </p>
           <div style={{ background: "var(--warna-permukaan-lembut)", border: "1px solid var(--warna-garis)", borderRadius: 12, padding: "14px 20px", marginBottom: 18 }}>
             <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", marginBottom: 4 }}>Nomor pesanan</div>
