@@ -49,6 +49,9 @@ export interface PengaturanZakat {
   sqlSiap: boolean;
 }
 
+// Harga emas Antam Logam Mulia 16 Desember 2026: Rp2.483.000/gram.
+export const HARGA_EMAS_PER_GRAM_TERBARU = 2483000;
+
 export function pengaturanBawaan(tahun = tahunIniWib()): PengaturanZakat {
   return {
     tahun,
@@ -60,7 +63,7 @@ export function pengaturanBawaan(tahun = tahunIniWib()): PengaturanZakat {
     kewajibanUangPerJiwa: 40000,
     jatahKgPerJiwa: 2.0,
     santunanPerYatim: 50000,
-    hargaEmasPerGram: 1400000,
+    hargaEmasPerGram: HARGA_EMAS_PER_GRAM_TERBARU,
     nisabEmasGram: 85,
     persenAmil: 12.5,
     bobotAsnaf: Object.fromEntries(ASNAF.map((a) => [a.v, a.bobot])),
@@ -98,7 +101,9 @@ export async function ambilPengaturanZakat(
     kewajibanUangPerJiwa: num(data.kewajiban_uang_per_jiwa, bawaan.kewajibanUangPerJiwa),
     jatahKgPerJiwa: num(data.jatah_kg_per_jiwa, bawaan.jatahKgPerJiwa),
     santunanPerYatim: num(data.santunan_per_yatim, bawaan.santunanPerYatim),
-    hargaEmasPerGram: num(data.harga_emas_per_gram, bawaan.hargaEmasPerGram),
+    // Baris lama yang masih memakai bawaan usang Rp1.400.000 diganti
+    // harga terbaru; nilai lain hasil edit admin tetap dihormati.
+    hargaEmasPerGram: (() => { const h = num(data.harga_emas_per_gram, bawaan.hargaEmasPerGram); return h === 1400000 ? HARGA_EMAS_PER_GRAM_TERBARU : h; })(),
     nisabEmasGram: num(data.nisab_emas_gram, bawaan.nisabEmasGram),
     persenAmil: Math.min(100, num(data.persen_amil, bawaan.persenAmil)),
     bobotAsnaf: bobot,

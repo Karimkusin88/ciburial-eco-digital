@@ -31,7 +31,8 @@ async function konteks(req: NextRequest) {
 const teks = (v: unknown, maks = 200) =>
   typeof v === "string" ? v.trim().slice(0, maks) : "";
 const angka = (v: unknown) => {
-  const n = Number(v);
+  if (typeof v === "string" && !v.trim()) return NaN;
+  const n = Number(typeof v === "string" ? v.trim().replace(",", ".") : v);
   return Number.isFinite(n) ? n : NaN;
 };
 const tanggalSah = (v: unknown) =>

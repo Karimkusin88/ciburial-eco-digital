@@ -502,17 +502,18 @@ export default function AdminZakatPage() {
                 ["pembagianTanggal", "Tanggal pembagian", "date"],
               ] as const).map(([k, l, tipe]) => (
                 <label key={k}><span style={LS}>{l}</span>
-                  <input type={tipe} step="any" value={atur[k] ?? ""} onChange={(e) => setAtur({ ...atur, [k]: tipe === "number" ? Number(e.target.value) : e.target.value })} style={IS} /></label>
+                  <input type={tipe} step="any" inputMode={tipe === "number" ? "decimal" : undefined} value={atur[k] ?? ""} onFocus={(e) => e.target.select()} onChange={(e) => setAtur({ ...atur, [k]: e.target.value })} style={IS} /></label>
               ))}
             </div>
             <h4>Bobot asnaf</h4>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
               {ASNAF.map(([v, l]) => (
                 <label key={v}><span style={LS}>{l}</span>
-                  <input type="number" step="0.05" min="0" value={atur.bobotAsnaf?.[v] ?? 1}
-                    onChange={(e) => setAtur({ ...atur, bobotAsnaf: { ...atur.bobotAsnaf, [v]: Number(e.target.value) } })} style={IS} /></label>
+                  <input type="number" step="0.05" min="0" inputMode="decimal" value={atur.bobotAsnaf?.[v] ?? ""}
+                    onFocus={(e) => e.target.select()} onChange={(e) => setAtur({ ...atur, bobotAsnaf: { ...atur.bobotAsnaf, [v]: e.target.value } })} style={IS} /></label>
               ))}
             </div>
+            <p style={{ fontSize: 13, lineHeight: 1.7 }}>Harga emas bawaan Rp2.483.000 per gram (Antam Logam Mulia, 16 Desember 2026); ubah bila harga terbaru berbeda.</p>
             <p style={{ fontSize: 13, lineHeight: 1.7 }}>Pengingat WA muzakki terkirim H-3, H-1, dan hari terakhir penerimaan. Mustahiq diingatkan H-1 dan hari pembagian.</p>
             <button disabled={sibuk} style={BTN} onClick={() => aksi({ aksi: "pengaturan", pengaturan: atur })}>Simpan pengaturan</button>
           </div>

@@ -12,7 +12,7 @@ create table if not exists public.pengaturan_zakat (
   kewajiban_uang_per_jiwa bigint not null default 40000 check (kewajiban_uang_per_jiwa >= 0),
   jatah_kg_per_jiwa numeric not null default 2.0 check (jatah_kg_per_jiwa >= 0),
   santunan_per_yatim bigint not null default 50000 check (santunan_per_yatim >= 0),
-  harga_emas_per_gram bigint not null default 1400000 check (harga_emas_per_gram >= 0),
+  harga_emas_per_gram bigint not null default 2483000 check (harga_emas_per_gram >= 0),
   nisab_emas_gram numeric not null default 85 check (nisab_emas_gram > 0),
   persen_amil numeric not null default 12.5 check (persen_amil between 0 and 100),
   bobot_asnaf jsonb not null default '{"fakir":1.5,"miskin":1.25,"amil":1,"muallaf":1,"riqab":1,"gharimin":1,"fisabilillah":1,"ibnu_sabil":1}'::jsonb,
@@ -104,3 +104,6 @@ insert into public.pengaturan_zakat (tahun, musim)
 values (extract(year from now() at time zone 'Asia/Jakarta')::int,
         'Ramadhan ' || extract(year from now() at time zone 'Asia/Jakarta')::int)
 on conflict (tahun) do nothing;
+
+-- Revisi harga emas (Antam 16 Des 2026) untuk baris bawaan lama.
+update public.pengaturan_zakat set harga_emas_per_gram = 2483000 where harga_emas_per_gram = 1400000;

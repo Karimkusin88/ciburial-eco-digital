@@ -182,7 +182,7 @@ export default function ZakatKioskPage() {
   const { totalTerkumpulBeras, totalDisalurkanBeras, totalInfaq, totalSantunanDisalurkan, tahun } = ringkasan;
   const atur = ringkasan.pengaturan ?? {};
   const angkaInput = (v: string) => Number(v.replace(/[^0-9]/g, "")) || 0;
-  const nisab = (atur.nisabEmasGram || 85) * (atur.hargaEmasPerGram || 1400000);
+  const nisab = (atur.nisabEmasGram || 85) * (atur.hargaEmasPerGram || 2483000);
   const hartaBersih = Math.max(0, angkaInput(hitung.harta) - angkaInput(hitung.utang));
   const zakatMal = hartaBersih >= nisab ? Math.round(hartaBersih * 0.025) : 0;
   const zakatProfesi = angkaInput(hitung.penghasilan) * 12 >= nisab ? Math.round(angkaInput(hitung.penghasilan) * 0.025) : 0;
@@ -346,7 +346,7 @@ export default function ZakatKioskPage() {
         </div>
         <div className="heroic-card" style={{ padding: "clamp(20px, 5vw, 32px)" }}>
           <h2 style={{ margin: "0 0 8px", fontSize: 22 }}>Kalkulator Zakat Mal</h2>
-          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>Nisab {atur.nisabEmasGram || 85} gram emas = Rp {nisab.toLocaleString("id-ID")} dengan harga emas Rp {Number(atur.hargaEmasPerGram || 1400000).toLocaleString("id-ID")} per gram. Zakat 2,5% bila mencapai nisab dan haul.</p>
+          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>Nisab {atur.nisabEmasGram || 85} gram emas = Rp {nisab.toLocaleString("id-ID")} dengan harga emas Rp {Number(atur.hargaEmasPerGram || 2483000).toLocaleString("id-ID")} per gram. Zakat 2,5% bila mencapai nisab dan haul.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
             <label>Harta simpanan (Rp)<input value={hitung.harta} onChange={(e) => setHitung({ ...hitung, harta: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
             <label>Utang jatuh tempo (Rp)<input value={hitung.utang} onChange={(e) => setHitung({ ...hitung, utang: e.target.value })} inputMode="numeric" style={inputBayar} /></label>
