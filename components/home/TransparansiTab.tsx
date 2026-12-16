@@ -256,7 +256,7 @@ export default function TransparansiTab() {
           </div>
           <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #178A4C, #7FC79B)", borderRadius: "99px", boxShadow: "0 0 16px rgba(46,125,79,.4)", marginBottom: "20px" }} />
           <h1 className="fnt" style={{ fontSize: "clamp(32px,5vw,56px)", fontWeight: 300, background: "linear-gradient(135deg,#173D29,#178A4C)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
-            {bahasa === "en" ? <>Village Fund<br />Transparency</> : <>Transparansi<br />Dana Kampung</>}
+            {bahasa === "en" ? <>Fund Transparency</> : <>Transparansi Dana</>}
           </h1>
         </div>
 
@@ -517,7 +517,6 @@ export default function TransparansiTab() {
           </div>
 
           <div style={{ marginTop: 16, padding: "clamp(10px, 3vw, 13px) clamp(14px, 4vw, 18px)", background: "rgba(184,148,63,.08)", border: "1px solid rgba(184,148,63,.2)", borderRadius: 13, display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <span style={{ fontSize: 16 }}>ℹ️</span>
             <div style={{ fontSize: 12, lineHeight: 1.7, color: "#7A6B5D" }}>
               Pertanyaan terkait keuangan: <strong>ciburial.smarthub@gmail.com</strong>
             </div>
@@ -525,42 +524,37 @@ export default function TransparansiTab() {
 
           {/* METODE DONASI & WALLET */}
           <div style={{ marginTop: 40, padding: 0 }}>
-            <h3 className="fnt" style={{ fontSize: 24, fontWeight: 300, color: "#173D29", marginBottom: 24, borderBottom: "2px solid rgba(46,125,79,.2)", paddingBottom: "clamp(8px, 2vw, 12px)" }}>Metode Donasi & Penerima</h3>
+            <h3 className="fnt" style={{ fontSize: 24, fontWeight: 300, color: "#173D29", marginBottom: 24, borderBottom: "2px solid rgba(46,125,79,.2)", paddingBottom: "clamp(8px, 2vw, 12px)" }}>Dukung Ciburial</h3>
             
             <div className="donasi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "clamp(14px, 3vw, 20px)" }}>
               {[
                 { 
                   icon: <Smartphone size={24} strokeWidth={1.5} />, 
                   title: "QRIS & E-Wallet", 
-                  desc: "Donasi instan melalui Midtrans (dukungan semua e-wallet populer)",
-                  detail: "Klik tombol 'Donasi' di halaman utama"
+                  detail: "Di bagian Dukung Ciburial, halaman utama"
                 },
                 { 
                   icon: <Landmark size={24} strokeWidth={1.5} />, 
                   title: "Transfer Bank", 
-                  desc: "Rekening resmi untuk donasi melalui perbankan",
                   detail: `SeaBank: ${SEABANK_REKENING}\na.n Ubay Rahmat H`,
                   copyText: SEABANK_REKENING
                 },
                 { 
                   icon: <Crypto size={24} strokeWidth={1.5} />, 
                   title: "Crypto (EVM)", 
-                  desc: "Donasi via jaringan blockchain (Ethereum, BSC, Polygon, dll)",
                   detail: "0x71723715478b344164e992b49ae1fceb6467888b",
                   copyText: "0x71723715478b344164e992b49ae1fceb6467888b"
                 },
                 { 
                   icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, 
                   title: "PayPal", 
-                  desc: "Donasi internasional via PayPal Checkout, tercatat otomatis di buku kas (rupiah perkiraan, saldo tetap dolar)",
-                  detail: "Klik PayPal di bagian donasi halaman utama atau Proposal"
+                  detail: "Di bagian Dukung Ciburial, halaman utama atau Proposal"
                 }
               ].map((m, i) => (
                 <div key={i} style={{ padding: "clamp(16px, 4vw, 20px)", background: "rgba(46,125,79,.04)", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div style={{ fontSize: 32 }}>{m.icon}</div>
                   <div>
                     <h4 style={{ fontSize: 14, fontWeight: 700, color: "#173D29", marginBottom: 6 }}>{m.title}</h4>
-                    <p style={{ fontSize: 12, color: "#5A4A40", lineHeight: 1.6, marginBottom: 10 }}>{m.desc}</p>
                     <div style={{ padding: "clamp(8px, 2vw, 12px)", background: "rgba(255,255,255,.6)", borderRadius: 8, border: "1px solid rgba(46,125,79,.1)", fontSize: 12, color: "#173D29", fontFamily: "monospace", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
                       {m.detail}
                     </div>

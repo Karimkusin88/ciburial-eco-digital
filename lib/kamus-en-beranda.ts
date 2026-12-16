@@ -51,16 +51,9 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "BUKA": "OPEN",
 
   /* ── TentangBawah (donasi) ── */
-  "Donasi Kemakmuran": "Donations for the Prosperity of",
-  "Kampung Ciburial": "Ciburial Village",
-  "Dukung inisiatif Balai Warga, Smart Farming, Learning Hub, Smart PJU, dan Internet Desa untuk masa depan Ciburial.":
-    "Support the Community Hall, Smart Farming, Learning Hub, Smart Street Lighting, and Village Internet initiatives for Ciburial's future.",
-  "Donasi Instan via Midtrans": "Instant Donation via Midtrans",
+  "Dukung Ciburial": "Support Ciburial",
   "Transfer Bank": "Bank Transfer",
-  "Rekening Titipan Gotong Royong": "Mutual Cooperation Custodial Account",
-  "Donasi via Jaringan Blockchain": "Donate via Blockchain Network",
   "ETH, BSC, Polygon, dll": "ETH, BSC, Polygon, etc.",
-  "Donasi Internasional via PayPal Checkout": "International Donation via PayPal Checkout",
   "NOMOR REKENING": "ACCOUNT NUMBER",
   "ATAS NAMA": "ACCOUNT NAME",
   "SALIN": "COPY",
@@ -141,17 +134,9 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Keluar:": "Out:",
   "Saldo:": "Balance:",
   "Pertanyaan terkait keuangan:": "Questions about finances:",
-  "Metode Donasi & Penerima": "Donation Methods & Recipients",
-  "Donasi instan melalui Midtrans (dukungan semua e-wallet populer)":
-    "Instant donation through Midtrans (supports all popular e-wallets)",
-  "Klik tombol 'Donasi' di halaman utama": "Click the 'Donate' button on the homepage",
-  "Rekening resmi untuk donasi melalui perbankan": "Official account for donations via banking",
-  "Donasi via jaringan blockchain (Ethereum, BSC, Polygon, dll)":
-    "Donate via blockchain networks (Ethereum, BSC, Polygon, etc.)",
-  "Donasi internasional via PayPal Checkout, tercatat otomatis di buku kas (rupiah perkiraan, saldo tetap dolar)":
-    "International donation via PayPal Checkout, recorded automatically in the cash book (rupiah amount is an estimate; the balance stays in dollars)",
-  "Klik PayPal di bagian donasi halaman utama atau Proposal":
-    "Click PayPal in the donation section on the homepage or in the Proposal",
+  "Di bagian Dukung Ciburial, halaman utama": "In the Support Ciburial section on the homepage",
+  "Di bagian Dukung Ciburial, halaman utama atau Proposal":
+    "In the Support Ciburial section on the homepage or in the Proposal",
 
   /* Label alokasi RAB yang dirender TransparansiTab (dari types.tsx) */
   "Tiang PJU Stainless": "Stainless Street Light Poles",
@@ -271,22 +256,18 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Dua Belas Juta Sembilan Ratus Lima Puluh Lima Ribu Rupiah":
     "Twelve Million Nine Hundred Fifty-Five Thousand Rupiah",
   "Bab VII — Penyaluran Dana & Penutup": "Chapter VII — Fund Distribution & Closing",
-  "Rekening Bank Resmi": "Official Bank Account",
-  "Bank SeaBank": "SeaBank",
   "ISI NAMA & NOMINAL US$ DI BAWAH": "ENTER YOUR NAME & US$ AMOUNT BELOW",
   "KLIK UNTUK ISI NAMA & NOMINAL US$": "CLICK TO ENTER YOUR NAME & US$ AMOUNT",
-  "Secara Otomatis via Midtrans": "Automatically via Midtrans",
   "ISI NAMA & NOMINAL DI BAWAH": "ENTER YOUR NAME & AMOUNT BELOW",
   "KLIK UNTUK ISI NAMA & NOMINAL": "CLICK TO ENTER YOUR NAME & AMOUNT",
-  "Setiap dukungan Anda adalah lentera nyata bagi jalan desa kami, buku dan ilmu bagi generasi muda kami, serta roda penggerak bagi kemakmuran warga Ciburial. Kami percaya, kemajuan teknologi akan membawa keberkahan jika disandingkan dengan kelestarian alam dan niat tulus bergotong royong.":
-    "Every contribution from you is a real lantern for our village roads, books and knowledge for our younger generation, and a driving wheel for the prosperity of Ciburial's residents. We believe technological progress brings blessings when paired with environmental sustainability and a sincere spirit of mutual cooperation.",
+  "Setiap dukungan tercatat terbuka di halaman Transparansi Dana dan disalurkan untuk program Ciburial. Terima kasih atas kepercayaan Anda.":
+    "Every contribution is recorded openly on the Fund Transparency page and channelled to Ciburial's programs. Thank you for your trust.",
   "\"Ya Tuhan kami, berilah mereka kebaikan di dunia dan di akhirat, dan lindungilah dari siksa neraka.\"":
     "\"Our Lord, give them good in this world and good in the Hereafter, and shield them from the punishment of the Fire.\"",
   "— QS. Al-Baqarah: 201": "— Quran, Al-Baqarah: 201",
   "Hormat Kami,": "Respectfully,",
   "Dokumen Resmi — No. 01/CBM/III/2026": "Official Document — No. 01/CBM/III/2026",
   "Proposal Program": "Program Proposal",
-  "Kemakmuran Kampung": "Village Prosperity",
   "Garut, Jawa Barat 44165": "Garut, West Java 44165",
 
   /* ── components/home/KegiatanTab.tsx ── */

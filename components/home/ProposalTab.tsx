@@ -203,10 +203,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
         <div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 200px),1fr))", gap: "clamp(8px, 2vw, 12px)", marginBottom: 24 }}>
             {[
-              { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Rekening Bank Resmi", sub: "Bank SeaBank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
-              { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", sub: "ETH / BSC / Polygon", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
-              { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", sub: "Donasi Internasional via PayPal Checkout", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
-              { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", sub: "Secara Otomatis via Midtrans", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
+              { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Transfer Bank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
+              { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
+              { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
+              { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (
               <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : m.id === "paypal" ? () => setFormPayPalTerbuka(!formPayPalTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" || m.id === "paypal" ? "pointer" : "default", transition: "background .2s" }}
                 onMouseEnter={e => m.id === "midtrans" || m.id === "paypal" ? (e.currentTarget.style.background = "var(--cd)") : undefined}
@@ -214,7 +214,6 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               >
                 <div style={{ fontSize: 24, marginBottom: 8 }}>{m.icon}</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "var(--cr)", marginBottom: 4 }}>{m.t}</div>
-                <div style={{ fontSize: 11, color: "rgba(250,248,243,.5)" }}>{m.sub}</div>
 
                 {m.detail && (
                   <div style={{ fontSize: 11, color: m.id === "midtrans" || m.id === "paypal" ? "var(--gl)" : "rgba(250,248,243,.35)", fontWeight: m.id === "midtrans" || m.id === "paypal" ? 700 : 400, marginTop: 9, whiteSpace: "pre-line", wordBreak: "break-all" }}>
@@ -247,10 +246,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             </div>
           )}
           <p style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)", marginBottom: 24 }}>
-            Setiap dukungan Anda adalah lentera nyata bagi jalan desa kami, buku dan ilmu bagi generasi muda kami, serta roda penggerak bagi kemakmuran warga Ciburial. Kami percaya, kemajuan teknologi akan membawa keberkahan jika disandingkan dengan kelestarian alam dan niat tulus bergotong royong.
+            Setiap dukungan tercatat terbuka di halaman Transparansi Dana dan disalurkan untuk program Ciburial. Terima kasih atas kepercayaan Anda.
           </p>
-          <div style={{ padding: "clamp(20px, 5vw, 26px) clamp(20px, 5vw, 32px)", background: "var(--ea)", borderRadius: 18 }}>
-            <p dir="rtl" className="fnt" style={{ fontSize: "clamp(16px,2.5vw,22px)", lineHeight: 1.9, color: "var(--cr)", marginBottom: 14 }}>
+          <div style={{ padding: "clamp(16px, 4vw, 20px) clamp(18px, 4vw, 26px)", background: "var(--ea)", borderRadius: 18 }}>
+            <p dir="rtl" className="fnt" style={{ fontSize: "clamp(15px,2.5vw,19px)", lineHeight: 1.8, color: "var(--cr)", marginBottom: 8 }}>
               رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
             </p>
             <p style={{ fontSize: 13, fontStyle: "italic", color: "rgba(250,248,243,.55)", lineHeight: 1.8 }}>
@@ -276,7 +275,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           <div className="dl dlc" />
           <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--go)", marginBottom: 14 }}>Dokumen Resmi — No. 01/CBM/III/2026</div>
           <h1 className="fnt" style={{ fontSize: "clamp(30px,5vw,58px)", fontWeight: 300, color: "var(--fo)", lineHeight: 1.05, letterSpacing: "-.025em", marginBottom: 10 }}>
-            {bahasa === "en" ? <>Program Proposal<br /><em>Village Prosperity</em></> : <>Proposal Program<br /><em>Kemakmuran Kampung</em></>}
+            {bahasa === "en" ? <>Program Proposal</> : <>Proposal Program</>}
           </h1>
         </div>
 
