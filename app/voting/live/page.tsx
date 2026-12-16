@@ -5,7 +5,6 @@ import {
   Leaf, CheckCircle, Smartphone, Mail, Lock, 
   Megaphone, Clock
 } from "@/components/ui/IkonTangan";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; status: string; }
 interface Pilihan { id: string; voting_id: string; teks: string; jumlah_vote: number; }
@@ -42,13 +41,12 @@ export default function LiveVotingBroadcast() {
   const dateStr = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   const refresh = useCallback(async () => {
-    if (!isSupabaseReady()) return;
     try {
-      const [vsRes, dptRes] = await Promise.all([
-        supabase.from("voting").select("id, judul, deskripsi, status")
-          .in("status", ["aktif", "tutup"]).order("created_at", { ascending: false }),
+      const [pubRes, dptRes] = await Promise.all([
+        fetch("/api/voting/publik").then(r => r.json()).catch(() => null),
         fetch("/api/voting/dpt").then(r => r.json()).catch(() => ({})),
       ]);
+      const vsRes = { data: pubRes?.ok ? pubRes.votings : [] };
       // Agenda berjalan tampil lebih dulu; agenda ditutup tampil sebagai
       // hasil final setelahnya.
       const vs = [...(vsRes.data || [])].sort((a: Voting, b: Voting) =>
@@ -58,10 +56,10 @@ export default function LiveVotingBroadcast() {
       if (typeof dptRes.total_dpt === "number") setTotalDPT(dptRes.total_dpt);
 
       const allPilihan: Record<string, Pilihan[]> = {};
-      await Promise.all(vs.map(async (v: Voting) => {
-        const { data } = await supabase.from("pilihan_voting").select("id, voting_id, teks, jumlah_vote").eq("voting_id", v.id);
-        allPilihan[v.id] = (data || []).sort((a: Pilihan, b: Pilihan) => b.jumlah_vote - a.jumlah_vote);
-      }));
+      for (const v of vs) {
+        allPilihan[v.id] = [...(pubRes?.pilihan?.[v.id] ?? [])]
+          .sort((a: Pilihan, b: Pilihan) => b.jumlah_vote - a.jumlah_vote);
+      }
       setPilihan(allPilihan);
       setLive(true);
       setLast(new Date().toLocaleTimeString("id-ID"));

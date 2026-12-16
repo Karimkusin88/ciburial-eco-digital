@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, CheckCircle, Package, Truck, PartyPopper, XCircle, Search, MapPin, Zap, Eye, ShoppingCart, MessageSquare, Loader, Smartphone, FileText, CreditCard, Lock, ArrowRight, CornerDownRight, AlertCircle, BarChart2, Coins, Crypto, TrendingUp, TrendingDown, Target, Building, BookOpen, Lightbulb, Wifi, PenTool, Globe, Radio } from "@/components/ui/IkonTangan";
 import { Transaksi, ALOKASI, fRp } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
@@ -200,14 +199,15 @@ export default function TransparansiTab() {
 
   // ── Fetch & real-time subscribe ──────────────────────────────────────────
   const fetchData = useCallback(async () => {
-    if (!isSupabaseReady()) { setStatusData("gagal"); return; }
-    const { data, error } = await supabase
-      .from("transaksi")
-      .select("*")
-      .order("tanggal", { ascending: false });
-    if (error) { setStatusData("gagal"); setLive(false); return; }
-    // Kosong dari database berarti memang belum ada transaksi tercatat.
-    setTransaksi((data ?? []) as Transaksi[]);
+    // Buku kas lewat API server: tabel transaksi tidak bisa dibaca
+    // anon lagi sejak audit RLS.
+    try {
+      const res = await fetch("/api/transparansi");
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) { setStatusData("gagal"); setLive(false); return; }
+      // Kosong dari database berarti memang belum ada transaksi tercatat.
+      setTransaksi((json.transaksi ?? []) as Transaksi[]);
+    } catch { setStatusData("gagal"); setLive(false); return; }
     setStatusData("ok");
     setLive(true);
     setUpdated(new Date().toLocaleTimeString("id-ID"));
@@ -215,15 +215,9 @@ export default function TransparansiTab() {
 
   useEffect(() => {
     fetchData();
-    if (!isSupabaseReady()) return;
-    // Real-time subscription — auto-refresh saat ada INSERT/UPDATE/DELETE
-    const channel = supabase
-      .channel("transparansi-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "transaksi" }, () => {
-        fetchData();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    // Polling berkala menggantikan realtime anon yang tertutup RLS.
+    const t = setInterval(fetchData, 15000);
+    return () => clearInterval(t);
   }, [fetchData]);
 
   // ── Computed ─────────────────────────────────────────────────────────────

@@ -75,7 +75,7 @@ export default function Home() {
         // Tanpa embed toko(*): info toko digabung dari toko_publik di bawah
         // agar kolom sensitif toko tidak ikut terkirim ke browser.
         supabase.from("produk").select("*").order("created_at", { ascending: false }),
-        supabase.from("transaksi").select("*").order("tanggal", { ascending: false }),
+        fetch("/api/transparansi").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.transaksi, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
         ambilTokoPublik(),
         supabase.from("testimoni").select("*").order("created_at", { ascending: false }),
         supabase.from("iklan").select("*").order("created_at", { ascending: false }),
@@ -122,8 +122,11 @@ export default function Home() {
   const handlePaymentSuccess = async (_total: number, _isMkt: boolean, _orderId: string, _payType: string) => {
     if (!isSupabaseReady()) return;
     const muat = async () => {
-      const t = await supabase.from("transaksi").select("*").order("tanggal", { ascending: false });
-      if (!t.error && t.data) setTransaksi(t.data as Transaksi[]);
+      try {
+        const r = await fetch("/api/transparansi");
+        const j = await r.json().catch(() => null);
+        if (r.ok && j?.ok) setTransaksi(j.transaksi as Transaksi[]);
+      } catch { /* abaikan, coba lagi di jeda berikutnya */ }
     };
     await muat();
     setTimeout(() => { void muat(); }, 3000);

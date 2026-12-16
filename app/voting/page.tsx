@@ -7,7 +7,6 @@ import {
   ClipboardList, Inbox, Scale, User, Image as ImageIcon, Sparkles,
   History, RefreshCw
 } from "@/components/ui/IkonTangan";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
 
 interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; }
 interface Pilihan { id: string; voting_id: string; teks: string; }
@@ -71,9 +70,9 @@ export default function VotingPage() {
   // Fetch global list — agenda voting publik; data pemilih TIDAK
   // pernah dimuat ke browser, verifikasi kartu lewat API server.
   useEffect(() => {
-    if (!isSupabaseReady()) return;
-    supabase.from("voting").select("id, judul, deskripsi, tgl_mulai, tgl_selesai, status").eq("status", "aktif").order("created_at", { ascending: false })
-      .then(({ data }) => { if (data) setVotings(data); });
+    fetch("/api/voting/publik").then(r => r.json()).then(j => {
+      if (j?.ok) setVotings((j.votings ?? []).filter((v: Voting) => v.status === "aktif"));
+    }).catch(() => {});
   }, []);
 
   // Fetch pilihan LAZILY ketika user Pilih agenda
@@ -85,11 +84,13 @@ export default function VotingPage() {
     setKonfirmasi(null);
 
     try {
-      const { data, error } = await supabase.from("pilihan_voting").select("id, voting_id, teks").eq("voting_id", v.id);
-      if (error) {
-        setFetchError(`Supabase Error: ${error.message} (kode: ${error.code})`);
+      const res = await fetch("/api/voting/publik");
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setFetchError("Gagal memuat pilihan. Coba lagi sebentar.");
         return;
       }
+      const data = (json.pilihan?.[v.id] ?? []) as { id: string; voting_id: string; teks: string }[];
       if (!data || data.length === 0) {
         setFetchError("Belum ada pilihan untuk agenda ini. Hubungi panitia pemilihan.");
         return;
