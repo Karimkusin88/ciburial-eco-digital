@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, serverError } from "@/lib/api-guard";
+import { keteranganPublik } from "@/lib/donasi";
 
 export async function GET(req: NextRequest) {
   if (rateLimited(req, "transparansi", 120)) return tooMany();
@@ -17,7 +18,13 @@ export async function GET(req: NextRequest) {
       .order("tanggal", { ascending: false })
       .limit(1000);
     if (error) return serverError();
-    return NextResponse.json({ ok: true, transaksi: data ?? [] });
+    // ID order di keterangan hanya untuk dedupe webhook di database;
+    // publik melihat nama donatur, bukan ID panjang.
+    const transaksi = (data ?? []).map((t) => ({
+      ...t,
+      keterangan: keteranganPublik(t.keterangan),
+    }));
+    return NextResponse.json({ ok: true, transaksi });
   } catch {
     return serverError();
   }

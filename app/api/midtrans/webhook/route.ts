@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
+import { labelMetodeBayar, namaDonaturBersih } from "@/lib/donasi";
 
 export async function POST(req: Request) {
   try {
@@ -114,19 +115,29 @@ export async function POST(req: Request) {
     }
 
     // Donasi kampung: catat ke kas (transaksi), dedupe per order_id.
+    // custom_field1 = program, custom_field2 = nama donatur (dari form
+    // donasi lewat tokenize). Nama kosong tampil "Hamba Allah".
+    const namaItem = Array.isArray(data.item_details)
+      ? teks(data.item_details[0]?.name, 120).replace(/^Donasi\s+/i, "")
+      : "";
     const program =
       teks(data.custom_field1, 120) ||
-      teks(data.custom_field2, 120) ||
-      teks(data.custom_field3, 120) ||
       teks(data.metadata?.program, 120) ||
       teks(data.metadata?.program_id, 120) ||
-      (Array.isArray(data.item_details) ? teks(data.item_details[0]?.name, 120) : "");
+      (/^ciburial/i.test(namaItem) ? "" : namaItem);
+    const nama =
+      namaDonaturBersih(data.custom_field2) ||
+      namaDonaturBersih(data.metadata?.nama) ||
+      namaDonaturBersih(data.metadata?.donatur) ||
+      "Hamba Allah";
     const payload: Record<string, unknown> = {
       tanggal: new Date().toISOString().split("T")[0],
+      // "(ID: ...)" hanya penanda dedupe di database; API transparansi
+      // membuangnya sebelum tampil ke publik.
       keterangan:
-        "Pembayaran Donasi" +
-        (program ? ` program ${program}` : "") +
-        ` (ID: ${orderId}) via ${teks(data.payment_type, 60) || "Midtrans"}`,
+        `Donasi ${labelMetodeBayar(teks(data.payment_type, 60))} dari ${nama}` +
+        (program ? ` untuk ${program}` : "") +
+        ` (ID: ${orderId})`,
       kategori: "Donasi Online",
       tipe: "masuk",
       jumlah: nominal,

@@ -310,6 +310,8 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             alert(`Nominal tidak valid atau kurang dari minimal Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`);
             return;
         }
+        const nama = window.prompt("Nama donatur untuk dicatat di buku kas Transparansi.\nKosongkan bila ingin anonim (tampil sebagai Hamba Allah).", "");
+        if (nama === null) return;
         setLoadingDonasi(true);
         try {
             const res = await fetch("/api/midtrans/tokenize", {
@@ -318,7 +320,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                 body: JSON.stringify({
                     jenis: "donasi",
                     gross_amount: qty,
-                    item_details: [{ id: "dn-custom", price: qty, quantity: 1, name: "Donasi Ciburial Eco Digital" }]
+                    nama: nama.trim(),
                 })
             });
             const data = await res.json();

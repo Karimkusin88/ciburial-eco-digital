@@ -12,6 +12,7 @@ import { randomInt } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
 import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems } from "../../pesanan/_pesanan";
+import { namaDonaturBersih } from "@/lib/donasi";
 
 const DONASI_MIN = 1_000;
 const DONASI_MAKS = 50_000_000;
@@ -22,6 +23,7 @@ interface SnapPayload {
   item_details: { id: string; price: number; quantity: number; name: string }[];
   enabled_payments?: string[];
   custom_field1?: string;
+  custom_field2?: string;
 }
 
 async function mintaToken(payload: SnapPayload) {
@@ -124,13 +126,18 @@ export async function POST(req: NextRequest) {
       return badRequest(`Nominal donasi harus antara Rp${DONASI_MIN.toLocaleString("id-ID")} dan Rp${DONASI_MAKS.toLocaleString("id-ID")}.`);
     }
     const program = teks(body.program, 100);
+    // Nama donatur dari form, diteruskan ke webhook lewat custom_field2
+    // supaya tercatat di buku kas. Kosong = anonim ("Hamba Allah").
+    const nama = namaDonaturBersih(body.nama);
     const orderId = `DONASI-${Date.now()}-${randomInt(1000, 10000)}`;
     const hasil = await mintaToken({
       transaction_details: { order_id: orderId, gross_amount: gross },
+      customer_details: { first_name: (nama || "Hamba Allah").slice(0, 50) },
       item_details: [
         { id: "donasi", price: gross, quantity: 1, name: program ? `Donasi ${program}`.slice(0, 50) : "Donasi Ciburial Eco Digital" },
       ],
       ...(program ? { custom_field1: program } : {}),
+      ...(nama ? { custom_field2: nama } : {}),
     });
     if (!hasil) return serverError("Gagal memulai pembayaran. Coba lagi nanti.");
     return NextResponse.json({ ok: true, token: hasil.token, redirect_url: hasil.redirect_url, order_id: orderId });
