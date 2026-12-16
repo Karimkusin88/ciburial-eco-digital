@@ -92,6 +92,45 @@ export default function AdminZakatPage() {
         ? (Number(z.nominal_kg) || 0) / (jiwa * (p.kewajibanKgPerJiwa || 2.5))
         : (Number(z.nominal_uang) || 0) / (jiwa * (p.kewajibanUangPerJiwa || 40000))), 0);
   };
+  // Isi otomatis (arahan Ubay 17 Des 2026): KK dipilih, jumlah jiwa
+  // ketahuan, beras/uang langsung terisi sisa kewajiban keluarga itu.
+  // Tetap bisa diubah manual untuk bayar sebagian atau lebih.
+  const nominalOtomatis = (kkId: string, jiwa: number) => {
+    const sisa = kkId ? Math.max(0, 1 - porsiKk(kkId)) : 1;
+    const faktor = sisa > 0 ? sisa : 1;
+    return {
+      nominal_kg: String(Math.round(jiwa * (p.kewajibanKgPerJiwa || 2.5) * faktor * 100) / 100),
+      nominal_uang: String(Math.round(jiwa * (p.kewajibanUangPerJiwa || 40000) * faktor)),
+    };
+  };
+  const pilihKkSetoran = (kkId: string, baru = false) => {
+    const jiwa = jiwaPerKk.get(kkId) || 1;
+    setForm({
+      ...form, ...(baru ? { id: "" } : {}), kk_id: kkId, jumlah_jiwa: jiwa,
+      ...(kkId ? nominalOtomatis(kkId, jiwa) : { nominal_kg: "", nominal_uang: "" }),
+    });
+  };
+  // Pembagian otomatis terisi sesuai jiwa KK (arahan Ubay 17 Des 2026):
+  // beras = jiwa x jatah dasar x bobot asnaf x pro-rata stok (sama
+  // dengan hitungan server), santunan = anak yatim x santunan,
+  // uang = jiwa x kewajiban uang x bobot, tetap bisa diubah manual.
+  const jatahSerah = (kkId: string) => {
+    const k = kk.find((x) => x.id === kkId);
+    const jiwa = jiwaPerKk.get(kkId) || 1;
+    const yatim = anggota.filter((a) => a.kk_id === kkId && a.is_yatim).length;
+    const kategori = k?.golongan_zakat === "amil" ? "amil" : String(k?.kategori_mustahiq || "");
+    const bobot = p.bobotAsnaf?.[kategori] ?? 1;
+    const proRata = ringkas?.faktorProRata ?? 1;
+    return {
+      jiwa, yatim, kategori, bobot, proRata,
+      berasKg: Math.round(Math.min(ringkas?.stokBerasKg ?? Infinity, jiwa * (p.jatahKgPerJiwa || 2) * bobot * proRata) * 100) / 100,
+      santunanRp: yatim * (p.santunanPerYatim || 50000),
+      uangRp: Math.round(jiwa * (p.kewajibanUangPerJiwa || 40000) * bobot),
+    };
+  };
+  const pilihPenerima = (kkId: string, tipe = serah.tipe) => {
+    setSerah({ ...serah, kk_id: kkId, tipe, jumlah: kkId && tipe === "zakat_uang" ? String(jatahSerah(kkId).uangRp) : serah.jumlah });
+  };
   const belumLunas = kk.filter((k) => k.golongan_zakat === "muzakki" && porsiKk(k.id) < 1);
   const mustahiq = kk.filter((k) => ["mustahiq", "amil"].includes(k.golongan_zakat));
   const cocok = (nama: string) => !cari.trim() || nama.toLowerCase().includes(cari.trim().toLowerCase());
@@ -191,12 +230,12 @@ export default function AdminZakatPage() {
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>{form.id ? "Ubah setoran" : "Catat setoran fitrah"}</h3>
               <label><span style={LS}>Kepala keluarga</span>
-                <select value={form.kk_id} onChange={(e) => setForm({ ...form, kk_id: e.target.value, jumlah_jiwa: jiwaPerKk.get(e.target.value) || 1 })} style={IS}>
+                <select value={form.kk_id} onChange={(e) => pilihKkSetoran(e.target.value)} style={IS}>
                   <option value="">Pilih KK</option>
                   {kk.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}){porsiKk(k.id) >= 1 ? " · lunas" : ""}</option>)}
                 </select></label>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
-                <label><span style={LS}>Jiwa</span><input type="number" min="1" value={form.jumlah_jiwa} onChange={(e) => setForm({ ...form, jumlah_jiwa: e.target.value })} style={IS} /></label>
+                <label><span style={LS}>Jiwa</span><input type="number" min="1" value={form.jumlah_jiwa} onChange={(e) => { const jiwa = Number(e.target.value) || 0; setForm({ ...form, jumlah_jiwa: e.target.value, ...(jiwa > 0 ? nominalOtomatis(form.kk_id, jiwa) : {}) }); }} style={IS} /></label>
                 <label><span style={LS}>Media</span><select value={form.jenis} onChange={(e) => setForm({ ...form, jenis: e.target.value })} style={IS}><option value="beras">Beras</option><option value="uang">Uang</option></select></label>
                 {form.jenis === "beras"
                   ? <label><span style={LS}>Beras diterima (kg)</span><input type="number" step="0.1" min="0" value={form.nominal_kg} onChange={(e) => setForm({ ...form, nominal_kg: e.target.value })} style={IS} /></label>
@@ -204,7 +243,11 @@ export default function AdminZakatPage() {
                 <label><span style={LS}>Infaq tambahan (Rp)</span><input type="number" min="0" value={form.infaq_uang} onChange={(e) => setForm({ ...form, infaq_uang: e.target.value })} style={IS} /></label>
                 <label><span style={LS}>Tanggal bayar</span><input type="date" value={form.tgl_bayar} onChange={(e) => setForm({ ...form, tgl_bayar: e.target.value })} style={IS} /></label>
               </div>
-              <p style={{ fontSize: 13, lineHeight: 1.6 }}>Isi jumlah yang benar-benar diterima. Bayar sebagian/cicilan boleh; status lunas dihitung server. Kwitansi WA pribadi terkirim ke keluarga.</p>
+              <p style={{ fontSize: 13, lineHeight: 1.6 }}>
+                {form.kk_id ? <>Kewajiban {form.jumlah_jiwa} jiwa: <b>{fmtKg((Number(form.jumlah_jiwa) || 0) * (p.kewajibanKgPerJiwa || 2.5))}</b> atau <b>{fmtRp((Number(form.jumlah_jiwa) || 0) * (p.kewajibanUangPerJiwa || 40000))}</b>
+                  {porsiKk(form.kk_id) >= 1 ? ", keluarga ini sudah lunas" : porsiKk(form.kk_id) > 0 ? `, sudah terbayar ${Math.round(porsiKk(form.kk_id) * 100)}% jadi yang terisi sisa kewajibannya` : ", terisi otomatis di atas"}. </> : null}
+                Ubah manual bila yang diterima sebagian atau lebih. Kwitansi WA pribadi terkirim ke keluarga.
+              </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button disabled={sibuk} style={BTN} onClick={async () => {
                   if (await aksi({ aksi: form.id ? "ubah_setoran" : "setoran", ...form })) setForm({ id: "", kk_id: "", jumlah_jiwa: 1, jenis: "beras", nominal_kg: "", nominal_uang: "", infaq_uang: "", tgl_bayar: hariWib() });
@@ -215,7 +258,7 @@ export default function AdminZakatPage() {
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>Muzakki belum lunas ({belumLunas.length})</h3>
               {belumLunas.map((k) => (
-                <button key={k.id} onClick={() => setForm({ ...form, id: "", kk_id: k.id, jumlah_jiwa: jiwaPerKk.get(k.id) || 1 })}
+                <button key={k.id} onClick={() => pilihKkSetoran(k.id, true)}
                   style={{ display: "flex", width: "100%", justifyContent: "space-between", padding: "12px 0", border: "none", borderTop: "1px solid var(--warna-garis)", background: "transparent", color: "inherit", cursor: "pointer", fontSize: 14, textAlign: "left" }}>
                   <span><b>{k.kepala_keluarga}</b><br /><small>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</small></span>
                   <b>{Math.round(porsiKk(k.id) * 100)}%</b>
@@ -231,17 +274,24 @@ export default function AdminZakatPage() {
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>Serahkan jatah</h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-                <label><span style={LS}>Penerima</span><select value={serah.kk_id} onChange={(e) => setSerah({ ...serah, kk_id: e.target.value })} style={IS}>
+                <label><span style={LS}>Penerima</span><select value={serah.kk_id} onChange={(e) => pilihPenerima(e.target.value)} style={IS}>
                   <option value="">Pilih mustahiq/amil</option>
                   {mustahiq.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt}) · {labelAsnaf(k.golongan_zakat === "amil" ? "amil" : k.kategori_mustahiq)}</option>)}
                 </select></label>
-                <label><span style={LS}>Jenis</span><select value={serah.tipe} onChange={(e) => setSerah({ ...serah, tipe: e.target.value })} style={IS}>
+                <label><span style={LS}>Jenis</span><select value={serah.tipe} onChange={(e) => pilihPenerima(serah.kk_id, e.target.value)} style={IS}>
                   <option value="zakat_beras">Beras zakat</option><option value="santunan_uang">Santunan yatim</option><option value="zakat_uang">Uang zakat</option>
                 </select></label>
                 {serah.tipe === "zakat_uang" && <label><span style={LS}>Nominal uang</span><input type="number" value={serah.jumlah} onChange={(e) => setSerah({ ...serah, jumlah: e.target.value })} style={IS} /></label>}
                 <label><span style={LS}>Nama amil</span><input value={serah.amil_nama} onChange={(e) => setSerah({ ...serah, amil_nama: e.target.value })} style={IS} /></label>
               </div>
-              <p style={{ fontSize: 13, lineHeight: 1.6 }}>Server menjaga stok dan saldo, menghitung pro-rata, mencatat amil, lalu mengirim tanda terima WA pribadi.</p>
+              <p style={{ fontSize: 13, lineHeight: 1.6 }}>
+                {serah.kk_id ? (() => { const j = jatahSerah(serah.kk_id); return <>
+                  {j.jiwa} jiwa{j.kategori ? ` · ${labelAsnaf(j.kategori)} bobot ${j.bobot}` : ""}: jatah terisi otomatis{" "}
+                  <b>{serah.tipe === "zakat_beras" ? `${fmtKg(j.berasKg)} beras` : serah.tipe === "santunan_uang" ? `${fmtRp(j.santunanRp)} santunan (${j.yatim} anak yatim)` : `${fmtRp(j.uangRp)} uang`}</b>
+                  {serah.tipe === "zakat_beras" ? ` (jatah dasar ${fmtKg(p.jatahKgPerJiwa || 2)}/jiwa, pro-rata stok ${Math.round(j.proRata * 100)}%)` : serah.tipe === "zakat_uang" ? ", ubah manual bila perlu" : ""}.{" "}
+                </>; })() : null}
+                Server menjaga stok dan saldo, mencatat amil, lalu mengirim tanda terima WA pribadi.
+              </p>
               <button disabled={sibuk} style={BTN} onClick={() => aksi({ aksi: "serahkan", ...serah })}>Catat penyerahan</button>
             </div>
             <div style={KARTU}>
