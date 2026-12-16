@@ -1,31 +1,38 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { DM_Sans, Fraunces } from 'next/font/google'
+import localFont from 'next/font/local'
 import Script from 'next/script'
 import { Suspense } from 'react'
 import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
 import CommandPaletteWrapper from '@/components/CommandPaletteWrapper'
 import BottomNav from '@/components/ui/BottomNav'
 
-// Font utama untuk body text (dipakai di seluruh halaman)
-const dmSans = DM_Sans({ 
-  subsets: ['latin'], 
+// Font di-host sendiri, sudah dirampingkan (subset latin + rentang
+// bobot dibatasi ke yang benar-benar dipakai): DM Sans 37KB -> 21KB,
+// Fraunces normal+italic 82KB -> 70KB. Tampilan sama, muatan awal
+// mobile lebih ringan. Berkas di app/fonts/.
+const dmSans = localFont({
+  src: './fonts/dm-sans.woff2',
   variable: '--font-dm-sans',
-  weight: ['400', '500', '600', '700'],
+  weight: '400 900',
   // Hero memakai Fraunces; DM Sans tidak di-preload supaya tidak
   // berebut jaringan dengan font judul (LCP) di koneksi lambat.
   preload: false,
   display: 'swap',
+  fallback: ['system-ui', 'Arial', 'sans-serif'],
 })
 
 // Font serif hangat berwibawa untuk judul utama (gaya editorial Kiva).
 // Nama variabel lama dipertahankan supaya CSS/admin ikut sinkron.
-const cormorant = Fraunces({
-  subsets: ['latin'],
+const cormorant = localFont({
+  src: [
+    { path: './fonts/fraunces-normal.woff2', style: 'normal' },
+    { path: './fonts/fraunces-italic.woff2', style: 'italic' },
+  ],
   variable: '--font-cormorant',
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
+  weight: '400 700',
   display: 'swap',
+  fallback: ['Georgia', 'serif'],
 })
 
 export const metadata: Metadata = {

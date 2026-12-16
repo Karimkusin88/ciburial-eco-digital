@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 
-import { TabType, Kegiatan, Produk, Transaksi, Testimoni, Iklan, ALOKASI } from "@/components/home/types";
+import { TabType, Kegiatan, Produk, Transaksi, Iklan } from "@/components/home/types";
 import Navbar from "@/components/home/Navbar";
 import TentangTab from "@/components/home/TentangTab";
 const Footer = dynamic(() => import("@/components/home/Footer"));
@@ -50,7 +50,6 @@ export default function Home() {
   const [kegiatan, setKegiatan] = useState<Kegiatan[]>([]);
   const [produk, setProduk] = useState<Produk[]>([]);
   const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
-  const [testimoni, setTestimoni] = useState<Testimoni[]>([]);
   const [iklan, setIklan] = useState<Iklan[]>([]);
   const [dataLoad, setDataLoad] = useState(true);
   const [dataGagal, setDataGagal] = useState(false);
@@ -72,21 +71,31 @@ export default function Home() {
     return () => window.removeEventListener("scroll", f);
   }, []);
 
-  // Beranda hanya butuh transaksi (saldo kas) + testimoni. Data
-  // galeri/marketplace diambil belakangan saat tabnya dibuka, supaya
-  // muatan awal tidak berebut jaringan dengan hero.
+  // Transaksi hanya dipakai tab Proposal. Diambil saat tab itu
+  // dibuka (atau sesudah halaman tenang), bukan berebut jaringan
+  // dan main thread dengan hero di muatan awal mobile.
+  const transaksiDimuat = useRef(false);
   useEffect(() => {
+    if (transaksiDimuat.current) return;
     if (!dataPublikSiap()) { setDataLoad(false); setDataGagal(true); return; }
-    (async () => {
-      const [t, tm] = await Promise.all([
-        fetch("/api/transparansi").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.transaksi, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
-        ambilTabelPublik<Testimoni>("testimoni", "select=*&order=created_at.desc"),
-      ]);
-      if (t.error || tm.error) setDataGagal(true);
-      setTransaksi((t.data ?? []) as Transaksi[]);
-      setTestimoni((tm.data ?? []) as Testimoni[]);
-    })();
-  }, []);
+    let hidup = true;
+    const muat = () => {
+      if (transaksiDimuat.current) return;
+      transaksiDimuat.current = true;
+      fetch("/api/transparansi")
+        .then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.transaksi, error: null } : { data: null, error: true }; })
+        .catch(() => ({ data: null, error: true }))
+        .then((t) => {
+          if (!hidup) return;
+          if (t.error) setDataGagal(true);
+          setTransaksi((t.data ?? []) as Transaksi[]);
+        });
+    };
+    if (tab === "proposal") { muat(); return () => { hidup = false; }; }
+    const idle = window.requestIdleCallback?.(muat, { timeout: 4000 });
+    const t = idle === undefined ? setTimeout(muat, 2500) : undefined;
+    return () => { hidup = false; if (idle !== undefined) window.cancelIdleCallback?.(idle); if (t) clearTimeout(t); };
+  }, [tab]);
 
   const dataTabDimuat = useRef(false);
   useEffect(() => {
@@ -157,12 +166,6 @@ export default function Home() {
     setTimeout(() => { void muat(); }, 3000);
   };
 
-  // keuangan
-  const totMasuk = transaksi.filter(t => t.tipe === "masuk").reduce((s, t) => s + t.jumlah, 0);
-  const totKeluar = transaksi.filter(t => t.tipe === "keluar").reduce((s, t) => s + t.jumlah, 0);
-  const saldo = totMasuk - totKeluar;
-  const totTarget = ALOKASI.reduce((s, a) => s + a.target, 0); // 250.000.000
-
   return (
     <main style={{ minHeight: "100dvh" }}>
       <Navbar tab={tab} checkout={checkout} scrolled={scrolled} onNavigate={go} />
@@ -174,7 +177,7 @@ export default function Home() {
       )}
 
       {tab === "tentang" && !checkout && (
-        <TentangTab onNavigate={go} testimoni={testimoni} transaksi={transaksi} onPaymentSuccess={handlePaymentSuccess} />
+        <TentangTab onNavigate={go} onPaymentSuccess={handlePaymentSuccess} />
       )}
 
       {tab === "kegiatan" && (
