@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { formatRupiah, formatBertanda, poinBertanda, hitungGender, deretEnamBulan, unduhCsv } from "@/lib/angka";
+import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
 import "./admin-styles-heroic.css";
 
 // Data lewat /api/admin/data (server, sesi admin)
@@ -119,7 +120,7 @@ export default function AdminPage() {
 
   /* ─── form state ─── */
   const emptyK = { judul:"", tanggal: new Date().toISOString().split("T")[0], kategori:"keagamaan", deskripsi:"", foto:"" };
-  const emptyP = { nama:"", deskripsi:"", harga:"", tag:"", icon:"🎋", foto:"" };
+  const emptyP = { nama:"", deskripsi:"", harga:"", tag:"makanan-minuman", icon:"🎋", foto:"" };
   const emptyT: { tanggal:string; keterangan:string; kategori:string; tipe:"masuk"|"keluar"; jumlah:string } = { tanggal: new Date().toISOString().split("T")[0], keterangan:"", kategori:"Donasi Warga", tipe:"masuk", jumlah:"" };
   const emptyTm: { nama:string; jabatan:string; pesan:string; tipe:"tokoh"|"berita"; foto:string } = { nama:"", jabatan:"", pesan:"", tipe:"tokoh", foto:"" };
   const emptyIk: { judul:string; deskripsi:string; tipe:"video"|"foto"; mediaUrl:string; linkTujuan:string } = { judul:"", deskripsi:"", tipe:"video", mediaUrl:"", linkTujuan:"" };
@@ -321,7 +322,7 @@ export default function AdminPage() {
   /* ─── produk CRUD ─── */
   const mulaiUbahProduk = (p: Produk) => {
     setEditProdukId(p.id);
-    setPForm({ nama: p.nama, deskripsi: p.deskripsi || "", harga: String(p.harga), tag: p.tag || "", icon: p.icon || "🎋", foto: p.foto || "" });
+    setPForm({ nama: p.nama, deskripsi: p.deskripsi || "", harga: String(p.harga), tag: normalisasiKategoriProduk(p.tag, p.nama), icon: p.icon || "🎋", foto: p.foto || "" });
     setPFiles([null, null, null, null, null]);
     window.scrollTo({ top: 0, behavior: "smooth" });
     showToast("Mengubah produk — foto lama tetap dipakai kecuali kamu memilih foto baru.");
@@ -349,7 +350,7 @@ export default function AdminPage() {
         nama: pForm.nama,
         deskripsi: pForm.deskripsi,
         harga: Number(pForm.harga),
-        tag: pForm.tag,
+        tag: normalisasiKategoriProduk(pForm.tag, pForm.nama),
         icon: pForm.icon
       };
 
@@ -962,8 +963,12 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="form-group-heroic">
-                  <label className="form-label-heroic">TAG / LABEL</label>
-                  <input className="form-input-heroic" value={pForm.tag} onChange={e => setPForm({...pForm, tag:e.target.value})} placeholder="Cth: Best Seller / Handmade / Eco" />
+                  <label className="form-label-heroic">KATEGORI PRODUK</label>
+                  <select className="form-input-heroic" value={pForm.tag} onChange={e => setPForm({...pForm, tag:e.target.value})}>
+                    {KATEGORI_PRODUK.map((k) => (
+                      <option key={k.nilai} value={k.nilai}>{k.label}</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
                   <label className="form-label-heroic" style={{ color:"var(--warna-utama)", marginBottom:12, display: "block" }}>FOTO PRODUK (MAX 5)</label>
@@ -1007,7 +1012,7 @@ export default function AdminPage() {
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
                           <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{p.nama}</span>
-                          {p.tag && <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"var(--warna-aksi)", color:"#FAF7F1" }}>{p.tag}</span>}
+                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"var(--warna-aksi)", color:"#FAF7F1" }}>{labelKategoriProduk(p.tag, p.nama)}</span>
                         </div>
                         <div style={{ fontSize:14, color:"var(--warna-aksi)", fontWeight:800 }}>{formatRp(p.harga)}</div>
                         {p.deskripsi && <div style={{ fontSize:12, color:"var(--warna-teks-samar)", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}

@@ -5,6 +5,7 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
 import { kolomBelumAda } from "../../pesanan/_pesanan";
 import { tokoDariRequest } from "@/lib/seller-server";
+import { normalisasiKategoriProduk } from "@/lib/kategori-produk";
 
 function teks(v: unknown, maks: number): string {
   return typeof v === "string" ? v.trim().slice(0, maks) : "";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     nama,
     deskripsi: teks(body?.deskripsi, 2000),
     harga,
-    tag: teks(body?.kategori, 40) || "makanan",
+    tag: normalisasiKategoriProduk(teks(body?.kategori, 60), nama),
     foto: fotos[0] ?? "",
     fotos,
     toko_id: tokoId,

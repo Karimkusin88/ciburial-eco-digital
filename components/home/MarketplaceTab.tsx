@@ -4,7 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { playSound } from "@/lib/sound";
 import { hitungPilihanOngkir, beratDitagihKg, BERAT_DEFAULT_GRAM, type PilihanOngkir } from "@/lib/ongkir";
-import { Home, TreePine, Package, Truck, CheckCircle, Search, MapPin, ShoppingCart, FileText, Lock, Trash2, Store, ChevronLeft, ChevronRight, Star, LayoutGrid, Soup, Leaf, Smartphone, Hammer, Gift, Wheat, Plus, History } from "@/components/ui/IkonTangan";
+import { Home, TreePine, Package, Truck, CheckCircle, Search, MapPin, ShoppingCart, FileText, Lock, Trash2, Store, ChevronLeft, ChevronRight, Star, LayoutGrid, Soup, Leaf, Smartphone, Gift, Wheat, Plus, History, Basket, FlowerPot, Shirt, Wrench } from "@/components/ui/IkonTangan";
+import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
 
 interface MarketplaceTabProps {
   produk: Produk[];
@@ -63,18 +64,24 @@ const emptyOrder: OrderForm = {
   metode_kirim: "ambil_sendiri", metode_bayar: "qris",
 };
 
-// Ikon kategori dari kata kunci tag produk; tag bebas dari penjual,
-// jadi yang tidak dikenal jatuh ke ikon paket.
-function ikonKategori(tag: string) {
-  const t = tag.toLowerCase();
-  if (t === "semua") return LayoutGrid;
-  if (/makan|minum|kuliner|snack|kopi|kue|dapur/.test(t)) return Soup;
-  if (/tani|sayur|buah|beras|hasil bumi|kebun/.test(t)) return Wheat;
-  if (/kerajinan|anyaman|bambu|kayu|handmade/.test(t)) return Hammer;
-  if (/fashion|baju|pakaian|hijab|sepatu|tas/.test(t)) return Gift;
-  if (/elektronik|hp|gadget|lampu|listrik/.test(t)) return Smartphone;
-  if (/herbal|sehat|alami|organik/.test(t)) return Leaf;
-  return Package;
+// Ikon tiap kategori baku digambar beda, satu keluarga gambar
+// tangan Ciburial (components/ui/IkonTangan.tsx) — tidak ada lagi
+// ikon paket yang sama untuk semua kategori tak dikenal.
+const IKON_KATEGORI: Record<string, typeof LayoutGrid> = {
+  semua: LayoutGrid,
+  "makanan-minuman": Soup,
+  "hasil-bumi": Wheat,
+  "tanaman-hias": FlowerPot,
+  kerajinan: Basket,
+  eco: Leaf,
+  hampers: Gift,
+  fashion: Shirt,
+  elektronik: Smartphone,
+  jasa: Wrench,
+  lainnya: Package,
+};
+function ikonKategori(nilai: string) {
+  return IKON_KATEGORI[nilai] ?? Package;
 }
 
 // Stok null/kosong = selalu tersedia; angka 0 = habis, tidak bisa
@@ -160,7 +167,7 @@ function ProductCard({ p, photos, sellerName, onDetail, onAddToCart }: any) {
 
 export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout, setCheckout, onPaymentSuccess }: MarketplaceTabProps) {
   const [search, setSearch] = useState("");
-  const [activeKat, setActiveKat] = useState("Semua");
+  const [activeKat, setActiveKat] = useState("semua");
   const [urut, setUrut] = useState("sesuai");
   const [stokSaja, setStokSaja] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -330,15 +337,19 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     }
   }, [activeSlide]);
 
-  const kategoriList = ["Semua", ...Array.from(new Set(
-    produk.map((p) => (p.tag ?? "").trim()).filter(Boolean)
-  ))];
+  // Kategori dinormalkan: "makanan", "Makanan", dan "Food & Beverage"
+  // jadi satu "Makanan & Minuman"; urutan mengikuti daftar baku.
+  const kategoriAda = new Set(produk.map((p) => normalisasiKategoriProduk(p.tag, p.nama)));
+  const kategoriList = [
+    { nilai: "semua", label: "Semua" },
+    ...KATEGORI_PRODUK.filter((k) => kategoriAda.has(k.nilai)),
+  ];
   const filteredProduk = produk.filter(p => {
     const q = search.trim().toLowerCase();
-    const matchSearch = !q || [p.nama, p.deskripsi, p.tag, p.toko?.nama_toko]
+    const matchSearch = !q || [p.nama, p.deskripsi, p.tag, labelKategoriProduk(p.tag, p.nama), p.toko?.nama_toko]
       .some((v) => (v ?? "").toLowerCase().includes(q));
-    const matchKat = activeKat === "Semua" ||
-      (p.tag ?? "").trim().toLowerCase() === activeKat.toLowerCase();
+    const matchKat = activeKat === "semua" ||
+      normalisasiKategoriProduk(p.tag, p.nama) === activeKat;
     const matchStok = !stokSaja || p.stok === null || p.stok === undefined || Number(p.stok) > 0;
     return matchSearch && matchKat && matchStok;
   }).sort((a, b) => {
@@ -969,9 +980,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                       ) : (
                         <span style={{ fontSize: 120 }}>{selectedProduct!.icon || <TreePine size={120} strokeWidth={1} />}</span>
                       )}
-                      {selectedProduct!.tag && (
-                        <span className="mp-badge" style={{ position: "absolute", top: 14, left: 14 }}>{selectedProduct!.tag}</span>
-                      )}
+                      <span className="mp-badge" style={{ position: "absolute", top: 14, left: 14 }}>{labelKategoriProduk(selectedProduct!.tag, selectedProduct!.nama)}</span>
                     </div>
 
                     {/* Thumbnail Gallery */}
@@ -1515,16 +1524,16 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         {kategoriList.length > 1 && (
           <div style={{ display: "flex", gap: 6, overflowX: "auto", padding: "2px 2px 12px", margin: "0 -2px" }} className="hide-scroll" role="group" aria-label="Kategori produk">
             {kategoriList.map(k => {
-              const Ikon = ikonKategori(k);
-              const aktif = activeKat === k;
+              const Ikon = ikonKategori(k.nilai);
+              const aktif = activeKat === k.nilai;
               return (
-                <button key={k} type="button" onClick={() => setActiveKat(k)} aria-pressed={aktif}
+                <button key={k.nilai} type="button" onClick={() => setActiveKat(k.nilai)} aria-pressed={aktif}
                   style={{ flex: "0 0 auto", width: 72, padding: "8px 2px 6px", border: "none", background: "transparent", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
                   <span style={{ width: 52, height: 52, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: aktif ? "var(--warna-aksi)" : "var(--warna-sukses-latar)", color: aktif ? "#FFFDF8" : "var(--warna-utama-sedang)", border: aktif ? "2px solid var(--warna-aksi-gelap)" : "2px solid transparent", transition: "all .2s" }}>
                     <Ikon size={24} strokeWidth={1.6} />
                   </span>
                   <span style={{ fontSize: 11, fontWeight: aktif ? 800 : 600, color: aktif ? "var(--warna-utama)" : "var(--warna-teks-lembut)", textAlign: "center", lineHeight: 1.25, maxWidth: 70, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
-                    {k}
+                    {k.label}
                   </span>
                 </button>
               );
@@ -1615,7 +1624,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           <h3 style={{ margin: 0, color: "var(--warna-utama)", fontSize: 17, fontWeight: 800 }}>
             {search.trim()
               ? `Hasil pencarian "${search.trim()}"`
-              : activeKat === "Semua" ? "Untuk kamu" : `Produk ${activeKat}`}
+              : activeKat === "semua" ? "Untuk kamu" : `Produk ${kategoriList.find((k) => k.nilai === activeKat)?.label ?? ""}`}
             {!dataLoad && (
               <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 600, color: "var(--warna-teks-samar)" }}>
                 {filteredProduk.length} produk
@@ -1656,9 +1665,9 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                 ? "Produk warga akan tampil di sini setelah penjual menambahkannya."
                 : "Coba kata lain, atau hapus saringan kategori."}
             </p>
-            {produk.length > 0 && (search.trim() || activeKat !== "Semua" || stokSaja) && (
+            {produk.length > 0 && (search.trim() || activeKat !== "semua" || stokSaja) && (
               <button type="button" className="mp-chip" style={{ marginTop: 14 }}
-                onClick={() => { setSearch(""); setActiveKat("Semua"); setStokSaja(false); }}>
+                onClick={() => { setSearch(""); setActiveKat("semua"); setStokSaja(false); }}>
                 Tampilkan semua produk
               </button>
             )}

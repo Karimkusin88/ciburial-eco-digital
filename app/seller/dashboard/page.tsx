@@ -7,6 +7,7 @@ import {
   Upload, Loader2, Settings
 } from "@/components/ui/IkonTangan";
 import "../../globals.css";
+import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
 
 export default function SellerDashboard() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function SellerDashboard() {
   const [uploading, setUploading] = useState(false);
   const [showFormProduk, setShowFormProduk] = useState(false);
   const [formProduk, setFormProduk] = useState({
-    id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [] as string[],
+    id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [] as string[],
     stok: "", berat_gram: ""
   });
   const [filterPesanan, setFilterPesanan] = useState("semua");
@@ -208,7 +209,7 @@ export default function SellerDashboard() {
       return;
     }
     setShowFormProduk(false);
-    setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" });
+    setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" });
     fetchData();
   }
 
@@ -386,7 +387,7 @@ export default function SellerDashboard() {
                 <div className="font-bold text-lg md:text-2xl leading-tight truncate">{toko?.nama_toko}</div>
                 <div className="text-sm text-[#FAF7F1]/80 flex items-center gap-1.5 mt-0.5"><CheckCircle size={14} /> Toko warga Ciburial · {produk.length} produk</div>
               </div>
-              <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); setTab("produk"); }}
+              <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); setTab("produk"); }}
                 className="hidden sm:flex items-center gap-2 bg-[var(--warna-aksen)] text-white font-bold text-sm px-4 py-3 rounded-xl shrink-0">
                 <Plus size={16} /> Tambah Produk
               </button>
@@ -521,7 +522,7 @@ export default function SellerDashboard() {
                 <p className="text-[var(--ts)] text-sm">Kelola daftar produk, harga, dan foto jualan Anda.</p>
               </div>
               <button 
-                onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }}
+                onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }}
                 className="btn-heroic py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-sm font-bold shadow-xl shadow-[var(--fo)]/20 w-full md:w-auto"
               >
                 <Plus size={18} strokeWidth={2.5} /> Tambah Produk
@@ -552,10 +553,9 @@ export default function SellerDashboard() {
                     <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Kategori</label>
                     <div className="relative">
                       <select value={formProduk.kategori} onChange={e => setFormProduk({...formProduk, kategori: e.target.value})} className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 appearance-none outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)] bg-white cursor-pointer">
-                        <option value="makanan">Makanan & Minuman</option>
-                        <option value="kerajinan">Kerajinan Tangan</option>
-                        <option value="jasa">Jasa</option>
-                        <option value="lainnya">Lainnya</option>
+                        {KATEGORI_PRODUK.map((k) => (
+                          <option key={k.nilai} value={k.nilai}>{k.label}</option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -639,7 +639,7 @@ export default function SellerDashboard() {
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Toko Masih Kosong</h3>
                   <p className="text-[var(--ts)] mb-6 max-w-sm">Anda belum menambahkan produk apapun. Yuk, mulai isi etalase toko Anda sekarang!</p>
-                  <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }} className="btn-heroic py-2.5 px-6 rounded-xl font-bold shadow-lg">Tambah Produk</button>
+                  <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }} className="btn-heroic py-2.5 px-6 rounded-xl font-bold shadow-lg">Tambah Produk</button>
                 </div>
               )}
               {produk.filter(p => !cariProduk.trim() || String(p.nama).toLowerCase().includes(cariProduk.trim().toLowerCase())).map(p => {
@@ -655,7 +655,7 @@ export default function SellerDashboard() {
                         </div>
                       )}
                       <div className="absolute top-3 right-3 bg-[var(--warna-permukaan)] px-2.5 py-1 rounded-lg text-xs font-black text-[var(--fo)] shadow-sm">
-                        {p.kategori.toUpperCase()}
+                        {labelKategoriProduk(p.tag || p.kategori, p.nama)}
                       </div>
                     </div>
                     <div className="p-5 flex-1 flex flex-col">
@@ -669,7 +669,7 @@ export default function SellerDashboard() {
                       <div className="mt-auto grid grid-cols-2 gap-2 pt-4 border-t border-[var(--bo)]">
                         <button 
                           onClick={() => { 
-                            setFormProduk({ ...p, kategori: p.tag || p.kategori || "makanan", stok: p.stok ?? "", berat_gram: p.berat_gram ?? "", fotos: p.fotos || (p.foto ? [p.foto] : []) });
+                            setFormProduk({ ...p, kategori: normalisasiKategoriProduk(p.tag || p.kategori, p.nama), stok: p.stok ?? "", berat_gram: p.berat_gram ?? "", fotos: p.fotos || (p.foto ? [p.foto] : []) });
                             setShowFormProduk(true); 
                             window.scrollTo({top:0, behavior:"smooth"}); 
                           }} 

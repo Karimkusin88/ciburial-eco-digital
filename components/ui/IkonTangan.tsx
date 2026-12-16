@@ -19,6 +19,7 @@ const ISI: Record<string, React.ReactNode> = {
   ArrowUpCircle: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={SG} {...L} /><path d="M24.2 32.5c-.3-6 .2-11.5-.2-17M16.5 22c2.5-2.3 5-4.5 7.5-6.8 2.6 2.3 5.2 4.5 7.8 6.8" {...N} strokeWidth={3.4} /></>),
   Baby: (<><path d="M24 8c8-.5 14.5 5.5 14 13.5C37.5 29.5 31.5 35 24 34.8c-7.8-.2-13.5-6-13.3-13.5C11 13.5 16.5 8.5 24 8Z" fill={KR} {...L} /><path d="M24 8.5c.5-2.5 2.8-3.8 5-3" {...N} /><circle cx="18.5" cy="21" r="1.8" fill={GT} /><circle cx="29.5" cy="21" r="1.8" fill={GT} /><path d="M20 27.5c2.5 1.8 5.5 1.8 8 0" {...N} /><circle cx="15" cy="25.5" r="2.6" fill={T} opacity=".65" /><circle cx="33" cy="25.5" r="2.6" fill={T} opacity=".65" /></>),
   Banknote: (<><path d="M6.5 14.5c11.5-1 23.5.8 35-.5v20c-11.5 1.2-23.5-.6-35 .5Z" fill={SG} {...L} /><circle cx="24" cy="24" r="6" fill={KR} {...L} /><path d="M24 20.5v7M21.8 22.3c1-1 3.5-1 4.5.2M21.8 26c1 1 3.5 1 4.5-.2" {...N} strokeWidth={2} /></>),
+  Basket: (<><path d="M10 22.5c9.3-.8 18.8.5 28-.3l-3.2 17.3H13.2Z" fill={T} {...L} /><path d="M16.5 22c.8-8.5 4-13.5 7.8-13.7 3.7-.2 6.8 4.7 7.4 13.2" {...N} strokeWidth={3.4} /><path d="M12.5 29.5c7.7-.7 15.5.4 23-.3M15 35.5c6-.5 12 .3 18-.2M19 23l1.8 16M24.2 22.7l.2 16.8M29.5 22.5l-1.8 16.5" {...N} strokeWidth={2.2} /></>),
   BarChart2: (<><path d="M9 7.5c.5 11-.3 21.5.5 32.5 10 .6 20.5-.4 30.5.3" {...N} /><path d="M16 33V23M24.5 33V15.5M33 33V20" stroke={G} strokeWidth="5.5" strokeLinecap="round" /><path d="M16 33V23M33 33V20" stroke={A} strokeWidth="5.5" strokeLinecap="round" strokeDasharray="0 100" /></>),
   Book: (<><path d="M13 8.5c7.5-.8 15.5.5 22.5-.3v31c-7 .8-15-.5-22.5.3Z" fill={T} {...L} /><path d="M13 8.5v31M18 15.5c4.5-.5 9 .3 13.5-.3M18 22c4.5-.5 9 .3 13.5-.3" {...N} stroke={KR} /></>),
   BookOpen: (<><path d="M11 12c4-1 9-1 13 1v24c-4-2-9-2-13-1Z" fill={KR} {...L} /><path d="M37 12c-4-1-9-1-13 1v24c4-2 9-2 13-1Z" fill={A} {...L} /></>),
@@ -50,6 +51,7 @@ const ISI: Record<string, React.ReactNode> = {
   Eye: (<><path d="M5.5 24C11 15.5 17.5 11 24.3 11.2 31 11.5 37.5 16 42.5 24c-5.3 8.3-11.8 12.8-18.5 12.8C17.3 36.8 10.8 32.3 5.5 24Z" fill={KR} {...L} /><circle cx="24" cy="24" r="6.5" fill={G} {...L} /><circle cx="24" cy="24" r="2.6" fill={GT} /></>),
   FileText: (<><path d="M13.5 6.5h13L36 16v25.5H13.5Z" fill={KR} {...L} /><path d="M26.5 6.5V16H36" fill={SG} {...L} /><path d="M18.5 24h12M18.5 30.5h12M18.5 37h8" stroke={G} strokeWidth="3.2" strokeLinecap="round" /></>),
   Folder: (<><path d="M6.5 14.5c5.5-.6 11 .4 16.5-.3l4 5.5c5-.4 10 .3 14.5-.3v20c-11.5 1-23.5-.7-35 .4Z" fill={A} {...L} /><path d="M6.5 20c11.5-1 23.5.7 35-.4" {...N} /></>),
+  FlowerPot: (<><path d="M24 27c.2-5-.3-9 .3-13.5" {...N} /><path d="M24.2 20c-5.5.3-9.5-2.7-10.3-8 5.3-.4 9.3 2.5 10.3 8ZM24.4 17.5c.7-5.3 4.2-8.7 9.3-9-.5 5.2-3.8 8.5-9.3 9Z" fill={G} {...L} /><circle cx="24.3" cy="10.5" r="4.2" fill={A} {...L} /><path d="M13.5 27.5c7-.7 14 .4 21-.3l-2.3 13.3H15.8Z" fill={T} {...L} /><path d="M12 27.8c8-.7 16 .4 24-.3" {...N} strokeWidth={3.6} /></>),
   Gift: (<><path d="M9 20.5c10-.9 20.5.6 30-.4v20c-10 .9-20.5-.6-30 .4Z" fill={T} {...L} /><path d="M7 13.5c11.3-1 22.7.7 34-.4v7.5c-11.3 1-22.7-.7-34 .4Z" fill={A} {...L} /><path d="M24 13v27.5M24 13c-5 .3-8.5-1.5-8.8-4.8C15 5 19 3.8 21.5 6c1.8 1.6 2.5 4.3 2.5 7Zm0 0c5 .3 8.5-1.5 8.8-4.8C33 5 29 3.8 26.5 6c-1.8 1.6-2.5 4.3-2.5 7Z" {...N} /></>),
   Globe: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={SG} {...L} /><path d="M8.5 24c10 .7 21-.5 31 .3M24 7.8c-4.5 5-6.5 10.5-6.3 16.2.2 5.8 2.5 11.3 6.8 16M24 7.8c4.5 5 6.5 10.5 6.3 16.2-.2 5.8-2.5 11.3-6.8 16" {...N} strokeWidth={2.2} /></>),
   GraduationCap: (<><path d="M24 13 43 21.5 24 30 5 21.5Z" fill={GT} {...L} /><path d="M14 25.5V35c6.5 3.5 13.5 3.8 20 .3v-9.8M43 21.5V33" {...N} /><circle cx="43" cy="35.5" r="2.6" fill={A} {...L} /></>),
@@ -105,6 +107,7 @@ const ISI: Record<string, React.ReactNode> = {
   ShieldCheck: (<><path d="M24.5 5.5c4.8 2.4 9.8 4.2 14.8 5.5.5 7.5-.3 14-3.8 19.5-2.8 4.5-6.8 8-11.5 10.5-4.5-2.8-8.3-6.5-10.8-11C10.5 24.5 9.8 18 10.5 11c4.8-1.5 9.5-3.3 14-5.5Z" fill={G} {...L} /><path d="M17.5 24c2 2 4 4 6 6 3-3.8 6-7.5 9-11.3" {...N} stroke={KR} strokeWidth={3.6} /></>),
   ShoppingBag: (<><path d="M9.5 17.5c9.7-.8 19.8.6 29.5-.4l-2.3 22.5H11.8Z" fill={T} {...L} /><path d="M17 17.5v-3.3c0-4 3-7 7.2-6.8 4 .2 6.8 3.3 6.8 7.3v2.8" {...N} strokeWidth={3.6} /></>),
   ShoppingCart: (<><path d="M6.5 10.5h6l4.5 22h20.5l4-16.5H14" fill={KR} {...L} /><circle cx="18.5" cy="39.5" r="3.2" fill={A} {...L} /><circle cx="34.5" cy="39.5" r="3.2" fill={A} {...L} /></>),
+  Shirt: (<><path d="M17.5 8.5 7 15.5l4.8 7.3 3.7-2.4v19.8h17V20.4l3.7 2.4L41 15.5 30.5 8.5c-1.2 3.4-3.7 5.2-6.5 5.2s-5.3-1.8-6.5-5.2Z" fill={SG} {...L} /><path d="M15.5 32c5.7-.6 11.4.4 17-.3" {...N} stroke={KR} strokeWidth={2.4} /></>),
   Signal: (<><path d="M10 38V29M19 38V22M28 38V15M37 38V9" stroke={G} strokeWidth="5" strokeLinecap="round" fill="none" /></>),
   Smartphone: (<><path d="M16.5 6.5c5-.5 10.5.4 15.5-.3v35.5c-5 .6-10.5-.4-15.5.3Z" fill={SG} {...L} /><path d="M21.5 36.5h5" stroke={KR} strokeWidth="3.4" strokeLinecap="round" /></>),
   Smile: (<><path d="M24 7.5c9.5-.5 17 7 16.5 16.5C40 33.5 32.5 40.5 23.5 40 14 39.5 7.5 32 8 23 8.5 14 15 8 24 7.5Z" fill={A} {...L} /><circle cx="17.5" cy="20" r="2" fill={GT} /><circle cx="30.5" cy="20" r="2" fill={GT} /><path d="M16.5 28.5c4.5 4 10.5 4.3 15 .3" {...N} strokeWidth={3.4} /></>),
@@ -135,6 +138,7 @@ const ISI: Record<string, React.ReactNode> = {
   Vote: (<><rect x="10" y="24" width="28" height="15" rx="3" fill={G} {...L} /><path d="M19 24l2-13h7l-1 13" fill={KR} {...L} /><path d="M17 31.5h14" stroke={KR} strokeWidth="3.4" strokeLinecap="round" /></>),
   Wallet: (<><path d="M9.5 13.5c10.3-.9 21 .6 31-.4v24c-10.3.9-21-.6-31 .4Z" fill={T} {...L} /><path d="M9.5 17.5c3-3.5 7.5-5 12-4.5" {...N} /><path d="M28.5 24.5h12v8h-12Z" fill={KR} {...L} /><circle cx="33.5" cy="28.5" r="1.9" fill={GT} /></>),
   Wheat: (<><path d="M24 43.5c.3-11-.3-21.5.3-32.5" {...N} /><path d="M24.3 20c-5.5.5-9.8-2.8-10.5-8.5 5.5-.5 9.8 2.8 10.5 8.5ZM24.3 20c5.5.5 9.8-2.8 10.5-8.5-5.5-.5-9.8 2.8-10.5 8.5ZM24.3 29.5c-5.5.5-9.8-2.8-10.5-8.5 5.5-.5 9.8 2.8 10.5 8.5ZM24.3 29.5c5.5.5 9.8-2.8 10.5-8.5-5.5-.5-9.8 2.8-10.5 8.5Z" fill={A} {...L} /></>),
+  Wrench: (<><path d="M31.5 7.5a9.5 9.5 0 0 0-9.8 12.2L9 32.4a5.2 5.2 0 1 0 7.4 7.4l12.7-12.7A9.5 9.5 0 0 0 41.3 17l-7 7-6.3-1.7-1.7-6.3Z" fill={A} {...L} /><path d="M13.5 35.5l2.8 2.8" {...N} strokeWidth={2.6} /></>),
   Wifi: (<><path d="M7.5 18.5C17 9.5 31 9.3 40.5 18M13 25.5c6.8-6 15.5-6.2 22.3-.3M18.5 32.3c3.5-2.8 7.8-3 11.3-.3" {...N} stroke={G} strokeWidth={4} /><circle cx="24" cy="39" r="2.8" fill={T} /></>),
   Wind: (<><path d="M7.5 19.5h22c4.5 0 6.5-6.5 2.8-9.3-2.8-2-6.8-.8-8.3 2.3M6.5 28.5h29c4.5 0 6.8 6.8 3 9.8-3 2.3-7.3 1-8.8-2.5" {...N} stroke={SG} strokeWidth={3.8} /></>),
   X: (<><path d="M13.5 13.5c7 7 14 14 21 21M34.5 13.5c-7 7-14 14-21 21" {...N} strokeWidth={4.2} /></>),
@@ -182,6 +186,7 @@ export const ArrowRight = buat("ArrowRight");
 export const ArrowUpCircle = buat("ArrowUpCircle");
 export const Baby = buat("Baby");
 export const Banknote = buat("Banknote");
+export const Basket = buat("Basket");
 export const BarChart2 = buat("BarChart2");
 export const Book = buat("Book");
 export const BookOpen = buat("BookOpen");
@@ -213,6 +218,7 @@ export const ExternalLink = buat("ExternalLink");
 export const Eye = buat("Eye");
 export const FileText = buat("FileText");
 export const Folder = buat("Folder");
+export const FlowerPot = buat("FlowerPot");
 export const Gift = buat("Gift");
 export const Globe = buat("Globe");
 export const GraduationCap = buat("GraduationCap");
@@ -268,6 +274,7 @@ export const Shield = buat("Shield");
 export const ShieldCheck = buat("ShieldCheck");
 export const ShoppingBag = buat("ShoppingBag");
 export const ShoppingCart = buat("ShoppingCart");
+export const Shirt = buat("Shirt");
 export const Signal = buat("Signal");
 export const Smartphone = buat("Smartphone");
 export const Smile = buat("Smile");
@@ -298,6 +305,7 @@ export const Video = buat("Video");
 export const Vote = buat("Vote");
 export const Wallet = buat("Wallet");
 export const Wheat = buat("Wheat");
+export const Wrench = buat("Wrench");
 export const Wifi = buat("Wifi");
 export const Wind = buat("Wind");
 export const X = buat("X");
