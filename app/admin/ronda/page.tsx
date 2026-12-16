@@ -124,6 +124,10 @@ export default function AdminRondaPage() {
 
   const [cariWarga, setCariWarga] = useState("");
   const [pilihWarga, setPilihWarga] = useState("");
+  // Pemilih manual per kartu regu: state sendiri-sendiri, tidak berbagi
+  // satu pilihan ke semua hari (bug 17 Des 2026: nama yang sama muncul
+  // di semua regu dan terasa hanya satu orang yang bisa diisi).
+  const [pilihPerRegu, setPilihPerRegu] = useState<Record<string, { cari: string; pilih: string }>>({});
   const [formJadwal, setFormJadwal] = useState({ tanggal: hariWib(), jam_mulai: "21:00", jam_selesai: "04:00", regu_id: "" });
   const [statusForm, setStatusForm] = useState<Record<string, { status: string; catatan: string; pengganti: string; kontribusi: string }>>({});
   const [bukaStatus, setBukaStatus] = useState<string | null>(null);
@@ -326,6 +330,41 @@ export default function AdminRondaPage() {
       </div>
     </div>
   );
+
+  // Warga layak yang belum masuk regu mana pun — hanya mereka yang
+  // tampil di pemilih manual tiap regu, supaya satu orang tidak bisa
+  // diisi ke semua hari dan semua yang layak tetap bisa dipilih.
+  const sudahDiRegu = new Set(anggotaRegu.map((a) => a.anggota_id));
+  const wargaBelumRegu = wargaLayak.filter((a) => !sudahDiRegu.has(a.id));
+  const pilihWargaReguEl = (r: Regu) => {
+    const st = pilihPerRegu[r.id] ?? { cari: "", pilih: "" };
+    const ubah = (patch: Partial<{ cari: string; pilih: string }>) =>
+      setPilihPerRegu((prev) => ({ ...prev, [r.id]: { ...st, ...patch } }));
+    const opsi = wargaBelumRegu
+      .filter((a) => !st.cari || a.nama.toLowerCase().includes(st.cari.toLowerCase()))
+      .slice(0, 200);
+    return (
+      <div>
+        <label style={LS}>Tambah manual ke {r.nama} ({wargaBelumRegu.length} layak belum masuk regu)</label>
+        <input value={st.cari} onChange={(e) => ubah({ cari: e.target.value })} placeholder="Ketik nama kepala KK / anak laki-laki…" style={{ ...IS, marginBottom: 8 }} />
+        <select value={st.pilih} onChange={(e) => ubah({ pilih: e.target.value })} style={IS}>
+          <option value="">— Pilih warga ronda —</option>
+          {opsi.map((a) => <option key={a.id} value={a.id}>{labelWarga(a)}</option>)}
+        </select>
+        <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+          {wargaBelumRegu.length === 0
+            ? "Semua warga layak sudah masuk regu. Keluarkan dulu dari regunya bila mau dipindah hari."
+            : "Hanya kepala KK dan anak laki-laki di atas 20 tahun yang belum masuk regu mana pun; kakek-kakek di atas 60 tahun tidak dimasukkan."}
+        </div>
+        <button disabled={sibuk || !st.pilih} style={{ ...BTN, marginTop: 12 }}
+          onClick={async () => {
+            if (await aksiRonda({ aksi: "tambah_anggota_regu", regu_id: r.id, anggota_id: st.pilih })) ubah({ pilih: "", cari: "" });
+          }}>
+          Tambah ke {r.nama}
+        </button>
+      </div>
+    );
+  };
 
   const pilihJadwalEl = (
     <div>
@@ -566,6 +605,13 @@ export default function AdminRondaPage() {
               <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
                 Generate juga mengeluarkan anggota regu lama yang tidak layak (istri, anak 20 tahun ke bawah, dan sebagainya) atau dobel di dua regu. Petugas malam yang sudah terjadwal tidak berubah.
               </p>
+              {wargaLayak.length < 14 && (
+                <p style={{ fontSize: 13, color: "var(--warna-peringatan)", lineHeight: 1.6, margin: "10px 0 0", fontWeight: 700 }}>
+                  Baru {wargaLayak.length} warga layak ronda di data warga, jadi generate membaginya rata ke tujuh regu
+                  ({HARI_REGU.map((_, i) => Math.floor(wargaLayak.length / 7) + (i < wargaLayak.length % 7 ? 1 : 0)).join("-")} orang per regu Senin–Minggu).
+                  Lengkapi data warga (kepala KK dan anak laki-laki di atas 20 tahun beserta tanggal lahirnya) di admin Warga, lalu generate lagi supaya tiap regu lebih ramai.
+                </p>
+              )}
             </div>
 
             {regu.length === 0 && (
@@ -611,13 +657,7 @@ export default function AdminRondaPage() {
                     </div>
                   ))}
                   <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 14, marginTop: 6 }}>
-                    {pilihWargaEl}
-                    <button disabled={sibuk || !pilihWarga} style={{ ...BTN, marginTop: 12 }}
-                      onClick={async () => {
-                        if (await aksiRonda({ aksi: "tambah_anggota_regu", regu_id: r.id, anggota_id: pilihWarga })) setPilihWarga("");
-                      }}>
-                      Tambah ke {r.nama}
-                    </button>
+                    {pilihWargaReguEl(r)}
                   </div>
                 </div>
               );
