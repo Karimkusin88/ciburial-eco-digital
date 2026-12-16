@@ -1,5 +1,4 @@
 "use client";
-import SelipanInfo from "@/components/SelipanInfo";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
@@ -354,7 +353,6 @@ export default function TukarPoinPage() {
             )}
           </div>
         )}
-        <SelipanInfo topik="tukar-poin" judul="Info Usaha & Ekonomi Warga" />
       </div>
 
       <style>{`
