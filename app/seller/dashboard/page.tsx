@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/IkonTangan";
 import "../../globals.css";
 import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
+import { hitungKomisi, penghasilanBersih, KOMISI_MARKETPLACE_PERSEN } from "@/lib/komisi";
 
 export default function SellerDashboard() {
   const router = useRouter();
@@ -279,9 +280,11 @@ export default function SellerDashboard() {
   const stokMenipis = produk.filter(p => p.stok !== null && p.stok !== undefined && Number(p.stok) <= 5);
   const beratBelumDiisi = produk.filter(p => !(Number(p.berat_gram) > 0));
   const sekarang = new Date();
-  const penghasilanBulanIni = pesananDibayar
+  const penjualanBulanIni = pesananDibayar
     .filter(p => { const d = new Date(p.created_at); return d.getMonth() === sekarang.getMonth() && d.getFullYear() === sekarang.getFullYear(); })
     .reduce((s2, p) => s2 + (Number(p.total_harga) || 0), 0);
+  const komisiBulanIni = hitungKomisi(penjualanBulanIni);
+  const penghasilanBulanIni = penghasilanBersih(penjualanBulanIni);
   const tujuhHari = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sekarang); d.setDate(d.getDate() - (6 - i));
     const total = pesananDibayar
@@ -396,7 +399,7 @@ export default function SellerDashboard() {
             {/* Angka utama */}
             <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-4 gap-3 md:gap-4 mb-5">
               {[
-                { label: "Penghasilan bulan ini", nilai: rupiah(penghasilanBulanIni), ket: "Pesanan dibayar, tanpa ongkir" },
+                { label: "Penghasilan bersih bulan ini", nilai: rupiah(penghasilanBulanIni), ket: `Sesudah komisi kampung ${KOMISI_MARKETPLACE_PERSEN}% (${rupiah(komisiBulanIni)}), ongkir tidak dipotong` },
                 { label: "Total penjualan", nilai: rupiah(totalPenjualan), ket: `${pesananDibayar.length} pesanan terbayar` },
                 { label: "Pesanan perlu diproses", nilai: String(perluProses.length), ket: `${menungguBayar.length} menunggu pembayaran` },
                 { label: "Stok menipis", nilai: String(stokMenipis.length), ket: stokMenipis.length ? "Stok 5 atau kurang, segera isi" : "Semua stok aman" },
@@ -748,6 +751,7 @@ export default function SellerDashboard() {
                       <div className="text-[var(--ts)] text-xs font-bold uppercase tracking-wider mb-1">Total Dibayar Pembeli</div>
                       <div className="text-2xl font-black text-[var(--fo)]">Rp {(Number(ord.total_bayar ?? ord.total_harga) || 0).toLocaleString("id-ID")}</div>
                       <div className="text-xs text-[var(--ts)] mt-1">Barang Rp {(Number(ord.total_harga) || 0).toLocaleString("id-ID")} + ongkir Rp {(Number(ord.ongkos_kirim) || 0).toLocaleString("id-ID")}</div>
+                      <div className="text-xs text-[var(--ts)] mt-1">Komisi kampung {KOMISI_MARKETPLACE_PERSEN}%: −Rp {hitungKomisi(Number(ord.total_harga) || 0).toLocaleString("id-ID")} · Penghasilan bersih: Rp {penghasilanBersih(Number(ord.total_harga) || 0).toLocaleString("id-ID")}</div>
                       <div className="text-xs font-bold text-[var(--fo)] mt-2">
                         {ord.metode_kirim === "ekspedisi"
                           ? `Kirim: ${ord.ekspedisi || "Ekspedisi"}${ord.estimasi_kirim ? ` · estimasi ${ord.estimasi_kirim}` : ""}${ord.berat_total_gram ? ` · ${(Number(ord.berat_total_gram) / 1000).toLocaleString("id-ID")} kg` : ""}`
