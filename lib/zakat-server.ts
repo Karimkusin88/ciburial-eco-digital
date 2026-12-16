@@ -118,6 +118,9 @@ export interface RingkasanZakat {
   uangFitrah: number;
   uangMal: number;
   infaq: number;
+  infaqMasuk: number;
+  infaqKeluar: number;
+  saldoInfaq: number;
   uangMasuk: number;
   uangKeluar: number;
   sisaUang: number;
@@ -143,10 +146,11 @@ export async function ringkasanZakat(
   tahun = tahunIniWib()
 ): Promise<RingkasanZakat> {
   const pengaturan = await ambilPengaturanZakat(db, tahun);
-  const [fitrahQ, ambilQ, malQ, kkQ, anggotaQ] = await Promise.all([
+  const [fitrahQ, ambilQ, malQ, infaqQ, kkQ, anggotaQ] = await Promise.all([
     semuaBaris(db, "zakat_fitrah", "jenis, nominal_kg, nominal_uang, infaq_uang, status", tahun),
     semuaBaris(db, "pengambilan_zakat", "tipe, jumlah, status", tahun),
     semuaBaris(db, "zakat_mal", "jenis, nominal, status", tahun),
+    semuaBaris(db, "infaq", "arah, nominal, status", tahun),
     db.from("keluarga").select("id, golongan_zakat, kategori_mustahiq").limit(5000),
     db.from("anggota_kk").select("kk_id").limit(10000),
   ]);
@@ -167,8 +171,13 @@ export async function ringkasanZakat(
   const infaqFitrah = jumlah(fitrah, () => true, "infaq_uang");
   const uangMal = jumlah(mal, (m) => m.jenis !== "infaq", "nominal");
   const infaqMal = jumlah(mal, (m) => m.jenis === "infaq", "nominal");
-  const infaq = infaqFitrah + infaqMal;
-  const uangMasuk = uangFitrah + uangMal + infaq;
+  // Infaq terpisah tegas dari zakat (menu Infaq sendiri, 17 Des 2026):
+  // infaq tambahan lama tetap terhitung saldo infaq, bukan sisa zakat.
+  const infaqTabel = infaqQ.error ? [] : infaqQ.rows;
+  const infaqMasuk = infaqFitrah + infaqMal + jumlah(infaqTabel, (r) => r.arah === "masuk", "nominal");
+  const infaqKeluar = jumlah(infaqTabel, (r) => r.arah === "keluar", "nominal");
+  const infaq = infaqMasuk;
+  const uangMasuk = uangFitrah + uangMal;
   const uangKeluar = jumlah(ambil, (p) => p.tipe !== "zakat_beras", "jumlah");
   const santunanKeluar = jumlah(ambil, (p) => p.tipe === "santunan_uang", "jumlah");
 
@@ -205,7 +214,8 @@ export async function ringkasanZakat(
   return {
     tahun, pengaturan,
     berasMasukKg, berasKeluarKg, stokBerasKg,
-    uangFitrah, uangMal, infaq, uangMasuk, uangKeluar,
+    uangFitrah, uangMal, infaq, infaqMasuk, infaqKeluar,
+    saldoInfaq: infaqMasuk - infaqKeluar, uangMasuk, uangKeluar,
     sisaUang: uangMasuk - uangKeluar,
     santunanKeluar,
     jiwaMustahiq, kkMustahiq: mustahiq.length,

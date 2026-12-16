@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   const tahun = Math.min(2100, Math.max(2020,
     Number(req.nextUrl.searchParams.get("tahun")) || tahunIniWib()));
   const db = getSupabaseAdmin();
-  const [ringkas, kkQ, anggotaQ, fitrahQ, malQ, ambilQ, auditQ] = await Promise.all([
+  const [ringkas, kkQ, anggotaQ, fitrahQ, malQ, ambilQ, auditQ, infaqQ] = await Promise.all([
     ringkasanZakat(db, tahun),
     db.from("keluarga").select("id, kepala_keluarga, rt, golongan_zakat, kategori_mustahiq")
       .order("rt").order("kepala_keluarga").limit(2000),
@@ -53,12 +53,14 @@ export async function GET(req: NextRequest) {
     db.from("zakat_mal").select("*").eq("tahun", tahun).order("created_at", { ascending: false }).limit(2000),
     db.from("pengambilan_zakat").select("*").eq("tahun", tahun).order("tgl_ambil", { ascending: false }).limit(2000),
     db.from("zakat_audit").select("*").eq("tahun", tahun).order("created_at", { ascending: false }).limit(100),
+    db.from("infaq").select("*").eq("tahun", tahun).order("created_at", { ascending: false }).limit(2000),
   ]);
   return balas({
     ok: true, tahun, ringkas,
     kk: kkQ.data ?? [], anggota: anggotaQ.data ?? [],
     setoran: fitrahQ.data ?? [], mal: malQ.error ? [] : malQ.data ?? [],
     pengambilan: ambilQ.data ?? [], audit: auditQ.error ? [] : auditQ.data ?? [],
+    infaq: infaqQ.error ? [] : infaqQ.data ?? [], infaqSqlSiap: !infaqQ.error,
     sqlSiap: ringkas.sqlSiap,
   });
 }
@@ -126,6 +128,13 @@ export async function POST(req: NextRequest) {
         sumber: "manual", status: "aktif", dicatat_oleh: oleh,
       };
       let id = teks(body?.id, 60);
+      // Ubah setoran: simpan nilai lama buat audit, sumber/order online
+      // tidak ditimpa jadi manual.
+      const lamaSetoran = id
+        ? (await db.from("zakat_fitrah").select("*").eq("id", id).maybeSingle()).data
+        : null;
+      if (id && !lamaSetoran) return balas({ ok: false, error: "Setoran yang diubah tidak ditemukan." }, 404);
+      if (lamaSetoran?.sumber) payload.sumber = lamaSetoran.sumber;
       let q = id
         ? db.from("zakat_fitrah").update(payload).eq("id", id).select("id").maybeSingle()
         : db.from("zakat_fitrah").insert(payload).select("id").maybeSingle();
@@ -138,7 +147,8 @@ export async function POST(req: NextRequest) {
       }
       if (hasil.error) return balas({ ok: false, error: "Setoran gagal disimpan." }, 500);
       id = hasil.data?.id ?? id;
-      await catatAuditZakat(db, id && body?.id ? "ubah_setoran" : "setoran", oleh, { id, ...payload });
+      await catatAuditZakat(db, id && body?.id ? "ubah_setoran" : "setoran", oleh,
+        lamaSetoran ? { id, lama: lamaSetoran, baru: payload } : { id, ...payload });
       const wa = await kwitansiWaZakat(db, {
         kkId, kunci: `zakat:kwitansi:setoran:${id}:${kg}:${uang}:${infaq}`,
         judul: "Kwitansi Zakat Fitrah", oleh,
@@ -152,12 +162,14 @@ export async function POST(req: NextRequest) {
 
     if (aksi === "hapus_setoran") {
       const id = teks(body?.id, 60);
-      if (!id) return balas({ ok: false, error: "Setoran tidak ditemukan." }, 400);
+      const alasan = teks(body?.alasan, 300);
+      if (!id || !alasan) return balas({ ok: false, error: "Alasan penghapusan setoran wajib diisi." }, 400);
       const { data: lama } = await db.from("zakat_fitrah").select("*").eq("id", id).maybeSingle();
+      if (!lama) return balas({ ok: false, error: "Setoran tidak ditemukan." }, 404);
       const { error } = await db.from("zakat_fitrah").delete().eq("id", id);
       if (error) return balas({ ok: false, error: "Setoran gagal dihapus." }, 500);
-      await catatAuditZakat(db, "hapus_setoran", oleh, { lama });
-      return balas({ ok: true, msg: "Setoran dihapus dan tercatat di audit." });
+      await catatAuditZakat(db, "hapus_setoran", oleh, { alasan, lama });
+      return balas({ ok: true, msg: "Setoran dihapus, alasan dan data lamanya tercatat di audit." });
     }
 
     if (aksi === "mal") {
@@ -187,6 +199,67 @@ export async function POST(req: NextRequest) {
         if (wa.terkirim) waMsg = " Kwitansi WA terkirim.";
       }
       return balas({ ok: true, msg: `Zakat ${jenis} tersimpan terpisah dari dana dukungan.${waMsg}` });
+    }
+
+    // Menu Infaq sendiri (arahan Ubay 17 Des 2026): pencatatan dan
+    // penyaluran terpisah dari zakat, saldo infaq dijaga server,
+    // ubah/hapus wajib alasan dan masuk audit.
+    if (aksi === "infaq" || aksi === "ubah_infaq") {
+      const arah = body?.arah === "keluar" ? "keluar" : "masuk";
+      const nominal = Math.round(angka(body?.nominal));
+      const penyalur = teks(body?.penyalur, 80);
+      if (!(nominal > 0)) return balas({ ok: false, error: "Nominal infaq wajib diisi." }, 400);
+      if (arah === "keluar" && !penyalur) return balas({ ok: false, error: "Nama penyalur infaq wajib diisi." }, 400);
+      const id = teks(body?.id, 60);
+      const lama = id ? (await db.from("infaq").select("*").eq("id", id).maybeSingle()).data : null;
+      if (id && !lama) return balas({ ok: false, error: "Catatan infaq tidak ditemukan. Jalankan supabase/infaq.sql dulu." }, 404);
+      if (arah === "keluar") {
+        const ringkas = await ringkasanZakat(db, tahun);
+        const tersedia = ringkas.saldoInfaq + (lama?.arah === "keluar" ? Number(lama.nominal) || 0 : 0);
+        if (nominal > tersedia) return balas({ ok: false, error: `Saldo infaq tidak cukup (saldo ${fmtRp(Math.max(0, tersedia))}).` }, 409);
+      }
+      const payload: Record<string, unknown> = {
+        tahun, arah, nominal,
+        kk_id: teks(body?.kk_id, 60) || null,
+        nama: teks(body?.nama, 80) || "Hamba Allah",
+        metode: teks(body?.metode, 40) || "tunai",
+        peruntukan: teks(body?.peruntukan, 120) || null,
+        penyalur: penyalur || null,
+        catatan: teks(body?.catatan, 300) || null,
+        status: "aktif", dicatat_oleh: oleh,
+        tgl: tanggalSah(body?.tgl) || hariWib(),
+      };
+      const hasil = id
+        ? await db.from("infaq").update(payload).eq("id", id).select("id").maybeSingle()
+        : await db.from("infaq").insert(payload).select("id").maybeSingle();
+      if (hasil.error) return balas({ ok: false, error: "Infaq belum bisa dicatat. Jalankan supabase/infaq.sql dulu." }, 503);
+      const infaqId = hasil.data?.id ?? id;
+      await catatAuditZakat(db, id ? "ubah_infaq" : arah === "masuk" ? "infaq_masuk" : "infaq_keluar", oleh,
+        lama ? { id: infaqId, lama, baru: payload } : { id: infaqId, ...payload });
+      let waMsg = "";
+      if (payload.kk_id) {
+        const wa = await kwitansiWaZakat(db, {
+          kkId: String(payload.kk_id), kunci: `infaq:kwitansi:${infaqId}:${arah}:${nominal}`,
+          judul: arah === "masuk" ? "Kwitansi Infaq" : "Tanda Terima Infaq", oleh,
+          baris: [arah === "masuk"
+            ? `Infaq sebesar ${fmtRp(nominal)} tercatat${payload.peruntukan ? ` untuk ${payload.peruntukan}` : ""}. Dicatat terpisah dari zakat.`
+            : `Keluarga Bapak/Ibu menerima penyaluran infaq sebesar ${fmtRp(nominal)}${payload.peruntukan ? ` untuk ${payload.peruntukan}` : ""}, disalurkan ${penyalur}.`],
+        });
+        if (wa.terkirim) waMsg = " WA terkirim ke keluarga.";
+      }
+      return balas({ ok: true, msg: `${arah === "masuk" ? "Infaq masuk" : "Penyaluran infaq"} tercatat terpisah dari zakat.${waMsg}` });
+    }
+
+    if (aksi === "hapus_infaq") {
+      const id = teks(body?.id, 60);
+      const alasan = teks(body?.alasan, 300);
+      if (!id || !alasan) return balas({ ok: false, error: "Alasan penghapusan infaq wajib diisi." }, 400);
+      const { data: lama } = await db.from("infaq").select("*").eq("id", id).maybeSingle();
+      if (!lama) return balas({ ok: false, error: "Catatan infaq tidak ditemukan." }, 404);
+      const { error } = await db.from("infaq").delete().eq("id", id);
+      if (error) return balas({ ok: false, error: "Catatan infaq gagal dihapus." }, 500);
+      await catatAuditZakat(db, "hapus_infaq", oleh, { alasan, lama });
+      return balas({ ok: true, msg: "Catatan infaq dihapus, alasan dan data lamanya tercatat di audit." });
     }
 
     if (aksi === "kategori") {
@@ -280,6 +353,55 @@ export async function POST(req: NextRequest) {
         ],
       });
       return balas({ ok: true, msg: `Penyerahan tercatat oleh amil ${amilNama}.${wa.terkirim ? " Tanda terima WA terkirim." : ""}` });
+    }
+
+    // Ubah/hapus catatan pembagian (arahan Ubay 17 Des 2026): keliru
+    // bisa dibetulkan, wajib alasan, nilai lama masuk audit, stok dan
+    // saldo tetap dijaga server.
+    if (aksi === "ubah_serahkan") {
+      const id = teks(body?.id, 60);
+      const alasan = teks(body?.alasan, 300);
+      const amilNama = teks(body?.amil_nama, 80);
+      const jumlahBaru = angka(body?.jumlah);
+      if (!id || !alasan || !amilNama || !(jumlahBaru > 0)) {
+        return balas({ ok: false, error: "Isi jumlah, nama amil, dan alasan perubahan." }, 400);
+      }
+      const { data: lama } = await db.from("pengambilan_zakat").select("*").eq("id", id).maybeSingle();
+      if (!lama) return balas({ ok: false, error: "Catatan pembagian tidak ditemukan." }, 404);
+      if (lama.status === "dibatalkan") return balas({ ok: false, error: "Penyerahan yang sudah dibatalkan tidak bisa diubah." }, 409);
+      const ringkas = await ringkasanZakat(db, tahun);
+      const tersedia = lama.tipe === "zakat_beras"
+        ? ringkas.stokBerasKg + (Number(lama.jumlah) || 0)
+        : ringkas.sisaUang + (Number(lama.jumlah) || 0);
+      const jumlah = lama.tipe === "zakat_beras" ? Math.round(jumlahBaru * 100) / 100 : Math.round(jumlahBaru);
+      if (jumlah > tersedia) {
+        return balas({ ok: false, error: lama.tipe === "zakat_beras"
+          ? `Stok beras tidak cukup (tersedia ${fmtKg(Math.max(0, tersedia))} termasuk catatan ini).`
+          : `Saldo uang zakat tidak cukup (tersedia ${fmtRp(Math.max(0, tersedia))} termasuk catatan ini).` }, 409);
+      }
+      const { data, error } = await db.from("pengambilan_zakat")
+        .update({ jumlah, amil_nama: amilNama, amil_email: oleh })
+        .eq("id", id).select("id, kk_id, tipe, jumlah").maybeSingle();
+      if (error || !data) return balas({ ok: false, error: "Perubahan pembagian gagal disimpan." }, 500);
+      await catatAuditZakat(db, "ubah_serahkan", oleh, { id, alasan, lama, baru: { jumlah, amil_nama: amilNama } });
+      const wa = await kwitansiWaZakat(db, {
+        kkId: lama.kk_id, kunci: `zakat:kwitansi:serah-ubah:${id}:${jumlah}:${alasan.slice(0, 40)}`,
+        judul: "Koreksi Penyerahan Zakat", oleh,
+        baris: [`Catatan penyerahan zakat tahun ${tahun} dibetulkan menjadi ${lama.tipe === "zakat_beras" ? fmtKg(jumlah) + " beras zakat" : fmtRp(jumlah)}, diserahkan amil ${amilNama}.`],
+      });
+      return balas({ ok: true, msg: `Pembagian dibetulkan dan tercatat di audit.${wa.terkirim ? " Koreksi WA terkirim ke keluarga." : ""}` });
+    }
+
+    if (aksi === "hapus_serahkan") {
+      const id = teks(body?.id, 60);
+      const alasan = teks(body?.alasan, 300);
+      if (!id || !alasan) return balas({ ok: false, error: "Alasan penghapusan pembagian wajib diisi." }, 400);
+      const { data: lama } = await db.from("pengambilan_zakat").select("*").eq("id", id).maybeSingle();
+      if (!lama) return balas({ ok: false, error: "Catatan pembagian tidak ditemukan." }, 404);
+      const { error } = await db.from("pengambilan_zakat").delete().eq("id", id);
+      if (error) return balas({ ok: false, error: "Catatan pembagian gagal dihapus." }, 500);
+      await catatAuditZakat(db, "hapus_serahkan", oleh, { alasan, lama });
+      return balas({ ok: true, msg: "Catatan pembagian dihapus, stok/saldo kembali, alasan dan data lamanya tercatat di audit." });
     }
 
     if (aksi === "batal_serahkan") {

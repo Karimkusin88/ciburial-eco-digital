@@ -33,7 +33,7 @@ function unduhCsv(nama: string, baris: (string | number)[][]) {
 }
 
 export default function AdminZakatPage() {
-  const [tab, setTab] = useState<"rekap" | "setoran" | "pembagian" | "mal" | "pengambilan" | "pengaturan">("rekap");
+  const [tab, setTab] = useState<"rekap" | "setoran" | "pembagian" | "mal" | "infaq" | "pengambilan" | "pengaturan">("rekap");
   const [tahun, setTahun] = useState(TAHUN_INI);
   const [data, setData] = useState<any>(null);
   const [toast, setToast] = useState({ msg: "", ok: true });
@@ -44,6 +44,9 @@ export default function AdminZakatPage() {
   const [atur, setAtur] = useState<any>(null);
   const [serah, setSerah] = useState<any>({ kk_id: "", tipe: "zakat_beras", jumlah: "", amil_nama: "" });
   const [kkYatim, setKkYatim] = useState("");
+  const [editSerah, setEditSerah] = useState<any>(null);
+  const formInfaqKosong = { id: "", arah: "masuk", kk_id: "", nama: "", nominal: "", metode: "tunai", peruntukan: "", penyalur: "", catatan: "", tgl: hariWib() };
+  const [formInfaq, setFormInfaq] = useState<any>(formInfaqKosong);
 
   const showToast = (msg: string, ok = true) => {
     setToast({ msg, ok }); setTimeout(() => setToast({ msg: "", ok: true }), 4500);
@@ -76,6 +79,7 @@ export default function AdminZakatPage() {
   const setoran: any[] = data?.setoran ?? [];
   const mal: any[] = data?.mal ?? [];
   const ambil: any[] = data?.pengambilan ?? [];
+  const infaqRows: any[] = data?.infaq ?? [];
   const ringkas = data?.ringkas;
   const p = ringkas?.pengaturan ?? {};
   const jiwaPerKk = useMemo(() => {
@@ -137,7 +141,7 @@ export default function AdminZakatPage() {
 
   const tabs = [
     ["rekap", "Rekap"], ["setoran", "Catat Setoran"], ["pembagian", "Pembagian"],
-    ["mal", "Zakat Mal"], ["pengambilan", "Pengambilan"], ["pengaturan", "Pengaturan"],
+    ["mal", "Zakat Mal"], ["infaq", "Infaq"], ["pengambilan", "Pengambilan"], ["pengaturan", "Pengaturan"],
   ] as const;
 
   return (
@@ -189,7 +193,9 @@ export default function AdminZakatPage() {
                 ["Target jatah asnaf", fmtKg(ringkas.targetJatahKg)],
                 ["Uang zakat fitrah", fmtRp(ringkas.uangFitrah)],
                 ["Zakat mal", fmtRp(ringkas.uangMal)],
-                ["Infaq", fmtRp(ringkas.infaq)],
+                ["Infaq terkumpul", fmtRp(ringkas.infaqMasuk)],
+                ["Infaq tersalurkan", fmtRp(ringkas.infaqKeluar)],
+                ["Saldo infaq", fmtRp(ringkas.saldoInfaq)],
                 ["Sisa uang zakat", fmtRp(ringkas.sisaUang)],
               ].map(([l, v]) => (
                 <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
@@ -216,7 +222,7 @@ export default function AdminZakatPage() {
                   <b>{z.jenis === "beras" ? fmtKg(z.nominal_kg) : fmtRp(z.nominal_uang)}{z.infaq_uang > 0 ? ` + infaq ${fmtRp(z.infaq_uang)}` : ""}</b>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button style={BTN_LEMBUT} onClick={() => { setForm({ ...z, nominal_kg: z.nominal_kg || "", nominal_uang: z.nominal_uang || "", infaq_uang: z.infaq_uang || "" }); setTab("setoran"); }}>Ubah</button>
-                    <button style={BTN_BAHAYA} onClick={() => confirm("Hapus setoran ini? Jejaknya tetap ada di audit.") && aksi({ aksi: "hapus_setoran", id: z.id })}>Hapus</button>
+                    <button style={BTN_BAHAYA} onClick={() => { const alasan = prompt("Alasan menghapus setoran ini? Data lama dan alasan tercatat di audit."); if (alasan) aksi({ aksi: "hapus_setoran", id: z.id, alasan }); }}>Hapus</button>
                   </div>
                 </div>
               ))}
@@ -370,6 +376,63 @@ export default function AdminZakatPage() {
           </div>
         )}
 
+        {tab === "infaq" && (
+          <div style={{ display: "grid", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+              {[["Infaq terkumpul", fmtRp(ringkas.infaqMasuk)], ["Infaq tersalurkan", fmtRp(ringkas.infaqKeluar)], ["Saldo infaq", fmtRp(ringkas.saldoInfaq)]].map(([l, v]) => (
+                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
+              ))}
+            </div>
+            {!data?.infaqSqlSiap && <div style={KARTU}><b>Tabel infaq belum ada.</b> Jalankan supabase/infaq.sql sekali di Supabase SQL Editor supaya menu ini bisa menyimpan.</div>}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+              <div style={KARTU}>
+                <h3 style={{ marginTop: 0 }}>{formInfaq.id ? "Ubah catatan infaq" : "Catat infaq"}</h3>
+                <div style={{ display: "grid", gap: 12 }}>
+                  <label><span style={LS}>Arah</span><select value={formInfaq.arah} onChange={(e) => setFormInfaq({ ...formInfaq, arah: e.target.value })} style={IS}>
+                    <option value="masuk">Infaq masuk</option><option value="keluar">Penyaluran infaq</option>
+                  </select></label>
+                  <label><span style={LS}>{formInfaq.arah === "masuk" ? "Keluarga pemberi (boleh kosong)" : "Keluarga penerima (boleh kosong)"}</span>
+                    <select value={formInfaq.kk_id} onChange={(e) => setFormInfaq({ ...formInfaq, kk_id: e.target.value, nama: e.target.value ? namaKk(e.target.value) : formInfaq.nama })} style={IS}>
+                      <option value="">Bukan warga terdata / anonim</option>
+                      {kk.map((k) => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
+                    </select></label>
+                  <label><span style={LS}>{formInfaq.arah === "masuk" ? "Nama pemberi" : "Nama penerima"}</span>
+                    <input value={formInfaq.nama} onChange={(e) => setFormInfaq({ ...formInfaq, nama: e.target.value })} placeholder="Hamba Allah bila anonim" style={IS} /></label>
+                  <label><span style={LS}>Nominal (Rp)</span><input type="number" min="0" value={formInfaq.nominal} onChange={(e) => setFormInfaq({ ...formInfaq, nominal: e.target.value })} style={IS} /></label>
+                  <label><span style={LS}>Peruntukan</span><input value={formInfaq.peruntukan} onChange={(e) => setFormInfaq({ ...formInfaq, peruntukan: e.target.value })} placeholder="Mis. santunan, kegiatan masjid, bantuan warga" style={IS} /></label>
+                  {formInfaq.arah === "keluar" && <label><span style={LS}>Nama penyalur</span><input value={formInfaq.penyalur} onChange={(e) => setFormInfaq({ ...formInfaq, penyalur: e.target.value })} style={IS} /></label>}
+                  <label><span style={LS}>Metode</span><select value={formInfaq.metode} onChange={(e) => setFormInfaq({ ...formInfaq, metode: e.target.value })} style={IS}>
+                    <option value="tunai">Tunai</option><option value="transfer">Transfer</option><option value="qris">QRIS</option>
+                  </select></label>
+                  <label><span style={LS}>Tanggal</span><input type="date" value={formInfaq.tgl} onChange={(e) => setFormInfaq({ ...formInfaq, tgl: e.target.value })} style={IS} /></label>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button disabled={sibuk} style={BTN} onClick={async () => {
+                      if (await aksi({ aksi: formInfaq.id ? "ubah_infaq" : "infaq", ...formInfaq })) setFormInfaq(formInfaqKosong);
+                    }}>{formInfaq.arah === "masuk" ? "Simpan infaq masuk" : "Simpan penyaluran"}</button>
+                    {formInfaq.id && <button style={BTN_LEMBUT} onClick={() => setFormInfaq(formInfaqKosong)}>Batal ubah</button>}
+                  </div>
+                  <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0 }}>Saldo infaq terpisah dari uang zakat dan dijaga server. Ringkasan publik di halaman Zakat hanya total terkumpul, tersalurkan, dan sisa, tanpa nama penerima.</p>
+                </div>
+              </div>
+              <div style={KARTU}>
+                <h3 style={{ marginTop: 0 }}>Riwayat infaq</h3>
+                {infaqRows.map((r) => (
+                  <div key={r.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                    <div><b>{r.nama}</b>
+                      <div style={{ fontSize: 12, opacity: 0.7 }}>{r.arah === "masuk" ? "Masuk" : "Penyaluran"} · {r.tgl} · {r.metode}{r.peruntukan ? ` · ${r.peruntukan}` : ""}{r.penyalur ? ` · penyalur ${r.penyalur}` : ""}</div></div>
+                    <b style={{ color: r.arah === "masuk" ? "var(--warna-utama)" : "var(--warna-bahaya)" }}>{r.arah === "masuk" ? "+" : "−"}{fmtRp(r.nominal)}</b>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button style={BTN_LEMBUT} onClick={() => setFormInfaq({ ...formInfaqKosong, ...r, kk_id: r.kk_id || "", peruntukan: r.peruntukan || "", penyalur: r.penyalur || "", catatan: r.catatan || "" })}>Ubah</button>
+                      <button style={BTN_BAHAYA} onClick={() => { const alasan = prompt("Alasan menghapus catatan infaq ini? Data lama dan alasan tercatat di audit."); if (alasan) aksi({ aksi: "hapus_infaq", id: r.id, alasan }); }}>Hapus</button>
+                    </div>
+                  </div>
+                ))}
+                {!infaqRows.length && <p>Belum ada catatan infaq di menu ini. Infaq tambahan dari setoran fitrah tetap terhitung di saldo.</p>}
+              </div>
+            </div>
+          </div>
+        )}
+
         {tab === "pengambilan" && (
           <div style={KARTU}>
             <h3 style={{ marginTop: 0 }}>Catatan penyerahan</h3>
@@ -383,11 +446,34 @@ export default function AdminZakatPage() {
                     {a.alasan_batal ? ` · batal: ${a.alasan_batal}` : ""}
                   </div></div>
                 <b>{a.tipe === "zakat_beras" ? fmtKg(a.jumlah) : fmtRp(a.jumlah)}</b>
-                {a.status !== "dibatalkan" && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {a.status !== "dibatalkan" && (
+                    <button style={BTN_LEMBUT} onClick={() => setEditSerah({ id: a.id, tipe: a.tipe, jumlah: a.jumlah, amil_nama: a.amil_nama || "", alasan: "" })}>Ubah</button>
+                  )}
+                  {a.status !== "dibatalkan" && (
+                    <button style={BTN_BAHAYA} onClick={() => {
+                      const alasan = prompt("Alasan pembatalan penyerahan:");
+                      if (alasan) aksi({ aksi: "batal_serahkan", id: a.id, alasan });
+                    }}>Batalkan</button>
+                  )}
                   <button style={BTN_BAHAYA} onClick={() => {
-                    const alasan = prompt("Alasan pembatalan penyerahan:");
-                    if (alasan) aksi({ aksi: "batal_serahkan", id: a.id, alasan });
-                  }}>Batalkan</button>
+                    const alasan = prompt("Alasan menghapus catatan pembagian ini? Data lama dan alasan tercatat di audit.");
+                    if (alasan) aksi({ aksi: "hapus_serahkan", id: a.id, alasan });
+                  }}>Hapus</button>
+                </div>
+                {editSerah?.id === a.id && (
+                  <div style={{ flexBasis: "100%", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, paddingTop: 10 }}>
+                    <label><span style={LS}>{a.tipe === "zakat_beras" ? "Beras diserahkan (kg)" : "Uang diserahkan (Rp)"}</span>
+                      <input type="number" step="any" min="0" value={editSerah.jumlah} onChange={(e) => setEditSerah({ ...editSerah, jumlah: e.target.value })} style={IS} /></label>
+                    <label><span style={LS}>Nama amil</span>
+                      <input value={editSerah.amil_nama} onChange={(e) => setEditSerah({ ...editSerah, amil_nama: e.target.value })} style={IS} /></label>
+                    <label><span style={LS}>Alasan perubahan</span>
+                      <input value={editSerah.alasan} onChange={(e) => setEditSerah({ ...editSerah, alasan: e.target.value })} placeholder="Wajib, tercatat di audit" style={IS} /></label>
+                    <div style={{ display: "flex", gap: 6, alignItems: "end" }}>
+                      <button disabled={sibuk} style={BTN} onClick={async () => { if (await aksi({ aksi: "ubah_serahkan", ...editSerah })) setEditSerah(null); }}>Simpan perubahan</button>
+                      <button style={BTN_LEMBUT} onClick={() => setEditSerah(null)}>Batal</button>
+                    </div>
+                  </div>
                 )}
               </div>
             ))}

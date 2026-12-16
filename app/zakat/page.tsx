@@ -251,14 +251,18 @@ export default function ZakatKioskPage() {
                   <div className="heroic-card" style={{ padding: "clamp(16px, 4vw, 20px) clamp(16px, 4vw, 24px)", border: "1px solid rgba(46,125,79,0.2)" }}>
                      <div style={{ fontSize: 10, fontWeight: 800, color: "#6FAF87", letterSpacing: "0.1em", marginBottom: 8 }}>INFAQ TERKUMPUL</div>
                      <div style={{ fontSize: 28, fontWeight: 900, color: "#16211B" }}>Rp {totalInfaq.toLocaleString("id-ID")}</div>
-                     <div style={{ fontSize: 11, color: "rgba(78,91,82,0.75)", marginTop: 8 }}>Infaq tambahan di luar zakat fitrah. Santunan yatim sudah disalurkan Rp {totalSantunanDisalurkan.toLocaleString("id-ID")}.</div>
+                     <div style={{ fontSize: 13, lineHeight: 1.9, marginTop: 8 }}>
+                       <div>Sudah tersalurkan: <b>Rp {Number(ringkasan.infaqTersalurkan || 0).toLocaleString("id-ID")}</b></div>
+                       <div>Sisa saldo infaq: <b>Rp {Number(ringkasan.saldoInfaq || 0).toLocaleString("id-ID")}</b></div>
+                     </div>
+                     <div style={{ fontSize: 11, color: "rgba(78,91,82,0.75)", marginTop: 8 }}>Infaq dicatat dan disalurkan terpisah dari zakat. Ringkasan publik tanpa nama penerima. Santunan yatim sudah disalurkan Rp {totalSantunanDisalurkan.toLocaleString("id-ID")}.</div>
                   </div>
                   <div className="heroic-card" style={{ padding: "clamp(16px, 4vw, 20px) clamp(16px, 4vw, 24px)" }}>
                      <div style={{ fontSize: 10, fontWeight: 800, color: "#B8943F", letterSpacing: "0.1em", marginBottom: 8 }}>STOK DAN SISA DANA ZAKAT</div>
                      <div style={{ fontSize: 14, lineHeight: 1.9 }}>
                        <div>Stok beras: <b>{Number(ringkasan.stokBeras || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg</b> dari target jatah {Number(ringkasan.targetJatahBeras || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg</div>
                        <div>Zakat mal terkumpul: <b>Rp {Number(ringkasan.totalZakatMal || 0).toLocaleString("id-ID")}</b></div>
-                       <div>Sisa uang zakat dan infaq: <b>Rp {Number(ringkasan.sisaUang || 0).toLocaleString("id-ID")}</b></div>
+                       <div>Sisa uang zakat: <b>Rp {Number(ringkasan.sisaUang || 0).toLocaleString("id-ID")}</b></div>
                        <div>Penerima terdaftar: <b>{ringkasan.kkMustahiq || 0} KK</b> · {ringkasan.jiwaMustahiq || 0} jiwa</div>
                        {(ringkasan.perAsnaf ?? []).map((a: any) => (
                          <div key={a.kategori} style={{ opacity: 0.75 }}>{a.label}: {a.kk} KK · {a.jiwa} jiwa</div>
