@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     let jumlah: number;
     if (tipe === "zakat_beras") {
       if (!status.isMustahiq) return NextResponse.json({ ok: false, error: "Keluarga ini tidak terdaftar sebagai penerima zakat beras." }, { status: 403 });
-      if (status.sudahAmbilBeras) return NextResponse.json({ ok: false, error: "Jatah beras sudah diambil." }, { status: 409 });
+      if (status.sudahAmbilBeras) return NextResponse.json({ ok: false, error: "Jatah utama beras sudah diambil. Jalur tambahan dicatat admin dengan alasan." }, { status: 409 });
       jumlah = status.totalJatahBeras;
       if (!(jumlah > 0) || jumlah > ringkas.stokBerasKg + 0.0001) {
         return NextResponse.json({ ok: false, error: "Stok beras zakat belum cukup untuk penyerahan ini." }, { status: 409 });
@@ -46,11 +46,14 @@ export async function POST(req: NextRequest) {
       kk_id: status.kk_id, tahun: tahunIniWib(), tipe, jumlah,
       status: "aktif", amil_nama: amilNama,
       kategori_asnaf: status.kategoriAsnaf || null,
+      // Kiosk menyerahkan jatah utama saja; jalur tambahan dobel/
+      // tripel dicatat admin dengan alasan.
+      jalur: "utama", judul: null, alasan: null,
       jatah_ideal: tipe === "zakat_beras" ? status.jatahIdealBeras : null,
       faktor_pro_rata: tipe === "zakat_beras" ? status.faktorProRata : null,
     };
     let hasil = await db.from("pengambilan_zakat").insert(payload).select("id").maybeSingle();
-    if (hasil.error && /status|amil_|kategori_asnaf|jatah_ideal|faktor/.test(hasil.error.message)) {
+    if (hasil.error && /status|amil_|kategori_asnaf|jatah_ideal|faktor|jalur|judul|alasan/.test(hasil.error.message)) {
       hasil = await db.from("pengambilan_zakat")
         .insert({ kk_id: status.kk_id, tahun: tahunIniWib(), tipe, jumlah })
         .select("id").maybeSingle();

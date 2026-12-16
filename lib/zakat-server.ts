@@ -32,6 +32,24 @@ export type Asnaf = (typeof ASNAF)[number]["v"];
 export const labelAsnaf = (v?: string | null) =>
   ASNAF.find((a) => a.v === v)?.l ?? "Belum dikategorikan";
 
+// Pembagian bisa dobel/tripel per KK (setuju Ubay 17 Des 2026): jatah
+// atas nama KK, tiap jalur tercatat sendiri dengan alasan, misalnya
+// miskin sekaligus rajin bantu masjid, jadi panitia, atau ada setoran
+// beras ke desa. Ada juga catatan kosong berjudul bebas yang admin
+// beri judul sendiri. Jalur utama tetap jatah asnaf KK itu.
+export const JALUR_PEMBAGIAN = [
+  { v: "utama", l: "Jatah utama asnaf" },
+  { v: "bantu_masjid", l: "Rajin bantu masjid" },
+  { v: "panitia", l: "Panitia pembagian" },
+  { v: "setoran_desa", l: "Setoran beras ke desa" },
+  { v: "sendiri", l: "Catatan sendiri (judul bebas)" },
+] as const;
+export type JalurPembagian = (typeof JALUR_PEMBAGIAN)[number]["v"];
+export const labelJalur = (v?: string | null, judul?: string | null) =>
+  v === "sendiri" && judul?.trim()
+    ? judul.trim()
+    : JALUR_PEMBAGIAN.find((j) => j.v === v)?.l ?? "Jatah utama asnaf";
+
 export interface PengaturanZakat {
   tahun: number;
   musim: string;
@@ -253,6 +271,10 @@ export interface StatusZakatKeluarga {
   lunas: boolean;
   sudahAmbilBeras: boolean;
   sudahAmbilUang: boolean;
+  // Berapa jalur pembagian aktif yang sudah diterima KK ini (dobel/
+  // tripel tercatat sendiri-sendiri di admin).
+  jalurBeras: number;
+  jalurUang: number;
   jatahIdealBeras: number;
   totalJatahBeras: number;
   faktorProRata: number;
@@ -279,7 +301,7 @@ export async function statusZakatByNfc(
     db.from("keluarga").select("id, kepala_keluarga, rt, golongan_zakat, kategori_mustahiq").eq("id", warga.kk_id).maybeSingle(),
     db.from("anggota_kk").select("id, is_yatim").eq("kk_id", warga.kk_id),
     db.from("zakat_fitrah").select("jenis, nominal_kg, nominal_uang, status").eq("kk_id", warga.kk_id).eq("tahun", tahun),
-    db.from("pengambilan_zakat").select("tipe, status").eq("kk_id", warga.kk_id).eq("tahun", tahun),
+    db.from("pengambilan_zakat").select("tipe, status, jalur").eq("kk_id", warga.kk_id).eq("tahun", tahun),
   ]);
   if (!kk) return null;
   const setorRows = setorQ.error
@@ -320,8 +342,12 @@ export async function statusZakatByNfc(
     kekuranganKg: Math.max(0, kewajibanKg * (1 - Math.min(1, porsi))),
     kekuranganUang: Math.max(0, kewajibanUang * (1 - Math.min(1, porsi))),
     lunas: porsi >= 1,
-    sudahAmbilBeras: ambilAktif.some((x) => x.tipe === "zakat_beras"),
-    sudahAmbilUang: ambilAktif.some((x) => x.tipe === "santunan_uang"),
+    // Kiosk hanya menyerahkan jatah utama; jalur tambahan (dobel/
+    // tripel) dicatat admin dengan alasan, jadi tidak menutup kiosk.
+    sudahAmbilBeras: ambilAktif.some((x) => x.tipe === "zakat_beras" && (!x.jalur || x.jalur === "utama")),
+    sudahAmbilUang: ambilAktif.some((x) => x.tipe === "santunan_uang" && (!x.jalur || x.jalur === "utama")),
+    jalurBeras: ambilAktif.filter((x) => x.tipe === "zakat_beras").length,
+    jalurUang: ambilAktif.filter((x) => x.tipe !== "zakat_beras").length,
     jatahIdealBeras: jatahIdeal,
     totalJatahBeras: Math.min(ringkas.stokBerasKg, jatahIdeal * ringkas.faktorProRata),
     faktorProRata: ringkas.faktorProRata,

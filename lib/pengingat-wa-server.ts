@@ -223,13 +223,17 @@ async function pengingatZakat(db: SupabaseClient, oleh: string): Promise<Ringkas
     }
   }
   const hasil: RingkasanPengingat[] = [];
-  const [{ data: kkRows }, { data: anggotaRows }, { data: setorRows }, { data: ambilRows }] =
+  const [{ data: kkRows }, { data: anggotaRows }, { data: setorRows }, ambilQ] =
     await Promise.all([
       db.from("keluarga").select("id, rt, golongan_zakat").limit(2000),
       db.from("anggota_kk").select("kk_id").limit(10000),
       db.from("zakat_fitrah").select("kk_id, jenis, nominal_kg, nominal_uang").eq("tahun", tahun).limit(5000),
-      db.from("pengambilan_zakat").select("kk_id, tipe").eq("tahun", tahun).limit(5000),
+      db.from("pengambilan_zakat").select("kk_id, tipe, jalur").eq("tahun", tahun).limit(5000),
     ]);
+  // Kolom jalur mungkin belum ada sebelum SQL zakat-jalur dijalankan.
+  const ambilRows = ambilQ.error
+    ? (await db.from("pengambilan_zakat").select("kk_id, tipe").eq("tahun", tahun).limit(5000)).data
+    : ambilQ.data;
   const jiwaPerKk = new Map<string, number>();
   for (const a of (anggotaRows ?? []) as any[]) jiwaPerKk.set(a.kk_id, (jiwaPerKk.get(a.kk_id) ?? 0) + 1);
   const porsiPerKk = new Map<string, number>();
@@ -264,7 +268,7 @@ async function pengingatZakat(db: SupabaseClient, oleh: string): Promise<Ringkas
 
   if (pembagian && [geserHari(pembagian, -1), pembagian].includes(hariIni)) {
     const sudahAmbil = new Set(((ambilRows ?? []) as any[])
-      .filter((a) => a.tipe === "zakat_beras").map((a) => a.kk_id));
+      .filter((a) => a.tipe === "zakat_beras" && (!a.jalur || a.jalur === "utama")).map((a) => a.kk_id));
     const daftar = [];
     for (const kk of (kkRows ?? []) as any[]) {
       if (!["mustahiq", "amil"].includes(kk.golongan_zakat) || sudahAmbil.has(kk.id)) continue;
