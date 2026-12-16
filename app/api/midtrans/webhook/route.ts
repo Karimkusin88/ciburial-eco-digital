@@ -13,6 +13,7 @@ import crypto from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
 import { labelMetodeBayar, namaDonaturBersih } from "@/lib/donasi";
+import { notifStatusPesanan } from "@/lib/wa-server";
 
 export async function POST(req: Request) {
   try {
@@ -62,12 +63,21 @@ export async function POST(req: Request) {
     const nominal = parseFloat(grossAmount);
 
     if (isMarketplace) {
-      const { data: order, error: cariError } = await db
+      let cari: any = await db
         .from("orders_marketplace")
-        .select("order_id, status, total_bayar, items")
+        .select("order_id, status, total_bayar, items, no_wa, no_resi, ekspedisi")
         .eq("order_id", orderId)
         .limit(1)
         .maybeSingle();
+      if (cari.error && kolomBelumAda(cari.error)) {
+        cari = await db
+          .from("orders_marketplace")
+          .select("order_id, status, total_bayar, items, no_wa, no_resi")
+          .eq("order_id", orderId)
+          .limit(1)
+          .maybeSingle();
+      }
+      const { data: order, error: cariError } = cari;
       if (cariError) throw cariError;
       if (!order) {
         // Pesanan dibuat sebelum token pembayaran, jadi seharusnya ada.
@@ -110,6 +120,17 @@ export async function POST(req: Request) {
       // (webhook ulangan tidak mengembalikan stok dua kali).
       if (!lunas && diubah && diubah.length > 0) {
         await lepasStokPesanan(db, parseItems(order.items));
+      }
+      // Kabari pembeli lewat WA (best effort, hanya webhook yang
+      // benar-benar mengubah status supaya tidak dobel).
+      if (diubah && diubah.length > 0 && order.no_wa) {
+        await notifStatusPesanan({
+          order_id: order.order_id,
+          no_wa: order.no_wa,
+          status: lunas ? "dibayar" : "dibatalkan",
+          no_resi: order.no_resi ?? null,
+          ekspedisi: order.ekspedisi ?? null,
+        });
       }
       return NextResponse.json({ status: "success" });
     }

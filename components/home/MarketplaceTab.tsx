@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { playSound } from "@/lib/sound";
 import { hitungPilihanOngkir, beratDitagihKg, BERAT_DEFAULT_GRAM, type PilihanOngkir } from "@/lib/ongkir";
-import { Home, TreePine, Package, Truck, CheckCircle, Search, MapPin, ShoppingCart, FileText, Lock, Trash2, Store, ChevronLeft, ChevronRight, Star, LayoutGrid, Soup, Leaf, Smartphone, Hammer, Gift, Wheat, Plus } from "@/components/ui/IkonTangan";
+import { Home, TreePine, Package, Truck, CheckCircle, Search, MapPin, ShoppingCart, FileText, Lock, Trash2, Store, ChevronLeft, ChevronRight, Star, LayoutGrid, Soup, Leaf, Smartphone, Hammer, Gift, Wheat, Plus, History } from "@/components/ui/IkonTangan";
 
 interface MarketplaceTabProps {
   produk: Produk[];
@@ -1499,6 +1499,10 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           <button type="button" onClick={() => { window.location.href = "/cek-pesanan"; }} aria-label="Cek Pesanan" title="Cek Pesanan"
             style={{ flex: "0 0 auto", width: 44, height: 44, borderRadius: "50%", border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Package size={20} />
+          </button>
+          <button type="button" onClick={() => { window.location.href = "/riwayat-pembelian"; }} aria-label="Riwayat Pembelian" title="Riwayat Pembelian"
+            style={{ flex: "0 0 auto", width: 44, height: 44, borderRadius: "50%", border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <History size={20} />
           </button>
         </div>
       </div>

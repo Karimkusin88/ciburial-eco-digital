@@ -11,7 +11,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
-import { STATUS_PESANAN, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
+import { STATUS_PESANAN, parseItems, lepasStokPesanan, kolomBelumAda } from "../../pesanan/_pesanan";
+import { notifStatusPesanan } from "@/lib/wa-server";
 
 const TRANSISI: Record<string, string[]> = {
   pending: ["dibatalkan"],
@@ -38,13 +39,23 @@ export async function POST(req: NextRequest) {
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
-    const { data: order, error: cariError } = await db
+    let cari: any = await db
       .from("orders_marketplace")
-      .select("id, status, items")
+      .select("id, status, items, order_id, no_wa, no_resi, ekspedisi")
       .eq("id", id)
       .eq("toko_id", tokoId)
       .limit(1)
       .maybeSingle();
+    if (cari.error && kolomBelumAda(cari.error)) {
+      cari = await db
+        .from("orders_marketplace")
+        .select("id, status, items, order_id, no_wa, no_resi")
+        .eq("id", id)
+        .eq("toko_id", tokoId)
+        .limit(1)
+        .maybeSingle();
+    }
+    const { data: order, error: cariError } = cari;
     if (cariError) return serverError();
     if (!order) {
       return NextResponse.json({ ok: false, error: "Pesanan tidak ditemukan di toko ini." }, { status: 404 });
@@ -73,6 +84,17 @@ export async function POST(req: NextRequest) {
     // Dibatalkan penjual: stok yang dipesan saat checkout kembali.
     if (status === "dibatalkan") {
       await lepasStokPesanan(db, parseItems(order.items));
+    }
+    // Kabari pembeli lewat WA tiap status/resi berubah (best effort).
+    const resiBaru = noResi !== null ? noResi || null : order.no_resi ?? null;
+    if (order.no_wa && (status || resiBaru !== (order.no_resi ?? null))) {
+      await notifStatusPesanan({
+        order_id: order.order_id,
+        no_wa: order.no_wa,
+        status: status || order.status,
+        no_resi: resiBaru,
+        ekspedisi: order.ekspedisi ?? null,
+      });
     }
     return NextResponse.json({ ok: true, status: status || order.status, no_resi: noResi });
   } catch {

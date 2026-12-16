@@ -4,7 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
   Megaphone, HandCoins, BookOpen, Recycle, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
-  Package, Sparkles,
+  Package, Sparkles, History,
 } from "@/components/ui/IkonTangan";
 
 interface CommandItem {
@@ -89,6 +89,7 @@ export default function CommandPalette() {
 
     // Pesanan
     { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status pesanan marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
+    { id: "riwayat-pembelian", group: "Pesanan", title: "Riwayat Pembelian", subtitle: "Semua pesananmu, masuk pakai nomor WA + OTP", icon: <History size={16} strokeWidth={1.7} />, action: () => go("/riwayat-pembelian"), keywords: "riwayat pembelian pesanan saya history" },
 
     // AI
     { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },

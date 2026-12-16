@@ -110,7 +110,11 @@ export default function CekPesananPage() {
           </h1>
           <p style={{ margin: 0, color: "#4E5B52", fontSize: 14, lineHeight: 1.6 }}>
             Masukkan nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.
-            Keduanya harus cocok.
+            Keduanya harus cocok. Lupa nomor pesanannya?{" "}
+            <a href="/riwayat-pembelian" style={{ color: "var(--warna-aksi)", fontWeight: 700 }}>
+              Lihat semua pembelianmu
+            </a>{" "}
+            pakai nomor WhatsApp + kode OTP.
           </p>
         </div>
 
