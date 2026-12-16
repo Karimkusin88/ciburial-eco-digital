@@ -3,7 +3,7 @@ import { BookOpen, Smartphone, Landmark, Lightbulb, AlertCircle, Coins, Crypto }
 import Image from "next/image";
 import { TabType, Testimoni } from "./types";
 import { useState, useEffect } from "react";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 
 import CommunityDashboard from "@/components/home/CommunityDashboard";
 import { Transaksi } from "./types";
@@ -207,7 +207,7 @@ function AlurSirkular() {
             <div className="sirkular-tengah" aria-hidden="true">
                 {hasil.map((h, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={h.foto} src={h.foto} alt="" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
+                    <img key={h.foto} src={h.foto} alt="" loading="lazy" decoding="async" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
                 ))}
             </div>
         </div>
@@ -253,7 +253,7 @@ function AlurGrid() {
                 <span className="alur-grid-foto" aria-hidden="true">
                     {hasil.map((h, i) => (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img key={h.foto} src={h.foto} alt="" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
+                        <img key={h.foto} src={h.foto} alt="" loading="lazy" decoding="async" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
                     ))}
                 </span>
                 <span className="alur-grid-label-ganti" aria-hidden="true">
@@ -289,13 +289,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
 
     useEffect(() => {
-        if (!isSupabaseReady()) return;
+        if (!dataPublikSiap()) return;
         (async () => {
             // Total jiwa dari agregat server; browser tidak menyentuh tabel warga.
             const ringkasan = await fetch("/api/komunitas/ringkasan").then((r) => r.json()).catch(() => null);
             if (ringkasan?.ok) setTotalJiwa(ringkasan.jiwa || 0);
 
-            const pgRes = await supabase.from("pengurus_desa").select("*").order("urutan", { ascending: true });
+            const pgRes = await ambilTabelPublik("pengurus_desa", "select=*&order=urutan.asc");
             if (pgRes.data && pgRes.data.length > 0) {
                 setPengurusDb(pgRes.data);
             }
@@ -582,7 +582,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                         { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Donasi Instan via Midtrans" },
                                         { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
                                         { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
+                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (

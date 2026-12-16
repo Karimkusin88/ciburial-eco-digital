@@ -1,16 +1,22 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import { supabase, isSupabaseReady } from "@/lib/supabase";
+import dynamic from "next/dynamic";
+import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 
 import { TabType, Kegiatan, Produk, Transaksi, Testimoni, Iklan, ALOKASI } from "@/components/home/types";
 import Navbar from "@/components/home/Navbar";
 import TentangTab from "@/components/home/TentangTab";
-import KegiatanTab from "@/components/home/KegiatanTab";
-import ProposalTab from "@/components/home/ProposalTab";
-import TransparansiTab from "@/components/home/TransparansiTab";
-import MarketplaceTab from "@/components/home/MarketplaceTab";
 import Footer from "@/components/home/Footer";
+
+// Tab selain beranda dimuat terpisah (code splitting): pengunjung
+// beranda tidak ikut mengunduh JS marketplace/galeri/proposal/
+// transparansi. Chunk-nya baru diambil saat tab itu dibuka.
+const PenampungTab = () => <div style={{ minHeight: "60dvh" }} aria-hidden="true" />;
+const KegiatanTab = dynamic(() => import("@/components/home/KegiatanTab"), { loading: PenampungTab });
+const ProposalTab = dynamic(() => import("@/components/home/ProposalTab"), { loading: PenampungTab });
+const TransparansiTab = dynamic(() => import("@/components/home/TransparansiTab"), { loading: PenampungTab });
+const MarketplaceTab = dynamic(() => import("@/components/home/MarketplaceTab"), { loading: PenampungTab });
 
 // Kolom toko yang aman tampil publik. nfc_uid/nfc_uid_hash/no_wa/saldo
 // TIDAK PERNAH diambil browser publik (dulu bocor lewat toko(*)).
@@ -28,11 +34,11 @@ type TokoPublik = {
  * bukan mengosongkan marketplace).
  */
 async function ambilTokoPublik(): Promise<TokoPublik[] | null> {
-  const view = await supabase.from("toko_publik").select(KOLOM_TOKO_PUBLIK);
-  if (!view.error) return (view.data ?? []) as TokoPublik[];
-  const tabel = await supabase.from("toko").select(KOLOM_TOKO_PUBLIK).eq("status", "aktif");
+  const view = await ambilTabelPublik<TokoPublik>("toko_publik", `select=${KOLOM_TOKO_PUBLIK}`);
+  if (!view.error) return view.data ?? [];
+  const tabel = await ambilTabelPublik<TokoPublik>("toko", `select=${KOLOM_TOKO_PUBLIK}&status=eq.aktif`);
   if (tabel.error) return null;
-  return (tabel.data ?? []) as TokoPublik[];
+  return tabel.data ?? [];
 }
 
 export default function Home() {
@@ -66,23 +72,41 @@ export default function Home() {
     return () => window.removeEventListener("scroll", f);
   }, []);
 
+  // Beranda hanya butuh transaksi (saldo kas) + testimoni. Data
+  // galeri/marketplace diambil belakangan saat tabnya dibuka, supaya
+  // muatan awal tidak berebut jaringan dengan hero.
   useEffect(() => {
-    if (!isSupabaseReady()) { setDataLoad(false); setDataGagal(true); return; }
+    if (!dataPublikSiap()) { setDataLoad(false); setDataGagal(true); return; }
+    (async () => {
+      const [t, tm] = await Promise.all([
+        fetch("/api/transparansi").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.transaksi, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
+        ambilTabelPublik<Testimoni>("testimoni", "select=*&order=created_at.desc"),
+      ]);
+      if (t.error || tm.error) setDataGagal(true);
+      setTransaksi((t.data ?? []) as Transaksi[]);
+      setTestimoni((tm.data ?? []) as Testimoni[]);
+    })();
+  }, []);
+
+  const dataTabDimuat = useRef(false);
+  useEffect(() => {
+    if (tab !== "kegiatan" && tab !== "marketplace") return;
+    if (dataTabDimuat.current) return;
+    dataTabDimuat.current = true;
+    if (!dataPublikSiap()) { setDataLoad(false); return; }
     (async () => {
       setDataLoad(true);
-      const [k, p, t, tokoPublik, tm, ikl, tj] = await Promise.all([
-        supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }),
+      const [k, p, tokoPublik, ikl, tj] = await Promise.all([
+        ambilTabelPublik<Kegiatan>("kegiatan", "select=*&order=tanggal.desc"),
         // Tanpa embed toko(*): info toko digabung dari toko_publik di bawah
         // agar kolom sensitif toko tidak ikut terkirim ke browser.
-        supabase.from("produk").select("*").order("created_at", { ascending: false }),
-        fetch("/api/transparansi").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.transaksi, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
+        ambilTabelPublik<Produk>("produk", "select=*&order=created_at.desc"),
         ambilTokoPublik(),
-        supabase.from("testimoni").select("*").order("created_at", { ascending: false }),
-        supabase.from("iklan").select("*").order("created_at", { ascending: false }),
+        ambilTabelPublik<Iklan>("iklan", "select=*&order=created_at.desc"),
         // Jumlah terjual dihitung server dari pesanan terbayar.
         fetch("/api/marketplace/terjual").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.terjual as Record<string, number>, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
       ]);
-      setDataGagal(Boolean(k.error || p.error || t.error || tm.error || ikl.error || tj.error || tokoPublik === null));
+      if (k.error || p.error || ikl.error || tj.error || tokoPublik === null) setDataGagal(true);
       setKegiatan((k.data ?? []) as Kegiatan[]);
       // Bila daftar toko aktif berhasil dimuat, produk milik toko
       // nonaktif/terhapus disembunyikan. Bila gagal dimuat, produk tetap
@@ -95,12 +119,10 @@ export default function Home() {
           terjual: tj.data?.[pr.id] ?? 0,
           toko: pr.toko_id && peta ? peta.get(pr.toko_id) : undefined,
         })));
-      setTransaksi((t.data ?? []) as Transaksi[]);
-      setTestimoni((tm.data ?? []) as Testimoni[]);
       setIklan((ikl.data ?? []) as Iklan[]);
       setDataLoad(false);
     })();
-  }, []);
+  }, [tab]);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
@@ -123,7 +145,7 @@ export default function Home() {
   // muat ulang transaksi dari database (webhook bisa telat beberapa
   // detik, jadi coba sekali lagi setelah jeda singkat).
   const handlePaymentSuccess = async (_total: number, _isMkt: boolean, _orderId: string, _payType: string) => {
-    if (!isSupabaseReady()) return;
+    if (!dataPublikSiap()) return;
     const muat = async () => {
       try {
         const r = await fetch("/api/transparansi");

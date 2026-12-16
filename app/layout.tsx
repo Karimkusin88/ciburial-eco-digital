@@ -4,7 +4,7 @@ import { DM_Sans, Fraunces } from 'next/font/google'
 import Script from 'next/script'
 import { Suspense } from 'react'
 import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
-import CommandPalette from '@/components/ui/CommandPalette'
+import CommandPaletteWrapper from '@/components/CommandPaletteWrapper'
 import BottomNav from '@/components/ui/BottomNav'
 
 // Font utama untuk body text (dipakai di seluruh halaman)
@@ -91,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <FloatingWidgetWrapper />
           <Suspense fallback={null}>
-            <CommandPalette />
+            <CommandPaletteWrapper />
           </Suspense>
           <Suspense fallback={null}>
             <BottomNav />
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script 
           src={process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === "true" ? "https://app.midtrans.com/snap/snap.js" : "https://app.sandbox.midtrans.com/snap/snap.js"}
           data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
-          strategy="beforeInteractive" 
+          strategy="lazyOnload" 
         />
       </body>
     </html>
