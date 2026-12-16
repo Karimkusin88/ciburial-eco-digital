@@ -558,7 +558,6 @@ export default function AdminPage() {
             {href:"/admin/pengaduan",l:"Pengaduan",d:"Laporan warga"},
             {href:"/admin/orders",l:"Pesanan",d:"Pesanan masuk"},
             {href:"/admin/toko",l:"Toko",d:"Penjual warga"},
-            {href:"/admin/learning-hub",l:"Ruang Belajar",d:"Buku, video, lab"},
           ].map(m=>(
             <a key={m.href} href={m.href} style={{ display:"flex", flexDirection:"column", gap:2, padding:"14px 16px", minHeight:64, borderRadius:14, background:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", textDecoration:"none" }}>
               <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{m.l}</span>

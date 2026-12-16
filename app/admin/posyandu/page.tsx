@@ -8,7 +8,7 @@ import { JADWAL_IMUNISASI, JENIS_LAYANAN_POSYANDU, jadwalYangKurang, labelLayana
 
 interface Anak { id:string; nama:string; tgl_lahir:string; jenis_kelamin:string; nama_ibu:string; no_wa_ibu:string; kk_id:string; }
 interface TK { id:string; anak_id:string; tanggal:string; bb_kg:number; tb_cm:number; lila_cm:number; lk_cm:number; status_gizi:string; catatan:string; anggota_id?:string|null; poin_diberi?:number|null; }
-interface Imunisasi { id:string; anak_id:string; jenis:string; usia_bulan:number; tanggal_jadwal:string; tanggal_realisasi:string; status:string; }
+interface Imunisasi { id:string; anak_id:string; jenis:string; usia_bulan?:number; tanggal_jadwal:string; tanggal_realisasi:string; status:string; }
 
 const POIN_POSYANDU = 15;
 
@@ -141,7 +141,7 @@ export default function AdminPosyanduPage(){
     const[a,tk,im,kk,ibu,balita]=await Promise.all([
       supabase.from("anak_posyandu").select("*").order("nama"),
       supabase.from("tumbuh_kembang").select("*").order("tanggal",{ascending:false}),
-      supabase.from("imunisasi").select("*").order("usia_bulan"),
+      supabase.from("imunisasi").select("*").order("tanggal_jadwal"),
       supabase.from("keluarga").select("id,kepala_keluarga,rt").order("kepala_keluarga"),
       supabase.from("anggota_kk").select("id,kk_id,nama,saldo_poin,no_wa").eq("hubungan","istri"),
       supabase.from("anggota_kk").select("id,kk_id,nama,tgl_lahir,jenis_kelamin,hubungan").in("hubungan",["anak","cucu"]),
@@ -165,7 +165,7 @@ export default function AdminPosyanduPage(){
   useEffect(()=>{fetchAll();},[]);
 
   async function generateJadwal(anakId:string,tgl_lahir:string){
-    const rows=JADWAL_IMUNISASI.map(j=>({anak_id:anakId,jenis:j.jenis,usia_bulan:j.usia_bulan,tanggal_jadwal:tglDariUsia(tgl_lahir,j.usia_bulan),status:"belum"}));
+    const rows=JADWAL_IMUNISASI.map(j=>({anak_id:anakId,jenis:j.jenis,tanggal_jadwal:tglDariUsia(tgl_lahir,j.usia_bulan),status:"belum"}));
     const {error}=await supabase.from("imunisasi").insert(rows);
     return error;
   }
@@ -268,7 +268,7 @@ export default function AdminPosyanduPage(){
     for(const a of anakList){
       const kurang=jadwalYangKurang(imunList.filter(i=>i.anak_id===a.id).map(i=>i.jenis));
       if(!kurang.length)continue;
-      const rows=kurang.map(j=>({anak_id:a.id,jenis:j.jenis,usia_bulan:j.usia_bulan,tanggal_jadwal:tglDariUsia(a.tgl_lahir,j.usia_bulan),status:"belum"}));
+      const rows=kurang.map(j=>({anak_id:a.id,jenis:j.jenis,tanggal_jadwal:tglDariUsia(a.tgl_lahir,j.usia_bulan),status:"belum"}));
       const {error}=await supabase.from("imunisasi").insert(rows);
       if(error){showToast(`Gagal melengkapi imunisasi ${a.nama}: ${error.message}`,false);setLoading(false);return;}
       ditambah+=rows.length;
@@ -410,6 +410,17 @@ export default function AdminPosyanduPage(){
       if(editTKId===tk.id)setEditTKId(null);
       showToast(`${data.msg}`);fetchAll();
     } catch { showToast("Gagal menghubungi server timbangan.", false); }
+  }
+  async function hapusSemuaTK(){
+    if(!tkList.length)return showToast("Data timbangan sudah bersih.");
+    if(!confirm(`Hapus SEMUA ${tkList.length} catatan timbangan anak? Data anak dan imunisasi tetap, yang hilang hanya timbangannya.`))return;
+    if(prompt('Ketik HAPUS SEMUA TIMBANGAN untuk memastikan:')!=="HAPUS SEMUA TIMBANGAN")return showToast("Dibatalkan, konfirmasi tidak cocok.",false);
+    try{
+      const res=await fetch("/api/posyandu/timbangan-admin",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({semua:true,konfirmasi:"HAPUS SEMUA TIMBANGAN"})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)return showToast(`${data.error||"Gagal menghapus semua timbangan."}`,false);
+      setEditTKId(null);showToast(`${data.msg}`);fetchAll();
+    }catch{showToast("Gagal menghubungi server timbangan.",false);}
   }
   function mulaiUbahTK(tk:TK){
     setEditTKId(tk.id);
@@ -685,6 +696,7 @@ export default function AdminPosyanduPage(){
             <div style={{background:"white",borderRadius:18,padding:20,boxShadow:"0 4px 16px rgba(23,61,41,0.06)",border:"1px solid #E4F2E6"}}>
               <h3 style={{margin:"0 0 8px",fontSize:22,fontWeight:900,color:"#16211B",display:"flex",alignItems:"center",gap:12}}>{editTKId?"Ubah Timbangan Balita":"Timbangan Balita"}</h3>
               <p style={{margin:"0 0 28px",fontSize:14,color:"#4E5B52",lineHeight:1.6,fontWeight:600}}>Pencatatan angka berat badan akurat. Sesudah disimpan, laporan WA pribadi terkirim ke ibu. Poin Posyandu sedang dipause, saldo lama tetap aman.</p>
+              {tkList.length>0&&<button onClick={hapusSemuaTK} style={{minHeight:44,padding:"0 16px",marginBottom:20,borderRadius:10,border:"1.5px solid #E4F2E6",background:"white",color:"#B23A2A",fontWeight:800,cursor:"pointer"}}>Hapus Semua Data Timbangan ({tkList.length})</button>}
               
               <div style={{marginBottom:20}}><label style={LS}>Nama Si Kecil *</label><select value={formTK.anak_id} onChange={e=>setFormTK({...formTK,anak_id:e.target.value})} style={IS}><option value="">-- Coba ketik & pilih anak --</option>{anakList.map(a=><option key={a.id} value={a.id}>{a.nama}</option>)}</select></div>
               

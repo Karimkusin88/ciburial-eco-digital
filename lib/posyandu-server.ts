@@ -65,9 +65,9 @@ export async function riwayatAnakUntukIbu(
       .order("tanggal", { ascending: true })
       .limit(120),
     db.from("imunisasi")
-      .select("id, jenis, usia_bulan, tanggal_jadwal, tanggal_realisasi, status")
+      .select("id, jenis, tanggal_jadwal, tanggal_realisasi, status")
       .eq("anak_id", anak.id)
-      .order("usia_bulan", { ascending: true }),
+      .order("tanggal_jadwal", { ascending: true }),
     db.from("layanan_posyandu")
       .select("id, tanggal, jenis, catatan")
       .eq("anak_id", anak.id)
@@ -115,7 +115,7 @@ export async function riwayatAnakUntukIbu(
       id: i.id,
       jenis: i.jenis,
       label: labelImunisasi(i.jenis),
-      usia_bulan: i.usia_bulan,
+      usia_bulan: JADWAL_IMUNISASI.find((j) => j.jenis === i.jenis)?.usia_bulan ?? null,
       tanggal_jadwal: i.tanggal_jadwal ? String(i.tanggal_jadwal).slice(0, 10) : null,
       tanggal_realisasi: i.tanggal_realisasi ? String(i.tanggal_realisasi).slice(0, 10) : null,
       status: i.status,

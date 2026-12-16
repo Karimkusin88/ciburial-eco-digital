@@ -163,6 +163,21 @@ export async function DELETE(req: NextRequest) {
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan sedang tidak tersedia." }, 503);
 
   const body = await readJson(req);
+  // Bersih-bersih: hapus SEMUA data timbangan (arahan Ubay 16 Des 2026).
+  if (body?.semua === true) {
+    if (body?.konfirmasi !== "HAPUS SEMUA TIMBANGAN")
+      return balas({ ok: false, error: "Konfirmasi hapus semua tidak cocok." }, 400);
+    try {
+      const db = getSupabaseAdmin();
+      const { data: terhapus, error } = await db.from("tumbuh_kembang")
+        .delete().not("id", "is", null).select("id");
+      if (error) return balas({ ok: false, error: "Gagal menghapus semua timbangan." }, 503);
+      return balas({ ok: true, jumlah: terhapus?.length ?? 0,
+        msg: `Semua data timbangan dihapus (${terhapus?.length ?? 0} catatan). Data anak dan imunisasi tetap.` });
+    } catch {
+      return balas({ ok: false, error: "Gagal menghapus semua timbangan." }, 503);
+    }
+  }
   const id = parseUuid(body?.id);
   if (!id) return balas({ ok: false, error: "Catatan timbangan tidak valid." }, 400);
 
@@ -201,13 +216,9 @@ export async function DELETE(req: NextRequest) {
         sumber: "posyandu_hapus",
         keterangan: `Penghapusan timbangan Posyandu — ${anak.nama} — ${String(tk.tanggal).slice(0, 10)} [Admin: ${sesi.email}]`,
       });
-      if (!hasil.ok) {
-        return balas({
-          ok: false,
-          error: `Timbangan belum dihapus: poin penerima asli gagal ditarik (${hasil.error || "coba lagi"}). Selesaikan saldo warga dulu.`,
-        }, 409);
-      }
-      ditarik = penerima.jumlah;
+      if (hasil.ok) ditarik = penerima.jumlah;
+      // Poin gagal ditarik tidak lagi memblokir penghapusan catatan
+      // (arahan Ubay: hapus harus berfungsi); saldo bisa dikoreksi admin.
     }
 
     const { error: errHapus } = await db.from("tumbuh_kembang").delete().eq("id", id);
