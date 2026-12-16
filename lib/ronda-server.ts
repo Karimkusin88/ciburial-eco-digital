@@ -138,9 +138,87 @@ export function pesanJendela(jadwal: JadwalRonda, j: JendelaAbsensi): string {
   return `Jendela absensi ronda ${fmtTanggalRonda(jadwal.tanggal)} sudah tutup pukul ${jamLabel(j.tutup)} WIB. Hubungi admin bila perlu koreksi.`;
 }
 
-/** Regu bergilir deterministik per tanggal: urutan regu aktif berputar harian. */
-export function reguUntukTanggal<T extends { id: string }>(reguAktif: T[], tanggal: string): T | null {
+/** Regu ronda per hari: Senin sampai Minggu (keputusan Ubay 17 Des 2026). */
+export const HARI_REGU = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] as const;
+export const namaReguHari = (hari: string) => `Regu ${hari}`;
+
+/** Nama hari (Senin..Minggu) untuk tanggal kalender YYYY-MM-DD. */
+export function hariDariTanggal(tanggal: string): string {
+  const [y, m, d] = String(tanggal).slice(0, 10).split("-").map(Number);
+  // getUTCDay: 0=Minggu .. 6=Sabtu; tanggalnya tanggal kalender WIB.
+  return ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][
+    new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  ];
+}
+
+export interface WargaRonda {
+  id: string;
+  kk_id: string;
+  nama: string;
+  hubungan?: string | null;
+  jenis_kelamin?: string | null;
+  tgl_lahir?: string | null;
+}
+
+/** Batas atas umur ronda: di atas 60 tahun (kakek-kakek) tidak dimasukkan. */
+export const UMUR_MAKS_RONDA = 60;
+
+/** Umur penuh (tahun) dari tanggal lahir; null bila belum ada di data warga. */
+export function umurRonda(a: WargaRonda, hariIni = hariWib()): number | null {
+  const lahir = String(a.tgl_lahir ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir)) return null;
+  const [ly, lm, ld] = lahir.split("-").map(Number);
+  const [y, m, d] = hariIni.split("-").map(Number);
+  let umur = y - ly;
+  if (m < lm || (m === lm && d < ld)) umur--;
+  return umur;
+}
+
+/**
+ * Yang boleh masuk regu ronda (keputusan Ubay 17 Des 2026): hanya
+ * kepala KK dan anak laki-laki di atas 20 tahun, dan kakek-kakek di
+ * atas 60 tahun tidak dimasukkan. Istri, anak perempuan, dan anak
+ * 20 tahun ke bawah tidak tampil di pilihan. Anak tanpa tanggal
+ * lahir/jenis kelamin belum bisa dipastikan umurnya, jadi tidak
+ * layak sampai datanya dilengkapi; kepala KK tanpa tanggal lahir
+ * tetap layak (umurnya belum diketahui).
+ */
+export function layakRonda(a: WargaRonda, hariIni = hariWib()): boolean {
+  const umur = umurRonda(a, hariIni);
+  if (umur !== null && umur > UMUR_MAKS_RONDA) return false;
+  const hubungan = String(a.hubungan ?? "").trim().toLowerCase();
+  if (hubungan === "kepala" || hubungan === "kepala_keluarga" || hubungan === "kepala keluarga") {
+    return true;
+  }
+  if (hubungan !== "anak") return false;
+  const jk = String(a.jenis_kelamin ?? "").trim().toLowerCase();
+  if (jk !== "l" && jk !== "laki-laki" && jk !== "laki laki") return false;
+  if (umur === null) return false;
+  // Di atas 20 tahun: lahir sebelum tanggal yang sama 20 tahun lalu.
+  const lahir = String(a.tgl_lahir).slice(0, 10);
+  const [y, m, d] = hariIni.split("-").map(Number);
+  const batas = new Date(Date.UTC(y - 20, m - 1, d)).toISOString().slice(0, 10);
+  return lahir < batas;
+}
+
+export const PESAN_TIDAK_LAYAK_RONDA =
+  "Yang boleh ronda hanya kepala KK dan anak laki-laki di atas 20 tahun, kakek-kakek di atas 60 tahun tidak dimasukkan. Periksa hubungan, jenis kelamin, dan tanggal lahirnya di data warga.";
+
+/**
+ * Regu untuk satu tanggal. Bila regu harian Senin–Minggu sudah dibuat,
+ * tanggal itu memakai regu harinya sendiri (Senin malam = Regu Senin,
+ * dst); regu hari itu yang masih kosong tidak digantikan regu hari
+ * lain. Tanpa regu harian, urutan regu aktif berputar harian (lama).
+ */
+export function reguUntukTanggal<T extends { id: string; nama?: string }>(reguAktif: T[], tanggal: string): T | null {
   if (!reguAktif.length) return null;
+  const hari = hariDariTanggal(tanggal).toLowerCase();
+  const reguHarian = reguAktif.filter((r) =>
+    HARI_REGU.some((h) => String(r.nama ?? "").toLowerCase().includes(h.toLowerCase()))
+  );
+  if (reguHarian.length) {
+    return reguHarian.find((r) => String(r.nama ?? "").toLowerCase().includes(hari)) ?? null;
+  }
   const [y, m, d] = String(tanggal).slice(0, 10).split("-").map(Number);
   const ordinal = Math.floor(Date.UTC(y, m - 1, d) / 86400_000);
   return reguAktif[((ordinal % reguAktif.length) + reguAktif.length) % reguAktif.length];
@@ -174,6 +252,156 @@ export async function ambilRegu(
   return {
     belumAda: false,
     regu: ((reguRows ?? []) as any[]).map((r) => ({ ...r, anggota: perRegu.get(r.id) ?? [] })),
+  };
+}
+
+export interface HasilGenerateRegu {
+  ok: boolean;
+  belumAda?: boolean;
+  error?: string;
+  reguDibuat: number;
+  anggotaDitambah: number;
+  anggotaDikeluarkan: number;
+  layak: number;
+  perRegu: { nama: string; jumlah: number }[];
+}
+
+/**
+ * Buat regu Senin–Minggu (yang belum ada saja). Bila isiOtomatis,
+ * SEMUA warga layak ronda disusun ulang ke tujuh regu harian, tidak
+ * ada yang kelewat: diurutkan umur tertua ke termuda lalu dibagikan
+ * snake draft (Senin→Minggu, lalu Minggu→Senin, dst) sehingga jumlah
+ * tiap regu selisih paling banyak satu orang dan tiap regu campuran
+ * orang tua dan anak muda. Kakek-kakek di atas 60 tahun tidak masuk
+ * (layakRonda). Isi manual tetap bisa lewat tab Regu sesudahnya, dan
+ * mode manual tidak menyusun ulang anggota yang sudah ada. Anggota
+ * regu lama yang tidak layak/dobel dikeluarkan; petugas malam yang
+ * sudah terjadwal tidak diubah.
+ */
+export async function generateReguHarian(
+  db: SupabaseClient, isiOtomatis: boolean
+): Promise<HasilGenerateRegu> {
+  const kosong: HasilGenerateRegu = {
+    ok: false, reguDibuat: 0, anggotaDitambah: 0, anggotaDikeluarkan: 0,
+    layak: 0, perRegu: [],
+  };
+  const awal = await ambilRegu(db);
+  if (awal.belumAda) return { ...kosong, belumAda: true };
+
+  // 1) Pastikan tujuh regu harian ada, urutan Senin=0 .. Minggu=6.
+  let reguDibuat = 0;
+  for (let i = 0; i < HARI_REGU.length; i++) {
+    const nama = namaReguHari(HARI_REGU[i]);
+    const ada = awal.regu.find(
+      (r) => r.nama.trim().toLowerCase() === nama.toLowerCase()
+    );
+    if (ada) {
+      if (ada.urutan !== i || !ada.aktif) {
+        await db.from("regu_ronda").update({ urutan: i, aktif: true }).eq("id", ada.id);
+      }
+      continue;
+    }
+    const { error } = await db.from("regu_ronda").insert({ nama, urutan: i, aktif: true });
+    if (error) {
+      return { ...kosong, belumAda: tabelRondaBelumAda(error), error: "Gagal membuat regu harian." };
+    }
+    reguDibuat++;
+  }
+
+  // 2) Warga layak ronda dari data warga (+ RT untuk pembagian merata).
+  const [{ data: wargaRows, error: errWarga }, { data: kkRows }] = await Promise.all([
+    db.from("anggota_kk")
+      .select("id, kk_id, nama, hubungan, jenis_kelamin, tgl_lahir")
+      .order("nama").limit(5000),
+    db.from("keluarga").select("id, rt").limit(5000),
+  ]);
+  if (errWarga) return { ...kosong, reguDibuat, error: "Gagal membaca data warga." };
+  const rtPerKk = new Map(((kkRows ?? []) as any[]).map((k) => [k.id, String(k.rt ?? "")]));
+  const umurSortir = (a: WargaRonda) => umurRonda(a) ?? 40;
+  const layak = ((wargaRows ?? []) as WargaRonda[])
+    .filter((a) => layakRonda(a))
+    .sort((a, b) =>
+      umurSortir(b) - umurSortir(a) ||
+      (rtPerKk.get(a.kk_id) ?? "").localeCompare(rtPerKk.get(b.kk_id) ?? "") ||
+      a.nama.localeCompare(b.nama)
+    );
+  const layakIds = new Set(layak.map((a) => a.id));
+
+  // 3) Bersihkan anggota regu lama.
+  //    Otomatis: semua baris anggota dikosongkan, lalu SEMUA yang layak
+  //    disusun ulang di langkah 4 (tidak ada yang kelewat, jumlah
+  //    seimbang, campuran muda–tua). Manual: hanya yang tidak layak /
+  //    dobel antar-regu yang dikeluarkan, susunan manual tidak diganggu.
+  let anggotaDikeluarkan = 0;
+  const { regu: reguKini } = await ambilRegu(db);
+  const sudahDiRegu = new Set<string>();
+  const harian = HARI_REGU
+    .map((h) => reguKini.find((r) => r.nama.trim().toLowerCase() === namaReguHari(h).toLowerCase()))
+    .filter(Boolean) as ReguLengkap[];
+  if (isiOtomatis) {
+    const semuaBaris = reguKini.flatMap((r) => r.anggota);
+    for (const a of semuaBaris) {
+      const { error } = await db.from("anggota_regu_ronda").delete().eq("id", a.id);
+      if (!error && !layakIds.has(a.anggota_id)) anggotaDikeluarkan++;
+    }
+  } else {
+    const urutRegu = [...harian, ...reguKini.filter((r) => !harian.includes(r))];
+    for (const r of urutRegu) {
+      for (const a of r.anggota) {
+        if (!layakIds.has(a.anggota_id) || sudahDiRegu.has(a.anggota_id)) {
+          const { error } = await db.from("anggota_regu_ronda").delete().eq("id", a.id);
+          if (!error) anggotaDikeluarkan++;
+          continue;
+        }
+        sudahDiRegu.add(a.anggota_id);
+      }
+    }
+  }
+
+  // 4) Isi otomatis snake draft umur tertua→termuda: putaran pertama
+  //    Senin→Minggu, putaran berikutnya Minggu→Senin, dan seterusnya.
+  //    Hasilnya tiap regu dapat jatah umur tua, tengah, dan muda, dan
+  //    jumlah anggotanya selisih paling banyak satu orang.
+  let anggotaDitambah = 0;
+  if (isiOtomatis && harian.length === HARI_REGU.length) {
+    const barisBaru = layak.map((a, i) => {
+      const putaran = Math.floor(i / HARI_REGU.length);
+      const posisi = i % HARI_REGU.length;
+      const tujuan = harian[putaran % 2 === 0 ? posisi : HARI_REGU.length - 1 - posisi];
+      return { regu_id: tujuan.id, anggota_id: a.id, kk_id: a.kk_id, nama: a.nama };
+    });
+    for (let i = 0; i < barisBaru.length; i += 200) {
+      const { error } = await db.from("anggota_regu_ronda").insert(barisBaru.slice(i, i + 200));
+      if (error) {
+        return {
+          ...kosong, reguDibuat, anggotaDikeluarkan, layak: layak.length,
+          error: "Gagal mengisi anggota regu otomatis. Tekan generate lagi.",
+        };
+      }
+      anggotaDitambah += Math.min(200, barisBaru.length - i);
+    }
+  }
+
+  // 5) Ketua regu: regu harian yang belum punya ketua, anggota tertua
+  //    di regu itu ditandai ketua penerima ringkasan pagi.
+  const { regu: reguAkhir } = await ambilRegu(db);
+  const perRegu: HasilGenerateRegu["perRegu"] = [];
+  for (const h of HARI_REGU) {
+    const r = reguAkhir.find(
+      (x) => x.nama.trim().toLowerCase() === namaReguHari(h).toLowerCase()
+    );
+    if (!r) continue;
+    if (r.anggota.length && !r.anggota.some((a) => a.ketua)) {
+      const tertua = layak.find((a) => r.anggota.some((x) => x.anggota_id === a.id));
+      const barisKetua = r.anggota.find((x) => x.anggota_id === tertua?.id) ?? r.anggota[0];
+      await db.from("anggota_regu_ronda").update({ ketua: true }).eq("id", barisKetua.id);
+    }
+    perRegu.push({ nama: r.nama, jumlah: r.anggota.length });
+  }
+
+  return {
+    ok: true, reguDibuat, anggotaDitambah, anggotaDikeluarkan,
+    layak: layak.length, perRegu,
   };
 }
 

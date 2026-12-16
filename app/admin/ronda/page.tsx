@@ -47,6 +47,33 @@ function fmtTgl(tgl: string): string {
 function fmtRp(n: number): string {
   return "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 }
+const HARI_REGU = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+function umurTahun(tglLahir?: string | null): number | null {
+  const lahir = String(tglLahir ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir)) return null;
+  const [y, m, d] = lahir.split("-").map(Number);
+  const kini = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+  let umur = kini.getFullYear() - y;
+  if (kini.getMonth() + 1 < m || (kini.getMonth() + 1 === m && kini.getDate() < d)) umur--;
+  return umur;
+}
+/** Hanya kepala KK dan anak laki-laki di atas 20 tahun yang boleh ronda;
+ * kakek-kakek di atas 60 tahun tidak dimasukkan. */
+function layakRonda(a: any): boolean {
+  const umur = umurTahun(a?.tgl_lahir);
+  if (umur !== null && umur > 60) return false;
+  const hubungan = String(a?.hubungan ?? "").trim().toLowerCase();
+  if (hubungan === "kepala" || hubungan === "kepala_keluarga" || hubungan === "kepala keluarga") return true;
+  if (hubungan !== "anak") return false;
+  const jk = String(a?.jenis_kelamin ?? "").trim().toLowerCase();
+  if (jk !== "l" && jk !== "laki-laki" && jk !== "laki laki") return false;
+  const lahir = String(a?.tgl_lahir ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir)) return false;
+  const kini = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+  const batas = new Date(Date.UTC(kini.getFullYear() - 20, kini.getMonth(), kini.getDate()))
+    .toISOString().slice(0, 10);
+  return lahir < batas;
+}
 function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
   const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
@@ -95,7 +122,6 @@ export default function AdminRondaPage() {
   const [lastScan, setLastScan] = useState<{ nama: string; waktu: string } | null>(null);
   const nfcRef = useRef<any>(null);
 
-  const [namaReguBaru, setNamaReguBaru] = useState("");
   const [cariWarga, setCariWarga] = useState("");
   const [pilihWarga, setPilihWarga] = useState("");
   const [formJadwal, setFormJadwal] = useState({ tanggal: hariWib(), jam_mulai: "21:00", jam_selesai: "04:00", regu_id: "" });
@@ -118,7 +144,7 @@ export default function AdminRondaPage() {
       supabase.from("jadwal_ronda").select("*").gte("tanggal", enamBulanLalu).order("tanggal", { ascending: true }).limit(400),
       supabase.from("absensi_ronda").select("*").order("waktu_tap", { ascending: false }).limit(2000),
       supabase.from("keluarga").select("id,kepala_keluarga,rt,no_wa").order("kepala_keluarga").limit(2000),
-      supabase.from("anggota_kk").select("id,kk_id,nama,hubungan,no_wa").order("nama").limit(2000),
+      supabase.from("anggota_kk").select("id,kk_id,nama,hubungan,jenis_kelamin,tgl_lahir,no_wa").order("nama").limit(2000),
       supabase.from("regu_ronda").select("*").order("urutan").order("nama"),
       supabase.from("anggota_regu_ronda").select("*").order("nama").limit(2000),
       supabase.from("petugas_ronda").select("*").order("created_at", { ascending: false }).limit(2000),
@@ -177,10 +203,16 @@ export default function AdminRondaPage() {
   }
 
   const rtPerKk = new Map(kkList.map((k) => [k.id, k.rt]));
-  const wargaTersaring = anggotaList
+  const wargaLayak = anggotaList.filter(layakRonda);
+  const wargaTersaring = wargaLayak
     .filter((a) => !cariWarga || a.nama.toLowerCase().includes(cariWarga.toLowerCase()))
-    .slice(0, 120);
-  const labelWarga = (a: any) => `${a.nama}${rtPerKk.get(a.kk_id) ? ` · RT ${rtPerKk.get(a.kk_id)}` : ""}${a.hubungan ? ` · ${a.hubungan}` : ""}${a.no_wa ? "" : " · belum ada WA"}`;
+    .slice(0, 200);
+  const labelWarga = (a: any) => {
+    const peran = String(a.hubungan ?? "").toLowerCase().startsWith("kepala")
+      ? `kepala KK${umurTahun(a.tgl_lahir) !== null ? ` ${umurTahun(a.tgl_lahir)} th` : ""}`
+      : `anak laki-laki${umurTahun(a.tgl_lahir) !== null ? ` ${umurTahun(a.tgl_lahir)} th` : ""}`;
+    return `${a.nama}${rtPerKk.get(a.kk_id) ? ` · RT ${rtPerKk.get(a.kk_id)}` : ""} · ${peran}${a.no_wa ? "" : " · belum ada WA"}`;
+  };
 
   const jadwalAktif = jadwal.find((j) => j.id === activeJadwal) ?? null;
   const petugasAktif = petugas.filter((p) => p.jadwal_id === activeJadwal)
@@ -283,12 +315,15 @@ export default function AdminRondaPage() {
 
   const pilihWargaEl = (
     <div>
-      <label style={LS}>Cari warga</label>
-      <input value={cariWarga} onChange={(e) => setCariWarga(e.target.value)} placeholder="Ketik nama warga…" style={{ ...IS, marginBottom: 8 }} />
+      <label style={LS}>Cari warga ronda ({wargaLayak.length} layak)</label>
+      <input value={cariWarga} onChange={(e) => setCariWarga(e.target.value)} placeholder="Ketik nama kepala KK / anak laki-laki…" style={{ ...IS, marginBottom: 8 }} />
       <select value={pilihWarga} onChange={(e) => setPilihWarga(e.target.value)} style={IS}>
-        <option value="">— Pilih warga —</option>
+        <option value="">— Pilih warga ronda —</option>
         {wargaTersaring.map((a) => <option key={a.id} value={a.id}>{labelWarga(a)}</option>)}
       </select>
+      <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+        Hanya kepala KK dan anak laki-laki di atas 20 tahun, kakek-kakek di atas 60 tahun tidak dimasukkan. Anak yang tanggal lahir/jenis kelaminnya belum ada di data warga tidak tampil.
+      </div>
     </div>
   );
 
@@ -327,7 +362,7 @@ export default function AdminRondaPage() {
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: "var(--warna-aksi-terang)", marginBottom: 6 }}>ADMIN RONDA · CIBURIAL ECO DIGITAL</div>
         <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 800 }}>Ronda</h1>
         <p style={{ margin: 0, color: "rgba(255,253,248,0.85)", fontSize: 14, maxWidth: 560, lineHeight: 1.55 }}>
-          Regu bergilir, petugas terjadwal per malam, izin/tukar/kontribusi, laporan kejadian, dan siaran keamanan. Poin Ronda sedang dipause, khusus Bank Sampah.
+          Regu Senin–Minggu, petugas terjadwal per malam, izin/tukar/kontribusi, laporan kejadian, dan siaran keamanan. Poin Ronda sedang dipause, khusus Bank Sampah.
         </p>
       </header>
 
@@ -382,7 +417,7 @@ export default function AdminRondaPage() {
                 </button>
                 <button disabled={sibuk} style={BTN_LEMBUT}
                   onClick={() => aksiRonda({ aksi: "terapkan_regu_mendatang" })}>
-                  Isi regu bergilir jadwal mendatang
+                  Isi regu harian jadwal mendatang
                 </button>
               </div>
               <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
@@ -397,7 +432,7 @@ export default function AdminRondaPage() {
               </p>
               {petugasAktif.length === 0 ? (
                 <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
-                  Belum ada petugas untuk jadwal ini. Isi regu di tab Regu, lalu terapkan regu bergilir, atau tambah petugas manual di bawah.
+                  Belum ada petugas untuk jadwal ini. Isi regu di tab Regu, lalu terapkan regu harinya, atau tambah petugas manual di bawah.
                 </p>
               ) : petugasAktif.map((p) => {
                 const f = formStatus(p);
@@ -440,7 +475,7 @@ export default function AdminRondaPage() {
                             <select value={f.pengganti} style={IS}
                               onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, pengganti: e.target.value } })}>
                               <option value="">— Pilih pengganti —</option>
-                              {anggotaList.filter((a) => a.id !== p.anggota_id).slice(0, 300).map((a) => (
+                              {wargaLayak.filter((a) => a.id !== p.anggota_id).slice(0, 300).map((a) => (
                                 <option key={a.id} value={a.id}>{labelWarga(a)}</option>
                               ))}
                             </select>
@@ -510,30 +545,37 @@ export default function AdminRondaPage() {
         {tab === "regu" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Regu bergilir</h3>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Regu Senin–Minggu</h3>
               <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
-                Buat regu sekali, jadwal baru otomatis terisi petugas bergilir mengikuti urutan regu. Ketua regu menerima ringkasan pagi lewat WA pribadi.
+                Tujuh regu mengikuti hari: Senin malam Regu Senin, Selasa malam Regu Selasa, dan seterusnya sampai Minggu. Isinya hanya kepala KK dan anak laki-laki di atas 20 tahun, kakek-kakek di atas 60 tahun tidak dimasukkan ({wargaLayak.length} warga layak dari data warga). Generate otomatis menyusun ulang semuanya ke tujuh regu, tidak ada yang kelewat, jumlah tiap regu seimbang dan tiap regu campuran anak muda dan orang tua. Atau buat regunya saja lalu isi manual per regu di bawah. Ketua regu menerima ringkasan pagi lewat WA pribadi.
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <input value={namaReguBaru} onChange={(e) => setNamaReguBaru(e.target.value)}
-                  placeholder="Nama regu, contoh: Regu A" style={{ ...IS, flex: 1, minWidth: 200 }} />
-                <button disabled={sibuk || !namaReguBaru.trim()} style={BTN}
-                  onClick={async () => {
-                    if (await aksiRonda({ aksi: "buat_regu", nama: namaReguBaru })) setNamaReguBaru("");
-                  }}>
-                  Buat regu
+                <button disabled={sibuk} style={BTN}
+                  onClick={() => aksiRonda({ aksi: "generate_regu_harian", isi_otomatis: true })}>
+                  Generate regu Senin–Minggu + isi otomatis
+                </button>
+                <button disabled={sibuk} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "generate_regu_harian", isi_otomatis: false })}>
+                  Buat regu Senin–Minggu, isi manual
                 </button>
                 <button disabled={sibuk} style={BTN_LEMBUT}
                   onClick={() => aksiRonda({ aksi: "terapkan_regu_mendatang" })}>
                   Terapkan ke jadwal mendatang
                 </button>
               </div>
+              <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+                Generate juga mengeluarkan anggota regu lama yang tidak layak (istri, anak 20 tahun ke bawah, dan sebagainya) atau dobel di dua regu. Petugas malam yang sudah terjadwal tidak berubah.
+              </p>
             </div>
 
             {regu.length === 0 && (
-              <div style={KARTU}><p style={{ margin: 0, fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>Belum ada regu. Buat regu pertama, misalnya Regu A sampai Regu G untuk bergilir tiap malam.</p></div>
+              <div style={KARTU}><p style={{ margin: 0, fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>Belum ada regu. Tekan Generate regu Senin–Minggu di atas, isi otomatis atau manual.</p></div>
             )}
-            {regu.map((r) => {
+            {[...regu].sort((a, b) => {
+              const ia = HARI_REGU.findIndex((h) => a.nama.toLowerCase().includes(h.toLowerCase()));
+              const ib = HARI_REGU.findIndex((h) => b.nama.toLowerCase().includes(h.toLowerCase()));
+              return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.urutan - b.urutan;
+            }).map((r) => {
               const anggota = anggotaRegu.filter((a) => a.regu_id === r.id);
               return (
                 <div key={r.id} style={KARTU}>
@@ -605,10 +647,10 @@ export default function AdminRondaPage() {
                     onChange={(e) => setFormJadwal({ ...formJadwal, jam_selesai: e.target.value })} />
                 </div>
                 <div>
-                  <label style={LS}>Regu (kosong = bergilir otomatis)</label>
+                  <label style={LS}>Regu (kosong = regu hari itu)</label>
                   <select value={formJadwal.regu_id} style={IS}
                     onChange={(e) => setFormJadwal({ ...formJadwal, regu_id: e.target.value })}>
-                    <option value="">Bergilir otomatis</option>
+                    <option value="">Regu hari itu (Senin–Minggu)</option>
                     {regu.filter((r) => r.aktif).map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
                   </select>
                 </div>

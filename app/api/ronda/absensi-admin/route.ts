@@ -18,7 +18,7 @@ import {
   cariKepalaKk, cariPenerimaPoinAsal, hariWib, tambahPoinHarianDetail,
   ubahSaldoAnggota, SUMBER_POIN_RONDA,
 } from "@/lib/warga-server";
-import { petugasJadwal } from "@/lib/ronda-server";
+import { layakRonda, PESAN_TIDAK_LAYAK_RONDA, petugasJadwal } from "@/lib/ronda-server";
 
 const POIN_RONDA = 30;
 
@@ -77,8 +77,12 @@ export async function POST(req: NextRequest) {
     let namaKk = "";
     if (anggotaIdInput) {
       const { data } = await db.from("anggota_kk")
-        .select("id, kk_id, nama").eq("id", anggotaIdInput).maybeSingle();
+        .select("id, kk_id, nama, hubungan, jenis_kelamin, tgl_lahir")
+        .eq("id", anggotaIdInput).maybeSingle();
       if (!data) return balas({ ok: false, error: "Warga tidak ditemukan." }, 404);
+      if (!layakRonda(data)) {
+        return balas({ ok: false, error: `${data.nama} tidak bisa dicatat ronda. ${PESAN_TIDAK_LAYAK_RONDA}` }, 400);
+      }
       anggota = data;
       kkId = data.kk_id;
     } else if (kkId) {

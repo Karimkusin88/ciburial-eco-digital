@@ -13,7 +13,8 @@ import { hariWib } from "@/lib/warga-server";
 import { siaranKeamananWa } from "@/lib/wa-warga-server";
 import {
   ambilPengaturanKeamanan, ambilRegu, balikKontribusiRonda,
-  catatKontribusiRonda, fmtRp,
+  catatKontribusiRonda, fmtRp, generateReguHarian, layakRonda,
+  PESAN_TIDAK_LAYAK_RONDA,
   JENIS_LAPORAN_RONDA, kirimRingkasanRonda, LABEL_STATUS_PETUGAS,
   pengingatPetugasRonda, pesanKeamanan, petugasJadwal, reguUntukTanggal,
   STATUS_PETUGAS,
@@ -40,8 +41,12 @@ async function ambilJadwal(db: any, id: string): Promise<JadwalRonda | null> {
 
 async function ambilAnggota(db: any, anggotaId: string) {
   const { data } = await db.from("anggota_kk")
-    .select("id, kk_id, nama, hubungan").eq("id", anggotaId).maybeSingle();
-  return data as { id: string; kk_id: string; nama: string; hubungan: string } | null;
+    .select("id, kk_id, nama, hubungan, jenis_kelamin, tgl_lahir")
+    .eq("id", anggotaId).maybeSingle();
+  return data as {
+    id: string; kk_id: string; nama: string; hubungan: string;
+    jenis_kelamin: string | null; tgl_lahir: string | null;
+  } | null;
 }
 
 export async function POST(req: NextRequest) {
@@ -69,6 +74,27 @@ export async function POST(req: NextRequest) {
   try {
     switch (aksi) {
       /* ── Regu ─────────────────────────────────────────────── */
+      case "generate_regu_harian": {
+        // Regu Senin–Minggu; isi otomatis membagi rata kepala KK dan
+        // anak laki-laki di atas 20 tahun, atau dibuat kosong untuk
+        // diisi manual per regu.
+        const isiOtomatis = body?.isi_otomatis !== false;
+        const hasil = await generateReguHarian(db, isiOtomatis);
+        if (!hasil.ok) return hasil.belumAda ? sqlBelum()
+          : balas({ ok: false, error: hasil.error ?? "Gagal membuat regu harian." }, 503);
+        const rincian = hasil.perRegu.map((r) => `${r.nama} ${r.jumlah}`).join(", ");
+        return balas({
+          ok: true, hasil,
+          msg: `Regu Senin–Minggu siap (${rincian} orang)` +
+            (hasil.reguDibuat ? `, ${hasil.reguDibuat} regu baru dibuat` : "") +
+            (isiOtomatis
+              ? `, ${hasil.anggotaDitambah} warga layak ronda tersusun otomatis, tidak ada yang kelewat, jumlah seimbang campuran muda–tua`
+              : ", silakan isi manual per regu dari kepala KK dan anak laki-laki di atas 20 tahun (di atas 60 tahun tidak dimasukkan)") +
+            (hasil.anggotaDikeluarkan
+              ? `, ${hasil.anggotaDikeluarkan} anggota lama dikeluarkan karena tidak layak (termasuk di atas 60 tahun)/dobel`
+              : "") + ".",
+        });
+      }
       case "buat_regu": {
         const nama = teks(body?.nama, 60);
         if (!nama) return balas({ ok: false, error: "Nama regu wajib diisi." }, 400);
@@ -107,6 +133,9 @@ export async function POST(req: NextRequest) {
         if (!reguId || !anggotaId) return balas({ ok: false, error: "Regu atau warga tidak valid." }, 400);
         const anggota = await ambilAnggota(db, anggotaId);
         if (!anggota) return balas({ ok: false, error: "Warga tidak ditemukan." }, 404);
+        if (!layakRonda(anggota)) {
+          return balas({ ok: false, error: `${anggota.nama} tidak bisa masuk regu. ${PESAN_TIDAK_LAYAK_RONDA}` }, 400);
+        }
         const { error } = await db.from("anggota_regu_ronda").insert({
           regu_id: reguId, anggota_id: anggota.id, kk_id: anggota.kk_id, nama: anggota.nama,
         });
@@ -241,6 +270,9 @@ export async function POST(req: NextRequest) {
         if (!jadwal) return balas({ ok: false, error: "Jadwal tidak ditemukan." }, 404);
         const anggota = await ambilAnggota(db, anggotaId);
         if (!anggota) return balas({ ok: false, error: "Warga tidak ditemukan." }, 404);
+        if (!layakRonda(anggota)) {
+          return balas({ ok: false, error: `${anggota.nama} tidak bisa jadi petugas ronda. ${PESAN_TIDAK_LAYAK_RONDA}` }, 400);
+        }
         const { error } = await db.from("petugas_ronda").insert({
           jadwal_id: jadwalId, anggota_id: anggota.id, kk_id: anggota.kk_id,
           nama: anggota.nama, regu_nama: jadwal.regu_nama ?? null,
@@ -299,6 +331,9 @@ export async function POST(req: NextRequest) {
           }
           const pengganti = await ambilAnggota(db, penggantiId);
           if (!pengganti) return balas({ ok: false, error: "Pengganti tidak ditemukan." }, 404);
+          if (!layakRonda(pengganti)) {
+            return balas({ ok: false, error: `${pengganti.nama} tidak bisa jadi pengganti ronda. ${PESAN_TIDAK_LAYAK_RONDA}` }, 400);
+          }
           ubahan.pengganti_anggota_id = pengganti.id;
           ubahan.pengganti_nama = pengganti.nama;
           // Pengganti jadi petugas malam itu supaya bisa tap e-KTP.
