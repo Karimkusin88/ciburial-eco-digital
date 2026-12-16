@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
 import CommandPaletteWrapper from '@/components/CommandPaletteWrapper'
 import BottomNav from '@/components/ui/BottomNav'
+import { PenerjemahBahasa } from '@/lib/bahasa'
 
 // Font di-host sendiri, sudah dirampingkan (subset latin + rentang
 // bobot dibatasi ke yang benar-benar dipakai): DM Sans 37KB -> 21KB,
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id">
       <body className={`${dmSans.variable} ${cormorant.variable} font-sans antialiased`} style={{ background: 'var(--warna-latar)', color: 'var(--warna-teks)' }}>
+          <PenerjemahBahasa />
           {children}
           <FloatingWidgetWrapper />
           <Suspense fallback={null}>

@@ -19,7 +19,9 @@ export function useBahasa(): [Bahasa, (b: Bahasa) => void] {
   useEffect(() => {
     const baca = () => {
       try {
-        const s = window.localStorage.getItem(KUNCI);
+        const param = new URLSearchParams(window.location.search).get("lang");
+        const s = param === "en" || param === "id" ? param : window.localStorage.getItem(KUNCI);
+        if (param === "en" || param === "id") window.localStorage.setItem(KUNCI, param);
         const b = s === "en" ? "en" : "id";
         document.documentElement.lang = b;
         setBahasa(b);
@@ -47,6 +49,22 @@ export function useBahasa(): [Bahasa, (b: Bahasa) => void] {
 /** Pilih teks sesuai bahasa aktif. */
 export function t(bahasa: Bahasa, id: string, en: string): string {
   return bahasa === "en" ? en : id;
+}
+
+/** Saat EN dipilih, muat malas kamus + penerjemah antarmuka
+    supaya semua halaman ikut Inggris; mode ID tidak dibebani. */
+export function PenerjemahBahasa() {
+  const [bahasa] = useBahasa();
+  useEffect(() => {
+    if (bahasa !== "en") return;
+    let berhenti: (() => void) | undefined;
+    let batal = false;
+    import("./terjemah-dom").then((m) => {
+      if (!batal) berhenti = m.mulaiTerjemahInggris();
+    }).catch(() => { /* kamus gagal dimuat: teks tetap Indonesia */ });
+    return () => { batal = true; berhenti?.(); };
+  }, [bahasa]);
+  return null;
 }
 
 /** Tombol bahasa ID | EN untuk header. */
