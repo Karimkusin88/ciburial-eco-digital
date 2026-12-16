@@ -433,7 +433,37 @@ export default function TransparansiTab() {
           </div>
 
           <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(232,245,238,.5))", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 16, overflow: "hidden" }}>
-            <div style={{ overflowX: "auto" }}>
+            {/* Mobile: kartu per transaksi, keterangan lega tidak kepotong */}
+            <div className="tx-kartu-mobile">
+              {txFil.map(t => (
+                <article key={t.id} style={{ padding: "14px 16px", borderBottom: "1px solid rgba(46,125,79,.1)", display: "flex", gap: 12, alignItems: "flex-start" }}>
+                  <span aria-hidden style={{ flexShrink: 0, width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800,
+                    background: t.tipe === "masuk" ? "rgba(111,175,135,.18)" : "rgba(184,72,48,.14)",
+                    color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>{t.tipe === "masuk" ? "↓" : "↑"}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
+                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: "#173D29", lineHeight: 1.45, overflowWrap: "anywhere" }}>{t.keterangan}</p>
+                      <strong style={{ flexShrink: 0, fontSize: 14, whiteSpace: "nowrap", color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>
+                        {t.tipe === "masuk" ? "+" : "−"}{fRp(t.jumlah)}
+                      </strong>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 7 }}>
+                      <span style={{ fontSize: 11.5, color: "#5A4A40" }}>
+                        {new Date(t.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                      <span style={{ padding: "2px 9px", background: "rgba(46,125,79,.08)", borderRadius: 99, fontSize: 11, fontWeight: 600, color: "#178A4C" }}>{t.kategori}</span>
+                      <span style={{ padding: "2px 9px", borderRadius: 99, fontSize: 11, fontWeight: 700,
+                        background: t.tipe === "masuk" ? "rgba(111,175,135,.15)" : "rgba(184,72,48,.15)",
+                        color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>{t.tipe === "masuk" ? "Masuk" : "Keluar"}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+              {txFil.length === 0 && (
+                <p style={{ margin: 0, padding: "32px 16px", textAlign: "center", color: "#9A8C85", fontSize: 13 }}>{statusData === "memuat" ? "Memuat transaksi…" : statusData === "gagal" ? "Transaksi gagal dimuat. Coba muat ulang halaman." : "Belum ada transaksi tercatat."}</p>
+              )}
+            </div>
+            <div className="tx-tabel-desktop" style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "'Inter',system-ui,sans-serif" }}>
                 <thead>
                   <tr style={{ borderBottom: "1.5px solid rgba(46,125,79,.12)" }}>
@@ -552,7 +582,9 @@ export default function TransparansiTab() {
         </div>
       </div>
 
-      <style>{`@keyframes dashPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}`}</style>
+      <style>{`@keyframes dashPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}
+        .tx-kartu-mobile{display:none}
+        @media (max-width:640px){.tx-kartu-mobile{display:block}.tx-tabel-desktop{display:none}}`}</style>
     </div>
   );
 }
