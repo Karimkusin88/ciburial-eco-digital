@@ -9,6 +9,8 @@
 //    pemutar YouTube (ruang belajar): frame-src.
 //  - Font Google yang di-@import halaman ronda; font utama Next
 //    (DM Sans/Cormorant) di-host sendiri jadi cukup 'self'.
+//  - PayPal Checkout: skrip SDK + iframe tombol/popup *.paypal.com
+//    dan aset *.paypalobjects.com (FormDonasiPayPal.tsx).
 //  - Cuaca: api.open-meteo.com (components/CuacaSholatWidget.tsx).
 //  - Gambar/video warga bisa dari Supabase storage dan tautan luar
 //    yang dimasukkan admin, jadi img-src/media-src https:.
@@ -22,16 +24,16 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://app.midtrans.com https://app.sandbox.midtrans.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://app.midtrans.com https://app.sandbox.midtrans.com https://*.paypal.com https://*.paypalobjects.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.midtrans.com https://api.open-meteo.com",
-  "frame-src https://*.midtrans.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.midtrans.com https://*.paypal.com https://api.open-meteo.com",
+  "frame-src https://*.midtrans.com https://*.paypal.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
-  "form-action 'self' https://*.midtrans.com",
+  "form-action 'self' https://*.midtrans.com https://*.paypal.com",
 ].join('; ');
 
 const nextConfig = {
