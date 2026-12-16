@@ -150,7 +150,7 @@ export async function sinkronPesanan(db: any, orderId: string): Promise<string |
 export async function sinkronPesananPending(
   db: any,
   opsi: { tokoId?: string; maks?: number } = {}
-): Promise<void> {
+): Promise<{ dicek: number; dibayar: number; dibatalkan: number }> {
   try {
     let q = db
       .from("orders_marketplace")
@@ -160,15 +160,22 @@ export async function sinkronPesananPending(
       .limit(opsi.maks ?? 20);
     if (opsi.tokoId) q = q.eq("toko_id", opsi.tokoId);
     const { data, error } = await q;
-    if (error || !data) return;
-    await Promise.all(
+    if (error || !data) return { dicek: 0, dibayar: 0, dibatalkan: 0 };
+    const hasil = await Promise.all(
       (data as { order_id: string }[]).map((o) =>
-        sinkronPesanan(db, o.order_id).catch((e) =>
-          console.error(`Sinkron pesanan ${o.order_id} gagal:`, e instanceof Error ? e.message : e)
-        )
+        sinkronPesanan(db, o.order_id).catch((e) => {
+          console.error(`Sinkron pesanan ${o.order_id} gagal:`, e instanceof Error ? e.message : e);
+          return null;
+        })
       )
     );
+    return {
+      dicek: hasil.length,
+      dibayar: hasil.filter((s) => s === "dibayar").length,
+      dibatalkan: hasil.filter((s) => s === "dibatalkan").length,
+    };
   } catch (e) {
     console.error("Sinkron pesanan pending gagal:", e instanceof Error ? e.message : e);
+    return { dicek: 0, dibayar: 0, dibatalkan: 0 };
   }
 }
