@@ -105,11 +105,11 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial.":
     "A village learning space and library: computers, books, and lesson videos for Ciburial's children and youth.",
   "Usaha warga jalan": "Local businesses keep running",
-  "Hasil kebun, kerajinan bambu, ternak, dan barang daur ulang warga dijual lewat lapak kampung dan bank sampah.":
-    "Garden produce, bamboo crafts, livestock, and residents' recycled goods are sold through the village stalls and the waste bank.",
+  "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah.":
+    "Garden produce, livestock, and residents' recycled goods are sold through the marketplace and the waste bank.",
   "Dana kampung terbuka": "Village funds stay open",
-  "Kas masjid dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar.":
-    "The mosque fund and residents' contributions are recorded on this website, so anyone can see the money coming in and going out.",
+  "Dana dukungan dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar.":
+    "Support funds and residents' contributions are recorded on this website, so anyone can see the money coming in and going out.",
   "Struktur Kepengurusan": "Management Structure",
   "Diurus warga sendiri, dipilih dan diawasi bersama. Nama yang masih kosong menunggu hasil musyawarah dan pemilihan warga.":
     "Run by the residents themselves, chosen and overseen together. Names still blank are waiting on the residents' deliberation and election.",

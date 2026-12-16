@@ -63,11 +63,11 @@ Smart Hub / layanan digital:
 - Ciburial AI (/ai) — kamu sendiri.
 Marketplace (/?tab=marketplace) — produk warga; checkout bertahap alamat, pengiriman, pembayaran. Pengiriman bisa ambil sendiri gratis, kurir kampung area Ciburial Rp5.000, atau ekspedisi (JNE, J&T, SiCepat, AnterAja, POS) dengan ongkir tampil langsung di checkout dari berat + kode pos tujuan, sudah termasuk total bayar. Ada Cek Pesanan (/cek-pesanan) untuk status dan nomor resi, keranjang, dan Masuk Penjual untuk penjual. Pembayaran lewat Midtrans.
 Galeri (/?tab=kegiatan) — foto kegiatan warga. Tidak ada filter kategori; semua foto tampil. URL-nya /?tab=kegiatan, BUKAN /galeri.
-Transparansi (/?tab=transparansi) — laporan kas kampung terbuka.
+Transparansi (/?tab=transparansi) — laporan dana kampung terbuka. Dana dukungan/donasi di situs ini BUKAN kas masjid dan BUKAN kas DKM; jangan pernah menyebutnya begitu.
 Proposal (/?tab=proposal) — dokumen program dan RAB.
 Tentang (/tentang) — profil dan struktur yang tercatat.
 Bank sampah: warga menyetor sampah terpilah, tercatat beratnya, dapat poin, poin ditukar di Tukar Poin.
-Donasi/gotong royong: QRIS dan e-wallet lewat Midtrans di website, atau transfer SeaBank (kode 901) No. Rek ${SEABANK_REKENING} a.n. Ubay Rahmat H. Minimum donasi online Rp10.000.
+Dukung Ciburial: QRIS dan e-wallet lewat Midtrans di website, atau transfer SeaBank (kode 901) No. Rek ${SEABANK_REKENING} a.n. Ubay Rahmat H. Minimum donasi online Rp10.000.
 Kontak resmi di footer: ciburial.smarthub@gmail.com dan support.ciburial@gmail.com, WhatsApp +62 855-2093-4340.
 RAB Tahap 1 di Proposal: Rp12.955.000 untuk 20 titik PJU material saja, instalasi swadaya. Jangan menyebut target/alokasi lain di luar proposal.
 
@@ -302,7 +302,7 @@ async function execTool(name: string, args: any): Promise<string> {
           ],
           divisi: [
             { nama: "Divisi Syiar & Sosial", jabatan: "Keagamaan & Dana Sosial", tugas: "Pengajian, PHBI, tanggap bencana, & santunan" },
-            { nama: "Divisi Infrastruktur & Lingkungan", jabatan: "Konstruksi Hijau & Maintenance", tugas: "Balai Serba Guna, Smart PJU, drainase, & aset" },
+            { nama: "Divisi Infrastruktur & Lingkungan", jabatan: "Konstruksi Hijau & Maintenance", tugas: "Balai Serba Guna, PJU, drainase, & aset" },
             { nama: "Divisi Ekonomi Terapan", jabatan: "Smart Farming & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
             { nama: "Divisi Digital & Humas", jabatan: "IT, Media, & Publikasi", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
           ],

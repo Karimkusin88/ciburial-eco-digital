@@ -185,8 +185,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Mendukung operasional DKM Al Husain dan menginisiasi program sosial keagamaan yang modern, mandiri, dan transparan.":
     "Supporting the operations of the Al Husain Mosque Board (DKM) and initiating modern, self-reliant, and transparent religious social programs.",
   "Keamanan & Kenyamanan Lingkungan": "Neighborhood Safety & Comfort",
-  "Menerangi akses jalan warga menuju masjid dengan Smart PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV.":
-    "Lighting residents' road access to the mosque with Smart Street Lights and creating a safe neighborhood through CCTV monitoring.",
+  "Menerangi akses jalan warga menuju masjid dengan PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV.":
+    "Lighting residents' road access to the mosque with street lights (PJU) and creating a safe neighborhood through CCTV monitoring.",
   "Peningkatan SDM Generasi Muda": "Developing the Younger Generation's Human Resources",
   "Menyediakan fasilitas belajar interaktif untuk mencetak generasi penerus yang kompeten dan melek teknologi.":
     "Providing interactive learning facilities to produce a competent, tech-literate next generation.",
@@ -201,8 +201,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Lab Komputer & Perpustakaan sebagai inkubator pemuda Ciburial.":
     "A Computer Lab & Library as an incubator for Ciburial's youth.",
   "Ekonomi Sirkular & Smart Farming": "Circular Economy & Smart Farming",
-  "Marketplace lokal untuk bambu, sayuran organik, peternakan, dan produk daur ulang.":
-    "A local marketplace for bamboo, organic vegetables, livestock products, and recycled goods.",
+  "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang.":
+    "A local marketplace for organic vegetables, livestock products, and recycled goods.",
   "Tata Kelola Transparan": "Transparent Governance",
   "Aliran dana umat dan kas swadaya yang terbuka secara real-time melalui dasbor digital desa terintegrasi.":
     "Community funds and self-help cash flow open in real time through an integrated village digital dashboard.",
@@ -213,15 +213,15 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Pertanian dan Pengelolaan Sampah": "Farming and Waste Management",
   "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah.":
     "Residents' vegetables and livestock are managed together. Animal manure becomes compost fertilizer, and plastic waste is sorted through the waste bank.",
-  "Instalasi Smart PJU & Pos Ronda Digital": "Smart Street Light Installation & Digital Patrol Post",
-  "Lampu jalan cerdas bertenaga surya dan jaringan CCTV untuk sistem keamanan lingkungan.":
-    "Solar-powered smart street lights and a CCTV network for the neighborhood security system.",
+  "Instalasi PJU & Pos Ronda Digital": "Street Light (PJU) Installation & Digital Patrol Post",
+  "PJU dan jaringan CCTV untuk sistem keamanan lingkungan.":
+    "Street lights (PJU) and a CCTV network for the neighborhood security system.",
   "Marketplace Ciburial": "Ciburial Marketplace",
-  "Tempat warga menjual karya bambu, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi.":
-    "A place for residents to sell bamboo crafts, harvests, and livestock products, delivered by village couriers or shipping services.",
-  "Kas Masjid dan Donasi Terbuka": "Mosque Cash and Open Donations",
-  "Kas dan donasi warga dicatat terbuka. Dukungan bisa lewat QRIS atau transfer, lalu terlihat di laporan kas.":
-    "Residents' cash and donations are recorded openly. Support can come via QRIS or bank transfer, then shows up in the cash report.",
+  "Tempat warga menjual produk warga, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi.":
+    "A place for residents to sell local products, harvests, and livestock products, delivered by village couriers or shipping services.",
+  "Dana Dukungan Terbuka": "Open Support Funds",
+  "Dukungan warga dicatat terbuka. Bisa lewat QRIS atau transfer, lalu terlihat di laporan Transparansi Dana.":
+    "Residents' support is recorded openly. It can come via QRIS or bank transfer, then shows up in the Fund Transparency report.",
   "Bab V — Tata Kelola & Struktur Kepengurusan": "Chapter V — Governance & Management Structure",
   "A. Dewan Pelindung & Penasihat": "A. Board of Patrons & Advisors",
   "Tokoh Agama: [Hasil Voting]": "Religious Figure: [Voting Result]",

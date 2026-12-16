@@ -91,8 +91,8 @@ export default function TentangPage() {
             {[
               { no: "01", icon: "", t: "Masjid Al Husain jadi pusat kampung", d: "Pengajian, kegiatan pemuda, dan urusan sosial warga berangkat dari masjid. Website ini membantu mencatat dan mengabarkannya." },
               { no: "02", icon: "", t: "Anak muda bisa belajar", d: "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial." },
-              { no: "03", icon: "", t: "Usaha warga jalan", d: "Hasil kebun, kerajinan bambu, ternak, dan barang daur ulang warga dijual lewat lapak kampung dan bank sampah." },
-              { no: "04", icon: "", t: "Dana kampung terbuka", d: "Kas masjid dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar." },
+              { no: "03", icon: "", t: "Usaha warga jalan", d: "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah." },
+              { no: "04", icon: "", t: "Dana kampung terbuka", d: "Dana dukungan dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar." },
             ].map((v, i) => (
               <div key={i} className={`rv ch d${i + 1} visi-card`}
                 style={{ padding: "clamp(14px, 3.5vw, 24px) clamp(16px, 4vw, 28px)", background: "var(--warna-permukaan)", borderRadius: "clamp(10px, 2.5vw, 16px)", border: "1px solid var(--warna-garis)", display: "flex", gap: "clamp(10px, 2.5vw, 18px)", alignItems: "flex-start", transition: "all .35s cubic-bezier(.22,1,.36,1)", cursor: "pointer" }}
