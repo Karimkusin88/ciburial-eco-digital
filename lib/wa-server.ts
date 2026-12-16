@@ -26,17 +26,26 @@ export async function kirimWa(noWaInternasional: string, pesan: string): Promise
       signal: AbortSignal.timeout(10_000),
     });
     const data = await res.json().catch(() => null);
+    if (!data?.status) {
+      // Tercatat di log server supaya kegagalan kirim kelihatan,
+      // bukan diam-diam dianggap terkirim. Nomor disamarkan.
+      console.error(
+        `Kirim WA gagal ke …${target.slice(-4)}:`,
+        data?.reason || data?.message || `HTTP ${res.status}`
+      );
+    }
     return Boolean(data?.status);
-  } catch {
+  } catch (e) {
+    console.error("Kirim WA gagal:", e instanceof Error ? e.message : e);
     return false;
   }
 }
 
 const LABEL_STATUS: Record<string, string> = {
   pending: "menunggu pembayaran",
-  dibayar: "pembayaran diterima",
+  dibayar: "sudah dibayar, pembayaran diterima",
   diproses: "sedang diproses penjual",
-  selesai: "selesai",
+  selesai: "selesai, terima kasih sudah belanja di Marketplace Ciburial",
   dibatalkan: "dibatalkan",
 };
 
@@ -52,8 +61,15 @@ export async function notifStatusPesanan(pesanan: {
   status: string;
   no_resi?: string | null;
   ekspedisi?: string | null;
+  /** Batal karena lewat batas bayar 60 menit, bukan dibatalkan orang. */
+  kedaluwarsa?: boolean;
 }): Promise<boolean> {
-  const label = LABEL_STATUS[pesanan.status] ?? pesanan.status;
+  const label =
+    pesanan.status === "dibatalkan" && pesanan.kedaluwarsa
+      ? "dibatalkan otomatis karena lewat batas pembayaran 60 menit. Buat pesanan baru bila masih ingin membeli"
+      : pesanan.status === "diproses" && pesanan.no_resi
+        ? "sudah dikirim penjual"
+        : LABEL_STATUS[pesanan.status] ?? pesanan.status;
   const baris = [
     "*Ciburial Eco Digital*",
     "",

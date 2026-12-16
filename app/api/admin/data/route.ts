@@ -5,6 +5,8 @@ import {
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
 import { sinkronPesananPending } from "@/lib/midtrans-sync-server";
+import { notifStatusPesanan } from "@/lib/wa-server";
+import { kolomBelumAda } from "@/app/api/pesanan/_pesanan";
 
 // API data admin: satu pintu server-side (service role) untuk UI admin lama.
 // Hanya tabel yang memang dipakai halaman admin; hanya setelah sesi admin
@@ -218,7 +220,55 @@ export async function POST(req: NextRequest) {
   if (b.single === true) q = q.single();
   else if (b.maybeSingle === true) q = q.maybeSingle();
 
-  const { data, error, count } = await q;
+  // Ubahan status/resi pesanan oleh admin wajib mengabari pembeli
+  // lewat WA, sama seperti jalur penjual/webhook. Baca keadaan lama
+  // dulu supaya notif hanya terkirim bila benar berubah.
+  let pesananLama: { order_id?: string; status?: string; no_wa?: string } | null = null;
+  if (table === "orders_marketplace" && op === "update") {
+    const fId = filters.find((f) => f.column === "id" && f.op === "eq");
+    if (fId) {
+      const { data: lama } = await db
+        .from("orders_marketplace")
+        .select("order_id, status, no_wa")
+        .eq("id", fId.value as string)
+        .maybeSingle();
+      pesananLama = lama ?? null;
+    }
+  }
+
+  let resiTersimpan = true;
+  let { data, error, count } = await q;
+  // Kolom no_resi belum ada di skema live: simpan statusnya saja
+  // daripada seluruh ubahan admin gagal.
+  if (
+    error && table === "orders_marketplace" && op === "update" &&
+    kolomBelumAda(error) && isObj(b.values) && "no_resi" in b.values
+  ) {
+    const { no_resi: _buang, ...valuesTanpaResi } = b.values;
+    let q2: any = db.from(table).update(valuesTanpaResi as never);
+    for (const f of filters) {
+      if (f.op === "eq") q2 = q2.eq(f.column, f.value);
+      else if (f.op === "neq") q2 = q2.neq(f.column, f.value);
+      else if (f.op === "in") q2 = q2.in(f.column, f.value as unknown[]);
+    }
+    if (selectCols !== null) q2 = q2.select(selectCols);
+    ({ data, error, count } = await q2);
+    resiTersimpan = false;
+  }
+
+  if (!error && pesananLama?.order_id && pesananLama.no_wa && isObj(b.values)) {
+    const statusBaru = typeof b.values.status === "string" ? b.values.status : "";
+    const resiBaru = resiTersimpan && typeof b.values.no_resi === "string" ? b.values.no_resi : "";
+    if ((statusBaru && statusBaru !== pesananLama.status) || resiBaru) {
+      await notifStatusPesanan({
+        order_id: pesananLama.order_id,
+        no_wa: pesananLama.no_wa,
+        status: statusBaru || pesananLama.status || "",
+        no_resi: resiBaru || null,
+      }).catch(() => false);
+    }
+  }
+
   return balas({
     data: data ?? null,
     error: error ? { message: error.message, code: error.code } : null,

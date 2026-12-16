@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
     const patch: Record<string, unknown> = {};
     if (status) patch.status = status;
     if (noResi !== null) patch.no_resi = noResi || null;
+    let resiTersimpan = noResi === null;
     let { data: diubah, error } = await db
       .from("orders_marketplace")
       .update(patch)
@@ -94,6 +95,7 @@ export async function POST(req: NextRequest) {
         .eq("status", order.status)
         .select("id"));
     }
+    if (!error && "no_resi" in patch) resiTersimpan = true;
     if (error) return serverError();
     if (!diubah || diubah.length === 0) {
       return badRequest("Status pesanan baru saja berubah. Muat ulang lalu coba lagi.");
@@ -122,7 +124,7 @@ export async function POST(req: NextRequest) {
       }
     }
     // Kabari pembeli lewat WA tiap status/resi berubah (best effort).
-    const resiBaru = noResi !== null ? noResi || null : order.no_resi ?? null;
+    const resiBaru = noResi !== null && resiTersimpan ? noResi || null : order.no_resi ?? null;
     if (order.no_wa && (status || resiBaru !== (order.no_resi ?? null))) {
       await notifStatusPesanan({
         order_id: order.order_id,

@@ -182,6 +182,7 @@ export async function POST(req: Request) {
           order_id: order.order_id,
           no_wa: order.no_wa,
           status: lunas ? "dibayar" : "dibatalkan",
+          kedaluwarsa: statusTx === "expire",
           no_resi: order.no_resi ?? null,
           ekspedisi: order.ekspedisi ?? null,
         });

@@ -131,6 +131,7 @@ export async function sinkronPesanan(db: any, orderId: string): Promise<string |
       if (order.no_wa) {
         await notifStatusPesanan({
           order_id: orderId, no_wa: order.no_wa, status: "dibatalkan",
+          kedaluwarsa: lewatBatas && !batalMidtrans,
         });
       }
     }
