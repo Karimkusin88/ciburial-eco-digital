@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { ALOKASI, Transaksi } from "./types";
 import { fRp } from "./types";
-import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
+import { SEABANK_REKENING } from "@/lib/konstanta";
+import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
@@ -11,45 +12,7 @@ interface ProposalTabProps {
 
 export default function ProposalTab({ transaksi }: ProposalTabProps) {
   const [propOpen, setPropOpen] = useState<number | null>(null);
-  const [loadingDonasi, setLoadingDonasi] = useState(false);
-
-  const bayarDonasi = async () => {
-    const raw = window.prompt(`Berapa nominal donasi yang ingin disalurkan? (Contoh: 50000)\nMinimal: Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`, "50000");
-    if (!raw) return;
-    const qty = parseInt(raw.replace(/[^0-9]/g, ''), 10);
-    if (isNaN(qty) || qty < DONASI_MINIMUM) {
-      alert(`Nominal tidak valid atau kurang dari minimal Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`);
-      return;
-    }
-    const nama = window.prompt("Nama donatur untuk dicatat di buku kas Transparansi.\nKosongkan bila ingin anonim (tampil sebagai Hamba Allah).", "");
-    if (nama === null) return;
-    setLoadingDonasi(true);
-    try {
-      const res = await fetch("/api/midtrans/tokenize", {
-        method: "POST",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify({
-          jenis: "donasi",
-          gross_amount: qty,
-          nama: nama.trim(),
-        })
-      });
-      const data = await res.json();
-      if (data.token && (window as any).snap) {
-        (window as any).snap.pay(data.token, {
-          onSuccess: function (r: any) { alert("Donasi sukses diterima! Dana langsung terdata di transparansi."); },
-          onPending: function (r: any) { alert("Menunggu status pembayaran donasi."); },
-          onError: function (r: any) { alert("Pembayaran gagal."); }
-        });
-      } else {
-        alert("Server Midtrans belum nyambung! Cek .env di Settings Vercel. (Pesan sistem: " + (data.error || "Missing Token") + ")");
-      }
-    } catch (e) {
-      alert("Error menghubungi server.");
-    }
-    setLoadingDonasi(false);
-  };
-
+  const [formDonasiTerbuka, setFormDonasiTerbuka] = useState(false);
 
   const sections = [
     {
@@ -239,9 +202,9 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Rekening Bank Resmi", sub: "Bank SeaBank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
               { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", sub: "ETH / BSC / Polygon", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
               { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", sub: "Donasi Internasional", detail: "@ciburialecodigital", copyText: "@ciburialecodigital" },
-              { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", sub: "Secara Otomatis via Midtrans", detail: loadingDonasi ? "⏳ MEMUAT MIDTRANS..." : "SILAKAN KLIK KOTAK INI UNTUK MULAI DONASI" },
+              { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", sub: "Secara Otomatis via Midtrans", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (
-              <div key={i} onClick={m.id === "midtrans" ? bayarDonasi : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" ? (loadingDonasi ? "wait" : "pointer") : "default", opacity: m.id === "midtrans" && loadingDonasi ? 0.6 : 1, transition: "opacity .2s, background .2s" }}
+              <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" ? "pointer" : "default", transition: "background .2s" }}
                 onMouseEnter={e => m.id === "midtrans" ? (e.currentTarget.style.background = "var(--cd)") : undefined}
                 onMouseLeave={e => m.id === "midtrans" ? (e.currentTarget.style.background = "var(--fo)") : undefined}
               >
@@ -269,6 +232,11 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               </div>
             ))}
           </div>
+          {formDonasiTerbuka && (
+            <div style={{ borderRadius: 14, overflow: "hidden", border: "1.5px solid var(--bo)", marginBottom: 24 }}>
+              <FormDonasiMidtrans />
+            </div>
+          )}
           <p style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)", marginBottom: 24 }}>
             Setiap dukungan Anda adalah lentera nyata bagi jalan desa kami, buku dan ilmu bagi generasi muda kami, serta roda penggerak bagi kemakmuran warga Ciburial. Kami percaya, kemajuan teknologi akan membawa keberkahan jika disandingkan dengan kelestarian alam dan niat tulus bergotong royong.
           </p>

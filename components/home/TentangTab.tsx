@@ -10,7 +10,8 @@ import { Transaksi } from "./types";
 import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
 import { playSound } from "@/lib/sound";
-import { SEABANK_REKENING, DONASI_MINIMUM } from "@/lib/konstanta";
+import { SEABANK_REKENING } from "@/lib/konstanta";
+import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import { FOTO_PJU, FOTO_DRAINASE, FOTO_SAMPAH } from "@/lib/foto-diagram";
 
 
@@ -280,7 +281,6 @@ interface TentangTabProps {
 
 
 export default function TentangTab({ onNavigate, testimoni = [], onPaymentSuccess }: TentangTabProps) {
-    const [loadingDonasi, setLoadingDonasi] = useState(false);
     const [totalJiwa, setTotalJiwa] = useState<number | null>(null);
     const [pengurusDb, setPengurusDb] = useState<any[]>([]);
     const [showStory, setShowStory] = useState(false);
@@ -301,46 +301,6 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
             }
         })();
     }, []);
-
-    const bayarDonasi = async () => {
-        const raw = window.prompt(`Berapa nominal donasi yang ingin disalurkan? (Contoh: 50000)\nMinimal: Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`, "50000");
-        if (!raw) return;
-        const qty = parseInt(raw.replace(/[^0-9]/g, ''), 10);
-        if (isNaN(qty) || qty < DONASI_MINIMUM) {
-            alert(`Nominal tidak valid atau kurang dari minimal Rp ${DONASI_MINIMUM.toLocaleString("id-ID")}`);
-            return;
-        }
-        const nama = window.prompt("Nama donatur untuk dicatat di buku kas Transparansi.\nKosongkan bila ingin anonim (tampil sebagai Hamba Allah).", "");
-        if (nama === null) return;
-        setLoadingDonasi(true);
-        try {
-            const res = await fetch("/api/midtrans/tokenize", {
-                method: "POST",
-                headers: { "Content-type": "application/json" },
-                body: JSON.stringify({
-                    jenis: "donasi",
-                    gross_amount: qty,
-                    nama: nama.trim(),
-                })
-            });
-            const data = await res.json();
-            if (data.token && (window as any).snap) {
-                (window as any).snap.pay(data.token, {
-                    onSuccess: function (r: any) {
-                        alert("Donasi sukses diterima! Dana langsung terdata di transparansi.");
-                        if (onPaymentSuccess) onPaymentSuccess(qty, false, data.order_id || r.order_id || "", r.payment_type || "Midtrans");
-                    },
-                    onPending: function (r: any) { alert("Menunggu status pembayaran donasi."); },
-                    onError: function (r: any) { alert("Pembayaran gagal."); }
-                });
-            } else {
-                alert("Server Midtrans belum nyambung! Cek .env di Settings Vercel. (Pesan sistem: " + (data.error || "Missing Token") + ")");
-            }
-        } catch (e) {
-            alert("Error.");
-        }
-        setLoadingDonasi(false);
-    };
 
     return (
         <div className="pi">
@@ -628,10 +588,7 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                         return (
                                             <div key={i} style={{ borderRadius: 16, overflow: "hidden", border: "1px solid rgba(255,255,255,.12)", transition: "all .3s" }}>
                                                 <div
-                                                    onClick={() => {
-                                                        if (m.id === "midtrans") bayarDonasi();
-                                                        else setExpandedDonation(isExp ? null : m.id);
-                                                    }}
+                                                    onClick={() => setExpandedDonation(isExp ? null : m.id)}
                                                     style={{ display: "flex", alignItems: "center", gap: 14, padding: "clamp(12px, 3vw, 16px) clamp(16px, 4vw, 20px)", background: isExp ? "rgba(255,255,255,.15)" : "rgba(255,255,255,.06)", cursor: "pointer", transition: "all .2s" }}
                                                     onMouseEnter={e => { if (!isExp) e.currentTarget.style.background = "rgba(255,255,255,.12)"; }}
                                                     onMouseLeave={e => { if (!isExp) e.currentTarget.style.background = "rgba(255,255,255,.06)"; }}
@@ -641,12 +598,13 @@ export default function TentangTab({ onNavigate, testimoni = [], onPaymentSucces
                                                         <div style={{ fontSize: 14, fontWeight: 800, color: "var(--cr)" }}>{m.l}</div>
                                                         <div style={{ fontSize: 11, color: "rgba(255,253,248,.9)" }}>{m.s}</div>
                                                     </div>
-                                                    {m.id !== "midtrans" && (
-                                                        <span style={{ fontSize: 12, color: "var(--cr)", transform: isExp ? "rotate(180deg)" : "rotate(0)", transition: "transform .3s" }}>▼</span>
-                                                    )}
+                                                    <span style={{ fontSize: 12, color: "var(--cr)", transform: isExp ? "rotate(180deg)" : "rotate(0)", transition: "transform .3s" }}>▼</span>
                                                 </div>
 
                                                 {/* Inline Details */}
+                                                {isExp && m.id === "midtrans" && (
+                                                    <FormDonasiMidtrans onPaymentSuccess={onPaymentSuccess} />
+                                                )}
                                                 {isExp && m.rek && (
                                                     <div style={{ background: "white", padding: "clamp(16px, 4vw, 20px)", color: "#000" }}>
                                                         <div style={{ background: "#F3EDDD", padding: "clamp(12px, 3vw, 16px)", borderRadius: 12, border: "1px solid #E6DCC8" }}>
