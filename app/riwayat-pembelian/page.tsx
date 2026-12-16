@@ -21,7 +21,7 @@ interface Pesanan {
   ongkos_kirim: number;
   total_bayar: number;
   items: Item[];
-  status: "pending" | "dibayar" | "diproses" | "selesai" | "dibatalkan";
+  status: "pending" | "dibayar" | "diproses" | "dikirim" | "selesai" | "dibatalkan";
   no_resi: string | null;
   ekspedisi?: string | null;
   estimasi_kirim?: string | null;
@@ -32,6 +32,7 @@ const STATUS_INFO: Record<Pesanan["status"], { label: string; warna: string; lat
   pending: { label: "Menunggu Pembayaran", warna: "var(--warna-peringatan)", latar: "var(--warna-peringatan-latar)" },
   dibayar: { label: "Pembayaran Diterima", warna: "var(--warna-sukses)", latar: "var(--warna-sukses-latar)" },
   diproses: { label: "Sedang Diproses Penjual", warna: "var(--warna-info)", latar: "var(--warna-info-latar)" },
+  dikirim: { label: "Sedang Dikirim", warna: "var(--warna-peringatan)", latar: "var(--warna-peringatan-latar)" },
   selesai: { label: "Pesanan Selesai", warna: "var(--warna-sukses)", latar: "var(--warna-sukses-latar)" },
   dibatalkan: { label: "Pesanan Dibatalkan", warna: "var(--warna-bahaya)", latar: "var(--warna-bahaya-latar)" },
 };
@@ -350,6 +351,7 @@ export default function RiwayatPembelianPage() {
             ) : (
               pesanan.map((o) => {
                 const st = STATUS_INFO[o.status] ?? STATUS_INFO.pending;
+                const labelSt = o.status === "dikirim" && o.metode_kirim === "ambil_sendiri" ? "Siap Diambil di Pos" : st.label;
                 return (
                   <article key={o.order_id} style={{ background: "var(--warna-permukaan)", border: "1.5px solid var(--warna-garis)", borderRadius: 16, padding: 20 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
@@ -364,7 +366,7 @@ export default function RiwayatPembelianPage() {
                         </div>
                       </div>
                       <span style={{ flex: "0 0 auto", padding: "5px 12px", borderRadius: 99, background: st.latar, color: st.warna, fontSize: 12, fontWeight: 800 }}>
-                        {st.label}
+                        {labelSt}
                       </span>
                     </div>
 

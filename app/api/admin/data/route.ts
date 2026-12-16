@@ -223,13 +223,13 @@ export async function POST(req: NextRequest) {
   // Ubahan status/resi pesanan oleh admin wajib mengabari pembeli
   // lewat WA, sama seperti jalur penjual/webhook. Baca keadaan lama
   // dulu supaya notif hanya terkirim bila benar berubah.
-  let pesananLama: { order_id?: string; status?: string; no_wa?: string } | null = null;
+  let pesananLama: { order_id?: string; status?: string; no_wa?: string; metode_kirim?: string; ekspedisi?: string } | null = null;
   if (table === "orders_marketplace" && op === "update") {
     const fId = filters.find((f) => f.column === "id" && f.op === "eq");
     if (fId) {
       const { data: lama } = await db
         .from("orders_marketplace")
-        .select("order_id, status, no_wa")
+        .select("order_id, status, no_wa, metode_kirim, ekspedisi")
         .eq("id", fId.value as string)
         .maybeSingle();
       pesananLama = lama ?? null;
@@ -265,6 +265,8 @@ export async function POST(req: NextRequest) {
         no_wa: pesananLama.no_wa,
         status: statusBaru || pesananLama.status || "",
         no_resi: resiBaru || null,
+        metode_kirim: pesananLama.metode_kirim ?? null,
+        ekspedisi: pesananLama.ekspedisi ?? null,
       }).catch(() => false);
     }
   }

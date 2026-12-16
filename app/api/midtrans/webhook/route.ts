@@ -99,7 +99,7 @@ export async function POST(req: Request) {
         // sudah tercatat dibalik keluar. Stok hanya dilepas bila barang
         // belum diproses/dikirim. Webhook ulangan tidak mengulang apa
         // pun karena statusnya sudah dibatalkan.
-        if (!["dibayar", "diproses", "selesai"].includes(order.status)) {
+        if (!["dibayar", "diproses", "dikirim", "selesai"].includes(order.status)) {
           return NextResponse.json({ status: "success" });
         }
         const { data: ditutup, error: tutupError } = await db
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ status: "success" });
       }
       if (order.status !== "pending") {
-        // Sudah dibayar/diproses/selesai/dibatalkan: webhook ulangan
+        // Sudah dibayar/diproses/dikirim/selesai/dibatalkan: webhook ulangan
         // tidak mengubah apa pun (idempoten, tidak menurunkan status).
         return NextResponse.json({ status: "success" });
       }

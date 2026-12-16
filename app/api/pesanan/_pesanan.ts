@@ -7,15 +7,9 @@ if (typeof window !== "undefined") {
   throw new Error("_pesanan hanya boleh dipakai di server.");
 }
 
-/** Kosakata status pesanan satu-satunya. "dikirim" sudah pensiun. */
-export const STATUS_PESANAN = [
-  "pending",
-  "dibayar",
-  "diproses",
-  "selesai",
-  "dibatalkan",
-] as const;
-export type StatusPesanan = (typeof STATUS_PESANAN)[number];
+/** Kosakata status pesanan satu-satunya (lib/status-pesanan.ts). */
+export { STATUS_PESANAN, STATUS_TERBAYAR } from "@/lib/status-pesanan";
+export type { StatusPesanan } from "@/lib/status-pesanan";
 
 /**
  * Ongkos kirim tetap ambil sendiri & kurir kampung.

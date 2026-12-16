@@ -49,6 +49,13 @@ const LABEL_STATUS: Record<string, string> = {
   dibatalkan: "dibatalkan",
 };
 
+/** Label WA status "dikirim" menyesuaikan metode kirim pesanan. */
+function labelDikirim(metodeKirim?: string | null): string {
+  return metodeKirim === "ambil_sendiri"
+    ? "siap diambil di Pos Kampung Ciburial, silakan datang mengambilnya"
+    : "sedang dikirim penjual";
+}
+
 /**
  * Kabari pembeli tiap status pesanannya berubah. Dipanggil webhook
  * Midtrans (dibayar/dibatalkan) dan perubahan status/resi penjual.
@@ -61,14 +68,17 @@ export async function notifStatusPesanan(pesanan: {
   status: string;
   no_resi?: string | null;
   ekspedisi?: string | null;
+  metode_kirim?: string | null;
   /** Batal karena lewat batas bayar 60 menit, bukan dibatalkan orang. */
   kedaluwarsa?: boolean;
 }): Promise<boolean> {
   const label =
     pesanan.status === "dibatalkan" && pesanan.kedaluwarsa
       ? "dibatalkan otomatis karena lewat batas pembayaran 60 menit. Buat pesanan baru bila masih ingin membeli"
-      : pesanan.status === "diproses" && pesanan.no_resi
-        ? "sudah dikirim penjual"
+      : pesanan.status === "dikirim"
+        ? labelDikirim(pesanan.metode_kirim)
+        : pesanan.status === "diproses" && pesanan.no_resi
+          ? "sudah dikirim penjual"
         : LABEL_STATUS[pesanan.status] ?? pesanan.status;
   const baris = [
     "*Ciburial Eco Digital*",

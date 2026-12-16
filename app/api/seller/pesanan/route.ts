@@ -1,11 +1,13 @@
 // POST /api/seller/pesanan { id, status?, no_resi? } — ubah status
 // pesanan toko sendiri dan/atau isi nomor resi pengiriman.
-// Kosakata status satu: pending/dibayar/diproses/selesai/dibatalkan.
+// Kosakata status satu: pending/dibayar/diproses/dikirim/selesai/dibatalkan.
+// "dikirim" = Sedang dikirim (pengiriman) / Siap diambil (ambil di pos).
 // Penjual tidak bisa menetapkan "dibayar" (hanya webhook Midtrans) dan
 // tidak bisa memproses pesanan yang belum dibayar. Transisi sah:
 //   pending -> dibatalkan
 //   dibayar -> diproses | dibatalkan
-//   diproses -> selesai
+//   diproses -> dikirim
+//   dikirim -> selesai
 //   selesai/dibatalkan: akhir, tidak bisa diubah lagi.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
@@ -18,7 +20,8 @@ import { balikKomisiMarketplace } from "@/lib/komisi-server";
 const TRANSISI: Record<string, string[]> = {
   pending: ["dibatalkan"],
   dibayar: ["diproses", "dibatalkan"],
-  diproses: ["selesai"],
+  diproses: ["dikirim"],
+  dikirim: ["selesai"],
   selesai: [],
   dibatalkan: [],
 };
@@ -42,7 +45,7 @@ export async function POST(req: NextRequest) {
     const db = getSupabaseAdmin();
     let cari: any = await db
       .from("orders_marketplace")
-      .select("id, status, items, order_id, no_wa, no_resi, ekspedisi, total_harga")
+      .select("id, status, items, order_id, no_wa, no_resi, ekspedisi, metode_kirim, total_harga")
       .eq("id", id)
       .eq("toko_id", tokoId)
       .limit(1)
@@ -50,7 +53,7 @@ export async function POST(req: NextRequest) {
     if (cari.error && kolomBelumAda(cari.error)) {
       cari = await db
         .from("orders_marketplace")
-        .select("id, status, items, order_id, no_wa, total_harga")
+        .select("id, status, items, order_id, no_wa, metode_kirim, total_harga")
         .eq("id", id)
         .eq("toko_id", tokoId)
         .limit(1)
@@ -132,6 +135,7 @@ export async function POST(req: NextRequest) {
         status: status || order.status,
         no_resi: resiBaru,
         ekspedisi: order.ekspedisi ?? null,
+        metode_kirim: order.metode_kirim ?? null,
       });
     }
     return NextResponse.json({ ok: true, status: status || order.status, no_resi: noResi });

@@ -21,7 +21,7 @@ interface Order {
   ongkos_kirim: number;
   total_bayar: number;
   items: Item[];
-  status: "pending" | "dibayar" | "diproses" | "selesai" | "dibatalkan";
+  status: "pending" | "dibayar" | "diproses" | "dikirim" | "selesai" | "dibatalkan";
   no_resi: string | null;
   ekspedisi?: string | null;
   estimasi_kirim?: string | null;
@@ -31,7 +31,8 @@ interface Order {
 const STATUS_INFO = {
   pending: { label: "Menunggu Pembayaran", warna: "#C9A961", progress: 10 },
   dibayar: { label: "Pembayaran Diterima", warna: "#6FAF87", progress: 35 },
-  diproses: { label: "Sedang Diproses Penjual", warna: "#2D5A40", progress: 65 },
+  diproses: { label: "Sedang Diproses Penjual", warna: "#2D5A40", progress: 55 },
+  dikirim: { label: "Sedang Dikirim", warna: "#7A5A1B", progress: 80 },
   selesai: { label: "Pesanan Selesai", warna: "#2E7D4F", progress: 100 },
   dibatalkan: { label: "Pesanan Dibatalkan", warna: "#B8472F", progress: 0 },
 };
@@ -180,7 +181,7 @@ export default function CekPesananPage() {
         {searched && order && statusInfo && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ background: "white", borderRadius: 16, padding: 24, border: `1.5px solid ${statusInfo.warna}40`, boxShadow: "0 8px 24px rgba(46,125,79,.1)" }}>
-              <h2 style={{ margin: "0 0 8px", color: "#1C3A2B", fontSize: 22, fontWeight: 800 }}>{statusInfo.label}</h2>
+              <h2 style={{ margin: "0 0 8px", color: "#1C3A2B", fontSize: 22, fontWeight: 800 }}>{order.status === "dikirim" && order.metode_kirim === "ambil_sendiri" ? "Siap Diambil di Pos Kampung" : statusInfo.label}</h2>
               <div style={{ fontSize: 13, color: "#4E5B52", marginBottom: 16 }}>
                 Nomor pesanan: <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#2E7D4F" }}>{order.order_id}</span>
                 {" • "}

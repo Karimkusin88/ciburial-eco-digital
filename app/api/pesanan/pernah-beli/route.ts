@@ -1,6 +1,6 @@
 // POST /api/pesanan/pernah-beli { pembeli_id, produk_id } -> { pernah }
 // Hanya boolean; tidak ada data pesanan yang keluar. "Pernah beli" untuk
-// keperluan ulasan artinya pesanan TERBAYAR (dibayar/diproses/selesai)
+// keperluan ulasan artinya pesanan TERBAYAR (dibayar/diproses/dikirim/selesai)
 // yang memuat produk itu — pesanan pending/dibatalkan tidak dihitung.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       .from("orders_marketplace")
       .select("items")
       .eq("pembeli_id", pembeliId)
-      .in("status", ["dibayar", "diproses", "selesai"])
+      .in("status", ["dibayar", "diproses", "dikirim", "selesai"])
       .limit(200);
     if (error) return serverError();
     const pernah = (data ?? []).some((o) => parseItems(o.items).some((it) => it.id === produkId));

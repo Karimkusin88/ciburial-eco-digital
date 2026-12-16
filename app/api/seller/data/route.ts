@@ -2,7 +2,7 @@
 // sedang login (cookie sesi). Pesanan hanya toko sendiri.
 // Nama/WA pembeli dibaca dari kolom kanonis nama_pembeli + no_wa
 // (guest_name/guest_phone pensiun). total_penjualan dihitung server dari
-// pesanan dibayar/diproses/selesai (harga barang, tanpa ongkir) — bukan
+// pesanan dibayar/diproses/dikirim/selesai (harga barang, tanpa ongkir) — bukan
 // kolom saldo toko yang tidak pernah diperbarui siapa pun.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
       .from("orders_marketplace")
       .select("total_harga")
       .eq("toko_id", tokoId)
-      .in("status", ["dibayar", "diproses", "selesai"])
+      .in("status", ["dibayar", "diproses", "dikirim", "selesai"])
       .limit(10000);
     if (penjualanError) return serverError();
     const totalPenjualan = (penjualan ?? []).reduce(

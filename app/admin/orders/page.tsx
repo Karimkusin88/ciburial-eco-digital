@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
+import { labelStatusPesanan } from "@/lib/status-pesanan";
 
 // Kelola pesanan marketplace (khusus admin terautentikasi; data lewat
 // /api/admin/data). Kolom mengikuti orders_marketplace dari checkout:
@@ -35,23 +36,24 @@ interface Order {
 interface Barang { nama: string; qty: number; harga: number | null }
 
 // Satu kosakata status di semua tempat (filter, ubah, WA, CSV):
-// pending / dibayar / diproses / selesai / dibatalkan.
-// Status lama "dikirim" di data lama dibaca sebagai "diproses" dan
-// ikut termigrasi begitu pesanan itu disimpan ulang dari halaman ini.
+// pending / dibayar / diproses / dikirim / selesai / dibatalkan.
+// "dikirim" labelnya menyesuaikan metode kirim pesanan: "Sedang
+// dikirim" untuk pengiriman, "Siap diambil" untuk ambil di pos.
+// Label di daftar pilihan/filter memakai bentuk gabungannya.
 const STATUS_OPTIONS = [
   { v: "pending", l: "Menunggu bayar", warna: "#B97A1B" },
   { v: "dibayar", l: "Dibayar", warna: "#2E7D4F" },
   { v: "diproses", l: "Diproses", warna: "#3A5A6B" },
+  { v: "dikirim", l: "Sedang dikirim / Siap diambil", warna: "#7A5A1B" },
   { v: "selesai", l: "Selesai", warna: "#2E7D4F" },
   { v: "dibatalkan", l: "Dibatalkan", warna: "#B8472F" },
 ];
 
 function statusNormal(v: unknown): string {
-  const st = teks(v);
-  return st === "dikirim" ? "diproses" : st;
+  return teks(v);
 }
-function labelStatus(v: unknown): string {
-  return STATUS_OPTIONS.find((x) => x.v === statusNormal(v))?.l || teks(v) || "—";
+function labelStatus(order: Order): string {
+  return labelStatusPesanan(teks(order.status), order.metode_kirim);
 }
 
 function angka(v: unknown): number {
@@ -188,7 +190,7 @@ export default function AdminOrdersPage() {
       `Halo ${teks(order.nama_pembeli) || "Kak"}, ini kabar pesananmu di Marketplace Ciburial.`,
       "",
       `Nomor pesanan: ${teks(order.order_id)}`,
-      `Status: ${labelStatus(order.status)}`,
+      `Status: ${labelStatus(order)}`,
       ...(barang.length
         ? ["", "Barang:", ...barang.map((b) => `- ${b.nama} x${b.qty}`)]
         : []),
@@ -226,7 +228,7 @@ export default function AdminOrdersPage() {
       o.desa, o.kecamatan, o.kode_pos, o.catatan, o.metode_kirim, o.metode_bayar,
       parseBarang(o.items).map((b) => `${b.nama} x${b.qty}`).join("; "),
       angka(o.total_harga), angka(o.ongkos_kirim), angka(o.total_bayar),
-      labelStatus(o.status),
+      labelStatus(o),
       o.no_resi,
     ].map(sel).join(","));
     const isi = "\uFEFF" + [kolom.map(sel).join(","), ...baris].join("\r\n");
@@ -295,6 +297,7 @@ export default function AdminOrdersPage() {
             { label: "Total Pesanan", val: orders.length, icon: "" },
             { label: "Menunggu", val: orders.filter((o) => o.status === "pending").length, icon: "" },
             { label: "Dalam Proses", val: orders.filter((o) => o.status === "diproses").length, icon: "" },
+            { label: "Dikirim / Siap Diambil", val: orders.filter((o) => o.status === "dikirim").length, icon: "" },
             { label: "Selesai", val: orders.filter((o) => o.status === "selesai").length, icon: "" },
           ].map((stat) => (
             <div key={stat.label} style={{ background: "white", borderRadius: 14, padding: 16, border: "1.5px solid rgba(46,125,79,.12)" }}>
@@ -359,14 +362,16 @@ export default function AdminOrdersPage() {
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
                                   border: "1.5px solid rgba(46,125,79,.25)", fontSize: 14, fontWeight: 600 }}>
                                 {STATUS_OPTIONS.map((s) => (
-                                  <option key={s.v} value={s.v}>{s.l}</option>
+                                  <option key={s.v} value={s.v}>
+                                    {s.v === "dikirim" ? labelStatusPesanan("dikirim", order.metode_kirim) : s.l}
+                                  </option>
                                 ))}
                               </select>
                             ) : (
                               <span style={{ display: "inline-block", padding: "6px 12px", borderRadius: 8,
                                 background: `${warna}15`, color: warna, fontSize: 13, fontWeight: 700,
                                 border: `1.5px solid ${warna}40`, whiteSpace: "nowrap" }}>
-                                {labelStatus(order.status)}
+                                {labelStatus(order)}
                               </span>
                             )}
                           </td>

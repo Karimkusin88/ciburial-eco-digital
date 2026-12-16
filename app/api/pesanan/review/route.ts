@@ -1,6 +1,6 @@
 // POST /api/pesanan/review { order_id, no_wa, reviews: [{produk_id, rating, komentar}] }
 // Ulasan hanya diterima dengan bukti beli dari pembeli beneran:
-// pesanan TERBAYAR (dibayar/diproses/selesai) yang nomor pesanan +
+// pesanan TERBAYAR (dibayar/diproses/dikirim/selesai) yang nomor pesanan +
 // nomor WhatsApp-nya cocok, ATAU sesi riwayat pembelian (OTP WhatsApp)
 // yang nomornya memiliki pesanan terbayar berisi produk itu. Sembarang
 // orang tanpa bukti ditolak server. Satu pesanan satu ulasan per
@@ -13,7 +13,7 @@ import { rateLimited, tooMany, badRequest, serverError, readJson, parseUuid } fr
 import { teks, varianWa, parseItems, kolomBelumAda } from "../_pesanan";
 import { pembeliDariRequest, varianWaKanonis } from "@/lib/pembeli-server";
 
-const STATUS_TERBAYAR = ["dibayar", "diproses", "selesai"];
+const STATUS_TERBAYAR = ["dibayar", "diproses", "dikirim", "selesai"];
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "pesanan-review", 10)) return tooMany();

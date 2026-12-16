@@ -228,7 +228,12 @@ export default function SellerDashboard() {
     try {
       const res = await fetch("/api/seller/pesanan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status: statusBaru }),
+        body: JSON.stringify({
+          id, status: statusBaru,
+          // Resi yang sudah diketik ikut terkirim saat menandai dikirim.
+          ...(statusBaru === "dikirim" && (resiInput[id] ?? "").trim()
+            ? { no_resi: (resiInput[id] ?? "").trim() } : {}),
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {
@@ -263,9 +268,14 @@ export default function SellerDashboard() {
     pending: "Menunggu Pembayaran",
     dibayar: "Sudah Dibayar",
     diproses: "Diproses",
+    dikirim: "Sedang Dikirim",
     selesai: "Selesai",
     dibatalkan: "Dibatalkan",
   };
+  const labelStatusOrd = (ord: any) =>
+    ord.status === "dikirim" && ord.metode_kirim === "ambil_sendiri"
+      ? "Siap Diambil"
+      : LABEL_STATUS[ord.status] || ord.status;
   const nomorWaTautan = (noWa: string) => {
     const digit = (noWa || "").replace(/\D/g, "");
     return digit.startsWith("62") ? digit : "62" + digit.replace(/^0+/, "");
@@ -273,7 +283,7 @@ export default function SellerDashboard() {
 
 
   const rupiah = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
-  const pesananDibayar = pesanan.filter(p => ["dibayar", "diproses", "selesai"].includes(p.status));
+  const pesananDibayar = pesanan.filter(p => ["dibayar", "diproses", "dikirim", "selesai"].includes(p.status));
   const perluProses = pesanan.filter(p => p.status === "dibayar");
   const menungguBayar = pesanan.filter(p => p.status === "pending");
   const perluResi = pesanan.filter(p => p.status === "diproses" && !p.no_resi && p.metode_kirim === "ekspedisi");
@@ -510,7 +520,7 @@ export default function SellerDashboard() {
                       </span>
                       <span className="text-right shrink-0">
                         <span className="block text-sm font-black text-[var(--fo)]">{rupiah(Number(ord.total_bayar ?? ord.total_harga) || 0)}</span>
-                        <span className="block text-[11px] font-bold text-[var(--ts)]">{LABEL_STATUS[ord.status] || ord.status}</span>
+                        <span className="block text-[11px] font-bold text-[var(--ts)]">{labelStatusOrd(ord)}</span>
                       </span>
                     </button>
                   ))}
@@ -711,6 +721,7 @@ export default function SellerDashboard() {
                 { id: "pending", label: "Menunggu bayar" },
                 { id: "dibayar", label: "Perlu diproses" },
                 { id: "diproses", label: "Diproses" },
+                { id: "dikirim", label: "Dikirim / Siap diambil" },
                 { id: "selesai", label: "Selesai" },
                 { id: "dibatalkan", label: "Dibatalkan" },
               ].map(f => (
@@ -741,7 +752,7 @@ export default function SellerDashboard() {
                         <span className="font-black text-lg text-[var(--tp)] tracking-tight">{ord.order_id || `Order #${ord.id.slice(0,6).toUpperCase()}`}</span>
                         <span className={`px-3 py-1 rounded-lg text-xs font-black uppercase tracking-wider ${
                           ord.status === 'pending' ? 'bg-[var(--go)]/10 text-[var(--go)] border border-[var(--go)]/20' :
-                          ord.status === 'diproses' ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20' :
+                          ord.status === 'diproses' || ord.status === 'dikirim' ? 'bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20' :
                           ord.status === 'dibatalkan' ? 'bg-[#F9ECE8] text-[#B23A2A] border border-[#E8A294]' :
                           'bg-[var(--fo)]/10 text-[var(--fo)] border border-[var(--fo)]/20'
                         }`}>
@@ -804,7 +815,7 @@ export default function SellerDashboard() {
                     </div>
                   </div>
 
-                  {(ord.status === 'pending' || ord.status === 'dibayar' || ord.status === 'diproses') && (
+                  {(ord.status === 'pending' || ord.status === 'dibayar' || ord.status === 'diproses' || ord.status === 'dikirim') && (
                     <div className="flex flex-col sm:flex-row gap-3 justify-end pt-4 border-t border-[var(--bo)]">
                       {ord.status === 'pending' && (
                         <span className="text-sm font-semibold text-[var(--ts)] flex-1">Menunggu pembayaran pembeli — pesanan baru bisa diproses setelah statusnya Sudah Dibayar.</span>
@@ -814,7 +825,7 @@ export default function SellerDashboard() {
                           Terima & Proses Pesanan
                         </button>
                       )}
-                      {ord.status === 'diproses' && ord.metode_kirim === 'ekspedisi' && (
+                      {(ord.status === 'diproses' || ord.status === 'dikirim') && ord.metode_kirim === 'ekspedisi' && (
                         <span className="flex gap-2 flex-1 sm:flex-none">
                           <input value={resiInput[ord.id] ?? ord.no_resi ?? ""} onChange={e => setResiInput({ ...resiInput, [ord.id]: e.target.value })}
                             placeholder="Nomor resi" aria-label="Nomor resi"
@@ -825,6 +836,11 @@ export default function SellerDashboard() {
                         </span>
                       )}
                       {ord.status === 'diproses' && (
+                        <button onClick={() => updateStatusPesanan(ord.id, 'dikirim')} className="bg-[var(--fo)] text-white py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 hover:bg-[var(--fm)] transition-colors flex-1 sm:flex-none flex items-center justify-center gap-2">
+                          <Package size={18}/> {ord.metode_kirim === 'ambil_sendiri' ? 'Siap Diambil di Pos' : 'Kirim Pesanan'}
+                        </button>
+                      )}
+                      {ord.status === 'dikirim' && (
                         <button onClick={() => updateStatusPesanan(ord.id, 'selesai')} className="bg-[var(--fo)] text-white py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 hover:bg-[var(--fm)] transition-colors flex-1 sm:flex-none flex items-center justify-center gap-2">
                           <CheckCircle size={18}/> Tandai Selesai
                         </button>
