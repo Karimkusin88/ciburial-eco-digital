@@ -294,19 +294,24 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
     .filter(c => c.selected !== false && !stokKurang(c))
     .reduce((total, item) => total + item.harga * item.qty, 0);
 
+  // Slide banner: promo Marketplace Ciburial sendiri selalu tampil
+  // bersandingan dengan iklan warga (video/foto dari database).
+  const totalSlide = iklan.length + 1;
+  const fotoPromo = produk.filter((x) => x.foto).slice(0, 3);
+
   // Auto-scroll banner
   useEffect(() => {
-    if (iklan.length < 2) return;
-    const currentIklan = iklan[activeSlide];
-    
+    if (totalSlide < 2) return;
+    const currentIklan = iklan[activeSlide - 1];
+
     // Jangan geser otomatis jika slide saat ini adalah video (tunggu event onEnded dari video)
     if (currentIklan && currentIklan.tipe === "video") return;
 
     const t = setTimeout(() => {
-      setActiveSlide(s => (s + 1) % iklan.length);
-    }, 4000);
+      setActiveSlide(s => (s + 1) % totalSlide);
+    }, 4500);
     return () => clearTimeout(t);
-  }, [iklan, activeSlide]);
+  }, [iklan, activeSlide, totalSlide]);
 
   useEffect(() => {
     if (sliderRef.current) {
@@ -314,8 +319,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       
       // Mengatur pemutaran video: hanya mainkan video pada slide yang aktif dari awal
       const videos = sliderRef.current.querySelectorAll("video");
-      videos.forEach((vid, idx) => {
-        if (idx === activeSlide) {
+      videos.forEach((vid) => {
+        if (Number(vid.dataset.slide) === activeSlide) {
           vid.currentTime = 0;
           vid.play().catch(e => console.log("Video auto-play dicegah oleh browser", e));
         } else {
@@ -1530,62 +1535,89 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           </div>
         )}
 
-        {/* Banner promo: iklan warga bila ada, selain itu banner kampung */}
-        {iklan.length > 0 && !dataLoad ? (
-          <div style={{ marginBottom: 16, position: "relative", borderRadius: 14, overflow: "hidden", border: "1px solid var(--warna-garis)" }}>
-            <div ref={sliderRef} style={{ display: "flex", overflowX: "hidden", scrollSnapType: "x mandatory" }}>
-              {iklan.map((ik, i) => (
-                <div key={ik.id || i} style={{ flex: "0 0 100%", scrollSnapAlign: "start", position: "relative", aspectRatio: "21/9", minHeight: 140, maxHeight: 320, background: "#000", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {ik.tipe === "video" ? (
-                    <video src={ik.mediaUrl} muted playsInline
-                      onEnded={() => { if (iklan.length > 1) setActiveSlide(x => (x + 1) % iklan.length); }}
-                      style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                  ) : (
-                    <img src={ik.mediaUrl} alt={ik.judul} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  )}
+        {/* Banner promo: iklan Marketplace Ciburial bersandingan dengan iklan warga */}
+        <style>{`
+          @keyframes promoMelayang{0%,100%{transform:translateY(0) rotate(var(--putar,0deg))}50%{transform:translateY(-8px) rotate(var(--putar,0deg))}}
+          @keyframes promoKilau{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+          @keyframes promoMasuk{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+          .promo-masuk{animation:promoMasuk .7s ease both}
+        `}</style>
+        <div style={{ marginBottom: 16, position: "relative", borderRadius: 14, overflow: "hidden", border: "1px solid var(--warna-garis)" }}>
+          <div ref={sliderRef} style={{ display: "flex", overflowX: "hidden", scrollSnapType: "x mandatory" }}>
+            {/* Slide 1: promo Marketplace Ciburial */}
+            <div style={{ flex: "0 0 100%", scrollSnapAlign: "start", position: "relative", aspectRatio: "21/9", minHeight: 198, maxHeight: 320, overflow: "hidden", background: "linear-gradient(115deg,#0E2E1F 0%,#173D29 42%,#178A4C 100%)", color: "#FAF7F1" }}>
+              {/* bintik terrazzo + lingkaran emas */}
+              <div aria-hidden style={{ position: "absolute", inset: 0, opacity: .5, backgroundImage: "radial-gradient(rgba(228,185,92,.5) 1.6px,transparent 1.7px),radial-gradient(rgba(250,247,241,.35) 1.2px,transparent 1.3px)", backgroundSize: "46px 46px,30px 30px", backgroundPosition: "0 0,14px 18px" }} />
+              <div aria-hidden style={{ position: "absolute", right: "-6%", top: "-38%", width: "46%", aspectRatio: "1", borderRadius: "50%", background: "radial-gradient(circle,rgba(228,185,92,.55),rgba(228,185,92,0) 68%)" }} />
+              <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, width: "34%", background: "linear-gradient(90deg,transparent,rgba(250,247,241,.14),transparent)", animation: "promoKilau 4.5s ease-in-out infinite" }} />
+              <div style={{ position: "relative", height: "100%", display: "flex", alignItems: "center", gap: 12, padding: "clamp(14px,3.5vw,30px)" }}>
+                <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+                  <div className="promo-masuk" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "#173D29", background: "var(--warna-aksen-terang)", padding: "4px 10px", borderRadius: 99 }}>
+                    Marketplace Ciburial
+                  </div>
+                  <div className="promo-masuk" style={{ animationDelay: ".08s", fontFamily: "var(--font-cormorant,'Fraunces'),Georgia,serif", fontSize: "clamp(21px,5.4vw,38px)", fontWeight: 700, lineHeight: 1.12, marginTop: 9, maxWidth: 520 }}>
+                    Rasa kampung,<br />sampai ke <span style={{ color: "var(--warna-aksen-terang)", fontStyle: "italic" }}>rumahmu.</span>
+                  </div>
+                  <p className="promo-masuk" style={{ animationDelay: ".16s", margin: "7px 0 0", fontSize: "clamp(11.5px,2.8vw,14px)", lineHeight: 1.45, color: "rgba(250,247,241,.88)", maxWidth: 430 }}>
+                    Produk warga RW 08 — segar, buatan sendiri, harga jujur.
+                  </p>
+                  <div className="promo-masuk" style={{ animationDelay: ".24s", display: "flex", gap: 6, flexWrap: "wrap", marginTop: 11, alignItems: "center" }}>
+                    {["Ambil sendiri GRATIS", "Kurir kampung Rp5 rb", "Bayar QRIS"].map(x => (
+                      <span key={x} style={{ fontSize: 10.5, fontWeight: 700, background: "rgba(250,247,241,.16)", border: "1px solid rgba(250,247,241,.4)", padding: "4px 9px", borderRadius: 99, whiteSpace: "nowrap" }}>{x}</span>
+                    ))}
+                    <button type="button"
+                      onClick={() => document.getElementById("mp-produk")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                      style={{ fontSize: 12, fontWeight: 800, color: "#173D29", background: "#FAF7F1", border: "none", padding: "8px 14px", borderRadius: 99, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                      Belanja sekarang ↓
+                    </button>
+                  </div>
                 </div>
-              ))}
+                {fotoPromo.length > 0 && (
+                  <div aria-hidden style={{ position: "relative", flex: "0 0 auto", width: "clamp(104px,26vw,210px)", height: "86%", display: "block" }}>
+                    {fotoPromo.map((fp, i) => (
+                      <img key={fp.id} src={fp.foto} alt=""
+                        style={{ position: "absolute", width: "62%", aspectRatio: "1", objectFit: "cover", borderRadius: 14, border: "3px solid #FAF7F1", boxShadow: "0 12px 26px rgba(0,0,0,.35)", left: `${i * 21}%`, top: `${[16, 2, 30][i] ?? 10}%`, zIndex: 3 - i, ["--putar" as any]: `${[-6, 4, -3][i] ?? 0}deg`, transform: `rotate(${[-6, 4, -3][i] ?? 0}deg)`, animation: `promoMelayang ${3.6 + i * .7}s ease-in-out ${i * .35}s infinite` }} />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-            {iklan.length > 1 && (
-              <>
-                <button type="button" aria-label="Iklan sebelumnya"
-                  onClick={() => setActiveSlide(x => (x - 1 + iklan.length) % iklan.length)}
-                  style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", background: "rgba(0,0,0,.5)", border: "none", color: "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-                  <ChevronLeft size={22} />
-                </button>
-                <button type="button" aria-label="Iklan berikutnya"
-                  onClick={() => setActiveSlide(x => (x + 1) % iklan.length)}
-                  style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", background: "rgba(0,0,0,.5)", border: "none", color: "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-                  <ChevronRight size={22} />
-                </button>
-                <div style={{ position: "absolute", bottom: 10, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 5 }}>
-                  {iklan.map((_, i) => (
-                    <span key={i} style={{ width: i === activeSlide ? 18 : 6, height: 6, borderRadius: 99, background: i === activeSlide ? "#FAF7F1" : "rgba(250,247,241,.55)", transition: "all .3s" }} />
-                  ))}
-                </div>
-              </>
-            )}
+            {/* Slide berikutnya: iklan warga */}
+            {iklan.map((ik, i) => (
+              <div key={ik.id || i} style={{ flex: "0 0 100%", scrollSnapAlign: "start", position: "relative", aspectRatio: "21/9", minHeight: 198, maxHeight: 320, background: "#000", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {ik.tipe === "video" ? (
+                  <video src={ik.mediaUrl} muted playsInline data-slide={i + 1}
+                    onEnded={() => { if (totalSlide > 1) setActiveSlide(x => (x + 1) % totalSlide); }}
+                    style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                ) : (
+                  <img src={ik.mediaUrl} alt={ik.judul} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                )}
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className="latar-hijau-kiva" style={{ marginBottom: 16, borderRadius: 14, padding: "clamp(16px,3.5vw,24px)", color: "#FAF7F1" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--warna-aksen-terang)", marginBottom: 6 }}>
-              Belanja dari warga, untuk warga
-            </div>
-            <div className="fnt" style={{ fontSize: "clamp(19px,4vw,26px)", fontWeight: 700, lineHeight: 1.25, maxWidth: 560 }}>
-              Ambil sendiri gratis, kurir kampung Rp5.000, ekspedisi ke mana saja.
-            </div>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14 }}>
-              {["Ambil sendiri gratis", "Kurir kampung Rp5 rb", "JNE · J&T · SiCepat · AnterAja · POS", "Bayar QRIS & transfer"].map(x => (
-                <span key={x} style={{ fontSize: 11, fontWeight: 700, background: "rgba(250,247,241,.16)", border: "1px solid rgba(250,247,241,.35)", padding: "5px 10px", borderRadius: 99 }}>
-                  {x}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+          {totalSlide > 1 && (
+            <>
+              <button type="button" aria-label="Iklan sebelumnya"
+                onClick={() => setActiveSlide(x => (x - 1 + totalSlide) % totalSlide)}
+                style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", background: "rgba(0,0,0,.5)", border: "none", color: "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 5 }}>
+                <ChevronLeft size={22} />
+              </button>
+              <button type="button" aria-label="Iklan berikutnya"
+                onClick={() => setActiveSlide(x => (x + 1) % totalSlide)}
+                style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", background: "rgba(0,0,0,.5)", border: "none", color: "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 5 }}>
+                <ChevronRight size={22} />
+              </button>
+              <div style={{ position: "absolute", bottom: 10, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 5, zIndex: 5 }}>
+                {Array.from({ length: totalSlide }).map((_, i) => (
+                  <span key={i} style={{ width: i === activeSlide ? 18 : 6, height: 6, borderRadius: 99, background: i === activeSlide ? "#FAF7F1" : "rgba(250,247,241,.55)", boxShadow: "0 1px 4px rgba(0,0,0,.35)", transition: "all .3s" }} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Judul seksi + urutkan/filter */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+        <div id="mp-produk" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12, scrollMarginTop: 130 }}>
           <h3 style={{ margin: 0, color: "var(--warna-utama)", fontSize: 17, fontWeight: 800 }}>
             {search.trim()
               ? `Hasil pencarian "${search.trim()}"`
