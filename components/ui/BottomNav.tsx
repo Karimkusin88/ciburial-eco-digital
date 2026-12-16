@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { Home, ShoppingBag, LayoutGrid, Image as ImageIcon, Info } from "@/components/ui/IkonTangan";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /**
  * Navigasi bawah (HP saja). Label jujur sesuai isi tujuan:
@@ -27,15 +28,16 @@ export default function BottomNav() {
   const search = useSearchParams();
   const router = useRouter();
   const activeTab = search?.get("tab");
+  const [bahasa] = useBahasa();
 
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/seller")) return null;
 
   const items: Item[] = [
-    { key: "home", label: "Beranda", href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
-    { key: "market", label: "Produk", href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
-    { key: "layanan", label: "Layanan", icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
-    { key: "kegiatan", label: "Galeri", href: "/?tab=kegiatan", icon: <ImageIcon size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
-    { key: "tentang", label: "Tentang", href: "/tentang", icon: <Info size={20} strokeWidth={1.7} /> },
+    { key: "home", label: teks(bahasa, "Beranda", "Home"), href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
+    { key: "market", label: teks(bahasa, "Produk", "Products"), href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
+    { key: "layanan", label: teks(bahasa, "Layanan", "Services"), icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
+    { key: "kegiatan", label: teks(bahasa, "Galeri", "Gallery"), href: "/?tab=kegiatan", icon: <ImageIcon size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
+    { key: "tentang", label: teks(bahasa, "Tentang", "About"), href: "/tentang", icon: <Info size={20} strokeWidth={1.7} /> },
   ];
 
   const isActive = (it: Item) => {
@@ -73,7 +75,7 @@ export default function BottomNav() {
   return (
     <>
       <nav
-        aria-label="Navigasi bawah"
+        aria-label={teks(bahasa, "Navigasi bawah", "Bottom navigation")}
         className="ciburial-bottom-nav"
         style={{
           position: "fixed",

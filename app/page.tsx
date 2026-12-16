@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 import { TabType, Kegiatan, Produk, Transaksi, Iklan } from "@/components/home/types";
 import Navbar from "@/components/home/Navbar";
@@ -54,6 +55,7 @@ export default function Home() {
   const [dataLoad, setDataLoad] = useState(true);
   const [dataGagal, setDataGagal] = useState(false);
   const searchParams = useSearchParams();
+  const [bahasa] = useBahasa();
 
   // Undangan/reset Supabase Auth mendarat di beranda dengan token di hash;
   // teruskan ke halaman atur password admin (token tetap di hash, tidak disimpan).
@@ -172,7 +174,7 @@ export default function Home() {
 
       {dataGagal && (
         <p role={dataGagal ? "alert" : "status"} style={{ margin: 0, padding: "10px 20px", textAlign: "center", fontSize: 13, fontWeight: 600, background: dataGagal ? "var(--warna-peringatan-latar)" : "var(--warna-permukaan-lembut)", color: dataGagal ? "var(--warna-peringatan)" : "var(--warna-teks-lembut)" }}>
-"Sebagian data gagal dimuat. Yang tampil hanya data yang berhasil diambil; coba muat ulang halaman."
+{teks(bahasa, "Sebagian data gagal dimuat. Yang tampil hanya data yang berhasil diambil; coba muat ulang halaman.", "Some data failed to load. Only successfully loaded data is shown; please reload the page.")}
         </p>
       )}
 

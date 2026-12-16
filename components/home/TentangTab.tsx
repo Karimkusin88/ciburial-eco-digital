@@ -4,6 +4,7 @@ import { TabType } from "./types";
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import IkonArt from "./IkonArt";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 // Bagian di bawah hero dimuat terpisah (code splitting): JS awal
 // beranda hanya hero + diagram, sisanya menyusul sebagai chunk lain.
@@ -28,6 +29,7 @@ function useFotoDiagram(): string[] {
    panah melengkung pendek tebal hijau pucat muncul bergantian
    searah jarum jam. Teratur tapi organik, simpul diam. */
 function AlurSirkular() {
+    const [bahasa] = useBahasa();
     /* Alur donatur model Kiva (arahan Ubay 15 Des 2026):
        donatur memberi, pengelolaan transparan dan terukur,
        masyarakat mendapat manfaat berupa PJU/drainase/
@@ -35,15 +37,15 @@ function AlurSirkular() {
        Animasi menyelesaikan 1 putaran penuh dulu, baru foto
        dan label bawah berganti ke hasil berikutnya. */
     const simpul = [
-        { label: "Donatur Berkontribusi", ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
-        { label: "Pengelolaan transparan dan terukur", ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
-        { label: "Laporan terbuka", ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
+        { label: teks(bahasa, "Donatur Berkontribusi", "Donors Contribute"), ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
+        { label: teks(bahasa, "Pengelolaan transparan dan terukur", "Transparent, measurable management"), ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
+        { label: teks(bahasa, "Laporan terbuka", "Open reports"), ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
     const fotoDiagram = useFotoDiagram();
     const hasil = [
-        { label: "Masyarakat merasakan manfaatnya: PJU", foto: fotoDiagram[0] },
-        { label: "Masyarakat merasakan manfaatnya: drainase", foto: fotoDiagram[1] },
-        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: fotoDiagram[2] },
+        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: PJU", "The community benefits: street lighting"), foto: fotoDiagram[0] },
+        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: drainase", "The community benefits: drainage"), foto: fotoDiagram[1] },
+        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: pengolahan sampah", "The community benefits: waste processing"), foto: fotoDiagram[2] },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung.
@@ -60,7 +62,7 @@ function AlurSirkular() {
         { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2", bentuk: "M30.36 36.78 A21.7 21.7 0 0 1 37.54 28.23 L37.00 26.70 L41.20 28.00 L40.70 32.20 L39.49 31.02 A18.3 18.3 0 0 0 33.44 38.22 A1.7 1.7 0 0 1 30.36 36.78 Z" },
     ];
     return (
-        <div className="sirkular" role="img" aria-label="Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka">
+        <div className="sirkular" role="img" aria-label={teks(bahasa, "Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka", "Village support flow: Donors Contribute, Transparent measurable management, The community benefits through street lighting, drainage, and waste processing, Open reports")}>
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                     {panah.map((p, i) => (
@@ -118,6 +120,7 @@ interface TentangTabProps {
 
 export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabProps) {
     const [showStory, setShowStory] = useState(false);
+    const [bahasa] = useBahasa();
     return (
         <div className="pi">
 
@@ -146,13 +149,13 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             fontWeight: 600, fontStyle: "italic",
                             color: "#E4B95C", lineHeight: 1.55, maxWidth: 520, marginBottom: 0,
                         }}>
-                            Transparan. Terukur. Berdampak.
+                            {teks(bahasa, "Transparan. Terukur. Berdampak.", "Transparent. Measurable. Impactful.")}
                         </p>
                         <p className="hero-desc mt-5 max-w-xs mx-auto text-base leading-relaxed md:max-w-[520px] md:mx-0" style={{
                             fontWeight: 500,
                             color: "#FFFDF8", marginBottom: 0,
                         }}>
-                            Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.
+                            {teks(bahasa, "Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.", "Technology, environment, and collaboration in one integrated system. Designed with standards, run with integrity.")}
                         </p>
 
                         <div className="hero-cta-baris mt-8" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -167,7 +170,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; }}
                             >
-                                Jelajahi
+                                {teks(bahasa, "Jelajahi", "Explore")}
                             </button>
                             <button className="hero-cta-btn"
                                 onClick={() => setShowStory(true)}

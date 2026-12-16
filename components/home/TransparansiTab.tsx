@@ -4,6 +4,7 @@ import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, Ch
 import { Transaksi, ALOKASI, fRp } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
 import { kunciTahunBulan, labelBulan } from "@/lib/angka";
+import { useBahasa } from "@/lib/bahasa";
 
 // ─── RAB target tahap 1 ─────────────────────────────────────────────────────
 const RAB_TARGET = 12_955_000;
@@ -190,6 +191,7 @@ function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
 /* ══════════════════════════ MAIN COMPONENT ════════════════════════════════ */
 
 export default function TransparansiTab() {
+  const [bahasa] = useBahasa();
   // Hanya data database; tidak ada transaksi contoh bawaan.
   const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
   const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">("memuat");
@@ -254,7 +256,7 @@ export default function TransparansiTab() {
           </div>
           <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #178A4C, #7FC79B)", borderRadius: "99px", boxShadow: "0 0 16px rgba(46,125,79,.4)", marginBottom: "20px" }} />
           <h1 className="fnt" style={{ fontSize: "clamp(32px,5vw,56px)", fontWeight: 300, background: "linear-gradient(135deg,#173D29,#178A4C)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
-            Transparansi<br />Dana Kampung
+            {bahasa === "en" ? <>Village Fund<br />Transparency</> : <>Transparansi<br />Dana Kampung</>}
           </h1>
         </div>
 

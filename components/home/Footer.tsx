@@ -1,6 +1,7 @@
 "use client";
 import { TabType, TABS } from "./types";
 import { CalendarDays, Newspaper, Info, Bot, Heart } from "@/components/ui/IkonTangan";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 interface FooterProps {
   onNavigate: (t: TabType) => void;
@@ -15,6 +16,7 @@ const ICON_SIZE = 13;
 const SOCIAL_SIZE = 16;
 
 export default function Footer({ onNavigate }: FooterProps) {
+  const [bahasa] = useBahasa();
   return (
     <footer style={{ background: "var(--ea)", borderTop: "1px solid rgba(255,255,255,.05)" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "clamp(20px, 5vw, 40px) clamp(12px, 3vw, 24px) clamp(16px, 4vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 140px),1fr))", gap: "clamp(12px, 3vw, 24px)" }}>
@@ -22,12 +24,12 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div>
           <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--cr)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
           <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--go)", marginBottom: 8 }}>Eco Digital</div>
-          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>Pelopor Ciburial Eco Digital sejak 2026 — dari Garut untuk dunia.</p>
+          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>{teks(bahasa, "Pelopor Ciburial Eco Digital sejak 2026 — dari Garut untuk dunia.", "Pioneering Ciburial Eco Digital since 2026 — from Garut to the world.")}</p>
         </div>
 
         {/* Lokasi */}
         <div>
-          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>Lokasi</h4>
+          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Lokasi", "Location")}</h4>
           <p style={{ fontSize: BODY_SIZE, lineHeight: 1.7, color: MUTED_COLOR, margin: 0 }}>
             Kp Ciburial<br />
             Desa Hanjuang, Kec. Bungbulang<br />
@@ -37,7 +39,7 @@ export default function Footer({ onNavigate }: FooterProps) {
 
         {/* Navigasi */}
         <div>
-          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>Navigasi</h4>
+          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Navigasi", "Navigation")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {TABS.map(t => (
               <button
@@ -48,26 +50,26 @@ export default function Footer({ onNavigate }: FooterProps) {
                 onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
                 onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
               >
-                {t.label}
+                {teks(bahasa, t.label, ({ kegiatan: "Gallery", proposal: "Proposal", transparansi: "Fund Transparency", marketplace: "Marketplace" } as Record<string,string>)[t.key] ?? t.label)}
               </button>
             ))}
             <a href="/kalender" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
               onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
             >
-              <CalendarDays size={ICON_SIZE} strokeWidth={1.5} /> Kalender
+              <CalendarDays size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Kalender", "Calendar")}
             </a>
             <a href="/info-harian" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
               onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
             >
-              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> Berita
+              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Berita", "News")}
             </a>
             <a href="/tentang" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
               onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
             >
-              <Info size={ICON_SIZE} strokeWidth={1.5} /> Tentang
+              <Info size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Tentang", "About")}
             </a>
             <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: "rgba(127,199,155,.7)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi-terang)")}
@@ -80,7 +82,7 @@ export default function Footer({ onNavigate }: FooterProps) {
 
         {/* Kontak */}
         <div>
-          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>Kontak</h4>
+          <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--go)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Kontak", "Contact")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {["ciburial.smarthub@gmail.com", "support.ciburial@gmail.com"].map(e => (
               <a

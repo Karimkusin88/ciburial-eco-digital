@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Kegiatan, KAT_CFG } from "./types";
 import { Image as ImageIcon, X, ChevronLeft, ChevronRight } from "@/components/ui/IkonTangan";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /* ─── LIGHTBOX ─── */
 interface LightboxProps {
@@ -280,6 +281,7 @@ interface KegiatanTabProps {
 }
 
 export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
+  const [bahasa] = useBahasa();
   const [lightbox, setLightbox] = useState<{ fotos: string[]; judul: string; idx: number } | null>(null);
 
   const kegFil = kegiatan;
@@ -306,7 +308,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
         <div style={{ marginBottom: 36, textAlign: "center" }}>
           <div style={{ display: "inline-block", width: "44px", height: "3px", background: "var(--warna-aksen)", borderRadius: "99px", marginBottom: "24px" }} />
           <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
-            Galeri
+            {teks(bahasa, "Galeri", "Gallery")}
           </h1>
         </div>
 

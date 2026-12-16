@@ -5,6 +5,7 @@ import { fRp } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
 import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import FormDonasiPayPal from "./FormDonasiPayPal";
+import { useBahasa } from "@/lib/bahasa";
 import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
@@ -12,6 +13,7 @@ interface ProposalTabProps {
 }
 
 export default function ProposalTab({ transaksi }: ProposalTabProps) {
+  const [bahasa] = useBahasa();
   const [propOpen, setPropOpen] = useState<number | null>(null);
   const [formDonasiTerbuka, setFormDonasiTerbuka] = useState(false);
   const [formPayPalTerbuka, setFormPayPalTerbuka] = useState(false);
@@ -274,7 +276,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           <div className="dl dlc" />
           <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--go)", marginBottom: 14 }}>Dokumen Resmi — No. 01/CBM/III/2026</div>
           <h1 className="fnt" style={{ fontSize: "clamp(30px,5vw,58px)", fontWeight: 300, color: "var(--fo)", lineHeight: 1.05, letterSpacing: "-.025em", marginBottom: 10 }}>
-            Proposal Program<br /><em>Kemakmuran Kampung</em>
+            {bahasa === "en" ? <>Program Proposal<br /><em>Village Prosperity</em></> : <>Proposal Program<br /><em>Kemakmuran Kampung</em></>}
           </h1>
         </div>
 
