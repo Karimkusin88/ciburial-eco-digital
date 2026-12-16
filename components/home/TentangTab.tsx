@@ -3,16 +3,32 @@ import { BookOpen, Smartphone, Landmark, Lightbulb, AlertCircle, Coins, Crypto }
 import Image from "next/image";
 import { TabType, Testimoni } from "./types";
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
+
+// Di bawah lipatan: chunk terpisah, tidak ikut JS awal beranda.
+const CommunityDashboard = dynamic(() => import("@/components/home/CommunityDashboard"));
+const FormDonasiMidtrans = dynamic(() => import("./FormDonasiMidtrans"));
+
+// Foto diagram (data URI ±58KB) dimuat sesudah hero tampil, bukan
+// tertanam di JS awal. Wadah foto ukurannya tetap, jadi tanpa CLS.
+function useFotoDiagram(): string[] {
+    const [foto, setFoto] = useState<string[]>(["", "", ""]);
+    useEffect(() => {
+        let hidup = true;
+        const muat = () => { import("@/lib/foto-diagram").then((m) => { if (hidup) setFoto([m.FOTO_PJU, m.FOTO_DRAINASE, m.FOTO_SAMPAH]); }).catch(() => {}); };
+        const t = setTimeout(muat, 600);
+        return () => { hidup = false; clearTimeout(t); };
+    }, []);
+    return foto;
+}
+
 import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 
-import CommunityDashboard from "@/components/home/CommunityDashboard";
 import { Transaksi } from "./types";
 import Reveal from "@/components/ui/Reveal";
 import Counter from "@/components/ui/Counter";
 import { playSound } from "@/lib/sound";
 import { SEABANK_REKENING } from "@/lib/konstanta";
-import FormDonasiMidtrans from "./FormDonasiMidtrans";
-import { FOTO_PJU, FOTO_DRAINASE, FOTO_SAMPAH } from "@/lib/foto-diagram";
 
 
 /* Ikon art gambar tangan model Kiva, disempurnakan 15 Des 2026:
@@ -144,10 +160,11 @@ function AlurSirkular() {
         { label: "Pengelolaan transparan dan terukur", ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
         { label: "Laporan terbuka", ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
+    const fotoDiagram = useFotoDiagram();
     const hasil = [
-        { label: "Masyarakat merasakan manfaatnya: PJU", foto: FOTO_PJU },
-        { label: "Masyarakat merasakan manfaatnya: drainase", foto: FOTO_DRAINASE },
-        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: FOTO_SAMPAH },
+        { label: "Masyarakat merasakan manfaatnya: PJU", foto: fotoDiagram[0] },
+        { label: "Masyarakat merasakan manfaatnya: drainase", foto: fotoDiagram[1] },
+        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: fotoDiagram[2] },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung.
@@ -205,10 +222,10 @@ function AlurSirkular() {
                 </div>
             </div>
             <div className="sirkular-tengah" aria-hidden="true">
-                {hasil.map((h, i) => (
+                {hasil.map((h, i) => h.foto ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={h.foto} src={h.foto} alt="" loading="lazy" decoding="async" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
-                ))}
+                    <img key={h.label} src={h.foto} alt="" width={96} height={96} loading="lazy" decoding="async" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
+                ) : null)}
             </div>
         </div>
     );
@@ -223,10 +240,11 @@ function AlurSirkular() {
    bawah). Panah kecil di celah antar kartu. Lingkaran tetap
    dipakai di desktop. */
 function AlurGrid() {
+    const fotoDiagram = useFotoDiagram();
     const hasil = [
-        { label: "Masyarakat merasakan manfaatnya: PJU", foto: FOTO_PJU },
-        { label: "Masyarakat merasakan manfaatnya: drainase", foto: FOTO_DRAINASE },
-        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: FOTO_SAMPAH },
+        { label: "Masyarakat merasakan manfaatnya: PJU", foto: fotoDiagram[0] },
+        { label: "Masyarakat merasakan manfaatnya: drainase", foto: fotoDiagram[1] },
+        { label: "Masyarakat merasakan manfaatnya: pengolahan sampah", foto: fotoDiagram[2] },
     ];
     const panah = (arah: string) => (
         <span className={`alur-grid-panah alur-grid-panah-${arah}`} aria-hidden="true">
@@ -251,10 +269,10 @@ function AlurGrid() {
             </div>
             <div className="alur-grid-kartu">
                 <span className="alur-grid-foto" aria-hidden="true">
-                    {hasil.map((h, i) => (
+                    {hasil.map((h, i) => h.foto ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img key={h.foto} src={h.foto} alt="" loading="lazy" decoding="async" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
-                    ))}
+                        <img key={h.label} src={h.foto} alt="" width={24} height={24} loading="lazy" decoding="async" className="alur-grid-ganti" style={{ animationDelay: `${i * 12}s` }} />
+                    ) : null)}
                 </span>
                 <span className="alur-grid-label-ganti" aria-hidden="true">
                     {hasil.map((h, i) => (

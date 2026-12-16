@@ -7,7 +7,7 @@ import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 import { TabType, Kegiatan, Produk, Transaksi, Testimoni, Iklan, ALOKASI } from "@/components/home/types";
 import Navbar from "@/components/home/Navbar";
 import TentangTab from "@/components/home/TentangTab";
-import Footer from "@/components/home/Footer";
+const Footer = dynamic(() => import("@/components/home/Footer"));
 
 // Tab selain beranda dimuat terpisah (code splitting): pengunjung
 // beranda tidak ikut mengunduh JS marketplace/galeri/proposal/

@@ -11,7 +11,10 @@ import BottomNav from '@/components/ui/BottomNav'
 const dmSans = DM_Sans({ 
   subsets: ['latin'], 
   variable: '--font-dm-sans',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
+  // Hero memakai Fraunces; DM Sans tidak di-preload supaya tidak
+  // berebut jaringan dengan font judul (LCP) di koneksi lambat.
+  preload: false,
   display: 'swap',
 })
 
