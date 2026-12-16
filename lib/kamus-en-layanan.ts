@@ -303,6 +303,46 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Manual": "Manual",
   "Hadir": "Present",
   "Absensi ronda · data aman di server": "Patrol attendance · data is safe on the server",
+  "Petugas terjadwal": "Scheduled officers",
+  "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.":
+    "Only tonight's squad officers can check in. Their names are shown on this screen.",
+  "Tempel e-KTP": "Tap your e-KTP",
+  "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.":
+    "Tap your e-KTP on the phone's NFC sensor; check-in opens 30 minutes before the patrol starts.",
+  "Kehadiran tercatat rapi, termasuk yang telat dan yang berhalangan.":
+    "Attendance is recorded neatly, including late arrivals and absences.",
+  "Laporan kejadian": "Incident report",
+  "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.":
+    "After checking in, officers can record incidents from that night's patrol.",
+  "Petugas malam ini": "Tonight's officers",
+  "Terjadwal": "Scheduled",
+  "Izin": "Excused",
+  "Sakit": "Sick",
+  "Tukar jadwal": "Swapped shift",
+  "Kontribusi uang": "Cash contribution",
+  "Alpa": "Absent without notice",
+  "Diganti": "Replaced by",
+  "Hanya petugas terjadwal yang bisa absen. Berhalangan? Kabari admin untuk izin, tukar jadwal, atau kontribusi.":
+    "Only scheduled officers can check in. Can't make it? Tell the admin to arrange leave, a swap, or a contribution.",
+  "Laporan kejadian patroli": "Patrol incident report",
+  "Ada lampu mati, orang mencurigakan, atau kejadian lain malam ini? Catat di sini, ringkasannya masuk ke ketua regu pagi hari.":
+    "A dead street light, a suspicious person, or another incident tonight? Record it here; the summary goes to the squad leader in the morning.",
+  "Jenis kejadian": "Incident type",
+  "Keamanan / orang mencurigakan": "Security / suspicious person",
+  "Lampu jalan mati": "Dead street light",
+  "Jalan / drainase rusak": "Damaged road / drainage",
+  "Banjir / genangan": "Flooding / standing water",
+  "Hewan liar": "Wild animals",
+  "Kebersihan": "Cleanliness",
+  "Kejadiannya apa": "What happened",
+  "Lokasi (boleh kosong)": "Location (optional)",
+  "Kirim laporan kejadian": "Send incident report",
+  "Mengirim laporan…": "Sending report…",
+  "Hadir · telat": "Present · late",
+  "Fitur regu petugas belum aktif, hubungi admin.":
+    "The officer squad feature is not active yet, please contact the admin.",
+  "Petugas malam ini belum diatur admin. Sesudah regu diisi, hanya petugas terjadwal yang bisa absen.":
+    "Tonight's officers have not been set by the admin yet. Once the squad is filled, only scheduled officers can check in.",
 
   /* ── app/zakat/page.tsx ── */
   "DISTRIBUSI BERAS": "RICE DISTRIBUTION",

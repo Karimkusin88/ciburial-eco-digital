@@ -9,6 +9,9 @@ import {
 } from "@/lib/admin-auth";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
+import {
+  ambilRegu, reguUntukTanggal, terapkanReguKeJadwal, terapkanReguMendatang,
+} from "@/lib/ronda-server";
 
 const MAKS_HARI = 62;
 
@@ -77,7 +80,17 @@ export async function POST(req: NextRequest) {
     const skipped = days - jadwalBaru.length;
 
     if (jadwalBaru.length === 0) {
-      return tolak(balas, `Semua jadwal ${days} hari sudah ada (${skipped} hari)`, 400);
+      // Jadwal sudah ada semua: tetap isi petugas regu bergilir untuk
+      // jadwal mendatang yang belum punya petugas.
+      const isi = await terapkanReguMendatang(db, sesi.email);
+      return balas({
+        success: true,
+        message: isi.jadwalDiisi > 0
+          ? `Semua jadwal ${days} hari sudah ada; ${isi.jadwalDiisi} jadwal diisi petugas regu bergilir.`
+          : `Semua jadwal ${days} hari sudah ada dan sudah punya petugas.`,
+        jadwal: [],
+        count: 0,
+      });
     }
 
     const { data: insertedJadwal, error: insertError } = await db
@@ -85,9 +98,27 @@ export async function POST(req: NextRequest) {
       .select("id,tanggal,rt,jam_mulai,jam_selesai");
     if (insertError) return tolak(balas, "Gagal membuat jadwal ronda.", 500);
 
+    // Regu bergilir + snapshot petugas untuk jadwal baru.
+    const { regu, belumAda } = await ambilRegu(db);
+    const aktif = regu.filter((r) => r.aktif && r.anggota.length > 0);
+    let denganPetugas = 0;
+    if (!belumAda && aktif.length) {
+      for (const j of insertedJadwal ?? []) {
+        const reguMalam = reguUntukTanggal(aktif, j.tanggal);
+        if (!reguMalam) continue;
+        const hasil = await terapkanReguKeJadwal(db, j, reguMalam, sesi.email);
+        if (hasil.ok) denganPetugas++;
+      }
+    }
+
     return balas({
       success: true,
-      message: `Jadwal ronda ${days} hari berhasil di-generate${skipped > 0 ? ` (${skipped} hari skip)` : ""}`,
+      message: `Jadwal ronda ${days} hari berhasil di-generate${skipped > 0 ? ` (${skipped} hari skip)` : ""}` +
+        (denganPetugas > 0
+          ? `, ${denganPetugas} malam langsung terisi petugas regu bergilir.`
+          : belumAda
+            ? ". Tabel regu belum dibuat, petugas belum terisi."
+            : ". Belum ada regu berisi anggota, petugas belum terisi."),
       jadwal: insertedJadwal,
       count: insertedJadwal?.length || 0,
     }, 201);

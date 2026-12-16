@@ -2,77 +2,51 @@
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
-import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
+import { supabase } from "@/lib/admin-supabase";
 
-// ─── TYPES ───────────────────────────────────────────────────────────────────
-interface Jadwal { id:string; tanggal:string; rt:string; jam_mulai:string; jam_selesai:string; }
-interface Absensi { id:string; jadwal_id:string; kk_id:string; nama:string; waktu_tap:string; metode:string; anggota_id?:string|null; poin_diberi?:number|null; }
+// Admin Ronda lengkap (16 Des 2026): regu bergilir, petugas terjadwal
+// per malam (hanya mereka yang bisa tap), status izin/sakit/tukar/
+// kontribusi uang masuk Transparansi, laporan kejadian, siaran
+// keamanan menjelang malam yang diatur admin, rekap bulanan.
+// Semua mutasi lewat /api/ronda/admin; baca lewat /api/admin/data.
+// Poin Ronda dipause (khusus Bank Sampah) — tidak ada janji poin di sini.
 
-const POIN_RONDA = 30;
+interface Jadwal { id: string; tanggal: string; rt: string; jam_mulai: string; jam_selesai: string; regu_id?: string | null; regu_nama?: string | null; }
+interface Absensi { id: string; jadwal_id: string; kk_id: string; nama: string; waktu_tap: string; metode: string; anggota_id?: string | null; telat?: boolean; }
+interface Petugas { id: string; jadwal_id: string; anggota_id: string | null; kk_id: string | null; nama: string; regu_nama: string | null; status: string; catatan: string | null; pengganti_nama: string | null; kontribusi_rp: number | null; }
+interface Regu { id: string; nama: string; urutan: number; aktif: boolean; }
+interface AnggotaRegu { id: string; regu_id: string; anggota_id: string; kk_id: string | null; nama: string; ketua: boolean; }
+interface Laporan { id: string; jadwal_id: string; nama: string | null; jenis: string; isi: string; lokasi: string | null; status: string; created_at: string; }
+
+const LABEL_STATUS: Record<string, string> = {
+  terjadwal: "Terjadwal", hadir: "Hadir", izin: "Izin", sakit: "Sakit",
+  tukar: "Tukar jadwal", kontribusi: "Kontribusi uang", alpa: "Alpa",
+};
+const LABEL_JENIS: Record<string, string> = {
+  keamanan: "Keamanan / orang mencurigakan", lampu_mati: "Lampu jalan mati",
+  jalan_rusak: "Jalan / drainase rusak", banjir: "Banjir / genangan",
+  hewan_liar: "Hewan liar", kebersihan: "Kebersihan", lainnya: "Lainnya",
+};
+const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const PESAN_KEAMANAN_BAWAAN = [
+  "*Ciburial Eco Digital — Pengingat Keamanan*",
+  "",
+  "Assalamu'alaikum, menjelang malam jangan lupa amankan rumah masing-masing ya.",
+  "{tips}",
+  "Petugas ronda malam ini juga berjaga keliling kampung. Bila melihat hal mencurigakan, kabari petugas ronda atau admin.",
+].join("\n");
+
 function hariWib(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
-const emptyJadwal = { tanggal:hariWib(), rt:"RW", jam_mulai:"21:00", jam_selesai:"04:00" };
-
-// ─── RADAR ANIMATION ─────────────────────────────────────────────────────────
-function RadarPing({ active }:{ active:boolean }) {
-  return (
-    <div style={{ position:"relative", width:120, height:120, margin:"0 auto" }}>
-      {/* Rings */}
-      {[1,2,3].map(i => (
-        <div key={i} style={{
-          position:"absolute", inset:0, borderRadius:"50%",
-          border:`1px solid rgba(46,125,79,${active?0.2:0.1})`,
-          transform:`scale(${i*0.33})`, transformOrigin:"center",
-        }}/>
-      ))}
-      {/* Sweep */}
-      {active && (
-        <div style={{
-          position:"absolute", inset:0, borderRadius:"50%",
-          background:"conic-gradient(from 0deg, transparent 270deg, rgba(46,125,79,0.2) 360deg)",
-          animation:"sweep 2s linear infinite",
-        }}/>
-      )}
-      {/* Center dot */}
-      <div style={{
-        position:"absolute", top:"50%", left:"50%",
-        transform:"translate(-50%,-50%)",
-        width:active?20:14, height:active?20:14,
-        borderRadius:"50%",
-        background:active?"#2E7D4F":"rgba(46,125,79,0.3)",
-        boxShadow:active?"0 0 20px #2E7D4F, 0 0 40px rgba(46,125,79,0.3)":"none",
-        transition:"all 0.3s",
-      }}/>
-      {/* Crosshair */}
-      <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
-        <div style={{ position:"absolute", width:"100%", height:1, background:`rgba(46,125,79,${active?0.2:0.1})` }}/>
-        <div style={{ position:"absolute", width:1, height:"100%", background:`rgba(46,125,79,${active?0.2:0.1})` }}/>
-      </div>
-      {/* Pulse ring */}
-      {active && (
-        <div style={{
-          position:"absolute", inset:0, borderRadius:"50%",
-          border:"2px solid rgba(46,125,79,0.4)",
-          animation:"ping 1.5s ease-out infinite",
-        }}/>
-      )}
-    </div>
-  );
+function fmtTgl(tgl: string): string {
+  if (!tgl) return "-";
+  return new Date(String(tgl).slice(0, 10) + "T00:00:00+07:00")
+    .toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 }
-
-// ─── STATUS BADGE ─────────────────────────────────────────────────────────────
-function StatusBadge({ label, color, pulse }:{ label:string; color:string; pulse?:boolean }) {
-  return (
-    <div style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"5px 13px", borderRadius:8, border:`1.5px solid ${color}30`, background:`${color}12`, boxShadow:`0 2px 8px ${color}10` }}>
-      <div style={{ width:6, height:6, borderRadius:"50%", background:color, boxShadow:`0 0 6px ${color}`, animation:pulse?"pulse-dot 1s infinite":"none" }}/>
-      <span style={{ fontSize:10, fontWeight:700, color, letterSpacing:"0.08em", textTransform:"uppercase" }}>{label}</span>
-    </div>
-  );
+function fmtRp(n: number): string {
+  return "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 }
-
-
-// Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
 function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
   const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
@@ -82,673 +56,951 @@ function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
   URL.revokeObjectURL(url);
 }
 
-// ─── MAIN ─────────────────────────────────────────────────────────────────────
+const LS = { fontSize: 11, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
+const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 16, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
+const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
+const BTN_LEMBUT = { ...BTN, background: "var(--warna-permukaan)", color: "var(--warna-utama)", border: "1.5px solid var(--warna-garis)" } as const;
+const BTN_BAHAYA = { ...BTN, background: "var(--warna-bahaya-latar)", color: "var(--warna-bahaya)", border: "1.5px solid var(--warna-garis)" } as const;
+const KARTU = { background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, padding: 18, boxShadow: "var(--bayangan-kartu)" } as const;
+
+function ChipStatus({ status }: { status: string }) {
+  const warna = status === "hadir" ? "var(--warna-sukses)"
+    : status === "terjadwal" ? "var(--warna-teks-lembut)"
+    : status === "alpa" ? "var(--warna-bahaya)" : "var(--warna-peringatan)";
+  const latar = status === "hadir" ? "var(--warna-sukses-latar)"
+    : status === "terjadwal" ? "var(--warna-permukaan-lembut)"
+    : status === "alpa" ? "var(--warna-bahaya-latar)" : "var(--warna-peringatan-latar)";
+  return (
+    <span style={{ fontSize: 12, fontWeight: 800, color: warna, background: latar, padding: "4px 10px", borderRadius: 99, whiteSpace: "nowrap" }}>
+      {LABEL_STATUS[status] ?? status}
+    </span>
+  );
+}
+
 export default function AdminRondaPage() {
   const [jadwal, setJadwal] = useState<Jadwal[]>([]);
   const [absensi, setAbsensi] = useState<Absensi[]>([]);
+  const [petugas, setPetugas] = useState<Petugas[]>([]);
+  const [regu, setRegu] = useState<Regu[]>([]);
+  const [anggotaRegu, setAnggotaRegu] = useState<AnggotaRegu[]>([]);
+  const [laporan, setLaporan] = useState<Laporan[]>([]);
   const [kkList, setKkList] = useState<any[]>([]);
   const [anggotaList, setAnggotaList] = useState<any[]>([]);
-  const [formJadwal, setFormJadwal] = useState(emptyJadwal);
-  const [editJadwalId, setEditJadwalId] = useState<string|null>(null);
-  const [activeJadwal, setActiveJadwal] = useState<string|null>(null);
-  const [tab, setTab] = useState<"monitor"|"kalender"|"scan"|"jadwal">("kalender");
+  const [sqlBelumAda, setSqlBelumAda] = useState(false);
+  const [tab, setTab] = useState<"malam" | "regu" | "jadwal" | "pindai" | "laporan" | "keamanan" | "rekap">("malam");
+  const [activeJadwal, setActiveJadwal] = useState<string | null>(null);
+  const [toast, setToast] = useState({ msg: "", ok: true });
+  const [sibuk, setSibuk] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [lastScan, setLastScan] = useState<{nama:string;poin:number;waktu:string}|null>(null);
-  const [manualKK, setManualKK] = useState("");
-  const [toast, setToast] = useState({ msg:"", ok:true });
-  const [jam, setJam] = useState(new Date());
-  const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState<string|null>(null);
+  const [lastScan, setLastScan] = useState<{ nama: string; waktu: string } | null>(null);
   const nfcRef = useRef<any>(null);
 
-  useEffect(() => {
-    const t = setInterval(() => setJam(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const [namaReguBaru, setNamaReguBaru] = useState("");
+  const [cariWarga, setCariWarga] = useState("");
+  const [pilihWarga, setPilihWarga] = useState("");
+  const [formJadwal, setFormJadwal] = useState({ tanggal: hariWib(), jam_mulai: "21:00", jam_selesai: "04:00", regu_id: "" });
+  const [statusForm, setStatusForm] = useState<Record<string, { status: string; catatan: string; pengganti: string; kontribusi: string }>>({});
+  const [bukaStatus, setBukaStatus] = useState<string | null>(null);
+  const [formLaporan, setFormLaporan] = useState({ jenis: "keamanan", isi: "", lokasi: "" });
+  const [bulanRekap, setBulanRekap] = useState(hariWib().slice(0, 7));
+  const [keamanan, setKeamanan] = useState<{ aktif: boolean; hari: number[]; pesan: string }>({ aktif: false, hari: [1, 2, 3, 4, 5, 6, 0], pesan: PESAN_KEAMANAN_BAWAAN });
+  const [konfirmasiKeamanan, setKonfirmasiKeamanan] = useState("");
+  const [logKeamanan, setLogKeamanan] = useState<any[]>([]);
 
-  function showToast(msg:string, ok=true) { setToast({msg,ok}); setTimeout(()=>setToast({msg:"",ok:true}),4000); }
+  function showToast(msg: string, ok = true) {
+    setToast({ msg, ok });
+    setTimeout(() => setToast({ msg: "", ok: true }), 5000);
+  }
 
   async function fetchAll() {
-    if (!isSupabaseReady()) return;
-    const [j, a, kk, ang] = await Promise.all([
-      supabase.from("jadwal_ronda").select("*").order("tanggal",{ascending:true}),
-      supabase.from("absensi_ronda").select("*").order("waktu_tap",{ascending:false}),
-      supabase.from("keluarga").select("id,kepala_keluarga,rt,no_wa").order("kepala_keluarga"),
-      supabase.from("anggota_kk").select("id,kk_id,nama,saldo_poin").eq("hubungan","kepala"),
+    const enamBulanLalu = new Date(Date.now() - 183 * 24 * 3600_000).toISOString().slice(0, 10);
+    const [j, a, kk, ang, rg, arg, pt, lp, pg, lg] = await Promise.all([
+      supabase.from("jadwal_ronda").select("*").gte("tanggal", enamBulanLalu).order("tanggal", { ascending: true }).limit(400),
+      supabase.from("absensi_ronda").select("*").order("waktu_tap", { ascending: false }).limit(2000),
+      supabase.from("keluarga").select("id,kepala_keluarga,rt,no_wa").order("kepala_keluarga").limit(2000),
+      supabase.from("anggota_kk").select("id,kk_id,nama,hubungan,no_wa").order("nama").limit(2000),
+      supabase.from("regu_ronda").select("*").order("urutan").order("nama"),
+      supabase.from("anggota_regu_ronda").select("*").order("nama").limit(2000),
+      supabase.from("petugas_ronda").select("*").order("created_at", { ascending: false }).limit(2000),
+      supabase.from("laporan_ronda").select("*").order("created_at", { ascending: false }).limit(500),
+      supabase.from("pengaturan_ronda").select("*").eq("id", 1).maybeSingle(),
+      supabase.from("siaran_keamanan_log").select("*").order("created_at", { ascending: false }).limit(20),
     ]);
     if (j.data) setJadwal(j.data as Jadwal[]);
     if (a.data) setAbsensi(a.data as Absensi[]);
     if (kk.data) setKkList(kk.data);
     if (ang.data) setAnggotaList(ang.data);
+    setSqlBelumAda(Boolean(rg.error || pt.error));
+    if (rg.data) setRegu(rg.data as Regu[]);
+    if (arg.data) setAnggotaRegu(arg.data as AnggotaRegu[]);
+    if (pt.data) setPetugas(pt.data as Petugas[]);
+    if (lp.data) setLaporan(lp.data as Laporan[]);
+    if (lg.data) setLogKeamanan(lg.data);
+    if (pg.data) {
+      setKeamanan({
+        aktif: !!pg.data.siaran_keamanan_aktif,
+        hari: String(pg.data.siaran_keamanan_hari ?? "").split(",").map((h: string) => Number(h)).filter((h: number) => h >= 0 && h <= 6),
+        pesan: pg.data.siaran_keamanan_pesan || PESAN_KEAMANAN_BAWAAN,
+      });
+    }
+    if (j.data && !activeJadwal) {
+      const hariIni = hariWib();
+      const kemarin = new Date(Date.now() - 24 * 3600_000);
+      const tglKemarin = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(kemarin);
+      const jamWib = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false }).format(new Date()));
+      const daftar = j.data as Jadwal[];
+      const malamIni = daftar.find((x) => x.tanggal === hariIni)
+        ?? (jamWib < 6 ? daftar.find((x) => x.tanggal === tglKemarin) : undefined)
+        ?? daftar.find((x) => x.tanggal > hariIni)
+        ?? daftar[daftar.length - 1];
+      if (malamIni) setActiveJadwal(malamIni.id);
+    }
   }
-
   useEffect(() => { fetchAll(); }, []);
 
-  async function buatJadwal() {
-    if (!formJadwal.tanggal || Number.isNaN(Date.parse(formJadwal.tanggal))) return showToast("❌ Tanggal jadwal belum benar.", false);
-    if (!formJadwal.jam_mulai || !formJadwal.jam_selesai) return showToast("❌ Jam mulai & selesai wajib diisi.", false);
-    const { error } = editJadwalId
-      ? await supabase.from("jadwal_ronda").update(formJadwal).eq("id", editJadwalId)
-      : await supabase.from("jadwal_ronda").insert(formJadwal);
-    if (error) showToast(`❌ Gagal menyimpan jadwal: ${error.message}`, false);
-    else {
-      showToast(editJadwalId ? "✅ Jadwal ronda diubah!" : "✅ Jadwal ronda dibuat!");
-      setFormJadwal(emptyJadwal); setEditJadwalId(null); fetchAll();
-    }
-  }
-
-  function mulaiUbahJadwal(j: Jadwal) {
-    setEditJadwalId(j.id);
-    setFormJadwal({ tanggal: j.tanggal, rt: j.rt, jam_mulai: (j.jam_mulai||"").slice(0,5), jam_selesai: (j.jam_selesai||"").slice(0,5) });
-    setTab("jadwal");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  async function hapusJadwal(j: Jadwal) {
-    const jmlHadir = absensi.filter(a => a.jadwal_id === j.id).length;
-    if (jmlHadir > 0) return showToast(`⚠️ Jadwal ini sudah punya ${jmlHadir} absensi — hapus absensinya dulu (poin ikut dikurangi), baru jadwalnya.`, false);
-    if (!confirm(`Hapus jadwal ronda ${j.rt} tanggal ${j.tanggal}?`)) return;
-    const { error } = await supabase.from("jadwal_ronda").delete().eq("id", j.id);
-    if (error) return showToast(`❌ Gagal menghapus jadwal: ${error.message}`, false);
-    if (editJadwalId === j.id) { setEditJadwalId(null); setFormJadwal(emptyJadwal); }
-    if (activeJadwal === j.id) setActiveJadwal(null);
-    showToast("🗑️ Jadwal ronda dihapus.");
-    fetchAll();
-  }
-
-  async function generateJadwalRange(days: number) {
-    showToast(`⏳ Membuat jadwal ${days} hari...`);
+  async function aksiRonda(body: Record<string, unknown>, muatUlang = true): Promise<boolean> {
+    setSibuk(true);
     try {
-      const res = await fetch("/api/ronda/generate", { 
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days })
+      const res = await fetch("/api/ronda/admin", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
-      const data = await res.json();
-      
-      if (data.success) {
-        showToast(`✅ ${data.message} (${data.count} jadwal)`);
-        fetchAll();
-      } else {
-        showToast(`⚠️ ${data.message}`, false);
-      }
-    } catch (err: any) {
-      showToast(`❌ Gagal: ${err.message}`, false);
-    }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) { showToast(data.error || "Gagal memproses.", false); return false; }
+      showToast(data.msg || "Berhasil.");
+      if (muatUlang) await fetchAll();
+      return true;
+    } catch {
+      showToast("Gagal menghubungi server.", false);
+      return false;
+    } finally { setSibuk(false); }
   }
 
-  async function catatAbsensi(kkId:string, metode:string) {
-    // Absensi manual admin lewat API server: jadwal hari ini (WIB) +
-    // dedupe poin kanonis ditegakkan server, penerima disimpan di baris.
-    if (!activeJadwal) return showToast("⚠️ Pilih jadwal dulu!", false);
+  const rtPerKk = new Map(kkList.map((k) => [k.id, k.rt]));
+  const wargaTersaring = anggotaList
+    .filter((a) => !cariWarga || a.nama.toLowerCase().includes(cariWarga.toLowerCase()))
+    .slice(0, 120);
+  const labelWarga = (a: any) => `${a.nama}${rtPerKk.get(a.kk_id) ? ` · RT ${rtPerKk.get(a.kk_id)}` : ""}${a.hubungan ? ` · ${a.hubungan}` : ""}${a.no_wa ? "" : " · belum ada WA"}`;
+
+  const jadwalAktif = jadwal.find((j) => j.id === activeJadwal) ?? null;
+  const petugasAktif = petugas.filter((p) => p.jadwal_id === activeJadwal)
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+  const absensiAktif = absensi.filter((a) => a.jadwal_id === activeJadwal);
+  const laporanAktif = laporan.filter((l) => l.jadwal_id === activeJadwal);
+
+  function formStatus(p: Petugas) {
+    return statusForm[p.id] ?? { status: p.status, catatan: p.catatan ?? "", pengganti: "", kontribusi: p.kontribusi_rp ? String(p.kontribusi_rp) : "" };
+  }
+
+  async function simpanStatus(p: Petugas) {
+    const f = formStatus(p);
+    const ok = await aksiRonda({
+      aksi: "ubah_status_petugas", id: p.id, status: f.status, catatan: f.catatan,
+      pengganti_anggota_id: f.pengganti || undefined,
+      kontribusi_rp: f.kontribusi ? Number(f.kontribusi) : undefined,
+    });
+    if (ok) setBukaStatus(null);
+  }
+
+  async function catatManual(anggotaId: string) {
+    if (!activeJadwal) return showToast("Pilih jadwal dulu.", false);
+    if (!anggotaId) return showToast("Pilih warga dulu.", false);
+    setSibuk(true);
     try {
       const res = await fetch("/api/ronda/absensi-admin", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jadwal_id: activeJadwal, kk_id: kkId }),
+        body: JSON.stringify({ jadwal_id: activeJadwal, anggota_id: anggotaId }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Gagal mencatat absensi."}`, false);
-      const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
-      setLastScan({ nama: data.nama, poin: data.poin || 0, waktu });
-      showToast(`✅ ${data.msg}`);
-      fetchAll();
-    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
+      if (!res.ok || !data.ok) return showToast(data.error || "Gagal mencatat absensi.", false);
+      showToast(data.msg);
+      await fetchAll();
+    } catch { showToast("Gagal menghubungi server absensi.", false); }
+    finally { setSibuk(false); }
   }
 
-  async function absensiNfc(nfcId:string) {
-    // Scan admin memakai API absensi yang sama dengan kiosk: pencarian
-    // kartu (hash) + absensi + poin semua di server.
-    if (!activeJadwal) return showToast("⚠️ Pilih jadwal dulu!", false);
+  async function hapusAbsensi(id: string, nama: string) {
+    if (!confirm(`Hapus absen ${nama}? Status petugasnya kembali terjadwal.`)) return;
+    setSibuk(true);
+    try {
+      const res = await fetch("/api/ronda/absensi-admin", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(data.error || "Gagal menghapus absensi.", false);
+      showToast(data.msg);
+      await fetchAll();
+    } catch { showToast("Gagal menghubungi server absensi.", false); }
+    finally { setSibuk(false); }
+  }
+
+  async function absensiNfc(nfcId: string) {
+    if (!activeJadwal) return showToast("Pilih jadwal dulu.", false);
     try {
       const res = await fetch("/api/ronda/absensi", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nfc_id: nfcId, jadwal_id: activeJadwal }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Kartu ditolak."}`, false);
-      const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
-      setLastScan({ nama: data.nama, poin: data.poin || 0, waktu });
-      showToast(data.poin_dipause
-        ? `✅ ${data.nama} tercatat hadir. Poin Ronda sedang dipause.`
-        : data.poin > 0
-          ? `✅ ${data.nama} tercatat! +${data.poin} poin`
-          : `✅ ${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima.`);
-      fetchAll();
-    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
-  }
-
-  async function deleteAbsensi(absensiId: string, nama: string, kk_id: string) {
-    if (!confirm(`Hapus absen ${nama}? Poin yang diberikan absensi ini ditarik dari penerima aslinya sebelum baris dihapus.`)) return;
-    try {
-      const res = await fetch("/api/ronda/absensi-admin", {
-        method: "DELETE", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: absensiId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Gagal menghapus absensi."}`, false);
-      showToast(`✅ ${data.msg}`);
-      fetchAll();
-    } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
+      if (!res.ok || !data.ok) return showToast(data.error || "Kartu ditolak.", false);
+      setLastScan({ nama: data.nama, waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) });
+      showToast(`${data.nama} tercatat hadir${data.telat ? " (telat)" : ""}.`);
+      await fetchAll();
+    } catch { showToast("Gagal menghubungi server absensi.", false); }
   }
 
   async function startNFC() {
-    if (!("NDEFReader" in window)) return showToast("⚠️ Browser tidak support NFC", false);
+    if (!("NDEFReader" in window)) return showToast("Browser ini belum mendukung NFC. Gunakan Chrome Android.", false);
     try {
       const ndef = new (window as any).NDEFReader();
       nfcRef.current = ndef;
       await ndef.scan();
       setScanning(true);
-      ndef.addEventListener("reading", ({serialNumber}:any) => {
-        absensiNfc(serialNumber.replace(/:/g,"").toUpperCase());
+      ndef.addEventListener("reading", ({ serialNumber }: any) => {
+        absensiNfc(serialNumber.replace(/:/g, "").toUpperCase());
       });
-    } catch { showToast("❌ Gagal aktifkan NFC", false); }
+    } catch { showToast("Gagal mengaktifkan NFC.", false); }
   }
-
   function stopNFC() {
     try { nfcRef.current?.stop?.(); } catch {}
     setScanning(false);
   }
 
-  const activeAbsensi = absensi.filter(a => a.jadwal_id === activeJadwal);
-  const activeJadwalData = jadwal.find(j => j.id === activeJadwal);
-  const hariIni = hariWib();
-  const jadwalHariIni = jadwal.filter(j => j.tanggal === hariIni);
+  async function generateJadwal(days: number) {
+    setSibuk(true);
+    try {
+      const res = await fetch("/api/ronda/generate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days }),
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || (data.success ? "Jadwal dibuat." : "Gagal membuat jadwal."), !!data.success);
+      await fetchAll();
+    } catch { showToast("Gagal menghubungi server.", false); }
+    finally { setSibuk(false); }
+  }
+
+  const pilihWargaEl = (
+    <div>
+      <label style={LS}>Cari warga</label>
+      <input value={cariWarga} onChange={(e) => setCariWarga(e.target.value)} placeholder="Ketik nama warga…" style={{ ...IS, marginBottom: 8 }} />
+      <select value={pilihWarga} onChange={(e) => setPilihWarga(e.target.value)} style={IS}>
+        <option value="">— Pilih warga —</option>
+        {wargaTersaring.map((a) => <option key={a.id} value={a.id}>{labelWarga(a)}</option>)}
+      </select>
+    </div>
+  );
+
+  const pilihJadwalEl = (
+    <div>
+      <label style={LS}>Jadwal ronda</label>
+      <select value={activeJadwal ?? ""} onChange={(e) => setActiveJadwal(e.target.value)} style={IS}>
+        <option value="">— Pilih jadwal —</option>
+        {[...jadwal].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).map((j) => (
+          <option key={j.id} value={j.id}>
+            {fmtTgl(j.tanggal)}{j.regu_nama ? ` · ${j.regu_nama}` : ""} · {String(j.jam_mulai).slice(0, 5)}–{String(j.jam_selesai).slice(0, 5)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const hitungStatus = (daftar: Petugas[]) => ({
+    terjadwal: daftar.filter((p) => p.status === "terjadwal").length,
+    hadir: daftar.filter((p) => p.status === "hadir").length,
+    izinSakit: daftar.filter((p) => p.status === "izin" || p.status === "sakit").length,
+    tukar: daftar.filter((p) => p.status === "tukar").length,
+    kontribusi: daftar.filter((p) => p.status === "kontribusi"),
+  });
+  const ringkasAktif = hitungStatus(petugasAktif);
 
   return (
-    <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-
-      {/* Background grid pattern */}
-      <div style={{ position:"fixed", inset:0, backgroundImage:"linear-gradient(rgba(46,125,79,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(46,125,79,0.03) 1px,transparent 1px)", backgroundSize:"40px 40px", pointerEvents:"none", zIndex:0 }}/>
-
-      {/* Ambient glow */}
-      <div style={{ position:"fixed", top:"-20%", left:"50%", transform:"translateX(-50%)", width:600, height:300, background:"radial-gradient(ellipse,rgba(46,125,79,0.08) 0%,transparent 70%)", pointerEvents:"none", zIndex:0 }}/>
-
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
-        @keyframes sweep { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-        @keyframes ping { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.8);opacity:0} }
-        @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
-        @keyframes slide-in { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
-        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-        @keyframes scanline { 0%{top:0} 100%{top:100%} }
-        
-        .ronda-tab { 
-          transition:all 0.3s cubic-bezier(0.34,1.1,0.64,1); 
-          cursor:pointer;
-        }
-        .ronda-tab:hover { 
-          background:rgba(46,125,79,0.08) !important; 
-          transform: translateY(-1px);
-        }
-        .ronda-tab:active {
-          transform: translateY(0);
-        }
-        
-        .ronda-card { 
-          transition:all 0.3s ease;
-          border:1px solid rgba(46,125,79,0.12);
-          box-shadow: 0 1px 3px rgba(46,125,79,0.08);
-        }
-        .ronda-card:hover { 
-          border-color:rgba(46,125,79,0.25) !important;
-          box-shadow: 0 4px 12px rgba(46,125,79,0.12);
-          transform:translateY(-2px);
-        }
-        
-        .scan-btn {
-          transition:all 0.3s ease;
-          cursor:pointer;
-          position:relative;
-          overflow:hidden;
-        }
-        .scan-btn:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(46,125,79,0.15) !important;
-        }
-        .scan-btn:active {
-          transform: translateY(0);
-        }
-        
-        input[type="text"],
-        input[type="date"],
-        input[type="time"],
-        select,
-        textarea {
-          transition:all 0.3s ease;
-          font-family:'Inter',system-ui,sans-serif !important;
-        }
-        
-        input[type="text"]:focus,
-        input[type="date"]:focus,
-        input[type="time"]:focus,
-        select:focus,
-        textarea:focus {
-          outline:none;
-          background:rgba(255,254,249,0.95) !important;
-          border-color:rgba(46,125,79,0.4) !important;
-          box-shadow:0 0 0 3px rgba(46,125,79,0.08), inset 0 1px 2px rgba(46,125,79,0.08) !important;
-        }
-        
-        ::-webkit-scrollbar { width:6px; height:6px; }
-        ::-webkit-scrollbar-track { background:transparent; }
-        ::-webkit-scrollbar-thumb { 
-          background:rgba(46,125,79,0.25); 
-          border-radius:3px;
-          transition: background 0.2s ease;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-          background:rgba(46,125,79,0.4);
-        }
-      `}</style>
-
-      {/* Toast */}
+    <div className="admin-page" style={{ minHeight: "100vh", background: "var(--warna-latar)", color: "var(--warna-teks)" }}>
       {toast.msg && (
-        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background:toast.ok?"rgba(111,175,135,0.12)":"rgba(184,72,48,0.12)", backdropFilter:"blur(20px)", color:toast.ok?"#2E7D4F":"#B8472F", padding:"10px 20px", borderRadius:10, zIndex:999, fontSize:12, border:`1px solid ${toast.ok?"rgba(46,125,79,0.3)":"rgba(184,72,48,0.3)"}`, letterSpacing:"0.05em", fontWeight:600, animation:"slide-in 0.3s ease", maxWidth:"85vw", textAlign:"center" }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 14, fontWeight: 700, boxShadow: "0 10px 25px rgba(23,61,41,0.3)", width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>
           {toast.msg}
         </div>
       )}
 
-      {/* Header */}
-      <header style={{ position:"sticky", top:0, zIndex:50, background:"rgba(255,254,249,0.92)", backdropFilter:"blur(20px)", borderBottom:"1.5px solid rgba(46,125,79,0.12)", padding:"0 20px", height:60, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:16 }}>
-          <div>
-            <div style={{ fontFamily:"'Inter',sans-serif", fontWeight:700, fontSize:18, color:"#2E7D4F", letterSpacing:"0.05em", lineHeight:1 }}>
-              🔦 RONDA DIGITAL
-            </div>
-            <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
-              SISTEM RONDA MALAM CIBURIAL
-            </div>
-          </div>
-        </div>
-
-        {/* Jam digital */}
-        <div style={{ textAlign:"right" }}>
-          <div style={{ fontFamily:"'IBM Plex Mono',monospace", fontSize:20, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.1em", lineHeight:1 }}>
-            {jam.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
-          </div>
-          <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.1em", marginTop:2, fontWeight:500 }}>
-            {jam.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).toUpperCase()}
-          </div>
-        </div>
+      <header style={{ background: "var(--warna-utama-pekat)", color: "#FFFDF8", padding: "22px 20px 44px", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: -28 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: "var(--warna-aksi-terang)", marginBottom: 6 }}>ADMIN RONDA · CIBURIAL ECO DIGITAL</div>
+        <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 800 }}>Ronda</h1>
+        <p style={{ margin: 0, color: "rgba(255,253,248,0.85)", fontSize: 14, maxWidth: 560, lineHeight: 1.55 }}>
+          Regu bergilir, petugas terjadwal per malam, izin/tukar/kontribusi, laporan kejadian, dan siaran keamanan. Poin Ronda sedang dipause, khusus Bank Sampah.
+        </p>
       </header>
 
-      <div style={{ maxWidth:960, margin:"0 auto", padding:"20px 16px", position:"relative", zIndex:1 }}>
-
-        {/* Status bar */}
-        <div style={{ display:"flex", gap:10, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
-          <StatusBadge label="SISTEM AKTIF" color="#2E7D4F" pulse/>
-          {scanning && <StatusBadge label="NFC MEMINDAI" color="#2D5A40" pulse/>}
-          {jadwalHariIni.length > 0 && <StatusBadge label={`RONDA RT ${jadwalHariIni[0].rt} MALAM INI`} color="#B8943F"/>}
-          <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
-            <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>
-              {absensi.length} REKAMAN · {kkList.length} WARGA TERDAFTAR
-            </span>
-            <button onClick={() => unduhCsv("ronda-ciburial.csv", [["Tanggal Jadwal","RT","Jam Mulai","Jam Selesai","Nama","Cara Catat","Waktu Hadir","Poin"], ...absensi.map(a => { const j = jadwal.find(x => x.id === a.jadwal_id); return [j?.tanggal || "", j?.rt || "", j?.jam_mulai || "", j?.jam_selesai || "", a.nama, a.metode === "nfc" ? "Kartu NFC" : "Manual", a.waktu_tap || "", POIN_RONDA]; })])}
-              style={{ minHeight:44, padding:"0 14px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.35)", background:"white", color:"#2E7D4F", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-              ⬇ Unduh CSV
-            </button>
-          </div>
-        </div>
-
-        {/* Tab nav */}
-        <div style={{ display:"flex", gap:2, marginBottom:20, background:"rgba(46,125,79,0.05)", borderRadius:12, padding:5, border:"1.5px solid rgba(46,125,79,0.12)" }}>
-          {([["kalender","📅 KALENDER"],["monitor","📡 PANTAU"],["scan","🔦 PINDAI NFC"],["jadwal","➕ BUAT JADWAL"]] as const).map(([t,l]) => (
-            <button key={t} onClick={()=>setTab(t)} className="ronda-tab"
-              style={{ flex:1, padding:"9px 8px", borderRadius:8, fontSize:11, fontWeight:tab===t?700:500, border:"none", cursor:"pointer", letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", background:tab===t?"linear-gradient(135deg,#2E7D4F,#6FAF87)":"transparent", color:tab===t?"#FFF":"rgba(46,125,79,0.6)", boxShadow:tab===t?"0 4px 12px rgba(46,125,79,0.15)":"none" }}>
-              {l}
+      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 16px 48px", position: "relative", zIndex: 10 }}>
+        <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "4px 2px 16px", scrollbarWidth: "none", position: "sticky", top: 0, zIndex: 20, background: "var(--warna-latar)" }}>
+          {([
+            ["malam", "Malam Ini"], ["regu", "Regu"], ["jadwal", "Jadwal"],
+            ["pindai", "Pindai & Manual"], ["laporan", "Laporan Kejadian"],
+            ["keamanan", "Siaran Keamanan"], ["rekap", "Rekap Bulanan"],
+          ] as const).map(([t, label]) => (
+            <button key={t} onClick={() => setTab(t)} className="btn-heroic"
+              style={tab === t ? { background: "var(--warna-aksi)", color: "white", borderColor: "var(--warna-aksi)" } : {}}>
+              {label}
+              {t === "laporan" && laporan.filter((l) => l.status === "baru").length > 0 && (
+                <span style={{ background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 11, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, marginLeft: 6 }}>
+                  {laporan.filter((l) => l.status === "baru").length}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
-        {/* ── KALENDER TAB ── */}
-        {tab==="kalender" && (
-          <div>
-            {/* Calendar Header */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)", marginBottom:20 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
-                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.2)", background:"rgba(255,254,249,0.8)", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>← Sebelumnya</button>
-                <div style={{ fontSize:16, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.1em" }}>
-                  {currentMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"}).toUpperCase()}
-                </div>
-                <button onClick={()=>setCurrentMonth(new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1))} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.2)", background:"rgba(255,254,249,0.8)", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Berikutnya →</button>
-              </div>
+        {sqlBelumAda && (
+          <div style={{ background: "var(--warna-peringatan-latar)", border: "1px solid var(--warna-garis)", borderRadius: 16, padding: "14px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
+            <strong>Tabel Ronda lengkap belum dibuat.</strong> Jalankan <code>supabase/ronda-lengkap.sql</code> sekali di Supabase SQL Editor agar regu, petugas terjadwal, laporan, dan siaran keamanan aktif. Sampai itu, tap e-KTP masih diterima tanpa daftar petugas.
+          </div>
+        )}
 
-              {/* Calendar Grid */}
-              <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:8 }}>
-                {["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(d => <div key={d} style={{ textAlign:"center", fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.1em", padding:"8px 0" }}>{d}</div>)}
-                
-                {Array.from({length:42}).map((_,i)=>{
-                  const firstDay = new Date(currentMonth.getFullYear(),currentMonth.getMonth(),1).getDay();
-                  const daysInMonth = new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,0).getDate();
-                  const dayNum = i-firstDay+1;
-                  const isCurrentMonth = dayNum>0 && dayNum<=daysInMonth;
-                  const dateStr = isCurrentMonth ? `${currentMonth.getFullYear()}-${String(currentMonth.getMonth()+1).padStart(2,"0")}-${String(dayNum).padStart(2,"0")}` : "";
-                  const hasJadwal = isCurrentMonth && jadwal.some(j=>j.tanggal===dateStr);
-                  const jadwalDay = hasJadwal ? jadwal.find(j=>j.tanggal===dateStr) : null;
-                  const absenCount = jadwalDay ? absensi.filter(a=>a.jadwal_id===jadwalDay.id).length : 0;
-                  const isSelected = selectedDate === dateStr;
-                  const isToday = dateStr === new Date().toISOString().split("T")[0];
-                  
-                  return (
-                    <div key={i} onClick={()=>isCurrentMonth && setSelectedDate(isSelected?null:dateStr)} style={{
-                      padding:"12px 8px", borderRadius:10,
-                      background: isSelected?"rgba(46,125,79,0.1)":hasJadwal?"rgba(46,125,79,0.05)":"transparent",
-                      minHeight:70, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-                      cursor:isCurrentMonth?"pointer":"default", transition:"all 0.2s ease", opacity:isCurrentMonth?1:0.3,
-                      boxShadow:isSelected?"0 4px 12px rgba(46,125,79,0.15)":"none",
-                      border:isToday&&isCurrentMonth?"2px solid #B8943F":isSelected?"2px solid #2E7D4F":`1.5px solid ${isCurrentMonth?"rgba(46,125,79,0.15)":"rgba(46,125,79,0.05)"}`
-                    }}>
-                      {isCurrentMonth && (
-                        <>
-                          <div style={{ fontSize:14, fontWeight:700, color:"#1C3A2B", marginBottom:4 }}>{dayNum}</div>
-                          {hasJadwal && (
-                            <div style={{ fontSize:10, fontWeight:600, color:"#2E7D4F", background:"rgba(46,125,79,0.15)", padding:"2px 6px", borderRadius:4, marginBottom:2 }}>Jadwal ✓</div>
-                          )}
-                          {absenCount > 0 && (
-                            <div style={{ fontSize:9, fontWeight:600, color:"#B8943F", background:"rgba(184,148,63,0.12)", padding:"2px 6px", borderRadius:4 }}>{absenCount} hadir</div>
-                          )}
-                        </>
-                      )}
+        {/* ── MALAM INI ── */}
+        {tab === "malam" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={KARTU}>
+              {pilihJadwalEl}
+              {jadwalAktif && (
+                <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.65 }}>
+                  <strong>{jadwalAktif.regu_nama ?? "Regu belum diatur"}</strong> · {fmtTgl(jadwalAktif.tanggal)} pukul {String(jadwalAktif.jam_mulai).slice(0, 5)}–{String(jadwalAktif.jam_selesai).slice(0, 5)} WIB.
+                  <br />
+                  Petugas {petugasAktif.length} orang: {ringkasAktif.hadir} hadir, {ringkasAktif.terjadwal} belum absen
+                  {ringkasAktif.izinSakit > 0 && `, ${ringkasAktif.izinSakit} izin/sakit`}
+                  {ringkasAktif.tukar > 0 && `, ${ringkasAktif.tukar} tukar jadwal`}
+                  {ringkasAktif.kontribusi.length > 0 && `, kontribusi ${fmtRp(ringkasAktif.kontribusi.reduce((t, p) => t + (p.kontribusi_rp ?? 0), 0))}`}.
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+                <button disabled={sibuk || !activeJadwal} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "kirim_pengingat", jadwal_id: activeJadwal })}>
+                  Kirim pengingat WA ke petugas
+                </button>
+                <button disabled={sibuk || !activeJadwal} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "kirim_ringkasan", jadwal_id: activeJadwal })}>
+                  Kirim ringkasan ke ketua regu
+                </button>
+                <button disabled={sibuk} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "terapkan_regu_mendatang" })}>
+                  Isi regu bergilir jadwal mendatang
+                </button>
+              </div>
+              <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+                Pengingat WA hanya ke petugas terjadwal malam itu, bukan semua warga. Pengingat tugas otomatis pagi hari-H, susulan belum hadir pukul 21.30, ringkasan pagi ke ketua regu.
+              </p>
+            </div>
+
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Petugas malam ini</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                Hanya nama di daftar ini yang bisa tap e-KTP. Berhalangan bisa dicatat izin, sakit, tukar jadwal dengan pengganti, atau kontribusi uang yang masuk Transparansi.
+              </p>
+              {petugasAktif.length === 0 ? (
+                <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                  Belum ada petugas untuk jadwal ini. Isi regu di tab Regu, lalu terapkan regu bergilir, atau tambah petugas manual di bawah.
+                </p>
+              ) : petugasAktif.map((p) => {
+                const f = formStatus(p);
+                const terbuka = bukaStatus === p.id;
+                return (
+                  <div key={p.id} style={{ borderTop: "1px solid var(--warna-garis)", padding: "12px 0" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ flex: 1, minWidth: 160 }}>
+                        <div style={{ fontWeight: 800, fontSize: 15 }}>{p.nama}</div>
+                        <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)", lineHeight: 1.5 }}>
+                          {p.regu_nama ?? ""}
+                          {p.status === "tukar" && p.pengganti_nama ? ` · diganti ${p.pengganti_nama}` : ""}
+                          {p.status === "kontribusi" && p.kontribusi_rp ? ` · ${fmtRp(p.kontribusi_rp)}` : ""}
+                          {p.catatan ? ` · ${p.catatan}` : ""}
+                        </div>
+                      </div>
+                      <ChipStatus status={p.status} />
+                      <button style={BTN_LEMBUT} onClick={() => setBukaStatus(terbuka ? null : p.id)}>
+                        {terbuka ? "Tutup" : "Ubah status"}
+                      </button>
                     </div>
+                    {terbuka && (
+                      <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(220px,100%),1fr))", gap: 12 }}>
+                        <div>
+                          <label style={LS}>Status</label>
+                          <select value={f.status} style={IS}
+                            onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, status: e.target.value } })}>
+                            <option value="terjadwal">Terjadwal (belum absen)</option>
+                            <option value="hadir">Hadir</option>
+                            <option value="izin">Izin</option>
+                            <option value="sakit">Sakit</option>
+                            <option value="tukar">Tukar jadwal</option>
+                            <option value="kontribusi">Kontribusi uang</option>
+                            <option value="alpa">Alpa</option>
+                          </select>
+                        </div>
+                        {f.status === "tukar" && (
+                          <div>
+                            <label style={LS}>Pengganti (bisa tap malam itu)</label>
+                            <select value={f.pengganti} style={IS}
+                              onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, pengganti: e.target.value } })}>
+                              <option value="">— Pilih pengganti —</option>
+                              {anggotaList.filter((a) => a.id !== p.anggota_id).slice(0, 300).map((a) => (
+                                <option key={a.id} value={a.id}>{labelWarga(a)}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                        {f.status === "kontribusi" && (
+                          <div>
+                            <label style={LS}>Nominal kontribusi (Rp)</label>
+                            <input type="number" min={1000} step={1000} value={f.kontribusi} style={IS}
+                              placeholder="Contoh: 10000"
+                              onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, kontribusi: e.target.value } })} />
+                            <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+                              Tercatat masuk buku kas Transparansi sebagai Kontribusi Ronda.
+                            </div>
+                          </div>
+                        )}
+                        <div>
+                          <label style={LS}>Catatan</label>
+                          <input value={f.catatan} style={IS} placeholder="Boleh kosong"
+                            onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, catatan: e.target.value } })} />
+                        </div>
+                        <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap" }}>
+                          <button disabled={sibuk} style={BTN} onClick={() => simpanStatus(p)}>Simpan status</button>
+                          <button disabled={sibuk} style={BTN_BAHAYA}
+                            onClick={() => { if (confirm(`Lepas ${p.nama} dari petugas malam itu?`)) aksiRonda({ aksi: "hapus_petugas", id: p.id }); }}>
+                            Lepas petugas
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 16, marginTop: 8 }}>
+                <h4 style={{ margin: "0 0 10px", fontSize: 15 }}>Tambah petugas manual</h4>
+                {pilihWargaEl}
+                <button disabled={sibuk || !pilihWarga || !activeJadwal} style={{ ...BTN, marginTop: 12 }}
+                  onClick={async () => {
+                    if (await aksiRonda({ aksi: "tambah_petugas", jadwal_id: activeJadwal, anggota_id: pilihWarga })) setPilihWarga("");
+                  }}>
+                  Jadikan petugas malam itu
+                </button>
+              </div>
+            </div>
+
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Sudah absen ({absensiAktif.length})</h3>
+              {absensiAktif.length === 0 ? (
+                <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen untuk jadwal ini.</p>
+              ) : absensiAktif.map((a) => (
+                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                  <div style={{ flex: 1, minWidth: 160 }}>
+                    <div style={{ fontWeight: 800 }}>{a.nama}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)" }}>
+                      {a.metode === "nfc" ? "e-KTP" : "Manual admin"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB{a.telat ? " · telat" : ""}
+                    </div>
+                  </div>
+                  <button disabled={sibuk} style={BTN_BAHAYA} onClick={() => hapusAbsensi(a.id, a.nama)}>Hapus absen</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── REGU ── */}
+        {tab === "regu" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Regu bergilir</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                Buat regu sekali, jadwal baru otomatis terisi petugas bergilir mengikuti urutan regu. Ketua regu menerima ringkasan pagi lewat WA pribadi.
+              </p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <input value={namaReguBaru} onChange={(e) => setNamaReguBaru(e.target.value)}
+                  placeholder="Nama regu, contoh: Regu A" style={{ ...IS, flex: 1, minWidth: 200 }} />
+                <button disabled={sibuk || !namaReguBaru.trim()} style={BTN}
+                  onClick={async () => {
+                    if (await aksiRonda({ aksi: "buat_regu", nama: namaReguBaru })) setNamaReguBaru("");
+                  }}>
+                  Buat regu
+                </button>
+                <button disabled={sibuk} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "terapkan_regu_mendatang" })}>
+                  Terapkan ke jadwal mendatang
+                </button>
+              </div>
+            </div>
+
+            {regu.length === 0 && (
+              <div style={KARTU}><p style={{ margin: 0, fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>Belum ada regu. Buat regu pertama, misalnya Regu A sampai Regu G untuk bergilir tiap malam.</p></div>
+            )}
+            {regu.map((r) => {
+              const anggota = anggotaRegu.filter((a) => a.regu_id === r.id);
+              return (
+                <div key={r.id} style={KARTU}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+                    <h3 style={{ margin: 0, fontSize: 17, flex: 1 }}>{r.nama} <span style={{ color: "var(--warna-teks-lembut)", fontSize: 13, fontWeight: 600 }}>({anggota.length} orang)</span></h3>
+                    <button disabled={sibuk} style={BTN_LEMBUT}
+                      onClick={() => aksiRonda({ aksi: "ubah_regu", id: r.id, aktif: !r.aktif })}>
+                      {r.aktif ? "Nonaktifkan" : "Aktifkan"}
+                    </button>
+                    <button disabled={sibuk} style={BTN_BAHAYA}
+                      onClick={() => { if (confirm(`Hapus ${r.nama}? Petugas malam yang sudah terjadwal tidak berubah.`)) aksiRonda({ aksi: "hapus_regu", id: r.id }); }}>
+                      Hapus regu
+                    </button>
+                  </div>
+                  {!r.aktif && <p style={{ fontSize: 13, color: "var(--warna-peringatan)", margin: "0 0 10px" }}>Regu nonaktif, tidak ikut giliran jadwal baru.</p>}
+                  {anggota.length === 0 ? (
+                    <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada anggota.</p>
+                  ) : anggota.map((a) => (
+                    <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                      <div style={{ flex: 1, minWidth: 160, fontWeight: 700 }}>
+                        {a.nama}{a.ketua && <span style={{ color: "var(--warna-aksi)", fontSize: 12.5, fontWeight: 800 }}> · Ketua regu</span>}
+                      </div>
+                      {!a.ketua && (
+                        <button disabled={sibuk} style={BTN_LEMBUT}
+                          onClick={() => aksiRonda({ aksi: "jadikan_ketua", id: a.id })}>
+                          Jadikan ketua
+                        </button>
+                      )}
+                      <button disabled={sibuk} style={BTN_BAHAYA}
+                        onClick={() => aksiRonda({ aksi: "hapus_anggota_regu", id: a.id })}>
+                        Keluarkan
+                      </button>
+                    </div>
+                  ))}
+                  <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 14, marginTop: 6 }}>
+                    {pilihWargaEl}
+                    <button disabled={sibuk || !pilihWarga} style={{ ...BTN, marginTop: 12 }}
+                      onClick={async () => {
+                        if (await aksiRonda({ aksi: "tambah_anggota_regu", regu_id: r.id, anggota_id: pilihWarga })) setPilihWarga("");
+                      }}>
+                      Tambah ke {r.nama}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── JADWAL ── */}
+        {tab === "jadwal" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 14px", fontSize: 18 }}>Buat jadwal ronda</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(200px,100%),1fr))", gap: 12 }}>
+                <div>
+                  <label style={LS}>Tanggal</label>
+                  <input type="date" value={formJadwal.tanggal} style={IS}
+                    onChange={(e) => setFormJadwal({ ...formJadwal, tanggal: e.target.value })} />
+                </div>
+                <div>
+                  <label style={LS}>Jam mulai</label>
+                  <input type="time" value={formJadwal.jam_mulai} style={IS}
+                    onChange={(e) => setFormJadwal({ ...formJadwal, jam_mulai: e.target.value })} />
+                </div>
+                <div>
+                  <label style={LS}>Jam selesai</label>
+                  <input type="time" value={formJadwal.jam_selesai} style={IS}
+                    onChange={(e) => setFormJadwal({ ...formJadwal, jam_selesai: e.target.value })} />
+                </div>
+                <div>
+                  <label style={LS}>Regu (kosong = bergilir otomatis)</label>
+                  <select value={formJadwal.regu_id} style={IS}
+                    onChange={(e) => setFormJadwal({ ...formJadwal, regu_id: e.target.value })}>
+                    <option value="">Bergilir otomatis</option>
+                    {regu.filter((r) => r.aktif).map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
+                <button disabled={sibuk} style={BTN}
+                  onClick={() => aksiRonda({ aksi: "buat_jadwal", ...formJadwal, regu_id: formJadwal.regu_id || undefined })}>
+                  Buat 1 jadwal
+                </button>
+                <button disabled={sibuk} style={BTN_LEMBUT} onClick={() => generateJadwal(7)}>Generate 1 minggu</button>
+                <button disabled={sibuk} style={BTN_LEMBUT} onClick={() => generateJadwal(30)}>Generate 1 bulan</button>
+                <button disabled={sibuk} style={BTN_LEMBUT}
+                  onClick={() => aksiRonda({ aksi: "terapkan_regu_mendatang" })}>
+                  Isi petugas jadwal mendatang
+                </button>
+              </div>
+              <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+                Absensi dibuka 30 menit sebelum jam mulai dan ditutup 1 jam sesudah jam selesai, jadi tap lewat tengah malam tetap masuk jadwal malam itu.
+              </p>
+            </div>
+
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Daftar jadwal</h3>
+              {[...jadwal].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 60).map((j) => {
+                const pt = petugas.filter((p) => p.jadwal_id === j.id);
+                const hadir = pt.filter((p) => p.status === "hadir").length;
+                return (
+                  <div key={j.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: 200 }}>
+                      <div style={{ fontWeight: 800 }}>{fmtTgl(j.tanggal)}{j.regu_nama ? ` · ${j.regu_nama}` : ""}</div>
+                      <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)" }}>
+                        {String(j.jam_mulai).slice(0, 5)}–{String(j.jam_selesai).slice(0, 5)} WIB · {pt.length} petugas · {hadir} hadir
+                        {pt.length === 0 && " · belum ada petugas"}
+                      </div>
+                    </div>
+                    <select defaultValue="" style={{ ...IS, width: "auto", minWidth: 170 }} aria-label="Terapkan regu"
+                      onChange={(e) => { if (e.target.value) aksiRonda({ aksi: "terapkan_regu", jadwal_id: j.id, regu_id: e.target.value }); e.target.value = ""; }}>
+                      <option value="">Terapkan regu…</option>
+                      {regu.filter((r) => r.aktif).map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
+                    </select>
+                    <button style={BTN_LEMBUT} onClick={() => { setActiveJadwal(j.id); setTab("malam"); }}>Lihat petugas</button>
+                    <button disabled={sibuk} style={BTN_BAHAYA}
+                      onClick={() => { if (confirm(`Hapus jadwal ${fmtTgl(j.tanggal)}?`)) aksiRonda({ aksi: "hapus_jadwal", id: j.id }); }}>
+                      Hapus
+                    </button>
+                  </div>
+                );
+              })}
+              {jadwal.length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal ronda.</p>}
+            </div>
+          </div>
+        )}
+
+        {/* ── PINDAI & MANUAL ── */}
+        {tab === "pindai" && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 16 }}>
+            <div style={{ ...KARTU, textAlign: "center" }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Pindai e-KTP petugas</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                Hanya petugas terjadwal malam itu yang diterima. Yang tidak terjadwal ditolak otomatis.
+              </p>
+              <div style={{ textAlign: "left", marginBottom: 16 }}>{pilihJadwalEl}</div>
+              <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
+              <div style={{ fontSize: 13, fontWeight: 600, color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)", margin: "14px 0", textAlign: "center" }}>
+                {scanning ? "Tempelkan e-KTP ke belakang HP…" : "Pemindai NFC belum aktif"}
+              </div>
+              {lastScan && (
+                <div style={{ background: "var(--warna-sukses-latar)", borderRadius: 14, padding: "12px 16px", marginBottom: 14, fontWeight: 800 }}>
+                  {lastScan.nama} tercatat hadir · {lastScan.waktu} WIB
+                </div>
+              )}
+              <button onClick={scanning ? stopNFC : startNFC}
+                style={{ ...BTN, width: "100%", minHeight: 52, background: scanning ? "var(--warna-bahaya-latar)" : "var(--warna-aksi)", color: scanning ? "var(--warna-bahaya)" : "white" }}>
+                {scanning ? "Berhenti memindai" : "Aktifkan pemindai kartu"}
+              </button>
+            </div>
+
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Catat manual (lupa e-KTP)</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                Untuk petugas yang lupa membawa e-KTP atau pengganti tukar jadwal. Statusnya langsung tercatat hadir malam itu, termasuk jadwal semalam lewat tengah malam.
+              </p>
+              <div style={{ marginBottom: 14 }}>{pilihJadwalEl}</div>
+              {pilihWargaEl}
+              <button disabled={sibuk || !pilihWarga || !activeJadwal} style={{ ...BTN, width: "100%", minHeight: 52, marginTop: 14 }}
+                onClick={async () => { await catatManual(pilihWarga); setPilihWarga(""); }}>
+                Catat hadir manual
+              </button>
+              <h4 style={{ margin: "22px 0 10px", fontSize: 15 }}>Sudah absen jadwal ini ({absensiAktif.length})</h4>
+              {absensiAktif.map((a) => (
+                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                  <div style={{ flex: 1, minWidth: 140, fontWeight: 700 }}>
+                    {a.nama}
+                    <span style={{ fontWeight: 600, color: "var(--warna-teks-lembut)", fontSize: 12.5 }}>
+                      {" "}· {a.metode === "nfc" ? "e-KTP" : "Manual"}{a.telat ? " · telat" : ""}
+                    </span>
+                  </div>
+                  <button disabled={sibuk} style={BTN_BAHAYA} onClick={() => hapusAbsensi(a.id, a.nama)}>Hapus</button>
+                </div>
+              ))}
+              {absensiAktif.length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen.</p>}
+            </div>
+          </div>
+        )}
+
+        {/* ── LAPORAN KEJADIAN ── */}
+        {tab === "laporan" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 14px", fontSize: 18 }}>Catat laporan kejadian</h3>
+              <div style={{ marginBottom: 14 }}>{pilihJadwalEl}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(220px,100%),1fr))", gap: 12 }}>
+                <div>
+                  <label style={LS}>Jenis kejadian</label>
+                  <select value={formLaporan.jenis} style={IS}
+                    onChange={(e) => setFormLaporan({ ...formLaporan, jenis: e.target.value })}>
+                    {Object.entries(LABEL_JENIS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={LS}>Lokasi</label>
+                  <input value={formLaporan.lokasi} style={IS} placeholder="Boleh kosong"
+                    onChange={(e) => setFormLaporan({ ...formLaporan, lokasi: e.target.value })} />
+                </div>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <label style={LS}>Kejadiannya apa</label>
+                <textarea value={formLaporan.isi} style={{ ...IS, minHeight: 80, resize: "vertical" }}
+                  placeholder="Contoh: lampu gang RT 02 mati sejak magrib"
+                  onChange={(e) => setFormLaporan({ ...formLaporan, isi: e.target.value })} />
+              </div>
+              <button disabled={sibuk || !activeJadwal} style={{ ...BTN, marginTop: 14 }}
+                onClick={async () => {
+                  if (await aksiRonda({ aksi: "tambah_laporan", jadwal_id: activeJadwal, ...formLaporan })) {
+                    setFormLaporan({ jenis: "keamanan", isi: "", lokasi: "" });
+                  }
+                }}>
+                Simpan laporan
+              </button>
+              <p style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+                Petugas juga bisa melapor sendiri dari halaman Ronda sesudah absen e-KTP. Laporan malam itu ikut ringkasan pagi ke ketua regu.
+              </p>
+            </div>
+
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Laporan masuk ({laporan.length})</h3>
+              {laporan.length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada laporan kejadian.</p>}
+              {laporan.slice(0, 60).map((l) => {
+                const j = jadwal.find((x) => x.id === l.jadwal_id);
+                return (
+                  <div key={l.id} style={{ padding: "12px 0", borderTop: "1px solid var(--warna-garis)" }}>
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                      <strong style={{ flex: 1, minWidth: 180 }}>{LABEL_JENIS[l.jenis] ?? l.jenis}</strong>
+                      <span style={{ fontSize: 12, fontWeight: 800, color: l.status === "selesai" ? "var(--warna-sukses)" : l.status === "baru" ? "var(--warna-bahaya)" : "var(--warna-peringatan)" }}>
+                        {l.status === "baru" ? "Baru" : l.status === "ditindaklanjuti" ? "Ditindaklanjuti" : "Selesai"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 14, lineHeight: 1.6, marginTop: 4 }}>{l.isi}</div>
+                    <div style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
+                      {j ? fmtTgl(j.tanggal) : ""}{l.lokasi ? ` · ${l.lokasi}` : ""}{l.nama ? ` · dilaporkan ${l.nama}` : ""}
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                      {l.status !== "ditindaklanjuti" && (
+                        <button disabled={sibuk} style={BTN_LEMBUT}
+                          onClick={() => aksiRonda({ aksi: "ubah_status_laporan", id: l.id, status: "ditindaklanjuti" })}>
+                          Ditindaklanjuti
+                        </button>
+                      )}
+                      {l.status !== "selesai" && (
+                        <button disabled={sibuk} style={BTN_LEMBUT}
+                          onClick={() => aksiRonda({ aksi: "ubah_status_laporan", id: l.id, status: "selesai" })}>
+                          Selesai
+                        </button>
+                      )}
+                      <button disabled={sibuk} style={BTN_BAHAYA}
+                        onClick={() => { if (confirm("Hapus laporan ini?")) aksiRonda({ aksi: "hapus_laporan", id: l.id }); }}>
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── SIARAN KEAMANAN ── */}
+        {tab === "keamanan" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Siaran keamanan menjelang malam</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
+                Pengingat keamanan rumah sendiri untuk semua warga, terkirim WA pukul 18.30 WIB pada hari pilihan admin. Ini terpisah dari WA pribadi petugas terjadwal dan dari tombol darurat. Matikan atau kurangi harinya kapan pun agar warga tidak terganggu tiap hari.
+              </p>
+              <label style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 800, fontSize: 15, marginBottom: 16, cursor: "pointer" }}>
+                <input type="checkbox" checked={keamanan.aktif} style={{ width: 22, height: 22 }}
+                  onChange={(e) => setKeamanan({ ...keamanan, aktif: e.target.checked })} />
+                Siaran keamanan terjadwal aktif
+              </label>
+              <label style={LS}>Hari kirim</label>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+                {NAMA_HARI.map((nama, i) => {
+                  const dipilih = keamanan.hari.includes(i);
+                  return (
+                    <button key={nama} type="button"
+                      style={{ ...BTN_LEMBUT, background: dipilih ? "var(--warna-aksi)" : "var(--warna-permukaan)", color: dipilih ? "white" : "var(--warna-utama)", borderColor: dipilih ? "var(--warna-aksi)" : "var(--warna-garis)" }}
+                      onClick={() => setKeamanan({
+                        ...keamanan,
+                        hari: dipilih ? keamanan.hari.filter((h) => h !== i) : [...keamanan.hari, i].sort(),
+                      })}>
+                      {nama}
+                    </button>
                   );
                 })}
               </div>
+              <label style={LS}>Isi pesan (tulis {"{tips}"} untuk tips keamanan bergilir tiap hari)</label>
+              <textarea value={keamanan.pesan} style={{ ...IS, minHeight: 150, resize: "vertical", lineHeight: 1.6 }}
+                onChange={(e) => setKeamanan({ ...keamanan, pesan: e.target.value })} />
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+                <button disabled={sibuk} style={BTN}
+                  onClick={() => aksiRonda({ aksi: "simpan_pengaturan_keamanan", aktif: keamanan.aktif, hari: keamanan.hari, pesan: keamanan.pesan })}>
+                  Simpan pengaturan
+                </button>
+                <button disabled={sibuk} style={BTN_LEMBUT}
+                  onClick={() => setKeamanan({ ...keamanan, pesan: PESAN_KEAMANAN_BAWAAN })}>
+                  Pakai pesan bawaan
+                </button>
+              </div>
             </div>
 
-            {/* Detail Selected Date */}
-            {selectedDate && jadwal.find(j=>j.tanggal===selectedDate) && (
-              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)" }}>
-                <div style={{ fontSize:12, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em", marginBottom:14 }}>DETAIL JADWAL</div>
-                
-                {(() => {
-                  const jadwalSelected = jadwal.find(j=>j.tanggal===selectedDate);
-                  const absensiSelected = absensi.filter(a=>a.jadwal_id===jadwalSelected?.id);
-                  
-                  return (
-                    <div>
-                      <div style={{ marginBottom:16, padding:"12px 16px", background:"rgba(46,125,79,0.06)", borderRadius:12, border:"1px solid rgba(46,125,79,0.1)" }}>
-                        <div style={{ fontSize:13, fontWeight:600, color:"#1C3A2B", marginBottom:6 }}>
-                          {new Date(selectedDate).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
-                        </div>
-                        <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", fontWeight:500 }}>
-                          ⏰ {jadwalSelected?.jam_mulai} - {jadwalSelected?.jam_selesai}
-                        </div>
-                      </div>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18 }}>Kirim siaran keamanan sekarang</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
+                Tombol siaran manual ke semua nomor WA warga dengan isi pesan di atas. Pakai seperlunya saja, misalnya menjelang libur panjang. Ketik KIRIM KEAMANAN untuk memastikan.
+              </p>
+              <input value={konfirmasiKeamanan} onChange={(e) => setKonfirmasiKeamanan(e.target.value)}
+                placeholder="Ketik KIRIM KEAMANAN" style={{ ...IS, marginBottom: 12 }} />
+              <button disabled={sibuk || konfirmasiKeamanan.trim() !== "KIRIM KEAMANAN"} style={{ ...BTN, minHeight: 52, width: "100%", opacity: konfirmasiKeamanan.trim() === "KIRIM KEAMANAN" ? 1 : 0.55 }}
+                onClick={async () => {
+                  // Simpan dulu agar yang terkirim sama dengan yang terlihat.
+                  const tersimpan = await aksiRonda(
+                    { aksi: "simpan_pengaturan_keamanan", aktif: keamanan.aktif, hari: keamanan.hari, pesan: keamanan.pesan }, false);
+                  if (!tersimpan) return;
+                  if (await aksiRonda({ aksi: "kirim_siaran_keamanan", konfirmasi: "KIRIM KEAMANAN" })) {
+                    setKonfirmasiKeamanan("");
+                  }
+                }}>
+                Kirim siaran keamanan ke semua warga
+              </button>
+            </div>
 
-                      {/* Absensi List */}
-                      <div style={{ background:"rgba(46,125,79,0.02)", borderRadius:12, border:"1px solid rgba(46,125,79,0.1)", overflow:"hidden" }}>
-                        <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
-                          <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>ABSENSI ({absensiSelected.length})</span>
-                          <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>Total Poin: {absensiSelected.length*POIN_RONDA}</span>
-                        </div>
-                        <div style={{ maxHeight:300, overflowY:"auto" }}>
-                          {absensiSelected.length === 0 ? (
-                            <div style={{ padding:20, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:11 }}>Belum ada absensi</div>
-                          ) : absensiSelected.map((a,i) => (
-                            <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 16px", borderBottom:i<absensiSelected.length-1?"1px solid rgba(46,125,79,0.08)":"none" }}>
-                              <div style={{ width:6, height:6, borderRadius:"50%", background:"#2E7D4F", flexShrink:0 }}/>
-                              <div style={{ flex:1 }}>
-                                <div style={{ fontSize:12, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                                <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
-                              </div>
-                              <div style={{ fontSize:11, color:"#2E7D4F", fontWeight:700, marginRight:8 }}>+{POIN_RONDA}</div>
-                              <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:9, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }} onMouseEnter={e=>(e.currentTarget.style.background="rgba(184,72,48,0.15)")} onMouseLeave={e=>(e.currentTarget.style.background="rgba(184,72,48,0.08)")}>
-                                🗑 Hapus
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── MONITOR TAB ── */}
-        {tab==="monitor" && (
-          <div>
-            {/* Stats grid */}
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))", gap:12, marginBottom:20 }}>
-              {[
-                { icon:"🏠", val:kkList.length, label:"WARGA TERDAFTAR", color:"#2E7D4F" },
-                { icon:"✅", val:absensi.filter(a=>jadwal.find(j=>j.tanggal===hariIni)?.id===a.jadwal_id).length, label:"HADIR MALAM INI", color:"#2D5A40" },
-                { icon:"🏆", val:`${absensi.length*POIN_RONDA}`, label:"TOTAL POIN RONDA", color:"#B8943F" },
-                { icon:"📅", val:jadwal.length, label:"TOTAL JADWAL", color:"#66543F" },
-              ].map(s => (
-                <div key={s.label} className="card-heroic stat-box-heroic">
-                  <div style={{ fontSize:22, marginBottom:8 }}>{s.icon}</div>
-                  <div style={{ fontFamily:"'Rajdhani',sans-serif", fontSize:28, fontWeight:700, color:s.color, lineHeight:1 }}>{s.val}</div>
-                  <div style={{ fontSize:9, color:"rgba(46,125,79,0.5)", letterSpacing:"0.12em", marginTop:4, fontWeight:500 }}>{s.label}</div>
+            <div style={KARTU}>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Riwayat siaran keamanan</h3>
+              {logKeamanan.length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum pernah terkirim.</p>}
+              {logKeamanan.map((l) => (
+                <div key={l.id} style={{ padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 13.5, lineHeight: 1.6 }}>
+                  <strong>{fmtTgl(l.tanggal)}</strong> · {l.sumber === "jadwal" ? "Terjadwal 18.30" : "Manual admin"} · terkirim {l.jumlah_terkirim}/{l.jumlah_tujuan} nomor
+                  {l.jumlah_gagal > 0 && ` · ${l.jumlah_gagal} gagal`}
                 </div>
               ))}
             </div>
-
-            {/* Jadwal terbaru */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
-              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>RIWAYAT JADWAL RONDA</span>
-                <button onClick={()=>setTab("jadwal")} style={{ fontSize:10, color:"rgba(46,125,79,0.5)", background:"none", border:"none", cursor:"pointer", letterSpacing:"0.08em", fontWeight:500 }}>+ BUAT JADWAL →</button>
-              </div>
-              {jadwal.length === 0 ? (
-                <div style={{ padding:40, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:12 }}>
-                  <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
-                  BELUM ADA JADWAL RONDA
-                </div>
-              ) : jadwal.map((j, i) => {
-                const jmlHadir = absensi.filter(a => a.jadwal_id === j.id).length;
-                const isActive = activeJadwal === j.id;
-                return (
-                  <div key={j.id} onClick={() => { setActiveJadwal(j.id); setTab("scan"); }}
-                    style={{ padding:"14px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(46,125,79,0.08)":"none", cursor:"pointer", background:activeJadwal===j.id?"rgba(46,125,79,0.06)":"transparent", display:"flex", alignItems:"center", gap:14, transition:"all 0.2s cubic-bezier(0.34,1.1,0.64,1)", borderRadius:8 }}
-                    onMouseEnter={e=>activeJadwal!==j.id&&(e.currentTarget.style.background="rgba(46,125,79,0.04)")}
-                    onMouseLeave={e=>activeJadwal!==j.id&&(e.currentTarget.style.background="transparent")}>
-                    <div style={{ width:40, height:40, borderRadius:10, background:"rgba(46,125,79,0.08)", border:"1px solid rgba(46,125,79,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0, transition:"all 0.3s ease", boxShadow:"0 1px 3px rgba(46,125,79,0.06)" }}>🔦</div>
-                    <div style={{ flex:1 }}>
-                      <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:600, fontSize:15, color:"#1C3A2B" }}>
-                        {j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})}
-                      </div>
-                      <div style={{ fontSize:11, color:"rgba(46,125,79,0.5)", marginTop:2, fontWeight:500 }}>
-                        ⏰ {j.jam_mulai} - {j.jam_selesai} · ✅ {jmlHadir} hadir · 🏆 {absensi.filter(a=>a.jadwal_id===j.id).reduce((t,a)=>t+(a.poin_diberi||0),0)} poin tercatat
-                      </div>
-                    </div>
-                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", letterSpacing:"0.08em", fontWeight:600 }}>PINDAI →</div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         )}
 
-        {/* ── SCAN TAB ── */}
-        {tab==="scan" && (
-          <div>
-            {/* Pilih jadwal */}
-            <div style={{ marginBottom:16 }}>
-              <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", display:"block", marginBottom:6 }}>JADWAL AKTIF</label>
-              <select value={activeJadwal||""} onChange={e=>setActiveJadwal(e.target.value)}
-                style={{ width:"100%", padding:"10px 14px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
-                <option value="">-- PILIH JADWAL RONDA (absensi hanya jadwal hari ini) --</option>
-                {jadwal.map(j => <option key={j.id} value={j.id}>{j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{day:"numeric",month:"long"})} ({absensi.filter(a=>a.jadwal_id===j.id).length} hadir)</option>)}
-              </select>
-            </div>
-
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
-              {/* NFC Scanner panel */}
-              <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:18, padding:24, border:`1.5px solid ${scanning?"rgba(46,125,79,0.4)":"rgba(46,125,79,0.12)"}`, boxShadow:scanning?"0 0 30px rgba(46,125,79,0.1)":"none", transition:"all 0.3s", textAlign:"center" }}>
-                <div style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", marginBottom:20 }}>
-                  {scanning ? "◉ NFC AKTIF — TEMPELKAN E-KTP" : "○ PEMINDAI NFC"}
-                </div>
-
-                <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
-
-                {/* Last scan result */}
-                {lastScan && (
-                  <div style={{ margin:"20px 0", padding:"12px 16px", background:"rgba(111,175,135,0.12)", border:"1px solid rgba(46,125,79,0.2)", borderRadius:12, animation:"slide-in 0.3s ease", boxShadow:"0 2px 6px rgba(46,125,79,0.1)" }}>
-                    <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:700, fontSize:16, color:"#2E7D4F" }}>✓ {lastScan.nama}</div>
-                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"KEHADIRAN TERCATAT"} · {lastScan.waktu}</div>
+        {/* ── REKAP BULANAN ── */}
+        {tab === "rekap" && (() => {
+          const jadwalBulan = jadwal.filter((j) => j.tanggal.startsWith(bulanRekap));
+          const idsBulan = new Set(jadwalBulan.map((j) => j.id));
+          const petugasBulan = petugas.filter((p) => idsBulan.has(p.jadwal_id));
+          const absensiBulan = absensi.filter((a) => idsBulan.has(a.jadwal_id));
+          const laporanBulan = laporan.filter((l) => idsBulan.has(l.jadwal_id));
+          const hariIni = hariWib();
+          const alpa = petugasBulan.filter((p) => {
+            const j = jadwalBulan.find((x) => x.id === p.jadwal_id);
+            return p.status === "alpa" || (p.status === "terjadwal" && j && j.tanggal < hariIni);
+          });
+          const kontribusiBulan = petugasBulan.filter((p) => p.status === "kontribusi");
+          const perOrang = new Map<string, { nama: string; terjadwal: number; hadir: number; izinSakit: number; tukar: number; kontribusi: number; alpa: number }>();
+          for (const p of petugasBulan) {
+            const kunci = p.anggota_id ?? p.nama;
+            const r = perOrang.get(kunci) ?? { nama: p.nama, terjadwal: 0, hadir: 0, izinSakit: 0, tukar: 0, kontribusi: 0, alpa: 0 };
+            r.terjadwal++;
+            if (p.status === "hadir") r.hadir++;
+            if (p.status === "izin" || p.status === "sakit") r.izinSakit++;
+            if (p.status === "tukar") r.tukar++;
+            if (p.status === "kontribusi") r.kontribusi += p.kontribusi_rp ?? 0;
+            perOrang.set(kunci, r);
+          }
+          for (const p of alpa) {
+            const r = perOrang.get(p.anggota_id ?? p.nama);
+            if (r) r.alpa++;
+          }
+          const orangUrut = [...perOrang.values()].sort((a, b) => b.hadir - a.hadir || a.nama.localeCompare(b.nama));
+          const perRegu = new Map<string, { malam: number; petugas: number; hadir: number }>();
+          for (const j of jadwalBulan) {
+            const nama = j.regu_nama ?? "Tanpa regu";
+            const r = perRegu.get(nama) ?? { malam: 0, petugas: 0, hadir: 0 };
+            r.malam++;
+            perRegu.set(nama, r);
+          }
+          for (const p of petugasBulan) {
+            const j = jadwalBulan.find((x) => x.id === p.jadwal_id);
+            const r = perRegu.get(j?.regu_nama ?? p.regu_nama ?? "Tanpa regu");
+            if (r) { r.petugas++; if (p.status === "hadir") r.hadir++; }
+          }
+          const malamTanpaPetugas = jadwalBulan.filter(
+            (j) => !petugasBulan.some((p) => p.jadwal_id === j.id)).length;
+          const kartuAngka: [string, string][] = [
+            ["Malam ronda", String(jadwalBulan.length)],
+            ["Petugas terjadwal", String(petugasBulan.length)],
+            ["Hadir", String(petugasBulan.filter((p) => p.status === "hadir").length)],
+            ["Telat", String(absensiBulan.filter((a) => a.telat).length)],
+            ["Izin / sakit", String(petugasBulan.filter((p) => p.status === "izin" || p.status === "sakit").length)],
+            ["Tukar jadwal", String(petugasBulan.filter((p) => p.status === "tukar").length)],
+            ["Alpa", String(alpa.length)],
+            ["Kontribusi uang", fmtRp(kontribusiBulan.reduce((t, p) => t + (p.kontribusi_rp ?? 0), 0))],
+            ["Laporan kejadian", String(laporanBulan.length)],
+            ["Malam tanpa petugas", String(malamTanpaPetugas)],
+          ];
+          return (
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div style={KARTU}>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end" }}>
+                  <div style={{ flex: 1, minWidth: 200 }}>
+                    <label style={LS}>Bulan rekap</label>
+                    <input type="month" value={bulanRekap} style={IS}
+                      onChange={(e) => setBulanRekap(e.target.value)} />
                   </div>
-                )}
-
-                <button onClick={scanning?stopNFC:startNFC} className="btn-heroic"
-                  style={{ width:"100%", marginTop:lastScan?0:20, padding:"13px", borderRadius:12, border:`1.5px solid ${scanning?"rgba(184,72,48,0.4)":"rgba(46,125,79,0.3)"}`, background:scanning?"rgba(184,72,48,0.1)":"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:scanning?"#B8472F":"#FFF", fontSize:12, fontWeight:700, cursor:"pointer", letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
-                  {scanning ? "⏹ BERHENTI MEMINDAI" : "▶ AKTIFKAN NFC"}
-                </button>
-
-                <div style={{ marginTop:12, fontSize:10, color:"rgba(46,125,79,0.4)", lineHeight:1.6, letterSpacing:"0.05em" }}>
-                  e-KTP · NFC · Chrome Android<br/>NFC harus aktif di HP
-                </div>
-              </div>
-
-              {/* Manual + rekap */}
-              <div>
-                {/* Input manual */}
-                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, padding:18, border:"1.5px solid rgba(46,125,79,0.12)", marginBottom:12 }}>
-                  <div style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.15em", marginBottom:12 }}>CATAT MANUAL</div>
-                  <select value={manualKK} onChange={e=>setManualKK(e.target.value)}
-                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:12, background:"rgba(255,254,249,0.8)", color:"#1C3A2B", outline:"none", marginBottom:10, fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
-                    <option value="">-- Pilih warga --</option>
-                    {kkList.map(k => <option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
-                  </select>
-                  <button onClick={()=>{ if(manualKK){ catatAbsensi(manualKK,"manual"); setManualKK(""); } }} className="btn-heroic"
-                    style={{ width:"100%", padding:"10px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.3)", background:"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:"#FFF", fontSize:11, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 6px rgba(46,125,79,0.2)" }}>
-                    ✓ CATAT HADIR
+                  <button style={BTN_LEMBUT}
+                    onClick={() => unduhCsv(`rekap-ronda-${bulanRekap}.csv`, [
+                      ["Nama", "Terjadwal", "Hadir", "Izin/Sakit", "Tukar", "Kontribusi (Rp)", "Alpa"],
+                      ...orangUrut.map((r) => [r.nama, r.terjadwal, r.hadir, r.izinSakit, r.tukar, r.kontribusi, r.alpa]),
+                    ])}>
+                    Unduh CSV per orang
+                  </button>
+                  <button style={BTN_LEMBUT}
+                    onClick={() => unduhCsv(`petugas-ronda-${bulanRekap}.csv`, [
+                      ["Tanggal", "Regu", "Nama", "Status", "Pengganti", "Kontribusi (Rp)", "Catatan"],
+                      ...petugasBulan
+                        .sort((a, b) => a.nama.localeCompare(b.nama))
+                        .map((p) => {
+                          const j = jadwalBulan.find((x) => x.id === p.jadwal_id);
+                          return [j?.tanggal ?? "", j?.regu_nama ?? p.regu_nama ?? "", p.nama,
+                            LABEL_STATUS[p.status] ?? p.status, p.pengganti_nama ?? "",
+                            p.kontribusi_rp ?? "", p.catatan ?? ""];
+                        }),
+                    ])}>
+                    Unduh CSV petugas
                   </button>
                 </div>
-
-                {/* Rekap hadir */}
-                <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:14, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
-                  <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
-                    <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>REKAP HADIR</span>
-                    <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{activeAbsensi.length} ORANG</span>
-                  </div>
-                  <div style={{ maxHeight:240, overflowY:"auto" }}>
-                    {activeAbsensi.length === 0 ? (
-                      <div style={{ padding:20, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:11, letterSpacing:"0.08em" }}>BELUM ADA YANG HADIR</div>
-                    ) : activeAbsensi.map((a, i) => (
-                      <div key={a.id} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 16px", borderBottom:i<activeAbsensi.length-1?"1px solid rgba(46,125,79,0.08)":"none" }}>
-                        <div style={{ width:6, height:6, borderRadius:"50%", background:"#2E7D4F", boxShadow:"0 0 6px rgba(46,125,79,0.5)", flexShrink:0, transition:"all 0.3s ease" }}/>
-                        <div style={{ flex:1 }}>
-                          <div style={{ fontSize:13, color:"#1C3A2B", fontWeight:600 }}>{a.nama}</div>
-                          <div style={{ fontSize:10, color:"rgba(46,125,79,0.5)", fontWeight:500 }}>{a.metode==="nfc"?"Kartu Warga":"Manual"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</div>
-                        </div>
-                        <div style={{ fontSize:11, color:"#2E7D4F", fontWeight:700 }}>{a.poin_diberi==null?"poin di riwayat":a.poin_diberi>0?`+${a.poin_diberi}`:"tanpa poin"}</div>
-                        <button onClick={() => deleteAbsensi(a.id, a.nama, a.kk_id)} className="btn-heroic"
-                          style={{ minHeight:44, padding:"5px 12px", borderRadius:6, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:10, fontWeight:600, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", cursor:"pointer", transition:"all 0.2s ease" }}
-                          onMouseEnter={e => (e.currentTarget.style.background = "rgba(184,72,48,0.15)")}
-                          onMouseLeave={e => (e.currentTarget.style.background = "rgba(184,72,48,0.08)")}>
-                          🗑 Hapus
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  {activeAbsensi.length > 0 && (
-                    <div style={{ padding:"10px 16px", borderTop:"1px solid rgba(46,125,79,0.1)", display:"flex", justifyContent:"space-between" }}>
-                      <span style={{ fontSize:10, color:"rgba(46,125,79,0.5)", letterSpacing:"0.08em", fontWeight:500 }}>TOTAL POIN DIBAGI</span>
-                      <span style={{ fontSize:13, color:"#B8943F", fontWeight:700 }}>{activeAbsensi.reduce((t,a)=>t+(a.poin_diberi||0),0)} 🏆</span>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 12, marginTop: 18 }}>
+                  {kartuAngka.map(([label, nilai]) => (
+                    <div key={label} style={{ background: "var(--warna-permukaan-lembut)", borderRadius: 14, padding: "14px 16px" }}>
+                      <div style={{ fontSize: 22, fontWeight: 900, color: "var(--warna-utama)" }}>{nilai}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--warna-teks-lembut)", marginTop: 2 }}>{label}</div>
                     </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── JADWAL TAB ── */}
-        {tab==="jadwal" && (
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1.5fr", gap:16 }}>
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, padding:20, border:"1.5px solid rgba(46,125,79,0.12)" }}>
-              <div style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em", marginBottom:16 }}>{editJadwalId ? "UBAH JADWAL RONDA" : "BUAT JADWAL RONDA"}</div>
-
-              {[
-                { label:"TANGGAL", key:"tanggal", type:"date" },
-                { label:"JAM MULAI", key:"jam_mulai", type:"time" },
-                { label:"JAM SELESAI", key:"jam_selesai", type:"time" },
-              ].map(f => (
-                <div key={f.key} style={{ marginBottom:12 }}>
-                  <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>{f.label}</label>
-                  <input type={f.type} value={(formJadwal as any)[f.key]} onChange={e=>setFormJadwal({...formJadwal,[f.key]:e.target.value})}
-                    style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", boxSizing:"border-box", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease" }}/>
-                </div>
-              ))}
-
-              <div style={{ marginBottom:16 }}>
-                <label style={{ fontSize:10, fontWeight:700, color:"rgba(46,125,79,0.6)", letterSpacing:"0.12em", display:"block", marginBottom:5 }}>RW</label>
-                <select value={formJadwal.rt} onChange={e=>setFormJadwal({...formJadwal,rt:e.target.value})}
-                  style={{ width:"100%", padding:"9px 12px", borderRadius:10, border:"1.5px solid rgba(46,125,79,0.2)", fontSize:13, background:"rgba(255,254,249,0.8)", color:"#2E7D4F", outline:"none", fontFamily:"'Inter',sans-serif", boxShadow:"0 1px 3px rgba(46,125,79,0.08)", transition:"all 0.3s ease", cursor:"pointer" }}>
-                  <option value="RW">RW 01</option>
-                </select>
-              </div>
-
-              <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
-                <button onClick={buatJadwal} className="btn-heroic"
-                  style={{ width:"100%", padding:"11px", borderRadius:12, border:"1.5px solid rgba(46,125,79,0.3)", background:"linear-gradient(135deg,#2E7D4F,#6FAF87)", color:"#FFF", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.2)", transition:"all 0.3s ease" }}>
-                  {editJadwalId ? "💾 SIMPAN PERUBAHAN JADWAL" : "+ BUAT 1 JADWAL"}
-                </button>
-                {editJadwalId && (
-                  <button onClick={() => { setEditJadwalId(null); setFormJadwal(emptyJadwal); }} className="btn-heroic"
-                    style={{ width:"100%", minHeight:44, padding:"11px", borderRadius:12, border:"1.5px solid rgba(46,125,79,0.3)", background:"white", color:"#2E7D4F", fontSize:12, fontWeight:700, letterSpacing:"0.1em", fontFamily:"'Inter',sans-serif" }}>
-                    BATAL UBAH
-                  </button>
-                )}
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                  <button onClick={() => generateJadwalRange(7)} className="btn-heroic"
-                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(111,175,135,0.4)", background:"rgba(111,175,135,0.12)", color:"#2E7D4F", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.1)", transition:"all 0.3s ease" }}>
-                    📅 1 MINGGU
-                  </button>
-                  <button onClick={() => generateJadwalRange(30)} className="btn-heroic"
-                    style={{ padding:"10px", borderRadius:12, border:"1.5px solid rgba(111,175,135,0.4)", background:"rgba(111,175,135,0.12)", color:"#2E7D4F", fontSize:11, fontWeight:700, letterSpacing:"0.08em", fontFamily:"'Inter',sans-serif", boxShadow:"0 2px 8px rgba(46,125,79,0.1)", transition:"all 0.3s ease" }}>
-                    📆 1 BULAN
-                  </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Info poin */}
-              <div style={{ marginBottom:16, padding:"10px 14px", background:"rgba(184,148,63,0.08)", border:"1.5px solid rgba(184,148,63,0.2)", borderRadius:10 }}>
-                <div style={{ fontSize:10, color:"rgba(184,148,63,0.8)", letterSpacing:"0.08em", fontWeight:500 }}>
-                  🏆 SETIAP PETUGAS HADIR = <strong style={{color:"#B8943F"}}>+{POIN_RONDA} POIN</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* List jadwal */}
-            <div style={{ background:"linear-gradient(135deg,rgba(255,254,249,0.8),rgba(232,245,238,0.4))", borderRadius:16, border:"1.5px solid rgba(46,125,79,0.12)", overflow:"hidden" }}>
-              <div style={{ padding:"12px 18px", borderBottom:"1px solid rgba(46,125,79,0.1)" }}>
-                <span style={{ fontSize:10, fontWeight:700, color:"#2E7D4F", letterSpacing:"0.15em" }}>RIWAYAT JADWAL</span>
-              </div>
-              {jadwal.length === 0 ? (
-                <div style={{ padding:40, textAlign:"center", color:"rgba(46,125,79,0.2)", fontSize:12, letterSpacing:"0.1em" }}>BELUM ADA JADWAL</div>
-              ) : jadwal.map((j, i) => {
-                const jmlHadir = absensi.filter(a => a.jadwal_id === j.id).length;
-                return (
-                  <div key={j.id} onClick={() => { setActiveJadwal(j.id); setTab("scan"); }}
-                    style={{ padding:"13px 18px", borderBottom:i<jadwal.length-1?"1px solid rgba(46,125,79,0.08)":"none", cursor:"pointer", display:"flex", alignItems:"center", gap:12, transition:"all 0.15s", borderRadius:8 }}
-                    onMouseEnter={e=>(e.currentTarget.style.background="rgba(46,125,79,0.06)")}
-                    onMouseLeave={e=>(e.currentTarget.style.background="transparent")}>
-                    <div style={{ width:8, height:8, borderRadius:"50%", background:j.tanggal===hariIni?"#2E7D4F":"rgba(46,125,79,0.2)", boxShadow:j.tanggal===hariIni?"0 0 8px rgba(46,125,79,0.5)":"0 0 4px rgba(46,125,79,0.2)", flexShrink:0, transition:"all 0.3s ease" }}/>
-                    <div style={{ flex:1 }}>
-                      <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:600, fontSize:14, color:"#1C3A2B" }}>
-                        {j.rt} — {new Date(j.tanggal).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"})}
-                      </div>
-                      <div style={{ fontSize:11, color:"rgba(46,125,79,0.5)", marginTop:1, fontWeight:500 }}>
-                        {j.jam_mulai} → {j.jam_selesai} · {jmlHadir} hadir
-                      </div>
-                    </div>
-                    <div style={{ fontSize:12, color:"#B8943F", fontWeight:700 }}>{jmlHadir*POIN_RONDA}🏆</div>
-                    <div style={{ display:"flex", gap:6 }}>
-                      <button onClick={(e) => { e.stopPropagation(); mulaiUbahJadwal(j); }}
-                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(46,125,79,0.35)", background:"white", color:"#2E7D4F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Ubah</button>
-                      <button onClick={(e) => { e.stopPropagation(); hapusJadwal(j); }}
-                        style={{ minHeight:44, padding:"0 12px", borderRadius:8, border:"1px solid rgba(184,72,48,0.3)", background:"rgba(184,72,48,0.08)", color:"#B8472F", fontSize:11, fontWeight:700, cursor:"pointer" }}>Hapus</button>
-                    </div>
+              <div style={KARTU}>
+                <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Per regu</h3>
+                {[...perRegu.entries()].length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal bulan ini.</p>}
+                {[...perRegu.entries()].map(([nama, r]) => (
+                  <div key={nama} style={{ display: "flex", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                    <strong style={{ flex: 1, minWidth: 140 }}>{nama}</strong>
+                    <span style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>
+                      {r.malam} malam · {r.hadir}/{r.petugas} petugas hadir
+                    </span>
                   </div>
-                );
-              })}
+                ))}
+              </div>
+
+              <div style={KARTU}>
+                <h3 style={{ margin: "0 0 12px", fontSize: 18 }}>Per orang, paling rajin dulu</h3>
+                {orangUrut.length === 0 && <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>Belum ada petugas bulan ini.</p>}
+                {orangUrut.map((r) => (
+                  <div key={r.nama} style={{ display: "flex", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                    <strong style={{ flex: 1, minWidth: 140 }}>{r.nama}</strong>
+                    <span style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>
+                      hadir {r.hadir}/{r.terjadwal}
+                      {r.izinSakit > 0 && ` · izin/sakit ${r.izinSakit}`}
+                      {r.tukar > 0 && ` · tukar ${r.tukar}`}
+                      {r.kontribusi > 0 && ` · kontribusi ${fmtRp(r.kontribusi)}`}
+                      {r.alpa > 0 && ` · alpa ${r.alpa}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );

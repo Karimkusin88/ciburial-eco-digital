@@ -1,6 +1,17 @@
 {
   "framework": "nextjs",
   "crons": [
-    { "path": "/api/pengingat-wa", "schedule": "0 1 * * *" }
+    {
+      "path": "/api/pengingat-wa",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/pengingat-wa",
+      "schedule": "30 11 * * *"
+    },
+    {
+      "path": "/api/pengingat-wa",
+      "schedule": "30 14 * * *"
+    }
   ]
 }

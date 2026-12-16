@@ -3,9 +3,11 @@
 //   - PRIBADI per warga: pengingat (Posyandu H-1, Ronda, Zakat,
 //     E-Voting), laporan sesudah Posyandu, kabar tukar poin. Satu
 //     pesan per orang/KK lewat kirimPengingatWa + kunci dedupe.
-//   - SIARAN MASSAL: hanya darurat admin (kebakaran dll) lewat
-//     siaranDaruratWa, wajib ketik KIRIM DARURAT. Tidak ada jalur
-//     siaran lain; semuaPenerimaWa hanya boleh dipakai darurat.
+//   - SIARAN MASSAL: hanya dua jalur terkendali admin — darurat
+//     (kebakaran dll) lewat siaranDaruratWa wajib ketik KIRIM DARURAT,
+//     dan pengingat keamanan menjelang malam lewat siaranKeamananWa
+//     yang aktif/hari/isi pesannya diatur admin, maksimal sekali
+//     sehari untuk yang terjadwal. semuaPenerimaWa hanya untuk dua itu.
 //
 // Sumber nomor (urut prioritas):
 //   1. anggota_kk.no_wa orangnya sendiri
@@ -23,7 +25,8 @@ if (typeof window !== "undefined") throw new Error("wa-warga-server hanya server
 export { waKanonis, waSiap };
 
 export type LayananWa =
-  | "posyandu" | "ronda" | "zakat" | "tukar_poin" | "evoting" | "darurat";
+  | "posyandu" | "ronda" | "zakat" | "tukar_poin" | "evoting" | "darurat"
+  | "keamanan";
 
 export interface PenerimaWa {
   /** Nomor kanonis 62… — hanya untuk server, jangan teruskan ke klien. */
@@ -234,5 +237,72 @@ export async function siaranDaruratWa(
   });
   hasil.logTersimpan = !error;
   if (error) console.error("Log siaran darurat gagal disimpan:", error.message);
+  return hasil;
+}
+
+export interface HasilSiaranKeamanan extends HasilSiaran {
+  sudahPernah: boolean;
+  logBelumAda: boolean;
+}
+
+/**
+ * Siaran pengingat keamanan rumah menjelang malam ke semua nomor WA
+ * warga unik. Yang terjadwal diklaim dulu di siaran_keamanan_log
+ * (unik per tanggal) supaya tidak pernah terkirim dua kali sehari;
+ * bila tabel log belum ada, yang terjadwal TIDAK dikirim (anti-spam),
+ * sedangkan kiriman manual admin yang disengaja tetap boleh jalan.
+ */
+export async function siaranKeamananWa(
+  db: SupabaseClient,
+  opts: { pesan: string; dikirimOleh: string; sumber: "jadwal" | "manual"; tanggal: string }
+): Promise<HasilSiaranKeamanan> {
+  let logId: string | null = null;
+  let logBelumAda = false;
+  const klaim = await db.from("siaran_keamanan_log").insert({
+    tanggal: opts.tanggal,
+    sumber: opts.sumber,
+    pesan: opts.pesan.slice(0, 1000),
+    dikirim_oleh: opts.dikirimOleh,
+  }).select("id").maybeSingle();
+  if (klaim.error) {
+    if (klaim.error.code === "23505") {
+      return { tujuan: 0, terkirim: 0, gagal: 0, logTersimpan: true, sudahPernah: true, logBelumAda: false };
+    }
+    logBelumAda = klaim.error.code === "42P01" || klaim.error.code === "PGRST205" ||
+      /siaran_keamanan_log/.test(klaim.error.message ?? "");
+    if (opts.sumber === "jadwal") {
+      return { tujuan: 0, terkirim: 0, gagal: 0, logTersimpan: false, sudahPernah: false, logBelumAda };
+    }
+  } else {
+    logId = klaim.data?.id ?? null;
+  }
+
+  const penerima = await semuaPenerimaWa(db);
+  let terkirim = 0;
+  const antre = [...penerima];
+  async function pekerja() {
+    for (;;) {
+      const p = antre.shift();
+      if (!p) return;
+      if (await kirimWa(p.nomor, opts.pesan)) terkirim++;
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(5, penerima.length || 1) }, pekerja));
+  const hasil: HasilSiaranKeamanan = {
+    tujuan: penerima.length,
+    terkirim,
+    gagal: penerima.length - terkirim,
+    logTersimpan: !!logId,
+    sudahPernah: false,
+    logBelumAda,
+  };
+  if (logId) {
+    const { error } = await db.from("siaran_keamanan_log").update({
+      jumlah_tujuan: hasil.tujuan,
+      jumlah_terkirim: hasil.terkirim,
+      jumlah_gagal: hasil.gagal,
+    }).eq("id", logId);
+    hasil.logTersimpan = !error;
+  }
   return hasil;
 }

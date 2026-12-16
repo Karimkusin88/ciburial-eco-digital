@@ -32,7 +32,8 @@ const TABLES = new Set([
   "pembeli","user_learning","sesi_learning","riwayat_pinjam_buku","sesi_komputer",
   "inventaris_lab","katalog_buku","notifikasi_log","pengumuman","donasi",
   "program_donasi","reviews","suara_voting","layanan_posyandu","rujukan_posyandu",
-  "wa_pengingat_log","siaran_darurat_log",
+  "wa_pengingat_log","siaran_darurat_log","regu_ronda","anggota_regu_ronda",
+  "petugas_ronda","laporan_ronda","pengaturan_ronda","siaran_keamanan_log",
 ]);
 const OPS = new Set(["select", "insert", "update", "delete", "upsert"]);
 const FILTER_OPS = new Set(["eq", "neq", "gte", "lte", "gt", "lt", "in", "is"]);
@@ -123,6 +124,11 @@ export async function POST(req: NextRequest) {
   // wajib lewat /api/voting/admin agar kunci agenda + log audit berlaku.
   if (["voting", "pilihan_voting", "vote_record", "suara_voting"].includes(table) && op !== "select")
     return tolak("Data E-Voting terkunci: ubah agenda lewat halaman Pemungutan Suara.");
+  // Tabel Ronda lengkap hanya dibaca lewat jalur generik; mutasi wajib
+  // lewat /api/ronda/admin agar snapshot regu, tukar jadwal, dan
+  // kontribusi Transparansi tercatat benar.
+  if (["regu_ronda", "anggota_regu_ronda", "petugas_ronda", "laporan_ronda", "pengaturan_ronda", "siaran_keamanan_log"].includes(table) && op !== "select")
+    return tolak("Data Ronda terkunci: ubah lewat halaman Ronda.");
 
   // select: bila dikirim wajib string kolom yang sah; tidak ada fallback "*"
   // diam-diam untuk string rusak.

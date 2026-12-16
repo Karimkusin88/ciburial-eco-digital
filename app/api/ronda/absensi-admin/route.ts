@@ -1,10 +1,13 @@
-// POST   /api/ronda/absensi-admin { jadwal_id, kk_id }  (absensi manual admin)
+// POST   /api/ronda/absensi-admin { jadwal_id, kk_id | anggota_id }
 // DELETE /api/ronda/absensi-admin { id }                (hapus absensi)
-// Sesi admin wajib. Aturan sama persis dengan kiosk NFC: absensi hanya
-// jadwal hari ini (WIB), poin ronda kanonis 30 sekali per orang per hari
-// WIB, penerima disimpan di baris absensi. Hapus menarik poin dari
-// penerima asli SEBELUM baris dihapus; gagal tarik = batal hapus, gagal
-// hapus = penarikan dibatalkan.
+// Sesi admin wajib. Jalur admin untuk lupa bawa e-KTP, pengganti tukar
+// jadwal, dan koreksi: admin boleh mencatat petugas yang tidak bisa tap
+// (termasuk jadwal semalam yang lewat tengah malam, maksimal 7 hari ke
+// belakang, tidak untuk jadwal mendatang). Status petugas ikut jadi
+// hadir; bila belum ada baris petugas, dibuatkan dengan catatan admin.
+// Poin Ronda dipause. Hapus menarik poin dari penerima asli SEBELUM
+// baris dihapus; gagal tarik = batal hapus, gagal hapus = penarikan
+// dibatalkan.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { parseUuid, readJson } from "@/lib/api-guard";
@@ -15,13 +18,14 @@ import {
   cariKepalaKk, cariPenerimaPoinAsal, hariWib, tambahPoinHarianDetail,
   ubahSaldoAnggota, SUMBER_POIN_RONDA,
 } from "@/lib/warga-server";
+import { petugasJadwal } from "@/lib/ronda-server";
 
 const POIN_RONDA = 30;
 
 function kolomPenerimaBelumAda(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
   return error.code === "42703" || error.code === "PGRST204" ||
-    /anggota_id|poin_diberi/.test(error.message ?? "");
+    /anggota_id|poin_diberi|petugas_id/.test(error.message ?? "");
 }
 
 async function konteks(req: NextRequest) {
@@ -44,23 +48,49 @@ export async function POST(req: NextRequest) {
 
   const body = await readJson(req);
   const jadwalId = parseUuid(body?.jadwal_id);
-  const kkId = parseUuid(body?.kk_id);
-  if (!jadwalId || !kkId) return balas({ ok: false, error: "Jadwal atau KK tidak valid." }, 400);
+  const kkIdInput = parseUuid(body?.kk_id);
+  const anggotaIdInput = parseUuid(body?.anggota_id);
+  if (!jadwalId || (!kkIdInput && !anggotaIdInput)) {
+    return balas({ ok: false, error: "Jadwal atau warga tidak valid." }, 400);
+  }
 
   try {
     const db = getSupabaseAdmin();
-    const [{ data: jadwal }, { data: kk }] = await Promise.all([
-      db.from("jadwal_ronda").select("id, tanggal").eq("id", jadwalId).maybeSingle(),
-      db.from("keluarga").select("id, kepala_keluarga").eq("id", kkId).maybeSingle(),
-    ]);
+    const { data: jadwal } = await db
+      .from("jadwal_ronda").select("id, tanggal, regu_nama").eq("id", jadwalId).maybeSingle()
+      .then(async (q: any) => q.error
+        ? db.from("jadwal_ronda").select("id, tanggal").eq("id", jadwalId).maybeSingle()
+        : q);
     if (!jadwal) return balas({ ok: false, error: "Jadwal ronda tidak ditemukan." }, 404);
-    if (String(jadwal.tanggal).slice(0, 10) !== hariWib()) {
-      return balas({ ok: false, error: "Absensi hanya bisa untuk jadwal ronda hari ini. Pilih jadwal tanggal hari ini." }, 403);
+    const tanggalJadwal = String(jadwal.tanggal).slice(0, 10);
+    const batasAwal = hariWib(new Date(Date.now() - 7 * 24 * 3600_000));
+    if (tanggalJadwal > hariWib() || tanggalJadwal < batasAwal) {
+      return balas({
+        ok: false,
+        error: "Absensi manual hanya untuk jadwal malam ini sampai 7 hari ke belakang (termasuk semalam lewat tengah malam), bukan jadwal mendatang.",
+      }, 403);
     }
-    if (!kk) return balas({ ok: false, error: "KK tidak ditemukan." }, 404);
 
-    const kepala = await cariKepalaKk(db, kkId);
-    const nama = kepala?.nama || kk.kepala_keluarga;
+    // Warga: per anggota bila dipilih, selain itu kepala KK.
+    let anggota: { id: string; kk_id: string; nama: string } | null = null;
+    let kkId = kkIdInput;
+    let namaKk = "";
+    if (anggotaIdInput) {
+      const { data } = await db.from("anggota_kk")
+        .select("id, kk_id, nama").eq("id", anggotaIdInput).maybeSingle();
+      if (!data) return balas({ ok: false, error: "Warga tidak ditemukan." }, 404);
+      anggota = data;
+      kkId = data.kk_id;
+    } else if (kkId) {
+      const { data: kk } = await db.from("keluarga")
+        .select("id, kepala_keluarga").eq("id", kkId).maybeSingle();
+      if (!kk) return balas({ ok: false, error: "KK tidak ditemukan." }, 404);
+      namaKk = kk.kepala_keluarga;
+      const kepala = await cariKepalaKk(db, kkId);
+      if (kepala) anggota = { id: kepala.id, kk_id: kkId, nama: kepala.nama };
+    }
+    if (!kkId) return balas({ ok: false, error: "KK tidak valid." }, 400);
+    const nama = anggota?.nama || namaKk;
 
     let cek = await db.from("absensi_ronda")
       .select("id, kk_id, nama, anggota_id").eq("jadwal_id", jadwalId);
@@ -69,31 +99,58 @@ export async function POST(req: NextRequest) {
         .select("id, kk_id, nama").eq("jadwal_id", jadwalId) as typeof cek;
     }
     const sudah = (cek.data ?? []).some((a: any) =>
-      (kepala && a.anggota_id === kepala.id) ||
+      (anggota && a.anggota_id === anggota.id) ||
       (!a.anggota_id && a.kk_id === kkId && a.nama === nama)
     );
     if (sudah) return balas({ ok: false, error: `${nama} sudah tercatat hadir.` }, 409);
 
+    // Baris petugas malam itu (bila tabelnya sudah ada): status ikut
+    // hadir; belum ada baris = dibuatkan, ini jalur lupa KTP/pengganti.
+    const { petugas, belumAda: tabelPetugasBelumAda } = await petugasJadwal(db, jadwalId);
+    let petugasSaya = petugas.find((p) =>
+      (anggota && p.anggota_id === anggota.id) ||
+      (p.kk_id === kkId && p.nama === nama)
+    ) ?? null;
+    if (!tabelPetugasBelumAda && !petugasSaya && anggota) {
+      const { data: baru } = await db.from("petugas_ronda").insert({
+        jadwal_id: jadwalId, anggota_id: anggota.id, kk_id: kkId, nama,
+        regu_nama: (jadwal as any).regu_nama ?? null, status: "terjadwal",
+        catatan: "Dicatat manual oleh admin (lupa e-KTP / pengganti)",
+        dicatat_oleh: sesi.email,
+      }).select("id, jadwal_id, anggota_id, kk_id, nama, regu_nama, status, catatan, pengganti_anggota_id, pengganti_nama, kontribusi_rp, dicatat_oleh").maybeSingle();
+      petugasSaya = (baru as any) ?? null;
+    }
+
     const baris = { jadwal_id: jadwalId, kk_id: kkId, nama, metode: "manual", status: "hadir" };
     let simpan = await db.from("absensi_ronda")
-      .insert({ ...baris, anggota_id: kepala?.id ?? null, poin_diberi: 0 })
+      .insert({ ...baris, anggota_id: anggota?.id ?? null, poin_diberi: 0, petugas_id: petugasSaya?.id ?? null })
       .select("id").maybeSingle();
+    if (simpan.error && kolomPenerimaBelumAda(simpan.error)) {
+      simpan = await db.from("absensi_ronda")
+        .insert({ ...baris, anggota_id: anggota?.id ?? null, poin_diberi: 0 })
+        .select("id").maybeSingle();
+    }
     if (simpan.error && kolomPenerimaBelumAda(simpan.error)) {
       simpan = await db.from("absensi_ronda").insert(baris).select("id").maybeSingle();
     }
     if (simpan.error || !simpan.data) {
       return balas({ ok: false, error: "Gagal mencatat absensi. Coba lagi." }, 503);
     }
+    if (petugasSaya) {
+      await db.from("petugas_ronda")
+        .update({ status: "hadir", updated_at: new Date().toISOString() })
+        .eq("id", petugasSaya.id);
+    }
 
     let poin = 0;
     let catatanPoin = "";
-    if (!kepala) {
+    if (!anggota) {
       catatanPoin = " KK ini belum punya anggota, poin belum bisa diberikan — lengkapi di menu Warga.";
     } else {
       const hasil = await tambahPoinHarianDetail(db, {
-        anggotaId: kepala.id, kkId, jumlah: POIN_RONDA,
+        anggotaId: anggota.id, kkId, jumlah: POIN_RONDA,
         sumber: "ronda", kelompokSumber: SUMBER_POIN_RONDA,
-        keterangan: `Ronda malam — ${hariWib()} [Admin: ${sesi.email}]`,
+        keterangan: `Ronda malam — ${tanggalJadwal} [Admin: ${sesi.email}]`,
       });
       if (hasil.diberi) {
         poin = POIN_RONDA;
@@ -168,6 +225,15 @@ export async function DELETE(req: NextRequest) {
     }
 
     const { error: errHapus } = await db.from("absensi_ronda").delete().eq("id", id);
+    if (!errHapus) {
+      // Status petugas kembali terjadwal agar rekap tidak mengklaim
+      // hadir untuk absensi yang sudah dihapus.
+      await db.from("petugas_ronda")
+        .update({ status: "terjadwal", updated_at: new Date().toISOString() })
+        .eq("jadwal_id", absen.jadwal_id)
+        .eq("status", "hadir")
+        .eq("nama", absen.nama);
+    }
     if (errHapus) {
       if (ditarik > 0 && penerima) {
         await ubahSaldoAnggota(db, {

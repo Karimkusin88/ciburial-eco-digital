@@ -12,10 +12,10 @@ import {
 // ─── CARA KERJA ──────────────────────────────────────────────────────────────
 function CaraKerja() {
   const steps = [
-    { i: "01", t: "Siaga petugas", d: "Petugas ronda bersiap di pos dengan perlengkapan patroli.", icon: <Shield size={16} /> },
-    { i: "02", t: "Tempel kartu", d: "Tempelkan e-KTP pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
-    { i: "03", t: "Tercatat", d: "Sistem mencatat kehadiran & waktu patroli secara real-time.", icon: <CheckCircle size={16} /> },
-    { i: "04", t: "Kehadiran tercatat", d: "Kehadiran petugas tercatat rapi untuk laporan RT.", icon: <Sparkles size={16} /> },
+    { i: "01", t: "Petugas terjadwal", d: "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.", icon: <Shield size={16} /> },
+    { i: "02", t: "Tempel e-KTP", d: "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.", icon: <CreditCard size={16} /> },
+    { i: "03", t: "Tercatat", d: "Kehadiran tercatat rapi, termasuk yang telat dan yang berhalangan.", icon: <CheckCircle size={16} /> },
+    { i: "04", t: "Laporan kejadian", d: "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.", icon: <Sparkles size={16} /> },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginTop: 24 }}>
@@ -37,7 +37,11 @@ export default function RondaKioskPage() {
   const [jadwal, setJadwal] = useState<any[]>([]);
   const [activeJadwal, setActiveJadwal] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; sudah: boolean; dipause?: boolean; waktu: string } | null>(null);
+  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; sudah: boolean; dipause?: boolean; waktu: string; absensiId?: string; telat?: boolean } | null>(null);
+  const [petugas, setPetugas] = useState<any[]>([]);
+  const [tabelPetugasBelumAda, setTabelPetugasBelumAda] = useState(false);
+  const [laporan, setLaporan] = useState({ jenis: "keamanan", isi: "", lokasi: "" });
+  const [kirimLaporan, setKirimLaporan] = useState(false);
   const [toast, setToast] = useState({ msg: "", ok: true });
   const [jam, setJam] = useState(new Date());
   const [hadir, setHadir] = useState<any[]>([]);
@@ -59,10 +63,13 @@ export default function RondaKioskPage() {
       const data = await res.json().catch(() => ({}));
       const list = data.jadwal ?? [];
       setJadwal(list);
+      setTabelPetugasBelumAda(!!data.tabel_petugas_belum_ada);
       if (list.length > 0 && !activeJadwal) {
-        const hariIni = new Date().toISOString().split("T")[0];
-        const todayJ = list.find((jd: any) => jd.tanggal === hariIni);
-        setActiveJadwal(todayJ ? todayJ.id : list[0].id);
+        // Jadwal yang jendela absensinya sedang buka (termasuk semalam
+        // lewat tengah malam) jadi jadwal aktif.
+        const aktif = list.find((jd: any) => jd.fase === "buka") ?? list[0];
+        setActiveJadwal(aktif.id);
+        if (aktif.id === list[0].id && Array.isArray(data.petugas)) setPetugas(data.petugas);
       }
     } catch {}
   }
@@ -73,7 +80,11 @@ export default function RondaKioskPage() {
     if (!activeJadwal) return;
     fetch(`/api/ronda?jadwal_id=${activeJadwal}`)
       .then(r => r.json())
-      .then(data => { if (data.hadir) setHadir(data.hadir); })
+      .then(data => {
+        if (data.hadir) setHadir(data.hadir);
+        if (Array.isArray(data.petugas)) setPetugas(data.petugas);
+        setTabelPetugasBelumAda(!!data.tabel_petugas_belum_ada);
+      })
       .catch(() => {});
   }, [activeJadwal, lastScan]);
 
@@ -89,13 +100,31 @@ export default function RondaKioskPage() {
       if (!res.ok || !data.ok) return showToast(data.error || "Kartu warga tidak ditemukan.", false);
       const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       const poin = Number(data.poin) || 0;
-      setLastScan({ nama: data.nama, poin, sudah: !!data.poin_sudah_hari_ini, dipause: !!data.poin_dipause, waktu });
+      setLastScan({ nama: data.nama, poin, sudah: !!data.poin_sudah_hari_ini, dipause: !!data.poin_dipause, waktu, absensiId: data.absensi_id, telat: !!data.telat });
       showToast(data.poin_dipause
-        ? `${data.nama} tercatat hadir. Poin Ronda sedang dipause, saldo poin lama tetap aman.`
+        ? `${data.nama} tercatat hadir${data.telat ? " (telat)" : ""}. Poin Ronda sedang dipause, saldo poin lama tetap aman.`
         : data.poin_sudah_hari_ini
           ? `${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi.`
           : `${data.nama} tercatat hadir. Poin +${poin}.`);
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
+  }
+
+  async function kirimLaporanKejadian() {
+    if (!lastScan?.absensiId) return showToast("Absen dulu dengan e-KTP sebelum membuat laporan.", false);
+    if (laporan.isi.trim().length < 5) return showToast("Isi laporan terlalu singkat.", false);
+    setKirimLaporan(true);
+    try {
+      const res = await fetch("/api/ronda/laporan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ absensi_id: lastScan.absensiId, ...laporan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return showToast(data.error || "Gagal menyimpan laporan.", false);
+      setLaporan({ jenis: "keamanan", isi: "", lokasi: "" });
+      showToast("Laporan kejadian tercatat. Terima kasih.");
+    } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
+    finally { setKirimLaporan(false); }
   }
 
   async function startNFC() {
@@ -293,9 +322,17 @@ export default function RondaKioskPage() {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontSize:12, fontWeight:700, color:"var(--warna-utama-sedang)", marginBottom:2 }}>Jadwal aktif</div>
               <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-utama)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
-                {activeJadwalData.rt} &nbsp;—&nbsp; {new Date(activeJadwalData.tanggal).toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long" })}
-                &nbsp;·&nbsp; {activeJadwalData.jam_mulai}–{activeJadwalData.jam_selesai}
+                {activeJadwalData.regu_nama || activeJadwalData.rt} &nbsp;—&nbsp; {new Date(activeJadwalData.tanggal + "T00:00:00+07:00").toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", timeZone:"Asia/Jakarta" })}
+                &nbsp;·&nbsp; {String(activeJadwalData.jam_mulai).slice(0,5)}–{String(activeJadwalData.jam_selesai).slice(0,5)}
+                {activeJadwalData.fase === "belum" && <span style={{ fontWeight:600, color:"var(--warna-teks-lembut)" }}> · absensi dibuka 30 menit sebelum mulai</span>}
               </div>
+              {petugas.length === 0 && (
+                <div style={{ fontSize:12.5, color:"var(--warna-peringatan)", fontWeight:600, marginTop:2 }}>
+                  {tabelPetugasBelumAda
+                    ? "Fitur regu petugas belum aktif, hubungi admin."
+                    : "Petugas malam ini belum diatur admin. Sesudah regu diisi, hanya petugas terjadwal yang bisa absen."}
+                </div>
+              )}
             </div>
             {jadwal.length > 1 && (
               <select value={activeJadwal || ""} onChange={e => setActiveJadwal(e.target.value)}
@@ -383,10 +420,75 @@ export default function RondaKioskPage() {
             </div>
           )}
 
+          {/* Laporan kejadian sesudah absen */}
+          {lastScan?.absensiId && (
+            <div className="glass-card" style={{ padding:"18px 20px", animation:"slide-up 0.35s ease" }}>
+              <div style={{ fontSize:15, fontWeight:700, color:"var(--warna-utama)", marginBottom:4 }}>Laporan kejadian patroli</div>
+              <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", marginBottom:14, lineHeight:1.55 }}>
+                Ada lampu mati, orang mencurigakan, atau kejadian lain malam ini? Catat di sini, ringkasannya masuk ke ketua regu pagi hari.
+              </div>
+              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Jenis kejadian</label>
+              <select value={laporan.jenis} onChange={e => setLaporan({ ...laporan, jenis: e.target.value })}
+                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box" }}>
+                <option value="keamanan">Keamanan / orang mencurigakan</option>
+                <option value="lampu_mati">Lampu jalan mati</option>
+                <option value="jalan_rusak">Jalan / drainase rusak</option>
+                <option value="banjir">Banjir / genangan</option>
+                <option value="hewan_liar">Hewan liar</option>
+                <option value="kebersihan">Kebersihan</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Kejadiannya apa</label>
+              <textarea value={laporan.isi} onChange={e => setLaporan({ ...laporan, isi: e.target.value })}
+                placeholder="Contoh: lampu di gang RT 02 mati sejak magrib"
+                style={{ width:"100%", minHeight:76, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box", resize:"vertical" }} />
+              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Lokasi (boleh kosong)</label>
+              <input value={laporan.lokasi} onChange={e => setLaporan({ ...laporan, lokasi: e.target.value })}
+                placeholder="Contoh: dekat pos ronda"
+                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:14, boxSizing:"border-box" }} />
+              <button onClick={kirimLaporanKejadian} disabled={kirimLaporan} className="ronda-btn"
+                style={{ width:"100%", minHeight:48, padding:"12px 24px", borderRadius:14, background:"var(--warna-aksi)", color:"#FAF7F1", border:"1px solid transparent", fontSize:14, fontWeight:700, fontFamily:"inherit", opacity:kirimLaporan?0.6:1 }}>
+                {kirimLaporan ? "Mengirim laporan…" : "Kirim laporan kejadian"}
+              </button>
+            </div>
+          )}
+
           <CaraKerja />
         </div>
 
-        {/* ── RIGHT COLUMN: Live Attendance Feed ── */}
+        {/* ── RIGHT COLUMN: Petugas malam ini + Live Attendance Feed ── */}
+        <div className="col-scroll">
+        {petugas.length > 0 && (
+          <div className="glass-card" style={{ overflow:"hidden" }}>
+            <div style={{ padding:"16px 20px", borderBottom:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                <Shield size={16} color="var(--warna-utama-lembut)" />
+                <div style={{ fontSize:14, fontWeight:700, color:"var(--warna-utama)" }}>Petugas malam ini</div>
+              </div>
+              <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-utama-sedang)", background:"var(--warna-sukses-latar)", padding:"4px 12px", borderRadius:100, border:"1px solid var(--warna-garis)" }}>
+                {petugas.filter((p:any) => p.status === "hadir").length}/{petugas.length} hadir
+              </div>
+            </div>
+            {petugas.map((p:any, i:number) => {
+              const label = ({ terjadwal:"Terjadwal", hadir:"Hadir", izin:"Izin", sakit:"Sakit", tukar:"Tukar jadwal", kontribusi:"Kontribusi uang", alpa:"Alpa" } as Record<string,string>)[p.status] ?? p.status;
+              const warna = p.status === "hadir" ? "var(--warna-sukses)" : p.status === "terjadwal" ? "var(--warna-teks-lembut)" : "var(--warna-peringatan)";
+              return (
+                <div key={p.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 20px", borderBottom:i<petugas.length-1?"1px solid var(--warna-garis)":"none" }}>
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.nama}</div>
+                    {p.status === "tukar" && p.pengganti_nama && (
+                      <div style={{ fontSize:12.5, color:"var(--warna-teks-lembut)" }}>Diganti {p.pengganti_nama}</div>
+                    )}
+                  </div>
+                  <span style={{ fontSize:12, fontWeight:700, color:warna, flexShrink:0 }}>{label}</span>
+                </div>
+              );
+            })}
+            <div style={{ padding:"10px 20px", borderTop:"1px solid var(--warna-garis)", fontSize:12.5, color:"var(--warna-teks-samar)" }}>
+              Hanya petugas terjadwal yang bisa absen. Berhalangan? Kabari admin untuk izin, tukar jadwal, atau kontribusi.
+            </div>
+          </div>
+        )}
         <div className="glass-card" style={{ display:"flex", flexDirection:"column", overflow:"hidden" }}>
           {/* Header */}
           <div style={{ padding:"16px 20px", borderBottom:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
@@ -432,7 +534,7 @@ export default function RondaKioskPage() {
                     <div style={{ fontSize:15, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.nama}</div>
                     <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:2 }}>
                       <span style={{ fontSize:9, fontWeight:700, letterSpacing:".1em", padding:"2px 7px", borderRadius:100, background: a.metode === "nfc" ? "var(--warna-sukses-latar)" : "var(--warna-permukaan-lembut)", color: a.metode === "nfc" ? "var(--warna-sukses)" : "var(--warna-teks-lembut)", border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 4 }}>
-                        {a.metode === "nfc" ? <><CreditCard size={10}/> Kartu Warga</> : <><Edit2 size={10}/> Manual</>}
+                        {a.metode === "nfc" ? <><CreditCard size={10}/> e-KTP</> : <><Edit2 size={10}/> Manual</>}
                       </span>
                       <span style={{ fontSize:12.5, color:"var(--warna-teks-samar)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
                         <Clock size={10} /> {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })}
@@ -442,7 +544,7 @@ export default function RondaKioskPage() {
 
                   {/* Points */}
                   <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-sukses)", flexShrink:0, display: "flex", alignItems: "center", gap: 4 }}>
-                    <CheckCircle size={14} /> Hadir
+                    <CheckCircle size={14} /> {a.telat ? "Hadir · telat" : "Hadir"}
                   </div>
                 </div>
               ))
@@ -455,6 +557,7 @@ export default function RondaKioskPage() {
               Absensi ronda · data aman di server
             </div>
           </div>
+        </div>
         </div>
 
       </div>{/* end kiosk-grid */}

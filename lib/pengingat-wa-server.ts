@@ -12,6 +12,10 @@ import {
   kirimPengingatWa, nomorWaKk, type PenerimaWa,
 } from "@/lib/wa-warga-server";
 import { jadwalPosyanduTerdekat, labelImunisasi } from "@/lib/posyandu-server";
+import {
+  jendelaAbsensi, jalankanSiaranKeamananTerjadwal, kirimRingkasanRonda,
+  pengingatPetugasRonda, type JadwalRonda,
+} from "@/lib/ronda-server";
 import { metaAgenda, rentangJadwal } from "@/lib/voting-meta";
 
 if (typeof window !== "undefined") throw new Error("pengingat-wa-server hanya server.");
@@ -139,34 +143,56 @@ async function pengingatPosyandu(db: SupabaseClient, oleh: string): Promise<Ring
   return hasil;
 }
 
-/** KK di RT terjadwal ronda besok/hari ini. */
+/**
+ * Ronda: WA PRIBADI hanya ke petugas terjadwal (bukan semua warga).
+ * Cron pagi (08.00 WIB): pengingat tugas malam ini + ringkasan pagi
+ * ronda semalam ke ketua regu. Cron malam (21.30 WIB): susulan pribadi
+ * untuk petugas yang belum absen. Dedupe per kunci menjaga tidak dobel
+ * walau cron jalan dua kali sehari.
+ */
 async function pengingatRonda(db: SupabaseClient, oleh: string): Promise<RingkasanPengingat[]> {
   const hariIni = hariWib();
-  const { data: jadwalRows } = await db
+  const kemarin = geserHari(hariIni, -1);
+  let q = await db
     .from("jadwal_ronda")
-    .select("id, tanggal, rt, jam_mulai, jam_selesai")
-    .in("tanggal", [hariIni, geserHari(hariIni, 1)]);
+    .select("id, tanggal, rt, jam_mulai, jam_selesai, regu_id, regu_nama")
+    .in("tanggal", [kemarin, hariIni]);
+  if (q.error) {
+    q = await db
+      .from("jadwal_ronda")
+      .select("id, tanggal, rt, jam_mulai, jam_selesai")
+      .in("tanggal", [kemarin, hariIni]) as typeof q;
+  }
   const hasil: RingkasanPengingat[] = [];
-  for (const j of (jadwalRows ?? []) as any[]) {
-    let q = db.from("keluarga").select("id, rt").limit(2000);
-    const rt = String(j.rt ?? "").replace(/\D/g, "");
-    if (rt) q = q.eq("rt", rt.padStart(2, "0"));
-    const { data: kkRows } = await q;
-    const kapan = String(j.tanggal).slice(0, 10) === hariIni ? "malam ini" : "besok malam";
-    const daftar = [];
-    for (const kk of (kkRows ?? []) as any[]) {
-      daftar.push({
-        kunci: `ronda:${j.id}:${kk.id}`,
-        penerima: await nomorWaKk(db, kk.id, { hubungan: "kepala" }),
-        pesan: [
-          "*Ciburial Eco Digital — Ronda*",
-          "",
-          `Assalamu'alaikum, jadwal ronda RT ${kk.rt ?? j.rt} ${kapan} (${fmtTanggal(String(j.tanggal).slice(0, 10))}) pukul ${String(j.jam_mulai ?? "21:00").slice(0, 5)}–${String(j.jam_selesai ?? "04:00").slice(0, 5)} WIB.`,
-          "Siapkan senter dan jas hujan bila perlu. Absensi cukup tempel e-KTP di pos ronda.",
-        ].join("\n"),
+  const sekarang = new Date();
+  for (const j of (q.data ?? []) as JadwalRonda[]) {
+    const tanggal = String(j.tanggal).slice(0, 10);
+    const jendela = jendelaAbsensi(j, sekarang);
+    if (tanggal === hariIni && jendela.fase === "belum") {
+      // Pagi hari-H: ingatkan petugas malam ini secara pribadi.
+      const r = await pengingatPetugasRonda(db, j, oleh, "jadwal");
+      hasil.push({
+        layanan: "ronda", calon: r.calon, terkirim: r.terkirim,
+        sudahPernah: r.sudahPernah, tanpaNomor: r.tanpaNomor, logBelumAda: false,
       });
     }
-    hasil.push(await kirimBanyak(db, "ronda", daftar, oleh));
+    if (jendela.fase === "buka" && sekarang > jendela.mulai) {
+      // Ronda sudah mulai: susulan pribadi yang belum absen.
+      const r = await pengingatPetugasRonda(db, j, oleh, "belum_hadir");
+      hasil.push({
+        layanan: "ronda", calon: r.calon, terkirim: r.terkirim,
+        sudahPernah: r.sudahPernah, tanpaNomor: r.tanpaNomor, logBelumAda: false,
+      });
+    }
+    if (tanggal === kemarin && jendela.fase === "selesai") {
+      // Pagi sesudah ronda: ringkasan ke ketua regu.
+      const r = await kirimRingkasanRonda(db, j, oleh);
+      hasil.push({
+        layanan: "ronda", calon: 1, terkirim: r.terkirim ? 1 : 0,
+        sudahPernah: r.sudahPernah ? 1 : 0,
+        tanpaNomor: r.terkirim || r.sudahPernah ? 0 : 1, logBelumAda: false,
+      });
+    }
   }
   return hasil;
 }
@@ -258,6 +284,19 @@ export async function jalankanPengingatWa(
   dikirimOleh: string
 ): Promise<RingkasanPengingat[]> {
   const hasil: RingkasanPengingat[] = [];
+  // Siaran keamanan menjelang malam: hanya jalan pada cron 18.30 WIB
+  // dan hanya bila admin mengaktifkannya (hari + isi diatur admin).
+  try {
+    const keamanan = await jalankanSiaranKeamananTerjadwal(db, dikirimOleh);
+    if (keamanan.jalan || keamanan.terkirim > 0) {
+      hasil.push({
+        layanan: "keamanan", calon: keamanan.tujuan, terkirim: keamanan.terkirim,
+        sudahPernah: 0, tanpaNomor: 0, logBelumAda: false,
+      });
+    }
+  } catch (e) {
+    console.error("Siaran keamanan gagal:", e instanceof Error ? e.message : e);
+  }
   for (const fn of [pengingatPosyandu, pengingatRonda, pengingatZakat, pengingatEvoting]) {
     try {
       hasil.push(...(await fn(db, dikirimOleh)));
