@@ -98,13 +98,13 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Empat hal yang jadi pegangan warga RW 08: masjid yang hidup, anak muda yang bisa belajar, usaha warga yang jalan, dan dana kampung yang terbuka.":
     "Four things RW 08 residents hold on to: a living mosque, young people who can learn, local businesses that keep running, and village funds that stay open.",
   "Lihat rencana & anggaran kampung": "See the village plan & budget",
-  "Masjid Al Husain jadi pusat kampung": "Al Husain Mosque as the heart of the village",
-  "Pengajian, kegiatan pemuda, dan urusan sosial warga berangkat dari masjid. Website ini membantu mencatat dan mengabarkannya.":
-    "Qur'an study sessions, youth activities, and residents' social affairs all start from the mosque. This website helps record and share them.",
+  "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan": "Al Husain Mosque for worship, the Village Hall for activities",
+  "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Website ini membantu mencatat dan mengabarkannya.":
+    "Al Husain Mosque is where residents worship and study the Qur'an. Community, youth, and social activities take place at the Village Hall. This website helps record and share them.",
   "Anak muda bisa belajar": "Young people can learn",
   "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial.":
     "A village learning space and library: computers, books, and lesson videos for Ciburial's children and youth.",
-  "Usaha warga jalan": "Local businesses keep running",
+  "Usaha warga berkembang": "Local businesses grow",
   "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah.":
     "Garden produce, livestock, and residents' recycled goods are sold through the marketplace and the waste bank.",
   "Dana kampung terbuka": "Village funds stay open",

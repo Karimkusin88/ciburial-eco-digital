@@ -89,9 +89,9 @@ export default function TentangPage() {
           </div>
           <div className="visi-cards" style={{ flex: 1, minWidth: 240, display: "flex", flexDirection: "column", gap: "clamp(8px, 2vw, 14px)" }}>
             {[
-              { no: "01", icon: "", t: "Masjid Al Husain jadi pusat kampung", d: "Pengajian, kegiatan pemuda, dan urusan sosial warga berangkat dari masjid. Website ini membantu mencatat dan mengabarkannya." },
+              { no: "01", icon: "", t: "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan", d: "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Website ini membantu mencatat dan mengabarkannya." },
               { no: "02", icon: "", t: "Anak muda bisa belajar", d: "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial." },
-              { no: "03", icon: "", t: "Usaha warga jalan", d: "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah." },
+              { no: "03", icon: "", t: "Usaha warga berkembang", d: "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah." },
               { no: "04", icon: "", t: "Dana kampung terbuka", d: "Dana dukungan dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar." },
             ].map((v, i) => (
               <div key={i} className={`rv ch d${i + 1} visi-card`}
