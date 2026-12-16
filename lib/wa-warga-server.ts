@@ -1,6 +1,11 @@
 // lib/wa-warga-server.ts — HANYA server. Satu sumber nomor WhatsApp
-// warga untuk pengingat Posyandu, Ronda, Zakat, tukar poin, E-Voting,
-// dan siaran darurat admin.
+// warga, dengan pemisahan tegas (keputusan Ubay 16 Des 2026):
+//   - PRIBADI per warga: pengingat (Posyandu H-1, Ronda, Zakat,
+//     E-Voting), laporan sesudah Posyandu, kabar tukar poin. Satu
+//     pesan per orang/KK lewat kirimPengingatWa + kunci dedupe.
+//   - SIARAN MASSAL: hanya darurat admin (kebakaran dll) lewat
+//     siaranDaruratWa, wajib ketik KIRIM DARURAT. Tidak ada jalur
+//     siaran lain; semuaPenerimaWa hanya boleh dipakai darurat.
 //
 // Sumber nomor (urut prioritas):
 //   1. anggota_kk.no_wa orangnya sendiri
@@ -85,8 +90,9 @@ export async function nomorWaKk(
 
 /**
  * Semua penerima unik dari data warga (anggota + keluarga), satu pesan
- * per nomor. Untuk siaran darurat. Nomor ganda antaranggota/KK hanya
- * dikirim sekali.
+ * per nomor. KHUSUS siaran darurat — pengingat/laporan wajib pribadi
+ * per warga dan tidak boleh memakai daftar ini. Nomor ganda
+ * antaranggota/KK hanya dikirim sekali.
  */
 export async function semuaPenerimaWa(db: SupabaseClient): Promise<PenerimaWa[]> {
   const [{ data: anggota }, { data: keluarga }] = await Promise.all([

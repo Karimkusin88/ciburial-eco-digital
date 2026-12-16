@@ -15,7 +15,7 @@ function CaraKerja() {
     { i: "01", t: "Siaga petugas", d: "Petugas ronda bersiap di pos dengan perlengkapan patroli.", icon: <Shield size={16} /> },
     { i: "02", t: "Tempel kartu", d: "Tempelkan e-KTP pada sensor NFC di HP.", icon: <CreditCard size={16} /> },
     { i: "03", t: "Tercatat", d: "Sistem mencatat kehadiran & waktu patroli secara real-time.", icon: <CheckCircle size={16} /> },
-    { i: "04", t: "Poin ronda", d: "Petugas yang aktif akan mendapatkan poin apresiasi warga.", icon: <Sparkles size={16} /> },
+    { i: "04", t: "Kehadiran tercatat", d: "Kehadiran petugas tercatat rapi untuk laporan RT.", icon: <Sparkles size={16} /> },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginTop: 24 }}>
@@ -37,7 +37,7 @@ export default function RondaKioskPage() {
   const [jadwal, setJadwal] = useState<any[]>([]);
   const [activeJadwal, setActiveJadwal] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; sudah: boolean; waktu: string } | null>(null);
+  const [lastScan, setLastScan] = useState<{ nama: string; poin: number; sudah: boolean; dipause?: boolean; waktu: string } | null>(null);
   const [toast, setToast] = useState({ msg: "", ok: true });
   const [jam, setJam] = useState(new Date());
   const [hadir, setHadir] = useState<any[]>([]);
@@ -89,10 +89,12 @@ export default function RondaKioskPage() {
       if (!res.ok || !data.ok) return showToast(data.error || "Kartu warga tidak ditemukan.", false);
       const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       const poin = Number(data.poin) || 0;
-      setLastScan({ nama: data.nama, poin, sudah: !!data.poin_sudah_hari_ini, waktu });
-      showToast(data.poin_sudah_hari_ini
-        ? `${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi.`
-        : `${data.nama} tercatat hadir. Poin +${poin}.`);
+      setLastScan({ nama: data.nama, poin, sudah: !!data.poin_sudah_hari_ini, dipause: !!data.poin_dipause, waktu });
+      showToast(data.poin_dipause
+        ? `${data.nama} tercatat hadir. Poin Ronda sedang dipause, saldo poin lama tetap aman.`
+        : data.poin_sudah_hari_ini
+          ? `${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi.`
+          : `${data.nama} tercatat hadir. Poin +${poin}.`);
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
   }
 
@@ -376,7 +378,7 @@ export default function RondaKioskPage() {
                 </div>
               </div>
               <div style={{ backgroundColor:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", padding:"6px 12px", borderRadius:100, fontSize:13, fontWeight:700, color:"var(--warna-utama-sedang)", flexShrink:0 }}>
-                {lastScan.poin > 0 ? `+${lastScan.poin} poin` : "Poin sudah diterima hari ini"}
+                {lastScan.dipause ? "Poin dipause" : lastScan.poin > 0 ? `+${lastScan.poin} poin` : "Poin sudah diterima hari ini"}
               </div>
             </div>
           )}

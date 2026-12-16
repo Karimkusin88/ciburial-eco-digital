@@ -208,9 +208,11 @@ export default function AdminRondaPage() {
       if (!res.ok || !data.ok) return showToast(`❌ ${data.error || "Kartu ditolak."}`, false);
       const waktu = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Jakarta" });
       setLastScan({ nama: data.nama, poin: data.poin || 0, waktu });
-      showToast(data.poin > 0
-        ? `✅ ${data.nama} tercatat! +${data.poin} poin`
-        : `✅ ${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima.`);
+      showToast(data.poin_dipause
+        ? `✅ ${data.nama} tercatat hadir. Poin Ronda sedang dipause.`
+        : data.poin > 0
+          ? `✅ ${data.nama} tercatat! +${data.poin} poin`
+          : `✅ ${data.nama} tercatat hadir. Poin ronda hari ini sudah diterima.`);
       fetchAll();
     } catch { showToast("❌ Gagal menghubungi server absensi.", false); }
   }
@@ -586,7 +588,7 @@ export default function AdminRondaPage() {
                 {lastScan && (
                   <div style={{ margin:"20px 0", padding:"12px 16px", background:"rgba(111,175,135,0.12)", border:"1px solid rgba(46,125,79,0.2)", borderRadius:12, animation:"slide-in 0.3s ease", boxShadow:"0 2px 6px rgba(46,125,79,0.1)" }}>
                     <div style={{ fontFamily:"'Rajdhani',sans-serif", fontWeight:700, fontSize:16, color:"#2E7D4F" }}>✓ {lastScan.nama}</div>
-                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"POIN HARI INI SUDAH DITERIMA"} · {lastScan.waktu}</div>
+                    <div style={{ fontSize:11, color:"rgba(46,125,79,0.6)", marginTop:4, fontWeight:500 }}>{lastScan.poin>0?`+${lastScan.poin} POIN`:"KEHADIRAN TERCATAT"} · {lastScan.waktu}</div>
                   </div>
                 )}
 

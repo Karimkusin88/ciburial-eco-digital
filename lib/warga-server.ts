@@ -168,6 +168,19 @@ export async function sinkronSaldoKk(
   return !errIn;
 }
 
+/**
+ * PAUSE POIN (keputusan Ubay 16 Des 2026): poin saat ini KHUSUS Bank
+ * Sampah. Posyandu, Ronda, Ruang Belajar, dan layanan lain berhenti
+ * memberi poin sampai keputusan berikutnya. Saldo lama tidak dihapus
+ * dan tetap bisa ditukar; refund tukar + koreksi admin tercatat tetap
+ * jalan agar saldo warga tidak rusak. Untuk menghidupkan lagi, ubah
+ * daftar sumber ini di satu tempat ini saja.
+ */
+export const SUMBER_POIN_POSITIF_DIIZINKAN = ["bank_sampah", "koreksi_admin", "refund_tukar"];
+export function poinDipause(sumber: string): boolean {
+  return !SUMBER_POIN_POSITIF_DIIZINKAN.includes(sumber);
+}
+
 export interface HasilUbahSaldo {
   ok: boolean;
   saldoBaru?: number;
@@ -194,6 +207,9 @@ export async function ubahSaldoAnggota(
 ): Promise<HasilUbahSaldo> {
   if (!Number.isFinite(opts.jumlah) || opts.jumlah === 0) {
     return { ok: false, kode: "gagal", error: "Jumlah poin tidak valid." };
+  }
+  if (opts.jumlah > 0 && poinDipause(opts.sumber)) {
+    return { ok: false, kode: "gagal", error: "Poin layanan ini sedang dipause. Poin saat ini khusus Bank Sampah." };
   }
   for (let coba = 0; coba < 4; coba++) {
     const { data: anggota, error } = await db
@@ -281,6 +297,8 @@ export interface HasilPoinHarian {
   anggotaId: string | null;
   /** true bila tidak diberi karena sudah dapat hari ini (WIB). */
   sudahHariIni: boolean;
+  /** true bila tidak diberi karena poin layanan ini sedang dipause. */
+  dipause?: boolean;
 }
 
 /**
@@ -297,6 +315,9 @@ export async function tambahPoinHarianDetail(
     kelompokSumber?: string[];
   }
 ): Promise<HasilPoinHarian> {
+  if (poinDipause(opts.sumber)) {
+    return { diberi: false, anggotaId: null, sudahHariIni: false, dipause: true };
+  }
   const anggotaId = await penerimaPoin(db, opts);
   if (!anggotaId) return { diberi: false, anggotaId: null, sudahHariIni: false };
   if (opts.sekaliPerHari !== false) {

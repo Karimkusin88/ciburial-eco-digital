@@ -101,6 +101,8 @@ export async function POST(req: NextRequest) {
           .update({ anggota_id: hasil.anggotaId, poin_diberi: poin })
           .eq("id", simpan.data.id);
         catatanPoin = ` +${poin} poin.`;
+      } else if (hasil.dipause) {
+        catatanPoin = " Poin Ronda sedang dipause (poin khusus Bank Sampah), saldo lama tetap aman.";
       } else if (hasil.sudahHariIni) {
         catatanPoin = " Poin ronda hari ini sudah diterima.";
       } else {

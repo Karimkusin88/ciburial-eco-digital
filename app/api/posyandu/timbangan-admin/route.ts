@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
     if (tanggal !== hariIni) {
       catatanPoin = " Catatan tanggal lampau tidak memberi poin.";
     } else if (!ibu) {
+      // (poin Posyandu dipause; cabang ini hanya untuk kelengkapan data)
       catatanPoin = " KK ini belum punya anggota ibu, poin belum bisa diberikan.";
     } else {
       const hasil = await tambahPoinHarianDetail(db, {
@@ -117,6 +118,8 @@ export async function POST(req: NextRequest) {
           .update({ anggota_id: hasil.anggotaId, poin_diberi: poin })
           .eq("id", simpan.data.id);
         catatanPoin = ` Ibu ${ibu.nama} +${poin} poin.`;
+      } else if (hasil.dipause) {
+        catatanPoin = " Poin Posyandu sedang dipause (poin khusus Bank Sampah), saldo lama ibu tetap aman.";
       } else if (hasil.sudahHariIni) {
         catatanPoin = ` Ibu ${ibu.nama} sudah dapat poin posyandu hari ini.`;
       } else {

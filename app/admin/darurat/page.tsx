@@ -105,7 +105,7 @@ export default function AdminDaruratPage() {
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 16px 48px" }}>
         <h1 style={{ margin: "0 0 8px", fontSize: 30, fontWeight: 900, color: "#B42318" }}>🚨 Tombol Darurat</h1>
         <p style={{ margin: "0 0 24px", color: "#4E5B52", fontSize: 15, lineHeight: 1.6, fontWeight: 600 }}>
-          Ketik kejadiannya, warga langsung dapat siaran WhatsApp untuk berkumpul.
+          Ketik kejadiannya, warga langsung dapat siaran WhatsApp untuk berkumpul. Ini satu-satunya siaran massal; pengingat dan laporan layanan selalu pribadi per warga.
           Nomor diambil dari data warga{jumlahNomor !== null ? <> — saat ini <b>{jumlahNomor} nomor unik</b> siap menerima</> : ""}.
           Setiap siaran tercatat siapa yang mengirim dan kapan.
         </p>

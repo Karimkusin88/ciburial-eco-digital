@@ -9,7 +9,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
-import { cariWargaByNfc, ubahSaldoAnggota } from "@/lib/warga-server";
+import { cariWargaByNfc, ubahSaldoAnggota, poinDipause } from "@/lib/warga-server";
 import {
   AKTIVITAS_LEARNING,
   PLAFON_POIN_LEARNING_HARIAN,
@@ -63,7 +63,8 @@ export async function POST(req: NextRequest) {
     const sudahDapat = (riwayat ?? []).reduce(
       (a: number, r: { jumlah: number }) => a + Math.max(0, Number(r.jumlah) || 0), 0
     );
-    const poin = Math.max(0, Math.min(POIN_LEARNING_PER_SESI, PLAFON_POIN_LEARNING_HARIAN - sudahDapat));
+    const dipause = poinDipause("learning_hub");
+    const poin = dipause ? 0 : Math.max(0, Math.min(POIN_LEARNING_PER_SESI, PLAFON_POIN_LEARNING_HARIAN - sudahDapat));
 
     const { data: sesi, error: errInsert } = await db.from("sesi_learning").insert({
       anggota_id: warga.id,
@@ -75,8 +76,10 @@ export async function POST(req: NextRequest) {
 
     if (poin === 0) {
       return NextResponse.json({
-        ok: true, poin: 0, plafon_habis: true,
-        pesan: `Sesi ${label} tercatat. Plafon poin Ruang Belajar hari ini (${PLAFON_POIN_LEARNING_HARIAN} poin) sudah tercapai, jadi sesi ini tanpa poin.`,
+        ok: true, poin: 0, plafon_habis: !dipause, poin_dipause: dipause,
+        pesan: dipause
+          ? `Sesi ${label} tercatat. Poin Ruang Belajar sedang dipause, poin saat ini khusus Bank Sampah. Saldo poin lamamu tetap aman.`
+          : `Sesi ${label} tercatat. Plafon poin Ruang Belajar hari ini (${PLAFON_POIN_LEARNING_HARIAN} poin) sudah tercapai, jadi sesi ini tanpa poin.`,
       });
     }
 

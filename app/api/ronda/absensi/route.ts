@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
       nama: warga.nama,
       poin: hasilPoin.diberi ? POIN_RONDA : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
+      poin_dipause: !!hasilPoin.dipause,
     });
   } catch {
     return serverError();

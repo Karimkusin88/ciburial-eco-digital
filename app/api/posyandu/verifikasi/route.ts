@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
       ibu: { nama: ibu.nama },
       poin: hasilPoin.diberi ? POIN_POSYANDU : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
+      poin_dipause: !!hasilPoin.dipause,
       jadwal: await jadwalPosyanduTerdekat(db),
       anak: anakLengkap,
     });

@@ -113,6 +113,7 @@ export async function POST(req: NextRequest) {
       dua_t: duaT,
       poin: hasilPoin.diberi ? POIN_POSYANDU : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
+      poin_dipause: !!hasilPoin.dipause,
       laporan_wa_terkirim: laporanWa.terkirim,
     });
   } catch {

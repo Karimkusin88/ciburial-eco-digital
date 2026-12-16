@@ -83,7 +83,7 @@ function CaraKerja() {
     { i: "01", t: "TEMPEL E-KTP", d: "Tempelkan e-KTP Bunda di belakang HP atau sensor NFC." },
     { i: "02", t: "CEK DATA", d: "Lihat grafik tumbuh kembang dan riwayat anak Bunda sendiri." },
     { i: "03", t: "TIMBANG", d: "Input berat & tinggi badan Si Kecil untuk pantau gizi." },
-    { i: "04", t: "DAPAT POIN", d: "Kunjungan rutin Bunda akan mendapatkan Poin Posyandu." },
+    { i: "04", t: "LAPORAN WA", d: "Sesudah ditimbang, Bunda menerima laporan pribadi anaknya lewat WhatsApp." },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16, marginTop: 40, width: "100%" }}>
@@ -111,8 +111,8 @@ export default function PosyanduKioskPage() {
   const [resultGizi, setResultGizi] = useState<any>(null);
   const [resultPenilaian, setResultPenilaian] = useState<any>(null);
   const [resultDuaT, setResultDuaT] = useState<any>(null);
-  const [poinKunjungan, setPoinKunjungan] = useState<{ poin: number; sudah: boolean } | null>(null);
-  const [poinTimbangan, setPoinTimbangan] = useState<{ poin: number; sudah: boolean } | null>(null);
+  const [poinKunjungan, setPoinKunjungan] = useState<{ poin: number; sudah: boolean; dipause?: boolean } | null>(null);
+  const [poinTimbangan, setPoinTimbangan] = useState<{ poin: number; sudah: boolean; dipause?: boolean } | null>(null);
   const [scanning, setScanning] = useState(false);
   const nfcRef = useRef<any>(null);
 
@@ -140,11 +140,13 @@ export default function PosyanduKioskPage() {
       setAuthenticatedIbu(data.ibu);
       setAnakList(data.anak ?? []);
       if (data.jadwal) setJadwal(data.jadwal);
-      setPoinKunjungan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini });
+      setPoinKunjungan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini, dipause: !!data.poin_dipause });
       setStep("select");
-      showToast(data.poin_sudah_hari_ini
-        ? `Selamat datang, Bunda ${data.ibu.nama}. Poin Posyandu hari ini sudah diterima sebelumnya.`
-        : `Selamat datang, Bunda ${data.ibu.nama}. Poin kunjungan +${Number(data.poin) || 0}.`);
+      showToast(data.poin_dipause
+        ? `Selamat datang, Bunda ${data.ibu.nama}.`
+        : data.poin_sudah_hari_ini
+          ? `Selamat datang, Bunda ${data.ibu.nama}. Poin Posyandu hari ini sudah diterima sebelumnya.`
+          : `Selamat datang, Bunda ${data.ibu.nama}. Poin kunjungan +${Number(data.poin) || 0}.`);
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
   }
 
@@ -189,7 +191,7 @@ export default function PosyanduKioskPage() {
       setResultGizi(data.status_gizi);
       setResultPenilaian(data.penilaian ?? null);
       setResultDuaT(data.dua_t ?? null);
-      setPoinTimbangan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini });
+      setPoinTimbangan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini, dipause: !!data.poin_dipause });
       setStep("success");
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
     setLoading(false);
@@ -295,9 +297,11 @@ export default function PosyanduKioskPage() {
             
             {poinKunjungan && (
               <div style={{ marginBottom: 16, padding: "12px 16px", borderRadius: 16, background: "var(--warna-sukses-latar)", color: "var(--warna-sukses)", fontSize: 14, fontWeight: 700 }}>
-                {poinKunjungan.poin > 0
-                  ? `Poin kunjungan hari ini: +${poinKunjungan.poin} poin.`
-                  : "Poin Posyandu hari ini sudah diterima sebelumnya."}
+                {poinKunjungan.dipause
+                  ? "Kehadiran Bunda tercatat. Poin Posyandu sedang dipause, poin saat ini khusus Bank Sampah. Saldo poin lama tetap aman."
+                  : poinKunjungan.poin > 0
+                    ? `Poin kunjungan hari ini: +${poinKunjungan.poin} poin.`
+                    : "Poin Posyandu hari ini sudah diterima sebelumnya."}
               </div>
             )}
             {myAnakList.length === 0 ? (
@@ -471,11 +475,13 @@ export default function PosyanduKioskPage() {
               Data {selectedAnak?.nama} sudah tercatat.<br/>
               {resultPenilaian && <span style={{ display: "block", fontSize: 13, marginBottom: 8 }}>{resultPenilaian.ringkasan}{resultPenilaian.stunting ? " · terdeteksi stunting, kader akan mendampingi." : ""}</span>}
               {resultDuaT?.duaT && <span style={{ display: "block", fontSize: 13, color: "#8B2020", marginBottom: 8 }}>Perhatian 2T: {resultDuaT.keterangan}</span>}
-              {poinTimbangan && poinTimbangan.poin > 0
-                ? `Bunda mendapat +${poinTimbangan.poin} poin Posyandu.`
-                : poinTimbangan?.sudah || poinKunjungan?.sudah
-                  ? "Poin Posyandu hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi."
-                  : "Poin Posyandu mengikuti catatan kunjungan hari ini."}
+              {poinTimbangan?.dipause || poinKunjungan?.dipause
+                ? "Laporan hasil timbangan dikirim ke WhatsApp Bunda. Poin Posyandu sedang dipause, saldo poin lama tetap aman."
+                : poinTimbangan && poinTimbangan.poin > 0
+                  ? `Bunda mendapat +${poinTimbangan.poin} poin Posyandu.`
+                  : poinTimbangan?.sudah || poinKunjungan?.sudah
+                    ? "Poin Posyandu hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi."
+                    : "Poin Posyandu mengikuti catatan kunjungan hari ini."}
             </p>
             <button onClick={resetAll} className="posyandu-btn"
               style={{ background: "var(--warna-aksi)", color: "white", border: "none", borderRadius: 20, padding: "clamp(16px, 4vw, 20px) clamp(30px, 6vw, 60px)", fontSize: 18, fontWeight: 900, boxShadow: "var(--bayangan-kartu)", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
