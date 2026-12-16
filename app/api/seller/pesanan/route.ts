@@ -13,6 +13,7 @@ import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
 import { STATUS_PESANAN, parseItems, lepasStokPesanan, kolomBelumAda } from "../../pesanan/_pesanan";
 import { notifStatusPesanan } from "@/lib/wa-server";
+import { balikKomisiMarketplace } from "@/lib/komisi-server";
 
 const TRANSISI: Record<string, string[]> = {
   pending: ["dibatalkan"],
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     const db = getSupabaseAdmin();
     let cari: any = await db
       .from("orders_marketplace")
-      .select("id, status, items, order_id, no_wa, no_resi, ekspedisi")
+      .select("id, status, items, order_id, no_wa, no_resi, ekspedisi, total_harga")
       .eq("id", id)
       .eq("toko_id", tokoId)
       .limit(1)
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     if (cari.error && kolomBelumAda(cari.error)) {
       cari = await db
         .from("orders_marketplace")
-        .select("id, status, items, order_id, no_wa, no_resi")
+        .select("id, status, items, order_id, no_wa, no_resi, total_harga")
         .eq("id", id)
         .eq("toko_id", tokoId)
         .limit(1)
@@ -84,6 +85,25 @@ export async function POST(req: NextRequest) {
     // Dibatalkan penjual: stok yang dipesan saat checkout kembali.
     if (status === "dibatalkan") {
       await lepasStokPesanan(db, parseItems(order.items));
+      // Pesanan yang sudah dibayar komisinya sudah masuk kas kampung;
+      // penjualan batal berarti komisi itu dibalik keluar lagi supaya
+      // Transparansi tidak mencatat pendapatan dari penjualan batal.
+      // Uang pembeli sendiri kembali lewat refund Midtrans oleh admin.
+      if (order.status === "dibayar") {
+        try {
+          await balikKomisiMarketplace(
+            db,
+            order.order_id,
+            Number(order.total_harga) || 0,
+            tokoId
+          );
+        } catch (e) {
+          console.error(
+            `Pembalikan komisi ${order.order_id} gagal, perlu dicatat manual:`,
+            e instanceof Error ? e.message : e
+          );
+        }
+      }
     }
     // Kabari pembeli lewat WA tiap status/resi berubah (best effort).
     const resiBaru = noResi !== null ? noResi || null : order.no_resi ?? null;

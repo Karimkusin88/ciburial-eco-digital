@@ -280,11 +280,16 @@ export default function SellerDashboard() {
   const stokMenipis = produk.filter(p => p.stok !== null && p.stok !== undefined && Number(p.stok) <= 5);
   const beratBelumDiisi = produk.filter(p => !(Number(p.berat_gram) > 0));
   const sekarang = new Date();
-  const penjualanBulanIni = pesananDibayar
-    .filter(p => { const d = new Date(p.created_at); return d.getMonth() === sekarang.getMonth() && d.getFullYear() === sekarang.getFullYear(); })
+  const pesananBulanIni = pesananDibayar
+    .filter(p => { const d = new Date(p.created_at); return d.getMonth() === sekarang.getMonth() && d.getFullYear() === sekarang.getFullYear(); });
+  const penjualanBulanIni = pesananBulanIni
     .reduce((s2, p) => s2 + (Number(p.total_harga) || 0), 0);
-  const komisiBulanIni = hitungKomisi(penjualanBulanIni);
-  const penghasilanBulanIni = penghasilanBersih(penjualanBulanIni);
+  // Komisi dihitung per pesanan, sama persis dengan yang dicatat ke kas
+  // kampung, supaya angka dashboard dan Transparansi tidak selisih
+  // pembulatan.
+  const komisiBulanIni = pesananBulanIni
+    .reduce((s2, p) => s2 + hitungKomisi(Number(p.total_harga) || 0), 0);
+  const penghasilanBulanIni = Math.max(0, penjualanBulanIni - komisiBulanIni);
   const tujuhHari = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sekarang); d.setDate(d.getDate() - (6 - i));
     const total = pesananDibayar
