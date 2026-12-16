@@ -9,6 +9,7 @@ import { badRequest, notFound, parseNfcId, rateLimitedKartu, readJson, serverErr
 import {
   cariWargaByNfc, hariWib, tambahPoinHarianDetail, SUMBER_POIN_POSYANDU,
 } from "@/lib/warga-server";
+import { jadwalPosyanduTerdekat, riwayatAnakUntukIbu } from "@/lib/posyandu-server";
 
 const POIN_POSYANDU = 15;
 
@@ -48,17 +49,24 @@ export async function POST(req: NextRequest) {
       keterangan: `Kunjungan Posyandu — ${hariWib()}`,
     });
 
+    // Riwayat anak sendiri (baca saja): grafik, timbangan, imunisasi,
+    // layanan, rujukan. Ibu tidak punya jalur mengubah data ini.
+    const anakLengkap = await Promise.all((anak ?? []).map(async (a) => ({
+      id: a.id,
+      nama: a.nama,
+      jenis_kelamin: a.jenis_kelamin,
+      umur_bulan: umurBulan(a.tgl_lahir),
+      umur_hari: a.tgl_lahir ? Math.max(0, Math.floor((Date.parse(hariWib()) - Date.parse(String(a.tgl_lahir).slice(0, 10))) / 86400000)) : 0,
+      riwayat: await riwayatAnakUntukIbu(db, a as never),
+    })));
+
     return NextResponse.json({
       ok: true,
       ibu: { nama: ibu.nama },
       poin: hasilPoin.diberi ? POIN_POSYANDU : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
-      anak: (anak ?? []).map((a) => ({
-        id: a.id,
-        nama: a.nama,
-        jenis_kelamin: a.jenis_kelamin,
-        umur_bulan: umurBulan(a.tgl_lahir),
-      })),
+      jadwal: await jadwalPosyanduTerdekat(db),
+      anak: anakLengkap,
     });
   } catch {
     return serverError();

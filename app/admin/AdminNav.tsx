@@ -15,6 +15,7 @@ const MODUL: { href: string; label: string; icon: React.ReactNode }[] = [
   { href: "/admin/voting", label: "Pemungutan Suara", icon: <Vote size={18} /> },
   { href: "/admin/kalender", label: "Kalender", icon: <CalendarDays size={18} /> },
   { href: "/admin/pengaduan", label: "Pengaduan", icon: <Megaphone size={18} /> },
+  { href: "/admin/darurat", label: "Darurat", icon: <Megaphone size={18} /> },
   { href: "/admin/orders", label: "Pesanan", icon: <Package size={18} /> },
   { href: "/admin/toko", label: "Toko", icon: <ShoppingCart size={18} /> },
   { href: "/admin/learning-hub", label: "Ruang Belajar", icon: <BookOpen size={18} /> },

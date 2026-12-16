@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
+import { nilaiGiziWho, deteksiDuaT } from "@/lib/posyandu-gizi";
+import { JADWAL_IMUNISASI, JENIS_LAYANAN_POSYANDU, jadwalYangKurang, labelLayananPosyandu } from "@/lib/posyandu";
 
 interface Anak { id:string; nama:string; tgl_lahir:string; jenis_kelamin:string; nama_ibu:string; no_wa_ibu:string; kk_id:string; }
 interface TK { id:string; anak_id:string; tanggal:string; bb_kg:number; tb_cm:number; lila_cm:number; lk_cm:number; status_gizi:string; catatan:string; anggota_id?:string|null; poin_diberi?:number|null; }
@@ -10,17 +12,6 @@ interface Imunisasi { id:string; anak_id:string; jenis:string; usia_bulan:number
 
 const POIN_POSYANDU = 15;
 
-const JADWAL_IMUNISASI = [
-  { jenis:"HB0",        label:"Hepatitis B (0)",              usia_bulan:0  },
-  { jenis:"BCG",        label:"BCG + Polio 1",                usia_bulan:1  },
-  { jenis:"DPT1",       label:"DPT-HB-Hib 1 + Polio 2",      usia_bulan:2  },
-  { jenis:"DPT2",       label:"DPT-HB-Hib 2 + Polio 3",      usia_bulan:3  },
-  { jenis:"DPT3",       label:"DPT-HB-Hib 3 + Polio 4 + IPV",usia_bulan:4  },
-  { jenis:"MR1",        label:"Campak-Rubella (MR) 1",        usia_bulan:9  },
-  { jenis:"DPT4",       label:"DPT-HB-Hib 4 + MR 2",         usia_bulan:18 },
-  { jenis:"DPT5",       label:"DPT 5 + Polio 5",             usia_bulan:60 },
-  { jenis:"MR2",        label:"Campak-Rubella (MR) 2",        usia_bulan:60 },
-];
 
 function hitungUmurBulan(tgl:string):number {
   return Math.floor((new Date().getTime()-new Date(tgl).getTime())/(1000*60*60*24*30));
@@ -29,14 +20,9 @@ function hitungUmurLabel(tgl:string):string {
   const b=hitungUmurBulan(tgl);
   return b<24?`${b} bulan`:`${Math.floor(b/12)} thn ${b%12} bln`;
 }
-function statusGiziWHO(bb:number,tgl_lahir:string):{status:string;color:string;label:string}{
-  const b=hitungUmurBulan(tgl_lahir);
-  const ideal=b<=12?b*0.65+3:6+(b-12)*0.22;
-  const r=bb/ideal;
-  if(r>=1.1)return{status:"lebih",  color:"#B8943F",label:"Gizi Lebih ⚠️"};
-  if(r>=0.9)return{status:"normal", color:"#2E7D4F",label:"Gizi Baik ✅"};
-  if(r>=0.75)return{status:"kurang",color:"#C4533A",label:"Gizi Kurang ⚠️"};
-  return{status:"buruk",color:"#C4533A",label:"Gizi Buruk 🚨"};
+function statusGiziWHO(bb:number,tgl_lahir:string,tb?:number|null,jk?:string,tanggal?:string):{status:string;color:string;label:string;ringkasan:string;stunting:boolean;perluRujukan:boolean}{
+  const n=nilaiGiziWho({jenisKelamin:jk,tglLahir:tgl_lahir,tanggal:tanggal||undefined,bbKg:bb,tbCm:tb||null});
+  return {status:n.status,color:n.warna,label:n.label,ringkasan:n.ringkasan,stunting:n.stunting,perluRujukan:n.perluRujukan};
 }
 function tglDariUsia(tgl_lahir:string,bulan:number):string {
   const d=new Date(tgl_lahir);d.setMonth(d.getMonth()+bulan);
@@ -109,7 +95,7 @@ export default function AdminPosyanduPage(){
   const[kkList,setKkList]=useState<any[]>([]);
   const[ibuList,setIbuList]=useState<any[]>([]);
   const[activeAnak,setActiveAnak]=useState<Anak|null>(null);
-  const[tab,setTab]=useState<"daftar"|"scan"|"input"|"imunisasi">("daftar");
+  const[tab,setTab]=useState<"daftar"|"scan"|"input"|"imunisasi"|"layanan"|"laporan">("daftar");
   const[scanning,setScanning]=useState(false);
   const[lastScan,setLastScan]=useState<{nama:string;namaAnak:string;poin:number}|null>(null);
   const[formTK,setFormTK]=useState({anak_id:"",tanggal:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date()),bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});
@@ -118,6 +104,14 @@ export default function AdminPosyanduPage(){
   const[editAnakId,setEditAnakId]=useState<string|null>(null);
   const[editTKId,setEditTKId]=useState<string|null>(null);
   const[balitaWarga,setBalitaWarga]=useState<any[]>([]);
+  const[layananList,setLayananList]=useState<any[]>([]);
+  const[rujukanList,setRujukanList]=useState<any[]>([]);
+  const[jadwalList,setJadwalList]=useState<any[]>([]);
+  const[sqlPosyanduBelumAda,setSqlPosyanduBelumAda]=useState(false);
+  const[formLayanan,setFormLayanan]=useState({tanggal:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date()),jenis:"vitamin_a",anak_id:"",kk_id:"",catatan:""});
+  const[formRujukan,setFormRujukan]=useState({anak_id:"",tanggal:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date()),alasan:"",tujuan:"Bidan / Puskesmas",catatan:""});
+  const[formJadwal,setFormJadwal]=useState({tanggal:"",jam_mulai:"08:00",jam_selesai:"11:00",lokasi:"Balai Warga"});
+  const[bulanLaporan,setBulanLaporan]=useState(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date()).slice(0,7));
   const[loading,setLoading]=useState(false);
   const[toast,setToast]=useState({msg:"",ok:true});
   
@@ -141,6 +135,15 @@ export default function AdminPosyanduPage(){
     if(kk.data)setKkList(kk.data);
     if(ibu.data)setIbuList(ibu.data);
     if(balita.data)setBalitaWarga(balita.data.filter((b:any)=>b.tgl_lahir&&hitungUmurBulan(b.tgl_lahir)>=0&&hitungUmurBulan(b.tgl_lahir)<=60));
+    const [lay,ruj,jad]=await Promise.all([
+      supabase.from("layanan_posyandu").select("*").order("tanggal",{ascending:false}).limit(500),
+      supabase.from("rujukan_posyandu").select("*").order("tanggal",{ascending:false}).limit(500),
+      supabase.from("kegiatan").select("id,judul,tanggal,jam_mulai,jam_selesai,lokasi").gte("tanggal",new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date())).order("tanggal").limit(50),
+    ]);
+    setSqlPosyanduBelumAda(Boolean(lay.error||ruj.error));
+    if(lay.data)setLayananList(lay.data);
+    if(ruj.data)setRujukanList(ruj.data);
+    if(jad.data)setJadwalList(jad.data.filter((k:any)=>/posyandu/i.test(String(k.judul||""))));
   }
   useEffect(()=>{fetchAll();},[]);
 
@@ -205,7 +208,7 @@ export default function AdminPosyanduPage(){
     if(!formTK.tanggal||Number.isNaN(Date.parse(formTK.tanggal))||new Date(formTK.tanggal)>new Date())return showToast("❌ Tanggal timbang tidak masuk akal.",false);
     if(formTK.tanggal<anak.tgl_lahir)return showToast("❌ Tanggal timbang sebelum anak lahir.",false);
     setLoading(true);
-    const gz=statusGiziWHO(bb,anak.tgl_lahir);
+    const gz=statusGiziWHO(bb,anak.tgl_lahir,formTK.tb_cm?Number(formTK.tb_cm):null,anak.jenis_kelamin,formTK.tanggal);
     const payloadTK={
       anak_id:formTK.anak_id,tanggal:formTK.tanggal,
       bb_kg:bb, tb_cm:formTK.tb_cm?Number(formTK.tb_cm):null,
@@ -237,6 +240,64 @@ export default function AdminPosyanduPage(){
     } catch { showToast("❌ Gagal menghubungi server timbangan.", false); setLoading(false); return; }
     setFormTK({...formTK,bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});
     setLoading(false);fetchAll();
+  }
+
+
+  async function lengkapiImunisasi(){
+    setLoading(true);let ditambah=0;
+    for(const a of anakList){
+      const kurang=jadwalYangKurang(imunList.filter(i=>i.anak_id===a.id).map(i=>i.jenis));
+      if(!kurang.length)continue;
+      const rows=kurang.map(j=>({anak_id:a.id,jenis:j.jenis,usia_bulan:j.usia_bulan,tanggal_jadwal:tglDariUsia(a.tgl_lahir,j.usia_bulan),status:"belum"}));
+      const {error}=await supabase.from("imunisasi").insert(rows);
+      if(error){showToast(`Gagal melengkapi imunisasi ${a.nama}: ${error.message}`,false);setLoading(false);return;}
+      ditambah+=rows.length;
+    }
+    showToast(ditambah?`Jadwal imunisasi dilengkapi: ${ditambah} baris PCV/Rotavirus/IPV/lainnya ditambahkan.`:"Semua jadwal imunisasi anak sudah lengkap.");
+    setLoading(false);fetchAll();
+  }
+  async function simpanLayanan(){
+    if(!formLayanan.tanggal)return showToast("Tanggal layanan wajib diisi.",false);
+    const anak=anakList.find(a=>a.id===formLayanan.anak_id);
+    const payload={tanggal:formLayanan.tanggal,jenis:formLayanan.jenis,anak_id:formLayanan.anak_id||null,kk_id:anak?.kk_id||formLayanan.kk_id||null,catatan:formLayanan.catatan||null};
+    const {error}=await supabase.from("layanan_posyandu").insert(payload);
+    if(error)return showToast(`Gagal menyimpan layanan: ${error.message}. Bila tabel belum ada, jalankan supabase/posyandu-wa.sql.`,false);
+    showToast(`Layanan ${labelLayananPosyandu(formLayanan.jenis)} tercatat.`);
+    setFormLayanan({...formLayanan,catatan:""});fetchAll();
+  }
+  async function simpanRujukan(){
+    if(!formRujukan.anak_id||!formRujukan.alasan.trim())return showToast("Pilih anak dan isi alasan rujukan.",false);
+    const {error}=await supabase.from("rujukan_posyandu").insert({...formRujukan,alasan:formRujukan.alasan.trim(),status:"dirujuk"});
+    if(error)return showToast(`Gagal menyimpan rujukan: ${error.message}. Bila tabel belum ada, jalankan supabase/posyandu-wa.sql.`,false);
+    showToast("Rujukan tercatat. Pantau tindak lanjutnya di tab Layanan.");
+    setFormRujukan({...formRujukan,alasan:"",catatan:""});fetchAll();
+  }
+  async function ubahStatusRujukan(r:any,status:string){
+    const tindak=status==="selesai"?(prompt("Tindak lanjut rujukan ini?")||""):"";
+    const {error}=await supabase.from("rujukan_posyandu").update({status,tindak_lanjut:tindak||r.tindak_lanjut||null,updated_at:new Date().toISOString()}).eq("id",r.id);
+    if(error)return showToast(`Gagal mengubah rujukan: ${error.message}`,false);
+    showToast("Status rujukan diperbarui.");fetchAll();
+  }
+  async function simpanJadwalPosyandu(){
+    if(!formJadwal.tanggal)return showToast("Tanggal jadwal Posyandu wajib diisi.",false);
+    const {error}=await supabase.from("kegiatan").insert({judul:"Posyandu Ciburial",deskripsi:"Timbang, imunisasi, vitamin A, dan konseling tumbuh kembang.",tanggal:formJadwal.tanggal,jam_mulai:formJadwal.jam_mulai,jam_selesai:formJadwal.jam_selesai,lokasi:formJadwal.lokasi,kategori:"kesehatan"});
+    if(error)return showToast(`Gagal menyimpan jadwal: ${error.message}`,false);
+    showToast("Jadwal Posyandu tersimpan dan tampil di halaman ibu. Pengingat WA H-1 berjalan otomatis.");
+    setFormJadwal({...formJadwal,tanggal:""});fetchAll();
+  }
+  async function kirimPengingatSekarang(){
+    setLoading(true);
+    try{
+      const res=await fetch("/api/pengingat-wa",{method:"POST"});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)showToast(data.error||"Pengingat gagal dijalankan.",false);
+      else{
+        const total=(data.ringkasan||[]).reduce((a:number,r:any)=>a+(r.terkirim||0),0);
+        const logBelum=(data.ringkasan||[]).some((r:any)=>r.logBelumAda);
+        showToast(`Pengingat selesai: ${total} WA terkirim.${logBelum?" Tabel log belum ada, jalankan supabase/posyandu-wa.sql.":""}`,!logBelum);
+      }
+    }catch{showToast("Koneksi ke server gagal.",false);}
+    setLoading(false);
   }
 
   async function nfcAbsensi(nfcId:string){
@@ -310,7 +371,9 @@ export default function AdminPosyanduPage(){
 
   const activeTK=tkList.filter(t=>t.anak_id===activeAnak?.id);
   const activeImun=imunList.filter(i=>i.anak_id===activeAnak?.id);
-  const anakAlert=anakList.filter(a=>{const last=tkList.filter(t=>t.anak_id===a.id)[0];return last&&(statusGiziWHO(last.bb_kg,a.tgl_lahir).status==="buruk"||statusGiziWHO(last.bb_kg,a.tgl_lahir).status==="kurang");});
+  const penilaianAnak=(a:Anak)=>{const last=tkList.filter(t=>t.anak_id===a.id)[0];return last?statusGiziWHO(last.bb_kg,a.tgl_lahir,last.tb_cm,a.jenis_kelamin,last.tanggal):null;};
+  const duaTAnak=(a:Anak)=>deteksiDuaT(tkList.filter(t=>t.anak_id===a.id).map(t=>({tanggal:String(t.tanggal).slice(0,10),bb_kg:Number(t.bb_kg)})));
+  const anakAlert=anakList.filter(a=>{const gz=penilaianAnak(a);return (gz&&(gz.perluRujukan||gz.stunting))||duaTAnak(a).duaT;});
   // Termasuk yang SUDAH lewat jatuh tempo (diff negatif) — dulu terlewat
   // tidak pernah muncul karena syarat diff>=0.
   const imunJatuhTempo=imunList.filter(im=>{if(im.status!=="belum"||!im.tanggal_jadwal)return false;const diff=(new Date(im.tanggal_jadwal+"T00:00:00").getTime()-new Date(new Date().toISOString().split("T")[0]+"T00:00:00").getTime())/(1000*60*60*24);return diff<=30;}).sort((a,b)=>a.tanggal_jadwal.localeCompare(b.tanggal_jadwal));
@@ -332,9 +395,9 @@ export default function AdminPosyanduPage(){
       <div style={{maxWidth:1000,margin:"0 auto",padding:"0 16px 40px",position:"relative",zIndex:10}}>
         
         <div style={{display:"flex",gap:10,overflowX:"auto",paddingBottom:20,scrollbarWidth:"none"}}>
-          {(["daftar","scan","input","imunisasi"] as const).map(t=>(
+          {(["daftar","scan","input","imunisasi","layanan","laporan"] as const).map(t=>(
             <button key={t} onClick={()=>setTab(t)} className="btn-heroic" style={{}}>
-              {{daftar:"📋 Buku Balita",scan:"💳 Pindai Kartu Bunda",input:"⚖️ Timbangan",imunisasi:"💉 Vaksin"}[t]}
+              {{daftar:"📋 Buku Balita",scan:"💳 Pindai Kartu Bunda",input:"⚖️ Timbangan",imunisasi:"💉 Vaksin",layanan:"🩺 Layanan & Rujukan",laporan:"📊 Laporan Bulanan"}[t]}
               {t==="scan"&&scanning&&<span style={{width:10,height:10,background:"#C4533A",borderRadius:"50%",animation:"pulse 1s infinite"}}/>}
               {t==="imunisasi"&&imunJatuhTempo.length>0&&<span style={{background:"#C4533A",color:"white",borderRadius:"50%",width:20,height:20,fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800}}>{imunJatuhTempo.length}</span>}
             </button>
@@ -346,7 +409,7 @@ export default function AdminPosyanduPage(){
             <span style={{fontSize:28}}>🚨</span>
             <div>
               <div style={{fontSize:15,color:"#8B2020",fontWeight:800,marginBottom:4}}>Tindakan Medis Diperlukan!</div>
-              <div style={{fontSize:14,color:"#9C3226",fontWeight:600}}>Mohon periksa data: {anakAlert.map(a=>a.nama).join(", ")}</div>
+              <div style={{fontSize:14,color:"#9C3226",fontWeight:600}}>{anakAlert.map(a=>{const gz=penilaianAnak(a);return `${a.nama}${gz?.stunting?" (stunting)":""}${duaTAnak(a).duaT?" (2T)":""}`;}).join(", ")} — pertimbangkan rujukan ke bidan/Puskesmas.</div>
             </div>
           </div>
         )}
@@ -426,7 +489,7 @@ export default function AdminPosyanduPage(){
                   <div><label style={LS}>Jenis Kelamin</label><div style={{display:"flex",gap:8}}>{[{v:"L",l:"👦 Jagoan"},{v:"P",l:"👧 Putri"}].map(({v,l})=><button key={v} onClick={()=>setFormAnak({...formAnak,jenis_kelamin:v})} style={{flex:1,padding:"10px",borderRadius:12,border:`2px solid ${formAnak.jenis_kelamin===v?"#C4533A":"#E3DCCF"}`,cursor:"pointer",background:formAnak.jenis_kelamin===v?"#F9ECE8":"#FAF7F1",color:formAnak.jenis_kelamin===v?"#C4533A":"#4E5B52",fontSize:13,fontWeight:800}}>{l}</button>)}</div></div>
                 </div>
                 <div style={{marginTop:16,padding:"12px 16px",background:"#E7F1E9",borderRadius:12,fontSize:13,color:"#1E6B3C",fontWeight:600,display:"flex",alignItems:"center",gap:10}}>
-                  <span>📌</span> Jadwal imunisasi 9 bulan otomatis akan didaftarkan sistem.
+                  <span>📌</span> Jadwal imunisasi lengkap otomatis dibuat, termasuk PCV, Rotavirus, dan IPV.
                 </div>
                 <div style={{display:"flex",gap:12,marginTop:24}}>
                   <button onClick={simpanAnak} disabled={loading} style={{flex:1,background:"linear-gradient(135deg, #C4533A 0%, #B23A2A 100%)",color:"white",border:"none",borderRadius:16,padding:"16px",minHeight:44,fontSize:15,fontWeight:800,cursor:loading?"not-allowed":"pointer",boxShadow:"0 8px 20px rgba(178,58,42,0.3)"}}>{loading?"Menyiapkan Berkas...":editAnakId?"💖 Simpan Perubahan":"💖 Simpan Data Anak"}</button>
@@ -441,7 +504,7 @@ export default function AdminPosyanduPage(){
                 {anakList.length===0?<div style={{background:"white",borderRadius:24,padding:40,textAlign:"center",color:"#6E7A70",border:"2px dashed #E3DCCF"}}><div style={{fontSize:48,marginBottom:12}}>💤</div>Belum ada sekecil yang tercatat.</div>
                 :anakList.map((a)=>{
                   const last=tkList.filter(t=>t.anak_id===a.id)[0];
-                  const gz=last?statusGiziWHO(last.bb_kg,a.tgl_lahir):null;
+                  const gz=last?statusGiziWHO(last.bb_kg,a.tgl_lahir,last.tb_cm,a.jenis_kelamin,last.tanggal):null;
                   const sudah=imunList.filter(im=>im.anak_id===a.id&&im.status==="sudah").length;
                   const total=imunList.filter(im=>im.anak_id===a.id).length;
                   const isActive = activeAnak?.id===a.id;
@@ -493,7 +556,7 @@ export default function AdminPosyanduPage(){
                     </div>
                     {activeTK.length===0?<div style={{padding:40,textAlign:"center",color:"#6E7A70",fontSize:14,fontWeight:600}}>Buku log masih kosong buntik! 😊</div>
                     :activeTK.map((tk,i)=>{
-                      const gz=statusGiziWHO(tk.bb_kg,activeAnak.tgl_lahir);
+                      const gz=statusGiziWHO(tk.bb_kg,activeAnak.tgl_lahir,tk.tb_cm,activeAnak.jenis_kelamin,tk.tanggal);
                       return(
                         <div key={tk.id} style={{padding:"16px 24px",borderBottom:i<activeTK.length-1?"1px solid #F1ECE1":"none",display:"flex",alignItems:"center",gap:16}}>
                           <div style={{flex:1}}>
@@ -524,7 +587,7 @@ export default function AdminPosyanduPage(){
               
               <div style={{marginBottom:20}}><label style={LS}>Nama Si Kecil *</label><select value={formTK.anak_id} onChange={e=>setFormTK({...formTK,anak_id:e.target.value})} style={IS}><option value="">-- Coba ketik & pilih anak --</option>{anakList.map(a=><option key={a.id} value={a.id}>{a.nama}</option>)}</select></div>
               
-              {formTK.anak_id&&formTK.bb_kg&&(()=>{const anak=anakList.find(a=>a.id===formTK.anak_id);const gz=anak?statusGiziWHO(Number(formTK.bb_kg),anak.tgl_lahir):null;return gz?<div style={{padding:"12px 16px",background:gz.color+"1A",border:`2px solid ${gz.color}40`,borderRadius:16,marginBottom:20,fontSize:14,color:gz.color,fontWeight:800,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:18}}>🔬</span> Analisa Instan: <span style={{marginLeft:"auto"}}>{gz.label}</span></div>:null;})()}
+              {formTK.anak_id&&formTK.bb_kg&&(()=>{const anak=anakList.find(a=>a.id===formTK.anak_id);const gz=anak?statusGiziWHO(Number(formTK.bb_kg),anak.tgl_lahir,formTK.tb_cm?Number(formTK.tb_cm):null,anak.jenis_kelamin,formTK.tanggal):null;return gz?<div style={{padding:"12px 16px",background:gz.color+"1A",border:`2px solid ${gz.color}40`,borderRadius:16,marginBottom:20,fontSize:14,color:gz.color,fontWeight:800,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:18}}>🔬</span> Analisa Instan: <span style={{marginLeft:"auto"}}>{gz.label}</span></div>:null;})()}
               
               <div style={{marginBottom:20}}><label style={LS}>Tanggal Kontrol</label><input type="date" value={formTK.tanggal} onChange={e=>setFormTK({...formTK,tanggal:e.target.value})} style={IS}/></div>
               
@@ -542,7 +605,7 @@ export default function AdminPosyanduPage(){
               <div style={{background:"#E7F1E9",borderRadius:24,padding:28,border:"2px solid #BFE6CC"}}>
                 <h4 style={{margin:"0 0 16px",fontSize:15,fontWeight:900,color:"#1C3A2B",textTransform:"uppercase",letterSpacing:"0.05em",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:20}}>📏</span> Indikator Standar WHO</h4>
                 <div style={{display:"flex",flexDirection:"column",gap:12}}>
-                  {[{c:"#2E7D4F",l:"Gizi Baik ✅",d:"Aman. Di atas 90% berat ideal usianya."},{c:"#C4533A",l:"Gizi Kurang ⚠️",d:"75-90% batas normal. Perlu booster MPASI."},{c:"#C4533A",l:"Gizi Buruk 🚨",d:"Di bawah 75%! Tindakan medis segera direkomendasikan."},{c:"#B8943F",l:"Gizi Lebih ⚠️",d:"Berlebih 110%. Konsultasi untuk pencegahan dini obesitas."}].map(g=>(
+                  {[{c:"#2E7D4F",l:"Gizi Baik",d:"BB/TB z-score WHO -2 sampai +1."},{c:"#C4533A",l:"Gizi Kurang / Stunting",d:"BB/TB atau TB/U z-score di bawah -2. Dampingi dan pantau."},{c:"#B42318",l:"Gizi Buruk / Stunting Berat",d:"Z-score di bawah -3. Rujuk ke bidan/Puskesmas."},{c:"#B8943F",l:"Gizi Lebih",d:"BB/TB z-score di atas +2. Konseling pola makan."}].map(g=>(
                     <div key={g.l} style={{display:"flex",gap:12,alignItems:"center",background:"white",padding:"12px 16px",borderRadius:16}}>
                       <div style={{width:14,height:14,borderRadius:"50%",background:g.c,flexShrink:0}}/>
                       <div>
@@ -578,6 +641,11 @@ export default function AdminPosyanduPage(){
               </div>
             )}
             
+            <div style={{marginBottom:16,background:"white",borderRadius:20,padding:20,border:"1px solid #E3DCCF"}}>
+              <div style={{fontWeight:900,color:"#16211B",marginBottom:6}}>Jadwal lengkap Kemenkes</div>
+              <p style={{margin:"0 0 14px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Anak lama yang jadwalnya belum punya PCV, Rotavirus, atau IPV bisa dilengkapi sekali klik. Baris yang sudah ada tidak diubah.</p>
+              <button onClick={lengkapiImunisasi} disabled={loading} style={{minHeight:48,padding:"0 20px",borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,cursor:"pointer"}}>Lengkapi Jadwal Semua Anak</button>
+            </div>
             <div style={{marginBottom:24}}>
               <label style={LS}>Pilih Lembar KIA Bayi</label>
               <select onChange={e=>setActiveAnak(anakList.find(a=>a.id===e.target.value)||null)} style={{...IS,background:"white",border:"2px solid #C4533A",color:"#9C3226"}}>
@@ -630,6 +698,196 @@ export default function AdminPosyanduPage(){
             )}
           </div>
         )}
+        {/* ── LAYANAN, RUJUKAN, JADWAL ── */}
+        {tab==="layanan"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:24}}>
+            {sqlPosyanduBelumAda&&(
+              <div style={{background:"#F7EEDD",border:"2px solid #E8D9B0",borderRadius:20,padding:"16px 20px",color:"#66543F",fontWeight:700,fontSize:14,lineHeight:1.6}}>
+                Tabel layanan/rujukan/log WA belum dibuat di Supabase. Jalankan <code>supabase/posyandu-wa.sql</code> sekali di SQL Editor, lalu muat ulang halaman ini.
+              </div>
+            )}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24,alignItems:"start"}}>
+              <div style={{background:"white",borderRadius:28,padding:28,border:"1px solid #E3DCCF"}}>
+                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Catat Layanan</h3>
+                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Vitamin A, obat cacing, PMT, ibu hamil/nifas, KB, perkembangan, konseling.</p>
+                <div style={{display:"flex",flexDirection:"column",gap:14}}>
+                  <div><label style={LS}>Tanggal</label><input type="date" value={formLayanan.tanggal} onChange={e=>setFormLayanan({...formLayanan,tanggal:e.target.value})} style={IS}/></div>
+                  <div><label style={LS}>Jenis layanan</label>
+                    <select value={formLayanan.jenis} onChange={e=>setFormLayanan({...formLayanan,jenis:e.target.value})} style={IS}>
+                      {JENIS_LAYANAN_POSYANDU.map(j=><option key={j.nilai} value={j.nilai}>{j.label}</option>)}
+                    </select></div>
+                  <div><label style={LS}>Anak (bila layanan anak)</label>
+                    <select value={formLayanan.anak_id} onChange={e=>setFormLayanan({...formLayanan,anak_id:e.target.value})} style={IS}>
+                      <option value="">— Bukan layanan anak —</option>
+                      {anakList.map(a=><option key={a.id} value={a.id}>{a.nama} · Bunda {a.nama_ibu}</option>)}
+                    </select></div>
+                  <div><label style={LS}>Kepala keluarga (bila ibu hamil/KB)</label>
+                    <select value={formLayanan.kk_id} onChange={e=>setFormLayanan({...formLayanan,kk_id:e.target.value})} style={IS}>
+                      <option value="">— Pilih KK —</option>
+                      {kkList.map(k=><option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}
+                    </select></div>
+                  <div><label style={LS}>Catatan</label><textarea value={formLayanan.catatan} onChange={e=>setFormLayanan({...formLayanan,catatan:e.target.value})} rows={3} placeholder="Mis. Vitamin A kapsul biru, PMT telur, KB suntik 3 bulan..." style={{...IS,resize:"none"}}/></div>
+                  <button onClick={simpanLayanan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#C4533A",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Layanan</button>
+                </div>
+              </div>
+
+              <div style={{background:"white",borderRadius:28,padding:28,border:"1px solid #E3DCCF"}}>
+                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Catat Rujukan</h3>
+                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Untuk gizi buruk/kurang, stunting, 2T, atau keluhan lain. Tindak lanjutnya dicatat sampai selesai.</p>
+                <div style={{display:"flex",flexDirection:"column",gap:14}}>
+                  <div><label style={LS}>Anak</label>
+                    <select value={formRujukan.anak_id} onChange={e=>setFormRujukan({...formRujukan,anak_id:e.target.value})} style={IS}>
+                      <option value="">— Pilih anak —</option>
+                      {anakList.map(a=><option key={a.id} value={a.id}>{a.nama} · Bunda {a.nama_ibu}</option>)}
+                    </select></div>
+                  <div><label style={LS}>Tanggal</label><input type="date" value={formRujukan.tanggal} onChange={e=>setFormRujukan({...formRujukan,tanggal:e.target.value})} style={IS}/></div>
+                  <div><label style={LS}>Alasan</label><input value={formRujukan.alasan} onChange={e=>setFormRujukan({...formRujukan,alasan:e.target.value})} placeholder="Mis. BB/TB z -3,2 gizi buruk / 2T" style={IS}/></div>
+                  <div><label style={LS}>Tujuan</label><input value={formRujukan.tujuan} onChange={e=>setFormRujukan({...formRujukan,tujuan:e.target.value})} style={IS}/></div>
+                  <div><label style={LS}>Catatan</label><textarea value={formRujukan.catatan} onChange={e=>setFormRujukan({...formRujukan,catatan:e.target.value})} rows={2} style={{...IS,resize:"none"}}/></div>
+                  <button onClick={simpanRujukan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#B42318",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Rujukan</button>
+                </div>
+              </div>
+
+              <div style={{background:"white",borderRadius:28,padding:28,border:"1px solid #E3DCCF"}}>
+                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Jadwal Posyandu</h3>
+                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Tampil di halaman ibu dan kalender. Ibu balita diingatkan WA H-1 dan hari-H dari nomor data warga.</p>
+                <div style={{display:"flex",flexDirection:"column",gap:14}}>
+                  <div><label style={LS}>Tanggal</label><input type="date" value={formJadwal.tanggal} onChange={e=>setFormJadwal({...formJadwal,tanggal:e.target.value})} style={IS}/></div>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+                    <div><label style={LS}>Jam mulai</label><input type="time" value={formJadwal.jam_mulai} onChange={e=>setFormJadwal({...formJadwal,jam_mulai:e.target.value})} style={IS}/></div>
+                    <div><label style={LS}>Jam selesai</label><input type="time" value={formJadwal.jam_selesai} onChange={e=>setFormJadwal({...formJadwal,jam_selesai:e.target.value})} style={IS}/></div>
+                  </div>
+                  <div><label style={LS}>Lokasi</label><input value={formJadwal.lokasi} onChange={e=>setFormJadwal({...formJadwal,lokasi:e.target.value})} style={IS}/></div>
+                  <button onClick={simpanJadwalPosyandu} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Jadwal</button>
+                  <button onClick={kirimPengingatSekarang} disabled={loading} style={{minHeight:48,borderRadius:14,border:"2px solid #2E7D4F",background:"white",color:"#1E6B3C",fontWeight:900,fontSize:15,cursor:"pointer"}}>Kirim Pengingat WA Hari Ini</button>
+                </div>
+                {jadwalList.length>0&&(
+                  <div style={{marginTop:20}}>
+                    <div style={{fontWeight:900,color:"#16211B",marginBottom:8}}>Jadwal terdekat</div>
+                    {jadwalList.slice(0,5).map(j=>(
+                      <div key={j.id} style={{fontSize:14,fontWeight:600,color:"#4E5B52",padding:"8px 0",borderBottom:"1px solid #F1ECE1"}}>
+                        {fmtTgl(j.tanggal)}{j.jam_mulai?` · ${String(j.jam_mulai).slice(0,5)} WIB`:""}{j.lokasi?` · ${j.lokasi}`:""}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24,alignItems:"start"}}>
+              <div style={{background:"white",borderRadius:28,padding:28,border:"1px solid #E3DCCF"}}>
+                <h3 style={{margin:"0 0 16px",fontSize:19,fontWeight:900,color:"#16211B"}}>Layanan Terakhir</h3>
+                {layananList.length===0?<p style={{color:"#6E7A70",fontWeight:600}}>Belum ada layanan tercatat.</p>
+                :layananList.slice(0,20).map(l=>{const anak=anakList.find(a=>a.id===l.anak_id);return(
+                  <div key={l.id} style={{padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontSize:14,fontWeight:600,color:"#4E5B52"}}>
+                    <b style={{color:"#16211B"}}>{labelLayananPosyandu(l.jenis)}</b> · {fmtTgl(l.tanggal)}{anak?` · ${anak.nama}`:""}{l.catatan?` — ${l.catatan}`:""}
+                  </div>);})}
+              </div>
+              <div style={{background:"white",borderRadius:28,padding:28,border:"1px solid #E3DCCF"}}>
+                <h3 style={{margin:"0 0 16px",fontSize:19,fontWeight:900,color:"#16211B"}}>Rujukan & Tindak Lanjut</h3>
+                {rujukanList.length===0?<p style={{color:"#6E7A70",fontWeight:600}}>Belum ada rujukan tercatat.</p>
+                :rujukanList.slice(0,20).map(r=>{const anak=anakList.find(a=>a.id===r.anak_id);return(
+                  <div key={r.id} style={{padding:"12px 0",borderBottom:"1px solid #F1ECE1"}}>
+                    <div style={{fontWeight:900,color:"#16211B"}}>{anak?.nama||"Anak"} — {r.alasan}</div>
+                    <div style={{fontSize:13,fontWeight:600,color:"#6E7A70",margin:"4px 0 10px"}}>
+                      {fmtTgl(r.tanggal)} · {r.tujuan} · status {r.status}{r.tindak_lanjut?` · ${r.tindak_lanjut}`:""}
+                    </div>
+                    {r.status!=="selesai"&&(
+                      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                        <button onClick={()=>ubahStatusRujukan(r,"ditindaklanjuti")} style={{minHeight:44,padding:"0 14px",borderRadius:10,border:"2px solid #E8D9B0",background:"white",color:"#66543F",fontWeight:800,cursor:"pointer"}}>Ditindaklanjuti</button>
+                        <button onClick={()=>ubahStatusRujukan(r,"selesai")} style={{minHeight:44,padding:"0 14px",borderRadius:10,border:"none",background:"#2E7D4F",color:"white",fontWeight:800,cursor:"pointer"}}>Selesai</button>
+                      </div>
+                    )}
+                  </div>);})}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── LAPORAN BULANAN KADER ── */}
+        {tab==="laporan"&&(()=>{
+          const awal=bulanLaporan+"-01";
+          const akhirDate=new Date(awal+"T00:00:00Z");akhirDate.setUTCMonth(akhirDate.getUTCMonth()+1);akhirDate.setUTCDate(0);
+          const akhir=akhirDate.toISOString().slice(0,10);
+          const sasaran=anakList.filter(a=>{
+            const hari=(Date.parse(akhir)-Date.parse(String(a.tgl_lahir).slice(0,10)))/86400000;
+            return hari>=0&&hari<=60*30.4375;
+          });
+          const tkBulan=tkList.filter(t=>String(t.tanggal).slice(0,7)===bulanLaporan);
+          const ditimbang=new Set(tkBulan.map(t=>t.anak_id));
+          let naik=0,bisaDinilaiNaik=0;
+          for(const a of sasaran){
+            const urut=tkList.filter(t=>t.anak_id===a.id).sort((x,y)=>String(x.tanggal).localeCompare(String(y.tanggal)));
+            const bulanIni=[...urut].reverse().find(t=>String(t.tanggal).slice(0,7)===bulanLaporan);
+            if(!bulanIni)continue;
+            const sebelum=[...urut].reverse().find(t=>String(t.tanggal)<String(bulanIni.tanggal));
+            if(sebelum){bisaDinilaiNaik++;if(Number(bulanIni.bb_kg)>Number(sebelum.bb_kg))naik++;}
+          }
+          const imunBulan=imunList.filter(i=>String(i.tanggal_jadwal||"").slice(0,7)===bulanLaporan);
+          const imunSelesai=imunBulan.filter(i=>i.status==="sudah").length;
+          const layananBulan=layananList.filter(l=>String(l.tanggal).slice(0,7)===bulanLaporan);
+          const rujukanBulan=rujukanList.filter(r=>String(r.tanggal).slice(0,7)===bulanLaporan);
+          const persen=(a:number,b:number)=>b?Math.round(a/b*1000)/10:0;
+          const perRt=new Map<string,{s:number;d:number}>();
+          for(const a of sasaran){
+            const rt=String(kkList.find(k=>k.id===a.kk_id)?.rt||"-");
+            const row=perRt.get(rt)||{s:0,d:0};row.s++;if(ditimbang.has(a.id))row.d++;perRt.set(rt,row);
+          }
+          const statusTerakhir=sasaran.map(a=>penilaianAnak(a)).filter(Boolean) as any[];
+          const stunting=statusTerakhir.filter(g=>g.stunting).length;
+          const kurangBuruk=statusTerakhir.filter(g=>g.status==="kurang"||g.status==="buruk").length;
+          const duaT=sasaran.filter(a=>duaTAnak(a).duaT).length;
+          const kartu=[
+            {label:"Sasaran balita (S)",nilai:sasaran.length},
+            {label:"Ditimbang bulan ini (D)",nilai:ditimbang.size},
+            {label:"Cakupan timbang D/S",nilai:`${persen(ditimbang.size,sasaran.length)}%`},
+            {label:"Naik berat (N)",nilai:naik},
+            {label:"Naik berat N/D",nilai:`${persen(naik,bisaDinilaiNaik)}%`},
+            {label:"Imunisasi jatuh tempo",nilai:imunBulan.length},
+            {label:"Imunisasi selesai",nilai:imunSelesai},
+            {label:"Layanan tercatat",nilai:layananBulan.length},
+            {label:"Rujukan bulan ini",nilai:rujukanBulan.length},
+            {label:"Stunting (terakhir)",nilai:stunting},
+            {label:"Gizi kurang/buruk",nilai:kurangBuruk},
+            {label:"Tidak naik 2T",nilai:duaT},
+          ];
+          return(
+            <div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:20}}>
+                <h3 style={{margin:0,fontSize:22,fontWeight:900,color:"#16211B"}}>Laporan Bulanan Kader</h3>
+                <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+                  <input type="month" value={bulanLaporan} onChange={e=>setBulanLaporan(e.target.value)} style={{...IS,width:"auto"}}/>
+                  <button onClick={()=>unduhCsv(`laporan-posyandu-${bulanLaporan}.csv`,[
+                    ["Laporan Posyandu Ciburial",bulanLaporan],
+                    ...kartu.map(k=>[k.label,k.nilai]),
+                    [],["RT","Sasaran","Ditimbang","D/S %"],
+                    ...[...perRt.entries()].sort().map(([rt,r])=>[rt,r.s,r.d,persen(r.d,r.s)]),
+                    [],["Nama Anak","RT","Umur","Ditimbang Bulan Ini","Status Terakhir","Stunting","2T"],
+                    ...sasaran.map(a=>{const gz=penilaianAnak(a);return[a.nama,kkList.find(k=>k.id===a.kk_id)?.rt||"",hitungUmurLabel(a.tgl_lahir),ditimbang.has(a.id)?"ya":"tidak",gz?.label||"",gz?.stunting?"ya":"tidak",duaTAnak(a).duaT?"ya":"tidak"];})
+                  ])} style={{minHeight:48,padding:"0 20px",borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,cursor:"pointer"}}>Unduh Laporan CSV</button>
+                </div>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:14,marginBottom:24}}>
+                {kartu.map(k=>(
+                  <div key={k.label} style={{background:"white",borderRadius:20,padding:20,border:"1px solid #E3DCCF"}}>
+                    <div style={{fontSize:28,fontWeight:900,color:"#1C3A2B"}}>{k.nilai}</div>
+                    <div style={{fontSize:13,fontWeight:700,color:"#6E7A70",marginTop:4}}>{k.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{background:"white",borderRadius:24,padding:24,border:"1px solid #E3DCCF"}}>
+                <h4 style={{margin:"0 0 14px",fontSize:17,fontWeight:900,color:"#16211B"}}>Kehadiran Timbang per RT</h4>
+                {[...perRt.entries()].sort().map(([rt,r])=>(
+                  <div key={rt} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontWeight:700,color:"#4E5B52"}}>
+                    <span>RT {rt}</span><span>{r.d}/{r.s} anak · {persen(r.d,r.s)}%</span>
+                  </div>
+                ))}
+                {perRt.size===0&&<p style={{color:"#6E7A70",fontWeight:600}}>Belum ada sasaran balita bulan ini.</p>}
+              </div>
+            </div>
+          );
+        })()}
+
       </div>
       <style>{`
         @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.2)}}

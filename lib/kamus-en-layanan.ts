@@ -227,6 +227,43 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "Today's Posyandu points were already received earlier, so they are not added again.",
   "Poin Posyandu mengikuti catatan kunjungan hari ini.":
     "Posyandu points follow today's visit record.",
+  "JADWAL POSYANDU TERDEKAT": "NEXT POSYANDU SCHEDULE",
+  "Bawa e-KTP dan Buku KIA. Pengingat dikirim lewat WhatsApp.":
+    "Bring your e-KTP and maternal-child health book. A reminder is sent via WhatsApp.",
+  "Lihat grafik & riwayat": "View growth chart & history",
+  "(baca saja)": "(read only)",
+  "Tumbuh Kembang": "Growth & Development of",
+  "Penilaian standar WHO · Halaman ini hanya untuk dilihat, perubahan data lewat kader.":
+    "WHO standard assessment · This page is view-only; data changes go through a cadre.",
+  "Grafik muncul setelah ada minimal dua kali timbangan.":
+    "The chart appears after at least two weighing records.",
+  "Berat badan (kg)": "Weight (kg)",
+  "Tinggi badan (cm)": "Height (cm)",
+  "Perhatian 2T:": "2T attention:",
+  "Riwayat Timbangan": "Weighing History",
+  "Belum ada catatan timbangan.": "No weighing records yet.",
+  "Imunisasi": "Immunisation",
+  "Jadwal imunisasi belum dibuat, hubungi kader.":
+    "The immunisation schedule has not been created yet, please contact a cadre.",
+  "Sudah": "Done",
+  "Terlewat": "Missed",
+  "Jadwal": "Scheduled",
+  "Layanan & Rujukan": "Services & Referrals",
+  "Rujukan": "Referral",
+  "Status Gizi WHO:": "WHO Nutrition Status:",
+  "Berat badan sangat kurang": "Severely underweight",
+  "Berat badan kurang": "Underweight",
+  "Berat badan normal": "Normal weight",
+  "Risiko berat badan lebih": "Risk of overweight",
+  "Sangat pendek (stunting berat)": "Severely stunted",
+  "Pendek (stunting)": "Stunted",
+  "Tinggi badan normal": "Normal height",
+  "Berisiko gizi lebih": "At risk of overweight",
+  "Obesitas": "Obesity",
+  "terdeteksi stunting, kader akan mendampingi.":
+    "stunting detected; a cadre will support you.",
+  "Lihat grafik tumbuh kembang dan riwayat anak Bunda sendiri.":
+    "View your own child's growth chart and history.",
   "KIOSK MANDIRI POSYANDU CIBURIAL": "CIBURIAL POSYANDU SELF-SERVICE KIOSK",
 
   /* ── app/ronda/page.tsx ── */

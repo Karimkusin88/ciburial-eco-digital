@@ -17,17 +17,10 @@ import {
   cariPenerimaPoinAsal, hariWib, tambahPoinHarianDetail, ubahSaldoAnggota,
   SUMBER_POIN_POSYANDU,
 } from "@/lib/warga-server";
+import { nilaiGiziWho, deteksiDuaT } from "@/lib/posyandu-gizi";
 
 const POIN_POSYANDU = 15;
 
-function statusGizi(bb: number, tglLahir: string): string {
-  const lahir = new Date(tglLahir);
-  const bulan = Number.isNaN(lahir.getTime()) ? 0
-    : Math.max(0, Math.floor((Date.now() - lahir.getTime()) / (1000 * 60 * 60 * 24 * 30)));
-  const ideal = bulan <= 12 ? bulan * 0.65 + 3 : 6 + (bulan - 12) * 0.22;
-  const r = bb / ideal;
-  return r >= 1.1 ? "lebih" : r >= 0.9 ? "normal" : r >= 0.75 ? "kurang" : "buruk";
-}
 
 function angkaPositif(v: unknown, maks: number): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
@@ -78,7 +71,7 @@ export async function POST(req: NextRequest) {
   try {
     const db = getSupabaseAdmin();
     const { data: anak } = await db.from("anak_posyandu")
-      .select("id, kk_id, nama, tgl_lahir").eq("id", anakId).maybeSingle();
+      .select("id, kk_id, nama, tgl_lahir, jenis_kelamin").eq("id", anakId).maybeSingle();
     if (!anak) return balas({ ok: false, error: "Data anak tidak ditemukan." }, 404);
     if (anak.tgl_lahir && tanggal < String(anak.tgl_lahir).slice(0, 10)) {
       return balas({ ok: false, error: "Tanggal timbang sebelum anak lahir." }, 400);
@@ -92,7 +85,8 @@ export async function POST(req: NextRequest) {
 
     const baris = {
       anak_id: anak.id, tanggal, bb_kg: bb, tb_cm: tb, lila_cm: lila, lk_cm: lk,
-      catatan, status_gizi: statusGizi(bb, anak.tgl_lahir),
+      catatan,
+      status_gizi: nilaiGiziWho({ jenisKelamin: anak.jenis_kelamin, tglLahir: anak.tgl_lahir, tanggal, bbKg: bb, tbCm: tb }).status,
     };
     let simpan = await db.from("tumbuh_kembang")
       .insert({ ...baris, anggota_id: ibu?.id ?? null, poin_diberi: 0 })
@@ -128,7 +122,19 @@ export async function POST(req: NextRequest) {
         catatanPoin = " Poin ibu gagal ditambah, periksa saldo warga.";
       }
     }
-    return balas({ ok: true, id: simpan.data.id, poin, msg: `Timbangan ${anak.nama} tersimpan.${catatanPoin}` });
+    const penilaian = nilaiGiziWho({ jenisKelamin: anak.jenis_kelamin, tglLahir: anak.tgl_lahir, tanggal, bbKg: bb, tbCm: tb });
+    const { data: riwayatBb } = await db.from("tumbuh_kembang")
+      .select("tanggal, bb_kg").eq("anak_id", anak.id).order("tanggal");
+    const duaT = deteksiDuaT((riwayatBb ?? []).map((r: any) => ({
+      tanggal: String(r.tanggal).slice(0, 10), bb_kg: Number(r.bb_kg),
+    })));
+    const peringatan = penilaian.perluRujukan || duaT.duaT
+      ? ` Perlu perhatian: ${penilaian.ringkasan}${duaT.duaT ? " " + duaT.keterangan : ""}`
+      : "";
+    return balas({
+      ok: true, id: simpan.data.id, poin, penilaian, dua_t: duaT,
+      msg: `Timbangan ${anak.nama} tersimpan.${catatanPoin}${peringatan}`,
+    });
   } catch {
     return balas({ ok: false, error: "Gagal menyimpan timbangan. Coba lagi." }, 503);
   }

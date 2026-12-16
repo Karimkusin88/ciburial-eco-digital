@@ -18,6 +18,7 @@ import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
 } from "@/lib/admin-auth";
 import { ubahSaldoAnggota, sinkronSaldoKk, cariKepalaKk } from "@/lib/warga-server";
+import { kirimPengingatWa, nomorWaAnggota, nomorWaKk } from "@/lib/wa-warga-server";
 
 type Db = ReturnType<typeof getSupabaseAdmin>;
 
@@ -201,6 +202,31 @@ async function aksiSetor(db: Db, admin: string, body: any, edit: boolean) {
   });
 }
 
+
+/** Kabari warga status penukaran poinnya lewat nomor WA data warga. */
+async function kabariTukarPoin(db: Db, admin: string, p: any, hadiah: any, status: "selesai" | "ditolak", alasan = "") {
+  try {
+    const penerima = p.anggota_id
+      ? await nomorWaAnggota(db, p.anggota_id)
+      : await nomorWaKk(db, p.kk_id);
+    if (!penerima) return;
+    await kirimPengingatWa(db, {
+      kunci: `tukar_poin:${p.id}:${status}`,
+      layanan: "tukar_poin",
+      penerima,
+      dikirimOleh: admin,
+      paksa: true,
+      pesan: [
+        "*Ciburial Eco Digital — Tukar Poin*",
+        "",
+        status === "selesai"
+          ? `Assalamu'alaikum, penukaran poinmu${hadiah ? ` untuk ${hadiah.nama}` : ""} disetujui. Silakan ambil di Pos Kampung dengan membawa e-KTP.`
+          : `Assalamu'alaikum, penukaran poinmu${hadiah ? ` untuk ${hadiah.nama}` : ""} belum bisa diproses${alasan ? `: ${alasan}` : ""}. Poinmu sudah dikembalikan utuh.`,
+      ].join("\n"),
+    });
+  } catch { /* kabar WA tidak menggagalkan operasi poin */ }
+}
+
 async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
   const id = parseUuid(body?.penukaranId);
   if (!id) return badRequest("Penukaran tidak valid.");
@@ -226,7 +252,8 @@ async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
         .update({ status: "selesai" }).eq("id", id).eq("status", "pending").select("id").maybeSingle();
     }
     if (!klaim.data) return gagal("Penukaran ini sudah diproses.", 409, "sudah_diproses");
-    return NextResponse.json({ ok: true, msg: `Penukaran disetujui${hadiah ? `: ${hadiah.nama}` : ""}.` });
+    await kabariTukarPoin(db, admin, p, hadiah, "selesai");
+    return NextResponse.json({ ok: true, msg: `Penukaran disetujui${hadiah ? `: ${hadiah.nama}` : ""}. Warga dikabari lewat WA.` });
   }
 
   // Tolak: kembalikan poin sebagai transaksi masuk tercatat, lalu lepas
@@ -259,9 +286,10 @@ async function aksiTukar(db: Db, admin: string, body: any, setujui: boolean) {
       stokKembali = Boolean(r.data);
     }
   }
+  await kabariTukarPoin(db, admin, p, hadiah, "ditolak", alasan);
   return NextResponse.json({
     ok: true,
-    msg: `Penukaran ditolak. ${poin} poin dikembalikan ke ${hasil.nama}.`,
+    msg: `Penukaran ditolak. ${poin} poin dikembalikan ke ${hasil.nama}. Warga dikabari lewat WA.`,
     saldoBaru: hasil.saldoBaru, nama: hasil.nama,
     ...(stokKembali ? {} : { peringatan: `Poin sudah kembali, tetapi stok ${hadiah?.nama ?? "hadiah"} gagal dilepas. Tambahkan stoknya manual di tab Kelola.` }),
   });

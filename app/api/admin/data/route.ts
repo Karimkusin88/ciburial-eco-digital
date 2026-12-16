@@ -31,7 +31,8 @@ const TABLES = new Set([
   "tumbuh_kembang","video_pembelajaran","vote_record","voting","zakat_fitrah",
   "pembeli","user_learning","sesi_learning","riwayat_pinjam_buku","sesi_komputer",
   "inventaris_lab","katalog_buku","notifikasi_log","pengumuman","donasi",
-  "program_donasi","reviews","suara_voting",
+  "program_donasi","reviews","suara_voting","layanan_posyandu","rujukan_posyandu",
+  "wa_pengingat_log","siaran_darurat_log",
 ]);
 const OPS = new Set(["select", "insert", "update", "delete", "upsert"]);
 const FILTER_OPS = new Set(["eq", "neq", "gte", "lte", "gt", "lt", "in", "is"]);

@@ -11,28 +11,11 @@ import { badRequest, notFound, parseNfcId, parseUuid, rateLimited, readJson, ser
 import {
   cariWargaByNfc, hariWib, penerimaPoin, tambahPoinHarianDetail, SUMBER_POIN_POSYANDU,
 } from "@/lib/warga-server";
+import { nilaiGiziWho, deteksiDuaT } from "@/lib/posyandu-gizi";
 
 const POIN_POSYANDU = 15;
 
-function umurBulan(tglLahir: string | null): number {
-  if (!tglLahir) return 0;
-  const lahir = new Date(tglLahir);
-  if (Number.isNaN(lahir.getTime())) return 0;
-  const [ky, km, kd] = hariWib().split("-").map(Number);
-  let bulan = (ky - lahir.getUTCFullYear()) * 12 + (km - (lahir.getUTCMonth() + 1));
-  if (kd < lahir.getUTCDate()) bulan--;
-  return Math.max(0, bulan);
-}
 
-// Perkiraan status gizi yang sama dengan kiosk lama.
-function statusGizi(bb: number, bulan: number): { status: string; label: string; color: string } {
-  const ideal = bulan <= 12 ? bulan * 0.65 + 3 : 6 + (bulan - 12) * 0.22;
-  const r = bb / ideal;
-  if (r >= 1.1) return { status: "lebih", label: "Gizi Lebih", color: "#F59E0B" };
-  if (r >= 0.9) return { status: "normal", label: "Gizi Baik", color: "#10B981" };
-  if (r >= 0.75) return { status: "kurang", label: "Gizi Kurang", color: "#F97316" };
-  return { status: "buruk", label: "Gizi Buruk", color: "#EF4444" };
-}
 
 function angkaPositif(v: unknown, maks: number): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
@@ -67,13 +50,14 @@ export async function POST(req: NextRequest) {
 
     const { data: anak } = await db
       .from("anak_posyandu")
-      .select("id, kk_id, nama, tgl_lahir")
+      .select("id, kk_id, nama, tgl_lahir, jenis_kelamin")
       .eq("id", anakId)
       .maybeSingle();
     if (!anak || anak.kk_id !== ibu.kk_id) return notFound("Data anak tidak ditemukan untuk kartu ini.");
 
     const penerimaId = await penerimaPoin(db, { anggotaId: ibu.id, kkId: ibu.kk_id });
-    const gz = statusGizi(bb, umurBulan(anak.tgl_lahir));
+    const nilai = nilaiGiziWho({ jenisKelamin: anak.jenis_kelamin, tglLahir: anak.tgl_lahir, tanggal: hariWib(), bbKg: bb, tbCm: tb });
+    const gz = { status: nilai.status, label: nilai.label, color: nilai.warna };
     const baris = {
       anak_id: anak.id,
       tanggal: hariWib(),
@@ -106,9 +90,17 @@ export async function POST(req: NextRequest) {
         .eq("id", simpan.data.id);
     }
 
+    const { data: riwayatBb } = await db.from("tumbuh_kembang")
+      .select("tanggal, bb_kg").eq("anak_id", anak.id).order("tanggal");
+    const duaT = deteksiDuaT((riwayatBb ?? []).map((r: any) => ({
+      tanggal: String(r.tanggal).slice(0, 10), bb_kg: Number(r.bb_kg),
+    })));
+
     return NextResponse.json({
       ok: true,
       status_gizi: gz,
+      penilaian: nilai,
+      dua_t: duaT,
       poin: hasilPoin.diberi ? POIN_POSYANDU : 0,
       poin_sudah_hari_ini: hasilPoin.sudahHariIni,
     });

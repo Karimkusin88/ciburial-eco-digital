@@ -8,6 +8,7 @@ import {
   Smartphone, CreditCard, Scale, X
 } from "@/components/ui/IkonTangan";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
+import { nilaiGiziWho } from "@/lib/posyandu-gizi";
 
 // Poin ditampilkan dari respons server, bukan angka tetap di layar.
 
@@ -16,21 +17,71 @@ function hitungUmurLabel(umurBulan: number): string {
   const b = umurBulan;
   return b < 24 ? `${b} bulan` : `${Math.floor(b / 12)} thn ${b % 12} bln`;
 }
-function statusGiziWHO(bb: number, umurBulan: number): { status: string; color: string; label: string } {
-  const b = umurBulan;
-  const ideal = b <= 12 ? b * 0.65 + 3 : 6 + (b - 12) * 0.22;
-  const r = bb / ideal;
-  if (r >= 1.1) return { status: "lebih", color: "var(--warna-peringatan)", label: "Gizi Lebih" };
-  if (r >= 0.9) return { status: "normal", color: "var(--warna-sukses)", label: "Gizi Baik" };
-  if (r >= 0.75) return { status: "kurang", color: "var(--warna-peringatan)", label: "Gizi Kurang" };
-  return { status: "buruk", color: "var(--warna-bahaya)", label: "Gizi Buruk" };
+
+
+function fmtTglPosyandu(tgl: string): string {
+  if (!tgl) return "-";
+  return new Date(tgl + "T00:00:00+07:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+}
+
+// Grafik tumbuh kembang baca saja untuk ibu: berat (hijau) dan
+// tinggi (krem gelap) dari riwayat timbangan anaknya sendiri.
+function GrafikTumbuhKembang({ timbangan }: { timbangan: any[] }) {
+  const data = [...timbangan].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  if (data.length < 2) {
+    return <div style={{ textAlign: "center", padding: 24, color: "var(--warna-teks-lembut)", fontSize: 14, fontWeight: 600 }}>Grafik muncul setelah ada minimal dua kali timbangan.</div>;
+  }
+  const W = 320, H = 170, P = 34;
+  const garis = (ambil: (d: any) => number | null, warna: string) => {
+    const titik = data.map((d, i) => ({ x: P + (i * (W - P * 2)) / (data.length - 1), v: ambil(d) })).filter((t) => t.v);
+    if (titik.length < 2) return null;
+    const maks = Math.max(...titik.map((t) => t.v!)) * 1.12;
+    const min = Math.max(0, Math.min(...titik.map((t) => t.v!)) * 0.88);
+    const y = (v: number) => H - P - ((v - min) / Math.max(0.1, maks - min)) * (H - P * 2);
+    const path = titik.map((t, i) => `${i === 0 ? "M" : "L"}${t.x.toFixed(1)},${y(t.v!).toFixed(1)}`).join(" ");
+    return (
+      <g key={warna}>
+        <path d={path} fill="none" stroke={warna} strokeWidth={3} strokeLinecap="round" />
+        {titik.map((t, i) => <circle key={i} cx={t.x} cy={y(t.v!)} r={4} fill={warna} />)}
+      </g>
+    );
+  };
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} role="img" aria-label="Grafik berat dan tinggi badan anak">
+        {[0, 0.5, 1].map((t) => <line key={t} x1={P} x2={W - P} y1={P + t * (H - P * 2)} y2={P + t * (H - P * 2)} stroke="var(--warna-garis)" strokeWidth={1} />)}
+        {garis((d) => d.bb_kg, "#2E7D4F")}
+        {garis((d) => d.tb_cm, "#B8943F")}
+        <text x={P} y={H - 8} fontSize={10} fill="var(--warna-teks-samar)">{fmtTglPosyandu(data[0].tanggal)}</text>
+        <text x={W - P} y={H - 8} fontSize={10} textAnchor="end" fill="var(--warna-teks-samar)">{fmtTglPosyandu(data[data.length - 1].tanggal)}</text>
+      </svg>
+      <div style={{ display: "flex", gap: 18, justifyContent: "center", fontSize: 12, fontWeight: 800, color: "var(--warna-teks-lembut)" }}>
+        <span><span style={{ color: "#2E7D4F" }}>●</span> Berat badan (kg)</span>
+        <span><span style={{ color: "#B8943F" }}>●</span> Tinggi badan (cm)</span>
+      </div>
+    </div>
+  );
+}
+
+function JadwalPosyanduBanner({ jadwal }: { jadwal: any[] }) {
+  if (!jadwal.length) return null;
+  const j = jadwal[0];
+  return (
+    <div style={{ background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", borderRadius: 20, padding: "16px 20px", marginBottom: 20, textAlign: "left" }}>
+      <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".1em", color: "var(--warna-aksi)", marginBottom: 4 }}>JADWAL POSYANDU TERDEKAT</div>
+      <div style={{ fontSize: 16, fontWeight: 900, color: "var(--warna-teks)" }}>{fmtTglPosyandu(j.tanggal)}{j.jam_mulai ? ` · pukul ${String(j.jam_mulai).slice(0, 5)} WIB` : ""}</div>
+      <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", fontWeight: 600, marginTop: 2 }}>
+        {j.lokasi ? `${j.lokasi} · ` : ""}Bawa e-KTP dan Buku KIA. Pengingat dikirim lewat WhatsApp.
+      </div>
+    </div>
+  );
 }
 
 // ─── CARA KERJA ──────────────────────────────────────────────────────────────
 function CaraKerja() {
   const steps = [
     { i: "01", t: "TEMPEL E-KTP", d: "Tempelkan e-KTP Bunda di belakang HP atau sensor NFC." },
-    { i: "02", t: "CEK DATA", d: "Sistem akan membuka data Bunda & Si Kecil secara pribadi." },
+    { i: "02", t: "CEK DATA", d: "Lihat grafik tumbuh kembang dan riwayat anak Bunda sendiri." },
     { i: "03", t: "TIMBANG", d: "Input berat & tinggi badan Si Kecil untuk pantau gizi." },
     { i: "04", t: "DAPAT POIN", d: "Kunjungan rutin Bunda akan mendapatkan Poin Posyandu." },
   ];
@@ -51,16 +102,23 @@ export default function PosyanduKioskPage() {
   const [anakList, setAnakList] = useState<any[]>([]);
   const [nfcId, setNfcId] = useState<string>("");
   const [authenticatedIbu, setAuthenticatedIbu] = useState<any | null>(null);
-  const [step, setStep] = useState<"scan" | "select" | "input" | "success">("scan");
+  const [step, setStep] = useState<"scan" | "select" | "input" | "riwayat" | "success">("scan");
+  const [jadwal, setJadwal] = useState<any[]>([]);
   const [selectedAnak, setSelectedAnak] = useState<any>(null);
   const [formTK, setFormTK] = useState({ bb_kg: "", tb_cm: "", lila_cm: "", lk_cm: "" });
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ msg: "", ok: true });
   const [resultGizi, setResultGizi] = useState<any>(null);
+  const [resultPenilaian, setResultPenilaian] = useState<any>(null);
+  const [resultDuaT, setResultDuaT] = useState<any>(null);
   const [poinKunjungan, setPoinKunjungan] = useState<{ poin: number; sudah: boolean } | null>(null);
   const [poinTimbangan, setPoinTimbangan] = useState<{ poin: number; sudah: boolean } | null>(null);
   const [scanning, setScanning] = useState(false);
   const nfcRef = useRef<any>(null);
+
+  useEffect(() => {
+    fetch("/api/posyandu/jadwal").then((r) => r.json()).then((d) => setJadwal(d.jadwal ?? [])).catch(() => {});
+  }, []);
 
   function showToast(msg: string, ok = true) {
     setToast({ msg, ok });
@@ -81,6 +139,7 @@ export default function PosyanduKioskPage() {
       setNfcId(id);
       setAuthenticatedIbu(data.ibu);
       setAnakList(data.anak ?? []);
+      if (data.jadwal) setJadwal(data.jadwal);
       setPoinKunjungan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini });
       setStep("select");
       showToast(data.poin_sudah_hari_ini
@@ -128,6 +187,8 @@ export default function PosyanduKioskPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) { showToast(data.error || "Gagal menyimpan timbangan.", false); setLoading(false); return; }
       setResultGizi(data.status_gizi);
+      setResultPenilaian(data.penilaian ?? null);
+      setResultDuaT(data.dua_t ?? null);
       setPoinTimbangan({ poin: Number(data.poin) || 0, sudah: !!data.poin_sudah_hari_ini });
       setStep("success");
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
@@ -196,6 +257,7 @@ export default function PosyanduKioskPage() {
         {/* ─── SCAN STEP (LOCKED) ─── */}
         {step === "scan" && (
           <div style={{ animation: "slide-up 0.5s ease" }}>
+            <JadwalPosyanduBanner jadwal={jadwal} />
             <div style={{ background: "var(--warna-permukaan)", borderRadius: 32, padding: "clamp(24px, 5vw, 48px) clamp(16px, 4vw, 32px)", boxShadow: "var(--bayangan-kartu)", textAlign: "center", border: "1px solid var(--warna-permukaan-lembut)" }}>
               <h3 style={{ margin: "0 0 12px", fontSize: 24, fontWeight: 900, color: "var(--warna-teks)" }}>Selamat Datang Bunda!</h3>
               <p style={{ margin: "0 0 40px", fontSize: 15, color: "var(--warna-teks-lembut)", fontWeight: 600, lineHeight: 1.6 }}>
@@ -258,6 +320,83 @@ export default function PosyanduKioskPage() {
                     <div style={{ color: "var(--warna-aksi)" }}><ChevronRight size={24} /></div>
                   </button>
                 ))}
+                {myAnakList.map(a => (
+                  <button key={`riwayat-${a.id}`} onClick={() => { setSelectedAnak(a); setStep("riwayat"); }} className="posyandu-btn"
+                    style={{ background: "var(--warna-sukses-latar)", borderRadius: 18, padding: "14px 18px", border: "1.5px solid var(--warna-garis)", width: "100%", textAlign: "left", fontSize: 14, fontWeight: 900, color: "var(--warna-utama)" }}>
+                    Lihat grafik & riwayat {a.nama} (baca saja)
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+
+        {/* ─── RIWAYAT ANAK (BACA SAJA) ─── */}
+        {step === "riwayat" && selectedAnak && (
+          <div style={{ flex: 1, animation: "slide-up 0.4s ease" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <button onClick={() => setStep("select")} style={{ background: "none", border: "none", color: "var(--warna-aksi)", fontSize: 14, fontWeight: 800, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={18}/> Kembali</button>
+              <button onClick={resetAll} style={{ background: "var(--warna-permukaan-lembut)", border: "1px solid var(--warna-garis)", color: "var(--warna-utama)", fontSize: 12, fontWeight: 800, padding: "0 18px", minHeight: 44, borderRadius: 99, cursor: "pointer" }}>Selesai</button>
+            </div>
+            <JadwalPosyanduBanner jadwal={jadwal} />
+            <div style={{ background: "var(--warna-permukaan)", borderRadius: 28, padding: "clamp(20px,4vw,32px)", boxShadow: "var(--bayangan-kartu)", border: "1px solid var(--warna-permukaan-lembut)", marginBottom: 16 }}>
+              <h3 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 900, color: "var(--warna-teks)" }}>Tumbuh Kembang {selectedAnak.nama}</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--warna-teks-lembut)", fontWeight: 600 }}>
+                Umur {hitungUmurLabel(selectedAnak.umur_bulan)} · Penilaian standar WHO · Halaman ini hanya untuk dilihat, perubahan data lewat kader.
+              </p>
+              <GrafikTumbuhKembang timbangan={selectedAnak.riwayat?.timbangan ?? []} />
+              {selectedAnak.riwayat?.dua_t?.duaT && (
+                <div style={{ marginTop: 16, padding: 14, borderRadius: 16, background: "#F9ECE8", color: "#8B2020", fontSize: 14, fontWeight: 700 }}>
+                  Perhatian 2T: {selectedAnak.riwayat.dua_t.keterangan}
+                </div>
+              )}
+            </div>
+
+            <div style={{ background: "var(--warna-permukaan)", borderRadius: 24, padding: "clamp(16px,4vw,24px)", border: "1px solid var(--warna-permukaan-lembut)", marginBottom: 16 }}>
+              <h4 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 900, color: "var(--warna-teks)" }}>Riwayat Timbangan</h4>
+              {(selectedAnak.riwayat?.timbangan ?? []).length === 0
+                ? <p style={{ color: "var(--warna-teks-lembut)", fontWeight: 600, fontSize: 14 }}>Belum ada catatan timbangan.</p>
+                : [...selectedAnak.riwayat.timbangan].reverse().map((t: any) => (
+                  <div key={t.id} style={{ padding: "12px 0", borderBottom: "1px solid var(--warna-garis)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                      <b style={{ color: "var(--warna-teks)" }}>{fmtTglPosyandu(t.tanggal)}</b>
+                      <span style={{ color: t.warna, fontWeight: 900, fontSize: 13 }}>{t.label}{t.stunting ? " · stunting" : ""}</span>
+                    </div>
+                    <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", fontWeight: 600, marginTop: 2 }}>
+                      {t.bb_kg} kg{t.tb_cm ? ` · ${t.tb_cm} cm` : ""} · {t.ringkasan}
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            <div style={{ background: "var(--warna-permukaan)", borderRadius: 24, padding: "clamp(16px,4vw,24px)", border: "1px solid var(--warna-permukaan-lembut)", marginBottom: 16 }}>
+              <h4 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 900, color: "var(--warna-teks)" }}>Imunisasi</h4>
+              {(selectedAnak.riwayat?.imunisasi ?? []).length === 0
+                ? <p style={{ color: "var(--warna-teks-lembut)", fontWeight: 600, fontSize: 14 }}>Jadwal imunisasi belum dibuat, hubungi kader.</p>
+                : selectedAnak.riwayat.imunisasi.map((im: any) => (
+                  <div key={im.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 700, color: "var(--warna-teks)", fontSize: 14 }}>{im.label}</span>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: im.status === "sudah" ? "var(--warna-sukses)" : "var(--warna-peringatan)" }}>
+                      {im.status === "sudah" ? `Sudah ${fmtTglPosyandu(im.tanggal_realisasi)}` : im.status === "terlewat" ? "Terlewat" : `Jadwal ${fmtTglPosyandu(im.tanggal_jadwal)}`}
+                    </span>
+                  </div>
+                ))}
+            </div>
+
+            {((selectedAnak.riwayat?.layanan ?? []).length > 0 || (selectedAnak.riwayat?.rujukan ?? []).length > 0) && (
+              <div style={{ background: "var(--warna-permukaan)", borderRadius: 24, padding: "clamp(16px,4vw,24px)", border: "1px solid var(--warna-permukaan-lembut)", marginBottom: 16 }}>
+                <h4 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 900, color: "var(--warna-teks)" }}>Layanan & Rujukan</h4>
+                {(selectedAnak.riwayat?.layanan ?? []).map((l: any) => (
+                  <div key={l.id} style={{ fontSize: 14, fontWeight: 600, color: "var(--warna-teks-lembut)", padding: "8px 0", borderBottom: "1px solid var(--warna-garis)" }}>
+                    {fmtTglPosyandu(l.tanggal)} · {l.label}{l.catatan ? ` — ${l.catatan}` : ""}
+                  </div>
+                ))}
+                {(selectedAnak.riwayat?.rujukan ?? []).map((r: any) => (
+                  <div key={r.id} style={{ fontSize: 14, fontWeight: 600, color: "#8B2020", padding: "8px 0", borderBottom: "1px solid var(--warna-garis)" }}>
+                    Rujukan {fmtTglPosyandu(r.tanggal)} ke {r.tujuan}: {r.alasan} ({r.status}){r.tindak_lanjut ? ` — ${r.tindak_lanjut}` : ""}
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -283,10 +422,12 @@ export default function PosyanduKioskPage() {
               </div>
 
               {formTK.bb_kg && (() => {
-                const gz = statusGiziWHO(Number(formTK.bb_kg), selectedAnak.umur_bulan);
+                const lahirKira = new Date(Date.now() - (selectedAnak.umur_hari ?? selectedAnak.umur_bulan * 30.4375) * 86400000).toISOString().slice(0, 10);
+                const nilai = nilaiGiziWho({ jenisKelamin: selectedAnak.jenis_kelamin, tglLahir: lahirKira, bbKg: Number(formTK.bb_kg), tbCm: formTK.tb_cm ? Number(formTK.tb_cm) : null });
                 return (
-                  <div style={{ padding: 16, background: "var(--warna-permukaan-lembut)", border: `2px solid ${gz.color}`, borderRadius: 20, marginBottom: 24, fontSize: 15, color: gz.color, fontWeight: 800, textAlign: "center", animation: "pop 0.3s ease", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                    <Info size={18} /> Status Gizi: <b>{gz.label}</b>
+                  <div style={{ padding: 16, background: "var(--warna-permukaan-lembut)", border: `2px solid ${nilai.warna}`, borderRadius: 20, marginBottom: 24, fontSize: 14, color: nilai.warna, fontWeight: 800, textAlign: "center", animation: "pop 0.3s ease" }}>
+                    Status Gizi WHO: <b>{nilai.label}</b>
+                    <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4 }}>{nilai.ringkasan}</div>
                   </div>
                 );
               })()}
@@ -328,6 +469,8 @@ export default function PosyanduKioskPage() {
             </div>
             <p style={{ fontSize: 16, color: "var(--warna-teks-lembut)", fontWeight: 600, marginBottom: 32 }}>
               Data {selectedAnak?.nama} sudah tercatat.<br/>
+              {resultPenilaian && <span style={{ display: "block", fontSize: 13, marginBottom: 8 }}>{resultPenilaian.ringkasan}{resultPenilaian.stunting ? " · terdeteksi stunting, kader akan mendampingi." : ""}</span>}
+              {resultDuaT?.duaT && <span style={{ display: "block", fontSize: 13, color: "#8B2020", marginBottom: 8 }}>Perhatian 2T: {resultDuaT.keterangan}</span>}
               {poinTimbangan && poinTimbangan.poin > 0
                 ? `Bunda mendapat +${poinTimbangan.poin} poin Posyandu.`
                 : poinTimbangan?.sudah || poinKunjungan?.sudah
