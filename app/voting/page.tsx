@@ -2,6 +2,7 @@
 import SelipanInfo from "@/components/SelipanInfo";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
+import { formatHitungMundur, formatJadwalWib, parseKandidatVoting } from "@/lib/voting-meta";
 import { 
   Vote, Lock, CheckCircle, XCircle, Info, Scan, Power, 
   ChevronRight, ArrowLeft, PartyPopper, Users, Landmark, 
@@ -10,8 +11,8 @@ import {
   History, RefreshCw
 } from "@/components/ui/IkonTangan";
 
-interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; }
-interface Pilihan { id: string; voting_id: string; teks: string; }
+interface Voting { id: string; judul: string; deskripsi: string; tgl_mulai: string; tgl_selesai: string; status: string; fase?: string; jadwal_mulai?: string | null; jadwal_selesai?: string | null; partisipasi?: { total: number; per_rt: { rt: string; suara: number }[] }; }
+interface Pilihan { id: string; voting_id: string; teks: string; nama?: string; foto?: string | null; visi_misi?: string; nomor?: number | null; }
 interface Pemilih { nama: string; rt: string; nfc_id: string; }
 
 function parseJudul(str: string) {
@@ -20,8 +21,8 @@ function parseJudul(str: string) {
   return { tipe: "STANDAR", text: str };
 }
 function parseKandidat(str: string) {
-  const parts = str.split("|||");
-  return { nama: parts[0], foto: parts[1] || null };
+  const k = parseKandidatVoting(str);
+  return { nama: k.nama, foto: k.foto, visiMisi: k.visiMisi, nomor: k.nomor };
 }
 
 const PESAN_MOTIVASI = [
@@ -54,6 +55,11 @@ export default function VotingPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [toast, setToast] = useState({ msg: "", type: "info" });
   const [slideIdx, setSlideIdx] = useState(0);
+  const [sekarang, setSekarang] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setSekarang(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const nfcRef = useRef<any>(null);
 
@@ -73,12 +79,16 @@ export default function VotingPage() {
   // pernah dimuat ke browser, verifikasi kartu lewat API server.
   useEffect(() => {
     fetch("/api/voting/publik").then(r => r.json()).then(j => {
-      if (j?.ok) setVotings((j.votings ?? []).filter((v: Voting) => v.status === "aktif"));
+      if (j?.ok) setVotings((j.votings ?? []).filter((v: Voting) => v.status === "aktif" && v.fase !== "selesai"));
     }).catch(() => {});
   }, []);
 
   // Fetch pilihan LAZILY ketika user Pilih agenda
   async function bukaBilik(v: Voting) {
+    if (v.jadwal_mulai && Date.now() < Date.parse(v.jadwal_mulai)) {
+      showToast(`Agenda belum dimulai, dibuka ${formatJadwalWib(v.jadwal_mulai)}.`, "info");
+      return;
+    }
     setActiveVoting(v);
     setAktivPilihan([]);
     setFetchError(null);
@@ -185,7 +195,7 @@ export default function VotingPage() {
             <p style={{ color: C.lightGreen, fontSize: 14, margin: "0 0 24px", lineHeight: 1.7 }}>Pilihan yang disahkan tidak bisa diubah atau dibatalkan oleh siapapun. Pastikan ini adalah keputusan terbaik Anda.</p>
             <div style={{ background: C.cream, borderRadius: 16, padding: 20, marginBottom: 28 }}>
               <div style={{ fontSize: 12, color: C.lightGreen, fontWeight: 800, letterSpacing: "0.08em", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Vote size={14}/> PILIHAN ANDA:</div>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.green }}>{parseKandidat(konfirmasi.teks).nama}</div>
+              <div style={{ fontSize: 20, fontWeight: 900, color: C.green }}>{parseKandidat(konfirmasi.teks).nomor ? `Nomor ${parseKandidat(konfirmasi.teks).nomor} · ` : ""}{parseKandidat(konfirmasi.teks).nama}</div>
             </div>
             <div style={{ display: "flex", gap: 12 }}>
               <button onClick={() => setKonfirmasi(null)} style={{ flex: 1, padding: 16, borderRadius: 12, background: "transparent", border: `2px solid ${C.lightGreen}`, color: C.lightGreen, fontWeight: 800, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><ArrowLeft size={16}/> Koreksi</button>
@@ -266,6 +276,20 @@ export default function VotingPage() {
                     </span>
                     <h3 style={{ margin: "12px 0 6px", fontSize: 20, fontWeight: 900, color: C.darkGreen }}>{text}</h3>
                     <div style={{ fontSize: 14, color: C.lightGreen, fontWeight: 600 }}>{v.deskripsi || "Silakan masuk dan berikan suara Anda."}</div>
+                    {v.jadwal_mulai && v.jadwal_selesai && (
+                      <div style={{ fontSize: 13, color: C.green, fontWeight: 700, marginTop: 8 }}>
+                        {formatJadwalWib(v.jadwal_mulai)} — {formatJadwalWib(v.jadwal_selesai)}
+                        {" · "}
+                        {sekarang < Date.parse(v.jadwal_mulai)
+                          ? `Dibuka dalam ${formatHitungMundur(Date.parse(v.jadwal_mulai) - sekarang)}`
+                          : `Tutup dalam ${formatHitungMundur(Date.parse(v.jadwal_selesai) - sekarang)}`}
+                      </div>
+                    )}
+                    {typeof v.partisipasi?.total === "number" && (
+                      <div style={{ fontSize: 13, color: C.lightGreen, fontWeight: 600, marginTop: 4 }}>
+                        Partisipasi {v.partisipasi.total.toLocaleString("id-ID")} pemilih
+                      </div>
+                    )}
                   </div>
                   <div style={{ width: 44, height: 44, background: C.cream, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: C.green, fontWeight: 900, fontSize: 18, flexShrink: 0, marginLeft: 20 }}><ChevronRight size={20} /></div>
                 </div>
@@ -277,7 +301,7 @@ export default function VotingPage() {
               <div>
                 <div style={{ fontSize: 13, fontWeight: 900, color: C.gold, letterSpacing: "0.1em", marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}><Sparkles size={14}/> PAPAN PUBLIK</div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: "white" }}>Lihat Hasil Voting</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>Hasil sementara saat agenda berjalan; hasil final tampil setelah agenda ditutup</div>
+                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>Partisipasi tampil saat agenda berjalan; hasil per kandidat dibuka setelah agenda ditutup</div>
               </div>
               <a href="/voting/live" target="_blank" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "14px 24px", background: C.gold, color: "#1a2e1f", borderRadius: 14, fontWeight: 900, fontSize: 14, textDecoration: "none", flexShrink: 0, boxShadow: "0 6px 20px rgba(184,148,63,0.4)", transition: "all 0.2s" }}>
                 <div style={{width:8, height:8, background:C.red, borderRadius:"50%", animation:"pulse 1s infinite"}} /> Buka Live Results <ChevronRight size={16} />
@@ -332,7 +356,7 @@ export default function VotingPage() {
                   "Satu orang hanya bisa memilih satu kali per agenda",
                   "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah",
                   "Hitungan per pilihan tidak menyimpan nama pemilihnya",
-                  "Hasil sementara dan final bisa dilihat di papan hasil",
+                  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka sesudah agenda tutup",
                   "Panitia mengelola agenda lewat panel admin kampung",
                 ].map((s, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
@@ -350,6 +374,11 @@ export default function VotingPage() {
           <div style={{ maxWidth: 560, margin: "0 auto", background: C.white, borderRadius: 28, padding: "clamp(24px, 5vw, 48px)", boxShadow: "0 20px 50px rgba(0,0,0,.08)", textAlign: "center", animation: "zoomIn .3s ease" }}>
             <div style={{ color: C.green, marginBottom: 16, display: "flex", justifyContent: "center" }}><Landmark size={52} /></div>
             <h2 style={{ margin: "0 0 8px", fontSize: 24, fontWeight: 900, color: C.darkGreen }}>{parseJudul(activeVoting.judul).text}</h2>
+            {activeVoting.jadwal_selesai && (
+              <div style={{ fontSize: 13, fontWeight: 800, color: C.green, marginBottom: 12 }}>
+                Tutup {formatJadwalWib(activeVoting.jadwal_selesai)} · sisa {formatHitungMundur(Date.parse(activeVoting.jadwal_selesai) - sekarang)}
+              </div>
+            )}
             <p style={{ color: C.lightGreen, fontSize: 14, lineHeight: 1.7, margin: "0 0 36px" }}>
               Anda memasuki Bilik Suara Resmi. Untuk menjaga keadilan pemilihan, <b>hanya warga terdaftar (DPT) berusia 18+ tahun</b> yang dapat memberikan suara menggunakan <b>e-KTP</b>.
             </p>
@@ -421,8 +450,8 @@ export default function VotingPage() {
             ) : tipeAktif?.tipe === "PEMILU" ? (
               /* LAYOUT PEMILU - Kartu Grid Foto */
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
-                {aktivPilihan.map(p => {
-                  const { nama, foto } = parseKandidat(p.teks);
+                {[...aktivPilihan].sort((a, b) => (parseKandidat(a.teks).nomor ?? 99) - (parseKandidat(b.teks).nomor ?? 99)).map(p => {
+                  const { nama, foto, visiMisi, nomor } = parseKandidat(p.teks);
                   const isSpecial = nama.toLowerCase().includes("golput") || nama.toLowerCase().includes("kosong") || nama.toLowerCase().includes("netral") || nama.toLowerCase().includes("abstain");
                   return (
                     <div key={p.id} style={{ background: C.white, borderRadius: 24, overflow: "hidden", boxShadow: "0 12px 30px rgba(0,0,0,.08)", border: `2px solid ${isSpecial ? "#e0dccc" : C.green}` }}>
@@ -437,7 +466,9 @@ export default function VotingPage() {
                         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(255,255,255,.95) 0%, transparent 60%)" }} />
                       </div>
                       <div style={{ padding: "16px 28px 24px", textAlign: "center", marginTop: -30, position: "relative" }}>
-                        <div style={{ fontSize: 20, fontWeight: 900, color: C.darkGreen, marginBottom: 14 }}>{nama}</div>
+                        {nomor && <div style={{ fontSize: 12, fontWeight: 900, color: C.gold, letterSpacing: "0.08em", marginBottom: 6 }}>NOMOR {nomor}</div>}
+                        <div style={{ fontSize: 20, fontWeight: 900, color: C.darkGreen, marginBottom: 8 }}>{nama}</div>
+                        {visiMisi && <div style={{ fontSize: 13, color: "#5a4a40", lineHeight: 1.6, marginBottom: 14 }}>{visiMisi}</div>}
                         <button onClick={() => setKonfirmasi(p)} style={{ width: "100%", padding: "14px", background: isSpecial ? C.cream : C.green, color: isSpecial ? C.lightGreen : "white", border: isSpecial ? `2px dashed ${C.lightGreen}` : "none", borderRadius: 14, fontSize: 15, fontWeight: 900, cursor: "pointer", boxShadow: isSpecial ? "none" : "0 6px 16px rgba(45,90,64,.25)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                           {isSpecial ? "Pilih Opsi Ini" : <><CheckCircle size={18}/> COBLOS KANDIDAT</>}
                         </button>

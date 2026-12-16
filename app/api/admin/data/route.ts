@@ -118,6 +118,10 @@ export async function POST(req: NextRequest) {
   const table = typeof b.table === "string" ? b.table : "";
   const op = typeof b.op === "string" ? b.op : "";
   if (!TABLES.has(table) || !OPS.has(op)) return tolak("Permintaan tidak valid.");
+  // Tabel E-Voting hanya boleh dibaca lewat jalur generik; semua mutasi
+  // wajib lewat /api/voting/admin agar kunci agenda + log audit berlaku.
+  if (["voting", "pilihan_voting", "vote_record", "suara_voting"].includes(table) && op !== "select")
+    return tolak("Data E-Voting terkunci: ubah agenda lewat halaman Pemungutan Suara.");
 
   // select: bila dikirim wajib string kolom yang sah; tidak ada fallback "*"
   // diam-diam untuk string rusak.

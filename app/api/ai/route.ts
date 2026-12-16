@@ -4,6 +4,7 @@
 // Support: Bahasa Indonesia & Sunda, context-aware, multi-step reasoning
 // ─────────────────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
+import { parseDeskripsiVoting } from "@/lib/voting-meta";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { hariWib } from "@/lib/warga-server";
 import { SEABANK_REKENING } from "@/lib/konstanta";
@@ -279,7 +280,7 @@ async function execTool(name: string, args: any): Promise<string> {
         if (!data || data.length === 0) {
           return JSON.stringify({ voting: [], keterangan: "Belum ada voting/musyawarah aktif saat ini" });
         }
-        return JSON.stringify({ voting: data, total: data.length });
+        return JSON.stringify({ voting: data.map((v: any) => ({ ...v, deskripsi: parseDeskripsiVoting(v.deskripsi).teks })), total: data.length });
       }
 
       case "get_struktur_organisasi": {

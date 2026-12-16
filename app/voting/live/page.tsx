@@ -1,21 +1,27 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { formatHitungMundur, formatJadwalWib, parseKandidatVoting } from "@/lib/voting-meta";
 import { 
   Signal, Vote, Scale, Trophy, Inbox, User, 
   Leaf, CheckCircle, Smartphone, Mail, Lock, 
   Megaphone, Clock
 } from "@/components/ui/IkonTangan";
 
-interface Voting { id: string; judul: string; deskripsi: string; status: string; }
-interface Pilihan { id: string; voting_id: string; teks: string; jumlah_vote: number; }
+interface Voting {
+  id: string; judul: string; deskripsi: string; status: string; fase?: string;
+  jadwal_mulai?: string | null; jadwal_selesai?: string | null;
+  berita_acara?: { diterbitkanPada: string; catatan?: string } | null;
+  partisipasi?: { total: number; per_rt: { rt: string; suara: number }[] };
+}
+interface Pilihan { id: string; voting_id: string; teks: string; jumlah_vote: number | null; }
 
 function parseJudul(j: string) {
   const m = j?.match(/^\[(PEMILU|MUSYAWARAH)\]\s*(.+)/);
   return { tipe: m?.[1] || "PEMILU", text: m?.[2] || j };
 }
 function parseKandidat(teks: string) {
-  const [nama, foto] = (teks || "").split("|||");
-  return { nama: nama?.trim(), foto: foto?.trim() };
+  const k = parseKandidatVoting(teks);
+  return { nama: k.nama, foto: k.foto ?? undefined, visiMisi: k.visiMisi, nomor: k.nomor };
 }
 function pct(votes: number, total: number) {
   return total > 0 ? Math.round((votes / total) * 100) : 0;
@@ -27,6 +33,7 @@ export default function LiveVotingBroadcast() {
   const [votings, setVotings] = useState<Voting[]>([]);
   const [pilihan, setPilihan] = useState<Record<string, Pilihan[]>>({});
   const [totalDPT, setTotalDPT] = useState<number | null>(null);
+  const [dptPerRt, setDptPerRt] = useState<{ rt: string; dpt: number }[]>([]);
   const [lastUpdate, setLast] = useState("");
   const [live, setLive] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -54,11 +61,13 @@ export default function LiveVotingBroadcast() {
       if (!vs.length) { setVotings([]); setLive(true); setLast(new Date().toLocaleTimeString("id-ID")); return; }
       setVotings(vs);
       if (typeof dptRes.total_dpt === "number") setTotalDPT(dptRes.total_dpt);
+      if (Array.isArray(dptRes.per_rt)) setDptPerRt(dptRes.per_rt);
 
       const allPilihan: Record<string, Pilihan[]> = {};
       for (const v of vs) {
         allPilihan[v.id] = [...(pubRes?.pilihan?.[v.id] ?? [])]
-          .sort((a: Pilihan, b: Pilihan) => b.jumlah_vote - a.jumlah_vote);
+          .sort((a: Pilihan, b: Pilihan) =>
+            (parseKandidat(a.teks).nomor ?? 99) - (parseKandidat(b.teks).nomor ?? 99));
       }
       setPilihan(allPilihan);
       setLive(true);
@@ -80,12 +89,50 @@ export default function LiveVotingBroadcast() {
 
   const active = votings[activeIdx];
   const aktifPilihan = active ? (pilihan[active.id] || []) : [];
-  const totalVotes = aktifPilihan.reduce((s, p) => s + (p.jumlah_vote || 0), 0);
+  const totalSuaraKandidat = aktifPilihan.reduce((s, p) => s + (p.jumlah_vote || 0), 0);
+  const totalVotes = active?.partisipasi?.total ?? totalSuaraKandidat;
   const parsed = active ? parseJudul(active.judul) : null;
   const isPemilu = parsed?.tipe === "PEMILU";
   const partisipasi = totalDPT ? pct(totalVotes, totalDPT) : 0;
   const isFinal = active?.status === "tutup";
-  const leading = aktifPilihan[0];
+  const suaraTertinggi = isFinal ? Math.max(0, ...aktifPilihan.map(p => p.jumlah_vote || 0)) : 0;
+  const pemenang = isFinal && suaraTertinggi > 0
+    ? aktifPilihan.filter(p => (p.jumlah_vote || 0) === suaraTertinggi) : [];
+  const seri = pemenang.length > 1;
+  const leading = pemenang.length === 1 ? pemenang[0] : undefined;
+  const belumMulai = active?.fase === "belum";
+  const sisaMs = active?.jadwal_selesai ? Date.parse(active.jadwal_selesai) - now.getTime() : null;
+  const mulaiMs = active?.jadwal_mulai ? Date.parse(active.jadwal_mulai) - now.getTime() : null;
+
+  function unduhBeritaAcara() {
+    if (!active || !parsed) return;
+    const baris = [
+      "BERITA ACARA HASIL E-VOTING CIBURIAL",
+      parsed.text,
+      `Jadwal: ${formatJadwalWib(active.jadwal_mulai)} — ${formatJadwalWib(active.jadwal_selesai)}`,
+      `Partisipasi: ${totalVotes} dari ${totalDPT ?? "-"} DPT (${partisipasi}%)`,
+      "",
+      ...aktifPilihan.map(p => {
+        const k = parseKandidat(p.teks);
+        return `${k.nomor ? `Nomor ${k.nomor} · ` : ""}${k.nama}: ${p.jumlah_vote ?? 0} suara (${pct(p.jumlah_vote || 0, totalSuaraKandidat)}%)`;
+      }),
+      "",
+      seri
+        ? `Hasil seri antara ${pemenang.map(p => parseKandidat(p.teks).nama).join(", ")}; penetapan dilanjutkan musyawarah warga.`
+        : leading
+          ? `Perolehan terbanyak: ${parseKandidat(leading.teks).nama} (${suaraTertinggi} suara).`
+          : "Belum ada suara masuk.",
+      active.berita_acara
+        ? `Diterbitkan ${formatJadwalWib(active.berita_acara.diterbitkanPada)}${active.berita_acara.catatan ? ` — ${active.berita_acara.catatan}` : ""}`
+        : "Pengumuman hasil resmi; berita acara panitia menyusul.",
+      "",
+      "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.",
+    ];
+    const url = URL.createObjectURL(new Blob([baris.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "berita-acara-e-voting-ciburial.txt"; a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div className="papan-live">
@@ -149,7 +196,7 @@ export default function LiveVotingBroadcast() {
       <header className="papan-header">
         <div className="papan-header-in">
           <div>
-            <span className="papan-live-pill"><span className="papan-live-dot" />{isFinal ? "FINAL" : active ? "LIVE" : "STANDBY"}</span>
+            <span className="papan-live-pill"><span className="papan-live-dot" />{isFinal ? "FINAL" : belumMulai ? "BELUM DIMULAI" : active ? "LIVE" : "STANDBY"}</span>
             <h1 className="fnt papan-judul">Papan Hasil E-Voting</h1>
             <div className="papan-sub">Ciburial Eco Digital · RW 08</div>
           </div>
@@ -163,7 +210,7 @@ export default function LiveVotingBroadcast() {
       <div className="papan-status">
         <div className="papan-status-in">
           <strong style={{ color: "var(--warna-utama)" }}>
-            {live ? (isFinal ? "Agenda ditutup — hasil final" : active ? "Agenda berjalan — hasil sementara" : "Belum ada agenda") : "Menghubungkan…"}
+            {live ? (isFinal ? "Agenda ditutup — hasil final" : belumMulai ? "Agenda belum dimulai" : active ? "Agenda berjalan — partisipasi saja, hasil dibuka sesudah tutup" : "Belum ada agenda") : "Menghubungkan…"}
           </strong>
           {lastUpdate && <span>Diperbarui {lastUpdate}</span>}
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Clock size={13} /> tiap 5 detik</span>
@@ -202,6 +249,14 @@ export default function LiveVotingBroadcast() {
                 </div>
                 <h2 className="fnt papan-agenda-judul">{parsed?.text}</h2>
                 {active.deskripsi && <p className="papan-agenda-desc">{active.deskripsi}</p>}
+                {active.jadwal_mulai && active.jadwal_selesai && (
+                  <p className="papan-agenda-desc">
+                    {formatJadwalWib(active.jadwal_mulai)} — {formatJadwalWib(active.jadwal_selesai)}
+                    {!isFinal && (belumMulai && mulaiMs !== null
+                      ? ` · Dibuka dalam ${formatHitungMundur(mulaiMs)}`
+                      : sisaMs !== null ? ` · Tutup dalam ${formatHitungMundur(sisaMs)}` : "")}
+                  </p>
+                )}
               </section>
 
               <section className="papan-kartu">
@@ -212,14 +267,14 @@ export default function LiveVotingBroadcast() {
                 </div>
               </section>
 
-              {isPemilu && leading ? (
+              {isPemilu && isFinal && leading ? (
                 <section className="papan-kartu">
-                  <div className="papan-label">{isFinal ? "Perolehan terbanyak" : "Unggul sementara"}</div>
+                  <div className="papan-label">Perolehan terbanyak</div>
                   <div className="fnt" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2, color: "var(--warna-utama)", marginTop: 12 }}>
                     {parseKandidat(leading.teks).nama}
                   </div>
                   <div className="fnt papan-angka" style={{ color: "var(--warna-aksen)", fontSize: "clamp(38px,5vw,52px)" }}>
-                    {pct(leading.jumlah_vote, totalVotes)}%
+                    {pct(leading.jumlah_vote || 0, totalSuaraKandidat)}%
                   </div>
                 </section>
               ) : (
@@ -233,6 +288,62 @@ export default function LiveVotingBroadcast() {
               )}
             </div>
 
+            {!isFinal && (
+              <section className="papan-kartu" style={{ marginBottom: 16 }}>
+                <div className="papan-label">Partisipasi per RT</div>
+                {(active.partisipasi?.per_rt?.length ?? 0) === 0 && dptPerRt.length === 0
+                  ? <p className="papan-ket">Belum ada suara masuk.</p>
+                  : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
+                      {dptPerRt.map(r => {
+                        const suara = active.partisipasi?.per_rt.find(x => x.rt === r.rt)?.suara ?? 0;
+                        const persen = pct(suara, r.dpt);
+                        return (
+                          <div key={r.rt}>
+                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700 }}>
+                              <span>RT {r.rt}</span>
+                              <span>{suara.toLocaleString("id-ID")} dari {r.dpt.toLocaleString("id-ID")} DPT · {persen}%</span>
+                            </div>
+                            <div className="papan-bar">
+                              <div className="papan-bar-isi" style={{ width: `${Math.min(100, persen)}%`, background: "var(--warna-aksi)" }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                <p className="papan-ket">Hasil per kandidat dibuka sesudah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.</p>
+              </section>
+            )}
+
+            {isFinal && (
+              <section className="papan-kartu" style={{ marginBottom: 16, border: "2px solid var(--warna-aksen)" }}>
+                <div className="papan-label">Pengumuman Hasil Resmi</div>
+                <h3 className="fnt" style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.25, color: "var(--warna-utama)", marginTop: 10 }}>
+                  {seri
+                    ? `Hasil seri: ${pemenang.map(p => parseKandidat(p.teks).nama).join(" dan ")}`
+                    : leading
+                      ? `${parseKandidat(leading.teks).nama} memperoleh suara terbanyak`
+                      : "Pemungutan suara selesai"}
+                </h3>
+                <p className="papan-ket">
+                  Partisipasi {totalVotes.toLocaleString("id-ID")} dari {totalDPT?.toLocaleString("id-ID") ?? "-"} DPT ({partisipasi}%).
+                  {seri ? " Penetapan dilanjutkan musyawarah warga." : ""}
+                  {active.berita_acara
+                    ? ` Berita acara diterbitkan ${formatJadwalWib(active.berita_acara.diterbitkanPada)}${active.berita_acara.catatan ? ` — ${active.berita_acara.catatan}` : ""}`
+                    : " Berita acara panitia menyusul."}
+                </p>
+                {(active.partisipasi?.per_rt?.length ?? 0) > 0 && (
+                  <p className="papan-ket">
+                    Partisipasi per RT: {active.partisipasi!.per_rt.map(r => `RT ${r.rt} ${r.suara.toLocaleString("id-ID")}`).join(" · ")}
+                  </p>
+                )}
+                <button onClick={unduhBeritaAcara} className="papan-tab papan-tab-aktif" style={{ marginTop: 14, minHeight: 44 }}>
+                  Unduh Berita Acara
+                </button>
+              </section>
+            )}
+
             {aktifPilihan.length === 0 ? (
               <div className="papan-kosong papan-kartu">
                 <Inbox size={40} />
@@ -241,25 +352,32 @@ export default function LiveVotingBroadcast() {
             ) : isPemilu ? (
               <div className="papan-grid">
                 {aktifPilihan.map((p, i) => {
-                  const { nama, foto } = parseKandidat(p.teks);
-                  const perc = pct(p.jumlah_vote, totalVotes);
+                  const { nama, foto, visiMisi, nomor } = parseKandidat(p.teks);
+                  const perc = pct(p.jumlah_vote || 0, totalSuaraKandidat);
                   const isGolput = nama.toLowerCase().includes("golput") || nama.toLowerCase().includes("kosong");
-                  const isLeading = i === 0 && p.jumlah_vote > 0;
+                  const isLeading = isFinal && (p.jumlah_vote || 0) === suaraTertinggi && suaraTertinggi > 0;
                   const col = CANDS[i % CANDS.length];
                   return (
                     <article key={p.id} className={`papan-kandidat${isLeading ? " papan-kandidat-unggul" : ""}`}>
                       <div className="papan-foto">
-                        <span className="papan-nomor">Nomor {i + 1}</span>
+                        <span className="papan-nomor">Nomor {nomor ?? i + 1}</span>
                         {isLeading && <span className="papan-tertinggi"><Trophy size={13} /> Tertinggi</span>}
                         {foto ? <img src={foto} alt={nama} /> : isGolput ? <Inbox size={72} /> : <User size={72} />}
                       </div>
                       <div className="papan-kandidat-isi">
                         <h3 className="fnt papan-nama">{nama}</h3>
-                        <div className="fnt papan-persen" style={{ color: col }}>{perc}%</div>
-                        <div className="papan-bar">
-                          <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
-                        </div>
-                        <div className="papan-suara">{p.jumlah_vote.toLocaleString("id-ID")} suara tercatat</div>
+                        {visiMisi && <p className="papan-ket">{visiMisi}</p>}
+                        {isFinal ? (
+                          <>
+                            <div className="fnt papan-persen" style={{ color: col }}>{perc}%</div>
+                            <div className="papan-bar">
+                              <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
+                            </div>
+                            <div className="papan-suara">{(p.jumlah_vote || 0).toLocaleString("id-ID")} suara tercatat</div>
+                          </>
+                        ) : (
+                          <div className="papan-suara">Hasil dibuka sesudah agenda tutup</div>
+                        )}
                       </div>
                     </article>
                   );
@@ -268,21 +386,27 @@ export default function LiveVotingBroadcast() {
             ) : (
               <div className="papan-musyawarah">
                 {aktifPilihan.map((p) => {
-                  const { nama } = parseKandidat(p.teks);
-                  const perc = pct(p.jumlah_vote, totalVotes);
+                  const { nama, nomor } = parseKandidat(p.teks);
+                  const perc = pct(p.jumlah_vote || 0, totalSuaraKandidat);
                   const isSetuju = nama.toLowerCase().includes("setuju") && !nama.toLowerCase().includes("tidak");
                   const isTolak = nama.toLowerCase().includes("tidak") || nama.toLowerCase().includes("tolak");
                   const col = isSetuju ? "var(--warna-aksi)" : isTolak ? "var(--warna-bahaya)" : "var(--warna-aksen)";
                   return (
-                    <article key={p.id} className="papan-kartu" style={perc > 50 ? { border: `2px solid ${col}` } : undefined}>
+                    <article key={p.id} className="papan-kartu" style={isFinal && perc > 50 ? { border: `2px solid ${col}` } : undefined}>
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-                        <h3 className="fnt papan-nama">{nama}</h3>
-                        <div className="fnt" style={{ fontSize: 40, fontWeight: 600, lineHeight: 1, color: col }}>{perc}%</div>
+                        <h3 className="fnt papan-nama">{nomor ? `Nomor ${nomor} · ` : ""}{nama}</h3>
+                        {isFinal && <div className="fnt" style={{ fontSize: 40, fontWeight: 600, lineHeight: 1, color: col }}>{perc}%</div>}
                       </div>
-                      <div className="papan-bar">
-                        <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
-                      </div>
-                      <div className="papan-suara">{p.jumlah_vote.toLocaleString("id-ID")} suara</div>
+                      {isFinal ? (
+                        <>
+                          <div className="papan-bar">
+                            <div className="papan-bar-isi" style={{ width: `${perc}%`, background: col }} />
+                          </div>
+                          <div className="papan-suara">{(p.jumlah_vote || 0).toLocaleString("id-ID")} suara</div>
+                        </>
+                      ) : (
+                        <div className="papan-suara">Hasil dibuka sesudah agenda tutup</div>
+                      )}
                     </article>
                   );
                 })}
@@ -302,7 +426,7 @@ export default function LiveVotingBroadcast() {
                 <span><CheckCircle size={15} /> Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.</span>
                 <span><Smartphone size={15} /> Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.</span>
                 <span><Lock size={15} /> Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.</span>
-                <span><Trophy size={15} /> Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.</span>
+                <span><Trophy size={15} /> Selama agenda berjalan papan ini hanya menampilkan partisipasi; hasil per kandidat dibuka setelah agenda ditutup.</span>
               </span>
             ))}
           </div>

@@ -513,8 +513,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Silakan masuk dan berikan suara Anda.": "Please come in and cast your vote.",
   "PAPAN PUBLIK": "PUBLIC BOARD",
   "Lihat Hasil Voting": "View Voting Results",
-  "Hasil sementara saat agenda berjalan; hasil final tampil setelah agenda ditutup":
-    "Interim results while the agenda is running; final results appear after the agenda closes",
+  "Partisipasi tampil saat agenda berjalan; hasil per kandidat dibuka setelah agenda ditutup":
+    "Turnout is shown while the agenda is running; per-candidate results open after it closes",
   "Buka Live Results": "Open Live Results",
   "Cara Menggunakan Bilik Suara Digital": "How to Use the Digital Voting Booth",
   "Pilih agenda pemilihan yang aktif": "Choose an active election agenda",
@@ -536,8 +536,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "The has-voted marker and the choice counts are stored separately",
   "Hitungan per pilihan tidak menyimpan nama pemilihnya":
     "The count for each choice does not store voters' names",
-  "Hasil sementara dan final bisa dilihat di papan hasil":
-    "Interim and final results can be seen on the results board",
+  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka sesudah agenda tutup":
+    "Turnout is shown while running; per-candidate results open after the agenda closes",
   "Panitia mengelola agenda lewat panel admin kampung":
     "The committee manages agendas through the village admin panel",
   "Anda memasuki Bilik Suara Resmi. Untuk menjaga keadilan pemilihan,":
@@ -569,7 +569,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   /* ── app/voting/live/page.tsx ── */
   "Papan Hasil E-Voting": "E-Voting Results Board",
   "Agenda ditutup — hasil final": "Agenda closed — final results",
-  "Agenda berjalan — hasil sementara": "Agenda running — interim results",
+  "Agenda berjalan — partisipasi saja, hasil dibuka sesudah tutup":
+    "Agenda running — turnout only, results open after closing",
   "Belum ada agenda": "No agenda yet",
   "Menghubungkan…": "Connecting…",
   "Diperbarui": "Updated",
@@ -585,6 +586,26 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "DPT 18+ terverifikasi tanggal lahir": "registered voters aged 18+ with verified birth dates",
   "Perolehan terbanyak": "Highest tally",
   "Unggul sementara": "Currently leading",
+  "BELUM DIMULAI": "NOT STARTED YET",
+  "Agenda belum dimulai": "Agenda has not started yet",
+  "Partisipasi per RT": "Turnout by RT",
+  "Belum ada suara masuk.": "No votes have come in yet.",
+  "Hasil per kandidat dibuka sesudah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.":
+    "Per-candidate results open after the agenda closes, so they do not influence later voters.",
+  "Pengumuman Hasil Resmi": "Official Results Announcement",
+  "memperoleh suara terbanyak": "received the most votes",
+  "Hasil seri:": "Tie result:",
+  "Pemungutan suara selesai": "Voting has finished",
+  "Penetapan dilanjutkan musyawarah warga.": "The decision continues through village deliberation.",
+  "Berita acara diterbitkan": "The official report was published",
+  "Berita acara panitia menyusul.": "The committee's official report will follow.",
+  "Unduh Berita Acara": "Download Official Report",
+  "Hasil dibuka sesudah agenda tutup": "Results open after the agenda closes",
+  "Dibuka dalam": "Opens in",
+  "Tutup dalam": "Closes in",
+  "pemilih": "voters",
+  "Agenda belum dimulai, dibuka": "The agenda has not started yet, it opens",
+  "sisa": "remaining",
   "Partisipasi": "Turnout",
   "Belum ada pilihan tercatat untuk agenda ini.":
     "No choices have been recorded for this agenda yet.",
@@ -600,8 +621,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "Don't have a e-KTP yet? Contact your local RT/RW managers.",
   "Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.":
     "One person, one vote per agenda — the family card and the head of family's member card cannot vote twice.",
-  "Angka di papan ini hasil sementara selama agenda berjalan; hasil final tampil setelah agenda ditutup panitia.":
-    "The figures on this board are interim results while the agenda is running; final results appear after the committee closes the agenda.",
+  "Selama agenda berjalan papan ini hanya menampilkan partisipasi; hasil per kandidat dibuka setelah agenda ditutup.":
+    "While the agenda is running this board only shows turnout; per-candidate results open after the agenda closes.",
 
   /* ── app/learning-hub/page.tsx + components/learning-hub/Dashboard.tsx ── */
   "Tamu": "Guest",

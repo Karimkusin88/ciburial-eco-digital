@@ -15,6 +15,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { badRequest, notFound, parseNfcId, parseUuid, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
 import { cariWargaByNfc } from "@/lib/warga-server";
 import { agendaTerbuka, hakPilih, sudahMemilih } from "../pemilih";
+import { sinkronTutupOtomatis } from "../_server";
 
 type Db = ReturnType<typeof getSupabaseAdmin>;
 
@@ -63,8 +64,9 @@ export async function POST(req: NextRequest) {
     const db = getSupabaseAdmin();
 
     const { data: voting } = await db
-      .from("voting").select("id, status, tgl_mulai, tgl_selesai").eq("id", votingId).maybeSingle();
-    const terbuka = agendaTerbuka(voting);
+      .from("voting").select("id, judul, deskripsi, status, tgl_mulai, tgl_selesai").eq("id", votingId).maybeSingle();
+    const agenda = voting ? await sinkronTutupOtomatis(db, voting as never) : null;
+    const terbuka = agendaTerbuka(agenda);
     if (!terbuka.ok) return NextResponse.json({ ok: false, error: terbuka.error }, { status: terbuka.status });
 
     const { data: pilihan } = await db

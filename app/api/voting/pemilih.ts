@@ -1,25 +1,31 @@
 // Helper bersama verifikasi + suara voting (bukan route).
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hariWib, pemilihKanonis, umurOrNull, type WargaInternal } from "@/lib/warga-server";
+import { pemilihKanonis, umurOrNull, type WargaInternal } from "@/lib/warga-server";
+import { faseJadwal, formatJadwalWib, metaAgenda, rentangJadwal } from "@/lib/voting-meta";
 
 export interface AgendaVoting {
   id: string;
   status: string;
   tgl_mulai: string | null;
   tgl_selesai: string | null;
+  deskripsi?: string | null;
 }
 
-/** Agenda boleh dipilih sekarang? Status aktif + dalam rentang tanggal WIB. */
+/** Agenda boleh dipilih sekarang? Status aktif + dalam jadwal jam WIB. */
 export function agendaTerbuka(voting: AgendaVoting | null): { ok: true } | { ok: false; error: string; status: number } {
-  if (!voting || voting.status !== "aktif") {
+  if (!voting || voting.status !== "aktif" || metaAgenda(voting).terhapus) {
     return { ok: false, error: "Agenda pemilihan tidak aktif.", status: 404 };
   }
-  const hariIni = hariWib();
-  if (voting.tgl_mulai && hariIni < String(voting.tgl_mulai).slice(0, 10)) {
-    return { ok: false, error: "Agenda pemilihan belum dimulai.", status: 403 };
+  const fase = faseJadwal(voting);
+  if (fase === "belum") {
+    const { mulai } = rentangJadwal(voting);
+    return {
+      ok: false, status: 403,
+      error: `Agenda pemilihan belum dimulai${mulai ? `, dibuka ${formatJadwalWib(new Date(mulai).toISOString())}` : ""}.`,
+    };
   }
-  if (voting.tgl_selesai && hariIni > String(voting.tgl_selesai).slice(0, 10)) {
-    return { ok: false, error: "Agenda pemilihan sudah melewati tanggal selesai.", status: 403 };
+  if (fase === "selesai") {
+    return { ok: false, error: "Agenda pemilihan sudah ditutup sesuai jadwal.", status: 403 };
   }
   return { ok: true };
 }
