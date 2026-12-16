@@ -12,6 +12,7 @@ import { SEABANK_REKENING } from "@/lib/konstanta";
 // Di bawah lipatan: chunk terpisah, tidak ikut JS awal beranda.
 const CommunityDashboard = dynamic(() => import("@/components/home/CommunityDashboard"));
 const FormDonasiMidtrans = dynamic(() => import("./FormDonasiMidtrans"));
+const FormDonasiPayPal = dynamic(() => import("./FormDonasiPayPal"));
 
 /* Bagian beranda di bawah hero (strip data, Smart Hub, donasi,
    lokasi, popover, modal story). Dimuat sebagai chunk terpisah
@@ -233,7 +234,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                         { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet", s: "Donasi Instan via Midtrans" },
                                         { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", s: "Rekening Titipan Gotong Royong", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
                                         { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", s: "Donasi via Jaringan Blockchain", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional", rek: "@ciburialecodigital", an: "Akun PayPal Resmi", ket: "Worldwide" }
+                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal", s: "Donasi Internasional via PayPal Checkout" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (
@@ -255,6 +256,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                                 {/* Inline Details */}
                                                 {isExp && m.id === "midtrans" && (
                                                     <FormDonasiMidtrans onPaymentSuccess={onPaymentSuccess} />
+                                                )}
+                                                {isExp && m.id === "paypal" && (
+                                                    <FormDonasiPayPal onPaymentSuccess={onPaymentSuccess} />
                                                 )}
                                                 {isExp && m.rek && (
                                                     <div style={{ background: "white", padding: "clamp(16px, 4vw, 20px)", color: "#000" }}>

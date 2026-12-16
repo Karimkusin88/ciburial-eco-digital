@@ -520,9 +520,8 @@ export default function TransparansiTab() {
                 { 
                   icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, 
                   title: "PayPal", 
-                  desc: "Donasi internasional melalui akun PayPal",
-                  detail: "@ciburialecodigital",
-                  copyText: "@ciburialecodigital"
+                  desc: "Donasi internasional via PayPal Checkout, tercatat otomatis di buku kas (rupiah perkiraan, saldo tetap dolar)",
+                  detail: "Klik PayPal di bagian donasi halaman utama atau Proposal"
                 }
               ].map((m, i) => (
                 <div key={i} style={{ padding: "clamp(16px, 4vw, 20px)", background: "rgba(46,125,79,.04)", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 14, display: "flex", flexDirection: "column", gap: 12 }}>

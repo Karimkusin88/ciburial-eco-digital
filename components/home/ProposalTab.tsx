@@ -4,6 +4,7 @@ import { ALOKASI, Transaksi } from "./types";
 import { fRp } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
 import FormDonasiMidtrans from "./FormDonasiMidtrans";
+import FormDonasiPayPal from "./FormDonasiPayPal";
 import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
@@ -13,6 +14,7 @@ interface ProposalTabProps {
 export default function ProposalTab({ transaksi }: ProposalTabProps) {
   const [propOpen, setPropOpen] = useState<number | null>(null);
   const [formDonasiTerbuka, setFormDonasiTerbuka] = useState(false);
+  const [formPayPalTerbuka, setFormPayPalTerbuka] = useState(false);
 
   const sections = [
     {
@@ -201,19 +203,19 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             {[
               { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Rekening Bank Resmi", sub: "Bank SeaBank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
               { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", sub: "ETH / BSC / Polygon", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
-              { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", sub: "Donasi Internasional", detail: "@ciburialecodigital", copyText: "@ciburialecodigital" },
+              { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", sub: "Donasi Internasional via PayPal Checkout", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
               { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", sub: "Secara Otomatis via Midtrans", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (
-              <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" ? "pointer" : "default", transition: "background .2s" }}
-                onMouseEnter={e => m.id === "midtrans" ? (e.currentTarget.style.background = "var(--cd)") : undefined}
-                onMouseLeave={e => m.id === "midtrans" ? (e.currentTarget.style.background = "var(--fo)") : undefined}
+              <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : m.id === "paypal" ? () => setFormPayPalTerbuka(!formPayPalTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" || m.id === "paypal" ? "pointer" : "default", transition: "background .2s" }}
+                onMouseEnter={e => m.id === "midtrans" || m.id === "paypal" ? (e.currentTarget.style.background = "var(--cd)") : undefined}
+                onMouseLeave={e => m.id === "midtrans" || m.id === "paypal" ? (e.currentTarget.style.background = "var(--fo)") : undefined}
               >
                 <div style={{ fontSize: 24, marginBottom: 8 }}>{m.icon}</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "var(--cr)", marginBottom: 4 }}>{m.t}</div>
                 <div style={{ fontSize: 11, color: "rgba(250,248,243,.5)" }}>{m.sub}</div>
 
                 {m.detail && (
-                  <div style={{ fontSize: 11, color: m.id === "midtrans" ? "var(--gl)" : "rgba(250,248,243,.35)", fontWeight: m.id === "midtrans" ? 700 : 400, marginTop: 9, whiteSpace: "pre-line", wordBreak: "break-all" }}>
+                  <div style={{ fontSize: 11, color: m.id === "midtrans" || m.id === "paypal" ? "var(--gl)" : "rgba(250,248,243,.35)", fontWeight: m.id === "midtrans" || m.id === "paypal" ? 700 : 400, marginTop: 9, whiteSpace: "pre-line", wordBreak: "break-all" }}>
                     {m.detail}
                   </div>
                 )}
@@ -235,6 +237,11 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           {formDonasiTerbuka && (
             <div style={{ borderRadius: 14, overflow: "hidden", border: "1.5px solid var(--bo)", marginBottom: 24 }}>
               <FormDonasiMidtrans />
+            </div>
+          )}
+          {formPayPalTerbuka && (
+            <div style={{ borderRadius: 14, overflow: "hidden", border: "1.5px solid var(--bo)", marginBottom: 24 }}>
+              <FormDonasiPayPal />
             </div>
           )}
           <p style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)", marginBottom: 24 }}>
