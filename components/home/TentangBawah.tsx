@@ -33,9 +33,6 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
 
-            {/* SPONSOR — strip kecil Didukung oleh */}
-            <SponsorStrip />
-
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
             <section className="sec latar-terrazzo" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)" }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
@@ -342,6 +339,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                     </Reveal>
                 </div>
             </section>
+
+            {/* SPONSOR — panel hijau Didukung oleh, tepat di atas footer */}
+            <SponsorStrip />
 
             {/* DONASI DETAIL POPOVER */}
             {selectedDonationMethod && (

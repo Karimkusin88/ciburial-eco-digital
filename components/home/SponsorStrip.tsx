@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
-/* Strip sponsor di dashboard utama (arahan Ubay 17 Des 2026):
-   kecil dan ramping di bawah strip data kampung, tidak mengganggu
-   beranda yang sudah disetujui. Sponsor pertama IYS Works tampil
-   bawaan; sponsor berikutnya ditambah admin lewat /admin/sponsor
-   (tabel `sponsor`), dimuat malas dari /api/sponsor. */
+/* Panel sponsor di atas footer (arahan Ubay 17 Des 2026):
+   model panel mitra Kiva, tetapi memakai hijau Ciburial.
+   Tulisan Didukung oleh dan logo sponsor putih di tengah;
+   nama perusahaan kecil di bawah logo. Sponsor pertama
+   IYS Works tampil bawaan; sponsor berikutnya ditambah admin
+   lewat /admin/sponsor (tabel `sponsor`), dimuat malas dari
+   /api/sponsor. */
 
 export interface Sponsor {
     id?: string;
@@ -43,64 +45,86 @@ export default function SponsorStrip() {
         return () => { hidup = false; clearTimeout(t); };
     }, []);
 
+    const judul = teks(bahasa, "Didukung oleh", "Supported by");
+
     return (
         <section
-            aria-label={teks(bahasa, "Didukung oleh", "Supported by")}
+            aria-label={judul}
+            className="latar-hijau-kiva"
             style={{
-                background: "var(--warna-permukaan-lembut)",
-                borderBottom: "1px solid var(--bo)",
+                color: "#FFFDF8",
                 fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif",
             }}
         >
             <div style={{
                 maxWidth: 1100, margin: "0 auto",
-                padding: "10px clamp(12px,3vw,32px) 12px",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                gap: "clamp(14px,4vw,36px)", flexWrap: "wrap",
+                padding: "clamp(34px,7vw,54px) clamp(18px,5vw,40px) clamp(38px,7vw,58px)",
+                textAlign: "center",
             }}>
-                <span style={{
-                    fontSize: 10, fontWeight: 800, letterSpacing: ".16em",
-                    textTransform: "uppercase", color: "var(--warna-teks-samar)",
-                    whiteSpace: "nowrap",
+                <h2
+                    className="fnt"
+                    style={{
+                        margin: "0 0 clamp(22px,5vw,34px)",
+                        fontSize: "clamp(25px,6vw,36px)",
+                        fontWeight: 560,
+                        lineHeight: 1.15,
+                        letterSpacing: "-.02em",
+                        color: "#FFFDF8",
+                    }}
+                >
+                    {judul}
+                </h2>
+                <div style={{
+                    display: "flex", alignItems: "flex-start", justifyContent: "center",
+                    gap: "clamp(28px,7vw,72px)", flexWrap: "wrap",
                 }}>
-                    {teks(bahasa, "Didukung oleh", "Supported by")}
-                </span>
-                {sponsor.map((s) => {
-                    const isi = (
-                        <>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={s.logo_url}
-                                alt={`Logo ${s.nama}`}
-                                width={220}
-                                height={161}
-                                loading="lazy"
-                                decoding="async"
-                                style={{ height: 42, width: "auto", display: "block", objectFit: "contain" }}
-                            />
-                            {s.perusahaan && (
-                                <span style={{
-                                    fontSize: 9.5, fontWeight: 600, letterSpacing: ".04em",
-                                    color: "var(--warna-teks-samar)", lineHeight: 1.2, textAlign: "center",
-                                }}>
-                                    {s.perusahaan}
-                                </span>
-                            )}
-                        </>
-                    );
-                    const gaya: React.CSSProperties = {
-                        display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                        textDecoration: "none", minHeight: 44, justifyContent: "center",
-                    };
-                    return s.tautan ? (
-                        <a key={s.id ?? s.nama} href={s.tautan} target="_blank" rel="noreferrer"
-                            aria-label={`${s.nama}${s.perusahaan ? ` — ${s.perusahaan}` : ""}`} style={gaya}>
-                            {isi}
-                        </a>
-                    ) : (
-                        <span key={s.id ?? s.nama} style={gaya}>{isi}</span>
-                    );
-                })}
+                    {sponsor.map((s) => {
+                        const isi = (
+                            <>
+                                {/* Logo dibuat putih satu warna agar menyatu
+                                    dengan panel hijau, seperti panel mitra Kiva. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={s.logo_url}
+                                    alt={`Logo ${s.nama}`}
+                                    width={220}
+                                    height={161}
+                                    loading="lazy"
+                                    decoding="async"
+                                    style={{
+                                        height: "clamp(64px,17vw,86px)",
+                                        width: "auto",
+                                        maxWidth: "min(72vw,220px)",
+                                        display: "block",
+                                        objectFit: "contain",
+                                        filter: "brightness(0) invert(1)",
+                                    }}
+                                />
+                                {s.perusahaan && (
+                                    <span style={{
+                                        fontSize: 11, fontWeight: 600, letterSpacing: ".035em",
+                                        color: "rgba(255,253,248,.88)", lineHeight: 1.35,
+                                        textAlign: "center",
+                                    }}>
+                                        {s.perusahaan}
+                                    </span>
+                                )}
+                            </>
+                        );
+                        const gaya: React.CSSProperties = {
+                            display: "flex", flexDirection: "column", alignItems: "center", gap: 9,
+                            textDecoration: "none", minHeight: 44, justifyContent: "center",
+                        };
+                        return s.tautan ? (
+                            <a key={s.id ?? s.nama} href={s.tautan} target="_blank" rel="noreferrer"
+                                aria-label={`${s.nama}${s.perusahaan ? ` — ${s.perusahaan}` : ""}`} style={gaya}>
+                                {isi}
+                            </a>
+                        ) : (
+                            <span key={s.id ?? s.nama} style={gaya}>{isi}</span>
+                        );
+                    })}
+                </div>
             </div>
         </section>
     );

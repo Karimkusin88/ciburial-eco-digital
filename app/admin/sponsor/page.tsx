@@ -1,6 +1,6 @@
 "use client";
-// Admin sponsor dashboard utama: tambah sponsor berikutnya sesudah
-// IYS Works (logo di atas, nama perusahaan kecil di bawahnya).
+// Admin sponsor panel hijau di atas footer: tambah sponsor berikutnya
+// sesudah IYS Works (logo putih di atas, nama perusahaan kecil di bawahnya).
 import { useEffect, useState } from "react";
 import "../admin-styles-heroic.css";
 
@@ -67,9 +67,9 @@ export default function AdminSponsorPage() {
         <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px 64px" }}>
             <h1 style={{ fontSize: 28, fontWeight: 800, color: "#173D29", margin: "0 0 6px" }}>Sponsor</h1>
             <p style={{ color: "#5C4A38", fontSize: 14, lineHeight: 1.6, margin: "0 0 20px" }}>
-                Strip &ldquo;Didukung oleh&rdquo; di dashboard utama. Logo tampil di atas,
-                nama perusahaan kecil di bawahnya. Sponsor pertama IYS Works sudah tampil;
-                tambahkan sponsor berikutnya di sini.
+                Panel hijau &ldquo;Didukung oleh&rdquo; di atas footer beranda. Logo tampil
+                putih di tengah, nama perusahaan kecil di bawahnya. Sponsor pertama
+                IYS Works sudah tampil; tambahkan sponsor berikutnya di sini.
             </p>
 
             {!tabelSiap && (
