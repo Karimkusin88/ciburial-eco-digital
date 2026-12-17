@@ -1,586 +1,1303 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
-import { Home, TreePine, Wheat, Soup, Recycle, Leaf, QrCode, Heart, Landmark, CheckCircle, Package, Truck, PartyPopper, XCircle, Search, MapPin, Zap, Eye, ShoppingCart, MessageSquare, Loader, Smartphone, FileText, CreditCard, Lock, ArrowRight, CornerDownRight, AlertCircle, BarChart2, Coins, Crypto, TrendingUp, TrendingDown, Target, Building, BookOpen, Lightbulb, Wifi, PenTool, Globe, Radio } from "@/components/ui/IkonTangan";
-import { Transaksi, ALOKASI, fRp } from "./types";
-import { SEABANK_REKENING } from "@/lib/konstanta";
-import { kunciTahunBulan, labelBulan } from "@/lib/angka";
-import { useBahasa } from "@/lib/bahasa";
 
-// ─── RAB target tahap 1 ─────────────────────────────────────────────────────
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowDownCircle,
+  CheckCircle,
+  Crypto,
+  Heart,
+  Landmark,
+  Smartphone,
+} from "@/components/ui/IkonTangan";
+import { ALOKASI, fRp, type Transaksi } from "./types";
+import { SEABANK_REKENING } from "@/lib/konstanta";
+import { kunciTahunBulan, labelBulan, unduhCsv } from "@/lib/angka";
+import { t as teks, useBahasa, type Bahasa } from "@/lib/bahasa";
+
+// Target RAB tahap 1: 20 titik PJU.
 const RAB_TARGET = 12_955_000;
 
-// Progress RAB hanya menghitung dana yang memang untuk RAB tahap 1,
-// yaitu pemasukan donasi. Pemasukan lain (Marketplace, Bank Sampah,
-// Infak/Sedekah DKM, Lainnya) tetap tampil di total masuk/saldo, tetapi
-// tidak menggelembungkan capaian RAB.
+// Capaian RAB hanya dari donasi yang memang untuk tahap 1. Sumber lain
+// tetap masuk saldo dan ringkasan sumber dana, tetapi tidak menggelembungkan
+// capaian RAB.
 const KATEGORI_DANA_RAB = new Set([
-  "Donasi Warga", "Donasi Online", "Donasi Institusi", "Donasi Perantau",
+  "Donasi Warga",
+  "Donasi Online",
+  "Donasi Institusi",
+  "Donasi Perantau",
 ]);
 
-// ─── Warna kategori alokasi ────────────────────────────────────────────────
-const ALOKASI_COLORS = ["#2D5A40","#4A7C59","#B8943F","#1C3A2B","#6B4F3A","#8A7065"];
+type FilterTipe = "semua" | "masuk" | "keluar";
+type TransaksiBerjalan = Transaksi & { saldoBerjalan: number };
 
-/* ══════════════════════════ CHART COMPONENTS ══════════════════════════════ */
+const WARNA = {
+  utama: "var(--warna-utama)",
+  pekat: "var(--warna-utama-pekat)",
+  sedang: "var(--warna-utama-sedang)",
+  aksi: "var(--warna-aksi)",
+  terang: "var(--warna-aksi-terang)",
+  permukaan: "var(--warna-permukaan)",
+  lembut: "var(--warna-permukaan-lembut)",
+  teks: "var(--warna-teks)",
+  teksLembut: "var(--warna-teks-lembut)",
+  teksSamar: "var(--warna-teks-samar)",
+  garis: "var(--warna-garis)",
+  bahaya: "var(--warna-bahaya)",
+};
 
-// Area + Line chart – masuk vs keluar per bulan (6 bln terakhir)
-function DanaFlowChart({ transaksi }: { transaksi: Transaksi[] }) {
-  const W = 540, H = 160, PX = 48, PY = 20;
+function nilaiBertanda(transaksi: Transaksi): number {
+  return transaksi.tipe === "masuk" ? transaksi.jumlah : -transaksi.jumlah;
+}
 
-  // Kumpulkan per bulan dengan kunci "YYYY-MM" (label nama bulan saja
-  // ambigu antar-tahun dan urutan sisipnya mengikuti urutan data yang
-  // menurun, sehingga slice(-6) lama menampilkan bulan paling tua).
-  const byMonth: Record<string, { masuk: number; keluar: number }> = {};
-  transaksi.forEach(t => {
-    const key = kunciTahunBulan(t.tanggal);
-    if (!key) return;
-    if (!byMonth[key]) byMonth[key] = { masuk: 0, keluar: 0 };
-    byMonth[key][t.tipe] += t.jumlah;
+function formatBertanda(nilai: number): string {
+  if (nilai > 0) return `+${fRp(nilai)}`;
+  if (nilai < 0) return `−${fRp(Math.abs(nilai))}`;
+  return fRp(0);
+}
+
+function urutanId(id: string): number {
+  const angka = Number(id);
+  return Number.isFinite(angka) ? angka : 0;
+}
+
+function tanggalValid(tanggal: string): Date | null {
+  const hasil = new Date(tanggal);
+  return Number.isNaN(hasil.getTime()) ? null : hasil;
+}
+
+function formatTanggal(tanggal: string, bahasa: Bahasa): string {
+  const hasil = tanggalValid(tanggal);
+  if (!hasil) return tanggal;
+  return hasil.toLocaleDateString(bahasa === "en" ? "en-GB" : "id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function labelBulanPanjang(kunci: string, bahasa: Bahasa): string {
+  if (!kunci) return teks(bahasa, "Tanpa tanggal", "No date");
+  const hasil = new Date(`${kunci}-01T00:00:00`);
+  if (Number.isNaN(hasil.getTime())) return kunci;
+  return hasil.toLocaleDateString(bahasa === "en" ? "en-GB" : "id-ID", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function DanaFlowChart({
+  transaksi,
+  bahasa,
+}: {
+  transaksi: Transaksi[];
+  bahasa: Bahasa;
+}) {
+  const W = 640;
+  const H = 190;
+  const PX = 54;
+  const PY = 22;
+
+  const perBulan = new Map<string, { masuk: number; keluar: number }>();
+  transaksi.forEach((item) => {
+    const kunci = kunciTahunBulan(item.tanggal);
+    if (!kunci) return;
+    const nilai = perBulan.get(kunci) ?? { masuk: 0, keluar: 0 };
+    nilai[item.tipe] += item.jumlah;
+    perBulan.set(kunci, nilai);
   });
 
-  // 6 bulan terbaru yang ada datanya, urut kronologis lama → baru.
-  const entries = Object.entries(byMonth)
+  const entries = [...perBulan.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-6)
-    .map(([kunci, v]) => [labelBulan(kunci), v] as [string, { masuk: number; keluar: number }]);
-  if (entries.length < 2) {
-    return (
-      <div style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", color: "#9A8C85", fontSize: 13 }}>
-        Butuh min. 2 bulan data untuk chart
-      </div>
-    );
-  }
+    .slice(-6);
 
-  const maxV = Math.max(...entries.flatMap(([, v]) => [v.masuk, v.keluar])) * 1.15 || 1;
-  const n = entries.length;
-  const xStep = (W - PX * 2) / (n - 1);
-  const yFn = (v: number) => PY + (H - PY * 2) * (1 - v / maxV);
-  const pts = (key: "masuk" | "keluar") => entries.map(([, v], i) => ({ x: PX + i * xStep, y: yFn(v[key]), v: v[key] }));
+  // Komponen ini hanya dirender bila datanya cukup; penjagaan ini untuk
+  // keamanan hitungan bila data berubah saat polling.
+  if (entries.length < 3) return null;
 
-  const masukPts = pts("masuk");
-  const keluarPts = pts("keluar");
-  const linePath = (ps: typeof masukPts) => ps.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-  const areaPath = (ps: typeof masukPts) => `${linePath(ps)} L${ps[ps.length - 1].x},${H - PY} L${PX},${H - PY} Z`;
+  const maksimum =
+    Math.max(...entries.flatMap(([, nilai]) => [nilai.masuk, nilai.keluar])) *
+      1.15 || 1;
+  const langkahX = (W - PX * 2) / (entries.length - 1);
+  const y = (nilai: number) => PY + (H - PY * 2) * (1 - nilai / maksimum);
+  const titik = (tipe: "masuk" | "keluar") =>
+    entries.map(([, nilai], index) => ({
+      x: PX + index * langkahX,
+      y: y(nilai[tipe]),
+    }));
+  const jalur = (titikGaris: { x: number; y: number }[]) =>
+    titikGaris
+      .map((titikItem, index) => `${index === 0 ? "M" : "L"}${titikItem.x},${titikItem.y}`)
+      .join(" ");
+
+  const titikMasuk = titik("masuk");
+  const titikKeluar = titik("keluar");
 
   return (
     <div>
-      <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="gMasuk" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#6FAF87" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#6FAF87" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id="gKeluar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#C4533A" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#C4533A" stopOpacity="0.01" />
-          </linearGradient>
-        </defs>
-        {/* Grid lines */}
-        {[0.25, 0.5, 0.75, 1].map(f => (
-          <line key={f} x1={PX} y1={yFn(maxV * (1 - f))} x2={W - PX} y2={yFn(maxV * (1 - f))}
-            stroke="rgba(46,125,79,0.08)" strokeWidth={1} strokeDasharray="4 3" />
+      <svg
+        width="100%"
+        height={H}
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={teks(
+          bahasa,
+          "Grafik dana masuk dan keluar per bulan",
+          "Monthly chart of funds in and out",
+        )}
+      >
+        {[0.25, 0.5, 0.75, 1].map((fraksi) => (
+          <line
+            key={fraksi}
+            x1={PX}
+            y1={y(maksimum * (1 - fraksi))}
+            x2={W - PX}
+            y2={y(maksimum * (1 - fraksi))}
+            stroke="rgba(31,107,67,.10)"
+            strokeWidth={1}
+            strokeDasharray="4 4"
+          />
         ))}
-        {/* Area masuk */}
-        <path d={areaPath(masukPts)} fill="url(#gMasuk)" />
-        <path d={linePath(masukPts)} fill="none" stroke="#6FAF87" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-        {/* Area keluar */}
-        <path d={areaPath(keluarPts)} fill="url(#gKeluar)" />
-        <path d={linePath(keluarPts)} fill="none" stroke="#C4533A" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 3" />
-        {/* Dots + tooltip data */}
-        {masukPts.map((p, i) => (
-          <g key={`m${i}`}>
-            <circle cx={p.x} cy={p.y} r={4} fill="#6FAF87" stroke="rgba(0,0,0,.4)" strokeWidth={1.5} />
-          </g>
+        <path
+          d={jalur(titikMasuk)}
+          fill="none"
+          stroke={WARNA.aksi}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d={jalur(titikKeluar)}
+          fill="none"
+          stroke={WARNA.bahaya}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="6 4"
+        />
+        {titikMasuk.map((titikItem, index) => (
+          <circle
+            key={`masuk-${index}`}
+            cx={titikItem.x}
+            cy={titikItem.y}
+            r={4}
+            fill={WARNA.aksi}
+            stroke={WARNA.permukaan}
+            strokeWidth={1.5}
+          />
         ))}
-        {keluarPts.map((p, i) => (
-          <g key={`k${i}`}>
-            <circle cx={p.x} cy={p.y} r={3.5} fill="#C4533A" stroke="rgba(0,0,0,.4)" strokeWidth={1.5} />
-          </g>
+        {titikKeluar.map((titikItem, index) => (
+          <circle
+            key={`keluar-${index}`}
+            cx={titikItem.x}
+            cy={titikItem.y}
+            r={3.5}
+            fill={WARNA.bahaya}
+            stroke={WARNA.permukaan}
+            strokeWidth={1.5}
+          />
         ))}
-        {/* X labels */}
-        {entries.map(([label], i) => (
-          <text key={i} x={PX + i * xStep} y={H - 4} textAnchor="middle"
-            fontSize={9} fill="rgba(46,125,79,0.45)" fontFamily="Inter,system-ui,sans-serif">
-            {label}
+        {entries.map(([kunci], index) => (
+          <text
+            key={kunci}
+            x={PX + index * langkahX}
+            y={H - 4}
+            textAnchor="middle"
+            fontSize={10}
+            fill={WARNA.teksSamar}
+          >
+            {labelBulan(kunci)}
           </text>
         ))}
-        {/* Y label (max) */}
-        <text x={PX - 6} y={PY + 4} textAnchor="end" fontSize={8} fill="rgba(46,125,79,0.35)" fontFamily="Inter,system-ui,sans-serif">
-          {(maxV / 1e6).toFixed(1)}jt
+        <text
+          x={PX - 8}
+          y={PY + 4}
+          textAnchor="end"
+          fontSize={9}
+          fill={WARNA.teksSamar}
+        >
+          {(maksimum / 1_000_000).toLocaleString(
+            bahasa === "en" ? "en-GB" : "id-ID",
+            { maximumFractionDigits: 1 },
+          )}
+          {teks(bahasa, " jt", "m")}
         </text>
       </svg>
-      {/* Legend */}
-      <div style={{ display: "flex", gap: 20, justifyContent: "center", marginTop: 6 }}>
-        {[{ color: "#6FAF87", label: "Dana Masuk" }, { color: "#C4533A", label: "Dana Keluar" }].map(l => (
-          <div key={l.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#5A4A40" }}>
-            <div style={{ width: 22, height: 2.5, background: l.color, borderRadius: 99 }} />
-            {l.label}
-          </div>
+      <div
+        style={{
+          display: "flex",
+          gap: 20,
+          flexWrap: "wrap",
+          marginTop: 4,
+          fontSize: 12,
+          color: WARNA.teksLembut,
+        }}
+      >
+        {[
+          { warna: WARNA.aksi, label: teks(bahasa, "Dana masuk", "Funds in") },
+          { warna: WARNA.bahaya, label: teks(bahasa, "Dana keluar", "Funds out") },
+        ].map((item) => (
+          <span
+            key={item.label}
+            style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
+          >
+            <span
+              aria-hidden
+              style={{
+                width: 22,
+                height: 3,
+                borderRadius: 99,
+                background: item.warna,
+              }}
+            />
+            {item.label}
+          </span>
         ))}
       </div>
     </div>
   );
 }
-
-// Donut chart – distribusi pengeluaran per kategori RAB
-function AlokasiDonut({ transaksi }: { transaksi: Transaksi[] }) {
-  const labelAlokasi = new Set(ALOKASI.map(a => a.label));
-  const keluar = ALOKASI.map((a, i) => ({
-    label: a.label,
-    used: transaksi.filter(t => t.tipe === "keluar" && t.kategori === a.label).reduce((s, t) => s + t.jumlah, 0),
-    color: ALOKASI_COLORS[i],
-  })).filter(a => a.used > 0);
-  // Pengeluaran kategori "Lainnya" (dan kategori tak dikenal) tetap
-  // tampil sebagai satu irisan, bukan hilang dari distribusi.
-  const lainUsed = transaksi
-    .filter(t => t.tipe === "keluar" && !labelAlokasi.has(t.kategori))
-    .reduce((s, t) => s + t.jumlah, 0);
-  if (lainUsed > 0) keluar.push({ label: "Lainnya", used: lainUsed, color: "var(--warna-tanah-lembut)" });
-
-  const totalUsed = keluar.reduce((s, a) => s + a.used, 0);
-  if (totalUsed === 0) {
-    return (
-      <div style={{ height: 140, display: "flex", alignItems: "center", justifyContent: "center", color: "#9A8C85", fontSize: 13, textAlign: "center" }}>
-        Belum ada pengeluaran<br />yang tercatat
-      </div>
-    );
-  }
-
-  const R = 50, CX = 70, CY = 70, SW = 18;
-  const circ = 2 * Math.PI * R;
-  let off = -circ * 0.25;
-  const arcs = keluar.map(a => {
-    const dash = circ * (a.used / totalUsed);
-    const el = { ...a, dash, off };
-    off += dash;
-    return el;
-  });
-
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-      <svg width={140} height={140} style={{ flexShrink: 0, overflow: "visible" }}>
-        {/* Track */}
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(46,125,79,0.08)" strokeWidth={SW} />
-        {arcs.map((a, i) => (
-          <circle key={i} cx={CX} cy={CY} r={R} fill="none" stroke={a.color} strokeWidth={SW}
-            strokeDasharray={`${a.dash} ${circ - a.dash}`}
-            strokeDashoffset={-a.off}
-            style={{ transition: "stroke-dasharray 0.8s ease" }} />
-        ))}
-        <text x={CX} y={CY - 6} textAnchor="middle" fontSize={12} fontWeight="900" fill="#173D29" fontFamily="Inter,system-ui,sans-serif">
-          {fRp(totalUsed).replace("Rp ", "")}
-        </text>
-        <text x={CX} y={CY + 9} textAnchor="middle" fontSize={8} fill="rgba(46,125,79,0.4)" fontFamily="Inter,system-ui,sans-serif">
-          total keluar
-        </text>
-      </svg>
-      <div style={{ flex: 1, minWidth: 160 }}>
-        {keluar.map((a, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-            <div style={{ width: 8, height: 8, borderRadius: 2, background: a.color, flexShrink: 0 }} />
-            <span style={{ flex: 1, fontSize: 11, color: "#5A4A40", lineHeight: 1.3 }}>{a.label}</span>
-            <span style={{ fontSize: 12, fontWeight: 800, color: a.color, whiteSpace: "nowrap" }}>
-              {Math.round((a.used / totalUsed) * 100)}%
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════ MAIN COMPONENT ════════════════════════════════ */
 
 export default function TransparansiTab() {
   const [bahasa] = useBahasa();
-  // Hanya data database; tidak ada transaksi contoh bawaan.
   const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
-  const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">("memuat");
+  const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">(
+    "memuat",
+  );
   const [live, setLive] = useState(false);
   const [updated, setUpdated] = useState("");
-  const [fTipe, setFTipe] = useState<"semua" | "masuk" | "keluar">("semua");
+  const [filterTipe, setFilterTipe] = useState<FilterTipe>("semua");
+  const [tersalin, setTersalin] = useState<string | null>(null);
 
-  // ── Fetch & real-time subscribe ──────────────────────────────────────────
   const fetchData = useCallback(async () => {
-    // Buku kas lewat API server: tabel transaksi tidak bisa dibaca
-    // anon lagi sejak audit RLS.
     try {
       const res = await fetch("/api/transparansi");
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.ok) { setStatusData("gagal"); setLive(false); return; }
-      // Kosong dari database berarti memang belum ada transaksi tercatat.
+      if (!res.ok || !json?.ok) {
+        setStatusData("gagal");
+        setLive(false);
+        return;
+      }
       setTransaksi((json.transaksi ?? []) as Transaksi[]);
-    } catch { setStatusData("gagal"); setLive(false); return; }
+    } catch {
+      setStatusData("gagal");
+      setLive(false);
+      return;
+    }
     setStatusData("ok");
     setLive(true);
-    setUpdated(new Date().toLocaleTimeString("id-ID"));
+    setUpdated(
+      new Date().toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    );
   }, []);
 
   useEffect(() => {
     fetchData();
-    // Polling berkala menggantikan realtime anon yang tertutup RLS.
-    const t = setInterval(fetchData, 15000);
-    return () => clearInterval(t);
+    const timer = setInterval(fetchData, 15000);
+    return () => clearInterval(timer);
   }, [fetchData]);
 
-  // ── Computed ─────────────────────────────────────────────────────────────
-  const totMasuk  = transaksi.filter(t => t.tipe === "masuk").reduce((s, t) => s + t.jumlah, 0);
-  const totKeluar = transaksi.filter(t => t.tipe === "keluar").reduce((s, t) => s + t.jumlah, 0);
-  const saldo     = totMasuk - totKeluar;
-  const danaRab   = transaksi
-    .filter(t => t.tipe === "masuk" && KATEGORI_DANA_RAB.has(t.kategori))
-    .reduce((s, t) => s + t.jumlah, 0);
-  const pctTarget = Math.min(100, (danaRab / RAB_TARGET) * 100);
-  const txFil     = fTipe === "semua" ? transaksi : transaksi.filter(t => t.tipe === fTipe);
+  useEffect(() => {
+    if (!tersalin) return;
+    const timer = setTimeout(() => setTersalin(null), 2200);
+    return () => clearTimeout(timer);
+  }, [tersalin]);
 
-  // Style helpers - Heroic colors
-  const C = { green: "#178A4C", bright: "#7FC79B", gold: "#A9761F", red: "#C4533A", dark: "#173D29", cream: "#FAF6EC" };
-  const card = (bg: string): React.CSSProperties => ({
-    background: bg, border: "1.5px solid rgba(46,125,79,.15)",
-    borderRadius: 16, padding: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px)", transition: "all 0.35s cubic-bezier(.22,1,.36,1)", cursor: "pointer"
-  });
+  const transaksiKronologis = useMemo<TransaksiBerjalan[]>(() => {
+    let saldoBerjalan = 0;
+    return [...transaksi]
+      .sort((a, b) => {
+        const tanggal = a.tanggal.localeCompare(b.tanggal);
+        return tanggal !== 0 ? tanggal : urutanId(a.id) - urutanId(b.id);
+      })
+      .map((item) => {
+        saldoBerjalan += nilaiBertanda(item);
+        return { ...item, saldoBerjalan };
+      });
+  }, [transaksi]);
+
+  const totalMasuk = transaksi
+    .filter((item) => item.tipe === "masuk")
+    .reduce((jumlah, item) => jumlah + item.jumlah, 0);
+  const totalKeluar = transaksi
+    .filter((item) => item.tipe === "keluar")
+    .reduce((jumlah, item) => jumlah + item.jumlah, 0);
+  const saldo = totalMasuk - totalKeluar;
+  const danaRab = transaksi
+    .filter(
+      (item) => item.tipe === "masuk" && KATEGORI_DANA_RAB.has(item.kategori),
+    )
+    .reduce((jumlah, item) => jumlah + item.jumlah, 0);
+  const persenTarget = Math.min(100, (danaRab / RAB_TARGET) * 100);
+  const sisaTarget = Math.max(0, RAB_TARGET - danaRab);
+
+  const sumberDana = useMemo(() => {
+    const masuk = transaksi.filter((item) => item.tipe === "masuk");
+    const jumlahKategori = (cocok: (kategori: string) => boolean) =>
+      masuk
+        .filter((item) => cocok(item.kategori))
+        .reduce((jumlah, item) => jumlah + item.jumlah, 0);
+
+    const donasi = jumlahKategori((kategori) =>
+      KATEGORI_DANA_RAB.has(kategori),
+    );
+    const komisi = jumlahKategori(
+      (kategori) => kategori === "Komisi Marketplace",
+    );
+    const kontribusi = jumlahKategori(
+      (kategori) => kategori === "Kontribusi Ronda",
+    );
+    const lainnya = Math.max(0, totalMasuk - donasi - komisi - kontribusi);
+
+    return [
+      { label: teks(bahasa, "Donasi", "Donations"), nilai: donasi },
+      {
+        label: teks(bahasa, "Komisi marketplace", "Marketplace commission"),
+        nilai: komisi,
+      },
+      {
+        label: teks(bahasa, "Kontribusi ronda", "Patrol contributions"),
+        nilai: kontribusi,
+      },
+      ...(lainnya > 0
+        ? [{ label: teks(bahasa, "Sumber lain", "Other sources"), nilai: lainnya }]
+        : []),
+    ];
+  }, [bahasa, totalMasuk, transaksi]);
+
+  const bulanBerdata = useMemo(
+    () =>
+      new Set(
+        transaksi
+          .map((item) => kunciTahunBulan(item.tanggal))
+          .filter(Boolean),
+      ).size,
+    [transaksi],
+  );
+  const chartCukup = bulanBerdata >= 3 && transaksi.length >= 12;
+
+  const kelompokBulan = useMemo(() => {
+    const tampil = [...transaksiKronologis]
+      .reverse()
+      .filter(
+        (item) => filterTipe === "semua" || item.tipe === filterTipe,
+      );
+    const kelompok = new Map<
+      string,
+      { kunci: string; baris: TransaksiBerjalan[]; subtotal: number }
+    >();
+
+    tampil.forEach((item) => {
+      const kunci = kunciTahunBulan(item.tanggal);
+      const grup = kelompok.get(kunci) ?? { kunci, baris: [], subtotal: 0 };
+      grup.baris.push(item);
+      grup.subtotal += nilaiBertanda(item);
+      kelompok.set(kunci, grup);
+    });
+
+    return [...kelompok.values()].sort((a, b) =>
+      b.kunci.localeCompare(a.kunci),
+    );
+  }, [filterTipe, transaksiKronologis]);
+
+  const jumlahTampil = kelompokBulan.reduce(
+    (jumlah, grup) => jumlah + grup.baris.length,
+    0,
+  );
+
+  const unduhBukuKas = () => {
+    unduhCsv(
+      bahasa === "en" ? "ciburial-cash-book.csv" : "buku-kas-ciburial.csv",
+      [
+        [
+          teks(bahasa, "Tanggal", "Date"),
+          teks(bahasa, "Keterangan", "Description"),
+          teks(bahasa, "Kategori", "Category"),
+          teks(bahasa, "Tipe", "Type"),
+          teks(bahasa, "Jumlah", "Amount"),
+          teks(bahasa, "Saldo berjalan", "Running balance"),
+        ],
+        ...transaksiKronologis.map((item) => [
+          item.tanggal.slice(0, 10),
+          item.keterangan,
+          item.kategori,
+          item.tipe === "masuk"
+            ? teks(bahasa, "Masuk", "In")
+            : teks(bahasa, "Keluar", "Out"),
+          nilaiBertanda(item),
+          item.saldoBerjalan,
+        ]),
+      ],
+    );
+  };
+
+  const salin = async (nilai: string, penanda: string) => {
+    try {
+      await navigator.clipboard.writeText(nilai);
+      setTersalin(penanda);
+    } catch {
+      setTersalin(null);
+    }
+  };
+
+  const metodeDukung = [
+    {
+      id: "qris",
+      icon: <Smartphone size={22} strokeWidth={1.5} />,
+      title: teks(bahasa, "QRIS & E-Wallet", "QRIS & E-Wallet"),
+      detail: teks(
+        bahasa,
+        "Di bagian Dukung Ciburial, halaman utama",
+        "In the Support Ciburial section on the homepage",
+      ),
+    },
+    {
+      id: "bank",
+      icon: <Landmark size={22} strokeWidth={1.5} />,
+      title: teks(bahasa, "Transfer Bank", "Bank Transfer"),
+      detail: `SeaBank: ${SEABANK_REKENING}\na.n Ubay Rahmat H`,
+      copyText: SEABANK_REKENING,
+    },
+    {
+      id: "crypto",
+      icon: <Crypto size={22} strokeWidth={1.5} />,
+      title: "Crypto (EVM)",
+      detail: "0x71723715478b344164e992b49ae1fceb6467888b",
+      copyText: "0x71723715478b344164e992b49ae1fceb6467888b",
+    },
+    {
+      id: "paypal",
+      icon: <Heart size={22} strokeWidth={1.5} />,
+      title: "PayPal",
+      detail: teks(
+        bahasa,
+        "Di bagian Dukung Ciburial, halaman utama atau Proposal",
+        "In the Support Ciburial section on the homepage or in the Proposal",
+      ),
+    },
+  ];
+
+  const judulBagian: React.CSSProperties = {
+    margin: 0,
+    fontSize: 12,
+    fontWeight: 800,
+    letterSpacing: ".1em",
+    textTransform: "uppercase",
+    color: WARNA.sedang,
+  };
 
   return (
-    <div className="pi" style={{ paddingTop: "clamp(60px,8vw,100px)", paddingBottom: "clamp(60px,8vw,100px)", background: "linear-gradient(135deg,rgba(250,248,243,.5) 0%,rgba(255,254,249,.8) 100%)", minHeight: "100vh" }}>
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
-
-        {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: 56 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(111,175,135,.1)", border: "1.5px solid rgba(46,125,79,.2)", borderRadius: 99, padding: "clamp(4px, 1vw, 6px) clamp(12px, 3vw, 16px)", marginBottom: 20 }}>
-            <div style={{ width: 8, height: 8, borderRadius: "50%", background: live ? "#178A4C" : "#9A8C85", animation: live ? "pulse-glow 2s infinite" : "none", boxShadow: live ? "0 0 12px rgba(46,125,79,.6)" : "none" }} />
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 700, color: live ? "#178A4C" : "#9A8C85", letterSpacing: ".15em", textTransform: "uppercase" }}>
-              {statusData === "gagal"
-                ? <div style={{display:"flex", alignItems:"center", gap:6}}><AlertCircle size={14} strokeWidth={2}/> Data gagal dimuat</div>
-                : live ? <><Radio size={12} strokeWidth={2} /> Live · {updated}</>
-                : <div style={{display:"flex", alignItems:"center", gap:6}}><Loader size={14} strokeWidth={2}/> Memuat data…</div>}
-            </span>
-          </div>
-          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "linear-gradient(90deg, #178A4C, #7FC79B)", borderRadius: "99px", boxShadow: "0 0 16px rgba(46,125,79,.4)", marginBottom: "20px" }} />
-          <h1 className="fnt" style={{ fontSize: "clamp(32px,5vw,56px)", fontWeight: 300, background: "linear-gradient(135deg,#173D29,#178A4C)", backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
-            {bahasa === "en" ? <>Fund Transparency</> : <>Transparansi Dana</>}
+    <div
+      className="pi"
+      style={{
+        paddingTop: "clamp(44px,7vw,76px)",
+        paddingBottom: "clamp(56px,8vw,88px)",
+        minHeight: "100vh",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 980,
+          margin: "0 auto",
+          padding: "0 clamp(16px,3vw,28px)",
+        }}
+      >
+        <header style={{ marginBottom: "clamp(28px,5vw,44px)" }}>
+          <p
+            aria-live="polite"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              margin: "0 0 12px",
+              fontSize: 12.5,
+              color: live ? WARNA.sedang : WARNA.teksSamar,
+            }}
+          >
+            <span
+              aria-hidden
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: live ? WARNA.aksi : WARNA.teksSamar,
+                boxShadow: live ? "0 0 0 4px rgba(23,138,76,.12)" : "none",
+              }}
+            />
+            {statusData === "gagal"
+              ? teks(bahasa, "Data gagal dimuat", "Data failed to load")
+              : live
+                ? teks(
+                    bahasa,
+                    `Diperbarui ${updated}`,
+                    `Updated ${updated.replace(".", ":")}`,
+                  )
+                : teks(bahasa, "Memuat data…", "Loading data…")}
+          </p>
+          <h1
+            className="fnt"
+            style={{
+              margin: 0,
+              fontSize: "clamp(36px,6vw,56px)",
+              fontWeight: 300,
+              lineHeight: 1.05,
+              letterSpacing: "-.025em",
+              color: WARNA.utama,
+            }}
+          >
+            {teks(bahasa, "Transparansi Dana", "Fund Transparency")}
           </h1>
-        </div>
+        </header>
 
         {statusData !== "ok" && (
-          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6,
-            background: statusData === "gagal" ? "rgba(184,72,48,.08)" : "rgba(46,125,79,.07)",
-            border: `1.5px solid ${statusData === "gagal" ? "rgba(184,72,48,.3)" : "rgba(46,125,79,.2)"}`,
-            color: statusData === "gagal" ? "#8B3A24" : "#2D5A40" }}>
+          <div
+            role="status"
+            style={{
+              marginBottom: 20,
+              padding: "14px 16px",
+              borderRadius: 14,
+              fontSize: 14,
+              lineHeight: 1.6,
+              background:
+                statusData === "gagal"
+                  ? "var(--warna-bahaya-latar)"
+                  : "var(--warna-sukses-latar)",
+              border: `1px solid ${
+                statusData === "gagal"
+                  ? "rgba(178,58,42,.28)"
+                  : "rgba(23,138,76,.22)"
+              }`,
+              color: statusData === "gagal" ? "#8B3A24" : WARNA.pekat,
+            }}
+          >
             {statusData === "gagal"
-              ? "Data transaksi gagal dimuat dari server, jadi angka di bawah belum bisa dipercaya. Muat ulang halaman ini sebentar lagi."
-              : "Memuat data transaksi dari server…"}
+              ? teks(
+                  bahasa,
+                  "Data transaksi gagal dimuat dari server, jadi angka di bawah belum bisa dipercaya. Muat ulang halaman ini sebentar lagi.",
+                  "Transaction data failed to load from the server, so the figures below cannot be trusted yet. Please reload this page in a moment.",
+                )
+              : teks(
+                  bahasa,
+                  "Memuat data transaksi dari server…",
+                  "Loading transaction data from the server…",
+                )}
           </div>
         )}
+
         {statusData === "ok" && transaksi.length === 0 && (
-          <div role="status" style={{ marginBottom: 20, padding: "14px 18px", borderRadius: 14, fontSize: 14, lineHeight: 1.6, background: "rgba(46,125,79,.07)", border: "1.5px solid rgba(46,125,79,.2)", color: "#2D5A40" }}>
-            Belum ada transaksi yang tercatat di database. Angka nol di bawah adalah keadaan sebenarnya, bukan data contoh.
+          <div
+            role="status"
+            style={{
+              marginBottom: 20,
+              padding: "14px 16px",
+              borderRadius: 14,
+              fontSize: 14,
+              lineHeight: 1.6,
+              background: "var(--warna-sukses-latar)",
+              border: "1px solid rgba(23,138,76,.22)",
+              color: WARNA.pekat,
+            }}
+          >
+            {teks(
+              bahasa,
+              "Belum ada transaksi yang tercatat di database. Angka nol di bawah adalah keadaan sebenarnya, bukan data contoh.",
+              "No transactions are recorded in the database yet. The zeros below reflect the actual state, not sample data.",
+            )}
           </div>
         )}
 
-        {/* KPI Cards - Heroic */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "clamp(8px, 2vw, 18px)", marginBottom: 28 }} className="kpi-grid">
-          {[
-            { label: "Total Masuk", val: fRp(totMasuk), icon: <TrendingUp size={18} strokeWidth={1.5} />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(111,175,135,.08) 0%,rgba(46,125,79,.04) 100%)", border: "rgba(46,125,79,.2)" },
-            { label: "Total Keluar", val: fRp(totKeluar), icon: <TrendingDown size={18} strokeWidth={1.5} />, color: "#173D29", valColor: "#B8472F", bg: "linear-gradient(135deg,rgba(248,113,113,.08) 0%,rgba(248,113,113,.02) 100%)", border: "rgba(248,113,113,.2)" },
-            { label: "Saldo Dana", val: fRp(saldo), icon: <Coins size={18} strokeWidth={1.5} color="currentColor" />, color: "#173D29", valColor: "#178A4C", bg: "linear-gradient(135deg,rgba(255,254,249,.8) 0%,rgba(232,245,238,.4) 100%)", border: "rgba(46,125,79,.15)" },
-            { label: "Target RAB", val: fRp(RAB_TARGET), icon: <Target size={18} strokeWidth={1.5} color="currentColor" />, color: "#173D29", valColor: "#9B7D4C", bg: "linear-gradient(135deg,rgba(184,148,63,.1) 0%,rgba(184,148,63,.04) 100%)", border: "rgba(184,148,63,.2)" },
-          ].map((c, i) => (
-            <div key={i} style={{ 
-              minWidth: 0,
-              background: c.bg, 
-              border: `1.5px solid ${c.border}`,
-              borderRadius: 12, 
-              padding: "clamp(12px, 3vw, 28px) clamp(10px, 2.5vw, 22px)", 
-              position: "relative", 
-              overflow: "hidden",
-              transition: "all 0.35s cubic-bezier(.22,1,.36,1)",
-              cursor: "pointer",
-              transform: "translateY(0)"
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 12px 36px rgba(46,125,79,.1)";
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-              (e.currentTarget as HTMLElement).style.boxShadow = "0 0 0 transparent";
-            }}
+        <section
+          aria-labelledby="saldo-transparansi"
+          className="transparansi-saldo"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0,1.35fr) minmax(240px,.65fr)",
+            gap: "clamp(24px,5vw,56px)",
+            padding: "clamp(22px,4vw,34px)",
+            background: WARNA.permukaan,
+            border: `1px solid ${WARNA.garis}`,
+            borderRadius: 20,
+            boxShadow: "var(--bayangan-kartu)",
+            marginBottom: 18,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <h2 id="saldo-transparansi" style={judulBagian}>
+              {teks(bahasa, "Saldo dana", "Fund balance")}
+            </h2>
+            <div
+              className="fnt"
+              style={{
+                margin: "10px 0 12px",
+                fontSize: "clamp(42px,8vw,72px)",
+                fontWeight: 300,
+                lineHeight: 1,
+                letterSpacing: "-.035em",
+                color: WARNA.utama,
+                overflowWrap: "anywhere",
+              }}
             >
-              <div style={{ fontSize: "clamp(7px, 1.8vw, 10px)", fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: "#173D29", marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 4 }}>
-                <div className="fnt" style={{ fontSize: "clamp(12px,3vw,24px)", fontWeight: 700, color: c.valColor || c.color, lineHeight: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.val}</div>
-                <span style={{ fontSize: "clamp(14px, 3vw, 24px)", opacity: 0.7, flexShrink: 0 }}>{c.icon}</span>
-              </div>
+              {fRp(saldo)}
             </div>
-          ))}
-        </div>
-
-        {/* ── Progress RAB Tahap 1 - Heroic ── */}
-        <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))", border: "1.5px solid rgba(46,125,79,.15)", borderRadius: 16, padding: "clamp(24px, 6vw, 32px) clamp(20px, 5vw, 28px)", marginBottom: 32, transition: "all 0.35s ease" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 20, flexWrap: "wrap", gap: 16 }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C", marginBottom: 6 }}><Target size={24} strokeWidth={1.5} />Target RAB Tahap 1 (20 Titik PJU)</div>
-              <div style={{ fontSize: 14, color: "#5A4A40", fontWeight: 500 }}>
-                Terkumpul dari donasi RAB <strong style={{ color: "#178A4C" }}>{fRp(danaRab)}</strong> dari <strong>{fRp(RAB_TARGET)}</strong>
-              </div>
-            </div>
-            <div className="fnt" style={{ fontSize: "clamp(32px,5vw,48px)", fontWeight: 300, color: "#178A4C", letterSpacing: "-.02em", lineHeight: 1 }}>
-              {pctTarget.toFixed(1)}<span style={{ fontSize: "0.4em", opacity: 0.7 }}>%</span>
-            </div>
+            <p
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "6px 18px",
+                margin: 0,
+                fontSize: 13.5,
+                color: WARNA.teksLembut,
+              }}
+            >
+              <span>
+                {teks(bahasa, "Masuk", "In")}{" "}
+                <strong style={{ color: WARNA.aksi }}>{fRp(totalMasuk)}</strong>
+              </span>
+              <span>
+                {teks(bahasa, "Keluar", "Out")}{" "}
+                <strong style={{ color: WARNA.bahaya }}>
+                  {fRp(totalKeluar)}
+                </strong>
+              </span>
+            </p>
           </div>
-          
-          {/* Progress bar with glow */}
-          <div style={{ background: "rgba(46,125,79,.1)", borderRadius: 99, height: 10, overflow: "hidden", position: "relative", marginBottom: 20, boxShadow: "inset 0 1px 3px rgba(46,125,79,.1)" }}>
-            <div style={{
-              width: `${pctTarget}%`, 
-              height: "100%", 
+
+          <div
+            className="transparansi-sumber"
+            style={{
+              minWidth: 0,
+              paddingLeft: "clamp(0px,3vw,28px)",
+              borderLeft: `1px solid ${WARNA.garis}`,
+            }}
+          >
+            <h3 style={{ ...judulBagian, marginBottom: 12 }}>
+              {teks(bahasa, "Sumber dana masuk", "Sources of funds in")}
+            </h3>
+            <dl style={{ margin: 0 }}>
+              {sumberDana.map((sumber) => (
+                <div
+                  key={sumber.label}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    gap: 16,
+                    padding: "7px 0",
+                    borderTop: `1px solid ${WARNA.garis}`,
+                    fontSize: 13.5,
+                  }}
+                >
+                  <dt style={{ color: WARNA.teksLembut }}>{sumber.label}</dt>
+                  <dd
+                    style={{
+                      margin: 0,
+                      fontWeight: 700,
+                      color: WARNA.utama,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {fRp(sumber.nilai)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="rab-transparansi"
+          style={{
+            padding: "clamp(20px,4vw,28px)",
+            background: WARNA.permukaan,
+            border: `1px solid ${WARNA.garis}`,
+            borderRadius: 20,
+            marginBottom: 18,
+          }}
+        >
+          <h2 id="rab-transparansi" style={judulBagian}>
+            {teks(
+              bahasa,
+              "Target RAB Tahap 1 · 20 titik PJU",
+              "Phase 1 budget target · 20 street lights",
+            )}
+          </h2>
+          <p
+            style={{
+              margin: "12px 0 14px",
+              fontSize: 15,
+              lineHeight: 1.65,
+              color: WARNA.teksLembut,
+            }}
+          >
+            {teks(bahasa, "Terkumpul", "Raised")}{" "}
+            <strong style={{ color: WARNA.aksi }}>{fRp(danaRab)}</strong>{" "}
+            {teks(bahasa, "dari", "of")} <strong>{fRp(RAB_TARGET)}</strong> (
+            {persenTarget.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
+              maximumFractionDigits: 1,
+            })}
+            %)
+            {sisaTarget > 0 ? (
+              <>
+                {teks(bahasa, ", masih butuh ", ", still needs ")}
+                <strong>{fRp(sisaTarget)}</strong>.
+              </>
+            ) : (
+              teks(bahasa, ", target tercapai.", ", target reached.")
+            )}
+          </p>
+          <div
+            role="progressbar"
+            aria-label={teks(
+              bahasa,
+              "Capaian target RAB tahap 1",
+              "Phase 1 budget target progress",
+            )}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(persenTarget)}
+            style={{
+              height: 6,
+              overflow: "hidden",
               borderRadius: 99,
-              background: `linear-gradient(90deg, #178A4C 0%, #7FC79B 100%)`,
-              transition: "width 1.2s cubic-bezier(.22,1,.36,1)",
-              boxShadow: `0 0 16px rgba(46,125,79,.5), inset 0 1px 2px rgba(46,125,79,.2)`,
-            }} />
+              background: "rgba(31,107,67,.12)",
+            }}
+          >
+            <div
+              style={{
+                width: `${persenTarget}%`,
+                height: "100%",
+                borderRadius: 99,
+                background: WARNA.aksi,
+                transition: "width 1s cubic-bezier(.22,1,.36,1)",
+              }}
+            />
           </div>
-          
-          {/* Milestones */}
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
-            {[25, 50, 75, 100].map(m => (
-              <div key={m} style={{ textAlign: "center", flex: 1 }}>
-                <div style={{ width: "100%", height: 3, background: "rgba(46,125,79,.1)", margin: "0 auto 6px", borderRadius: 2 }} />
-                <span style={{ fontSize: 10, color: pctTarget >= m ? "#178A4C" : "#9A8C85", fontWeight: 700, letterSpacing: ".05em" }}>{m}%</span>
-              </div>
-            ))}
-          </div>
-          
-          {/* Sisa target info */}
-          {danaRab < RAB_TARGET && (
-            <div style={{ padding: "clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px)", background: "linear-gradient(135deg,rgba(184,148,63,.1) 0%,rgba(184,148,63,.05) 100%)", border: "1.5px solid rgba(184,148,63,.2)", borderRadius: 12, fontSize: 13, color: "#178A4C", fontWeight: 500, display: "flex", alignItems: "center", gap: 10 }}>
-              <span><PartyPopper size={16} /></span>
-              <span>Masih butuh <strong>{fRp(RAB_TARGET - danaRab)}</strong> untuk tahap 1</span>
-            </div>
-          )}
-        </div>
+        </section>
 
-        {/* ── 2-col: Flow Chart + Alokasi Donut ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 200px),1fr))", gap: "clamp(12px, 2.5vw, 20px)", marginBottom: 24 }} className="chart-grid">
+        {chartCukup && (
+          <section
+            aria-labelledby="aliran-transparansi"
+            style={{
+              padding: "clamp(20px,4vw,28px)",
+              background: WARNA.permukaan,
+              border: `1px solid ${WARNA.garis}`,
+              borderRadius: 20,
+              marginBottom: 18,
+            }}
+          >
+            <h2
+              id="aliran-transparansi"
+              style={{ ...judulBagian, marginBottom: 16 }}
+            >
+              {teks(bahasa, "Aliran dana per bulan", "Monthly fund flow")}
+            </h2>
+            <DanaFlowChart transaksi={transaksi} bahasa={bahasa} />
+          </section>
+        )}
 
-          {/* Area chart: performa aliran dana */}
-          <div style={{ ...card("linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))") }}>
-            <div style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C", marginBottom: 20 }}><TrendingUp size={24} strokeWidth={1.5} />Performa Aliran Dana (Per Bulan)</div>
-            <DanaFlowChart transaksi={transaksi} />
-          </div>
+        <section
+          aria-labelledby="alokasi-transparansi"
+          style={{
+            padding: "clamp(20px,4vw,28px)",
+            background: WARNA.permukaan,
+            border: `1px solid ${WARNA.garis}`,
+            borderRadius: 20,
+            marginBottom: 18,
+          }}
+        >
+          <h2
+            id="alokasi-transparansi"
+            style={{ ...judulBagian, marginBottom: 8 }}
+          >
+            {teks(
+              bahasa,
+              "Rincian alokasi dana tahap 1",
+              "Phase 1 fund allocation details",
+            )}
+          </h2>
+          <div>
+            {ALOKASI.map((item) => {
+              const terpakai = transaksi
+                .filter(
+                  (transaksiItem) =>
+                    transaksiItem.tipe === "keluar" &&
+                    transaksiItem.kategori === item.label,
+                )
+                .reduce((jumlah, transaksiItem) => jumlah + transaksiItem.jumlah, 0);
+              const persen = item.target
+                ? (terpakai / item.target) * 100
+                : 0;
 
-          {/* Donut: distribusi pengeluaran RAB */}
-          <div style={{ ...card("linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))") }}>
-            <div style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C", marginBottom: 20 }}>Distribusi Pengeluaran per Program</div>
-            <AlokasiDonut transaksi={transaksi} />
-          </div>
-        </div>
-
-        {/* ── Rincian Alokasi RAB Tahap 1 ── */}
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C", marginBottom: 14 }}>Rincian Alokasi Dana Tahap 1</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 160px),1fr))", gap: "clamp(10px, 2vw, 20px)" }} className="alokasi-grid">
-            {ALOKASI.map((item, i) => {
-              const used = transaksi.filter(t => t.tipe === "keluar" && t.kategori === item.label).reduce((s, t) => s + t.jumlah, 0);
-              const pct = Math.min(100, (used / item.target) * 100);
-              const sisa = item.target - used;
-              const col = ALOKASI_COLORS[i];
               return (
-                <div key={i} style={{ minWidth: 0, ...card("linear-gradient(135deg,rgba(255,254,249,.9),rgba(232,245,238,.5))"), padding: "clamp(12px, 3vw, 20px)", borderRadius: 12 }}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
-                    <span style={{ fontSize: "clamp(16px, 4vw, 22px)", lineHeight: 1, marginTop: 1 }}>{item.icon}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: "clamp(10px, 2.5vw, 12px)", fontWeight: 700, color: "#173D29", lineHeight: 1.3, marginBottom: 2 }}>{item.label}</div>
-                      <div style={{ fontSize: "clamp(9px, 2.2vw, 10px)", color: "#5A4A40", lineHeight: 1.3 }}>{item.desc}</div>
+                <div
+                  key={item.label}
+                  style={{
+                    padding: "14px 0",
+                    borderTop: `1px solid ${WARNA.garis}`,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      gap: 16,
+                      marginBottom: 8,
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <h3
+                        style={{
+                          margin: 0,
+                          fontSize: 14.5,
+                          fontWeight: 700,
+                          lineHeight: 1.4,
+                          color: WARNA.utama,
+                        }}
+                      >
+                        {item.label}
+                      </h3>
+                      <p
+                        style={{
+                          margin: "2px 0 0",
+                          fontSize: 12.5,
+                          color: WARNA.teksSamar,
+                        }}
+                      >
+                        {fRp(terpakai)} {teks(bahasa, "dari", "of")}{" "}
+                        {fRp(item.target)}
+                      </p>
                     </div>
-                    <span style={{ fontSize: "clamp(12px, 3vw, 16px)", fontWeight: 900, color: col, whiteSpace: "nowrap", lineHeight: 1 }}>{Math.round(pct)}%</span>
+                    <strong
+                      style={{
+                        flexShrink: 0,
+                        fontSize: 13,
+                        color: WARNA.sedang,
+                      }}
+                    >
+                      {persen.toLocaleString(
+                        bahasa === "en" ? "en-GB" : "id-ID",
+                        { maximumFractionDigits: 0 },
+                      )}
+                      %
+                    </strong>
                   </div>
-                  {/* Progress */}
-                  <div style={{ background: "rgba(46,125,79,.08)", borderRadius: 99, height: 6, overflow: "hidden", marginBottom: 8 }}>
-                    <div style={{
-                      width: `${pct}%`, height: "100%", borderRadius: 99, background: col,
-                      transition: "width 1.2s cubic-bezier(.34,1.1,.64,1)",
-                      boxShadow: pct > 0 ? `0 0 6px ${col}60` : "none",
-                    }} />
+                  <div
+                    role="progressbar"
+                    aria-label={item.label}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(Math.min(100, persen))}
+                    style={{
+                      height: 5,
+                      overflow: "hidden",
+                      borderRadius: 99,
+                      background: "rgba(31,107,67,.10)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${Math.min(100, persen)}%`,
+                        height: "100%",
+                        borderRadius: 99,
+                        background: WARNA.aksi,
+                        transition: "width 1s cubic-bezier(.22,1,.36,1)",
+                      }}
+                    />
                   </div>
-                  {/* Angka */}
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "clamp(9px, 2.2vw, 11px)", marginBottom: 2 }}>
-                    <span style={{ color: col, fontWeight: 700 }}>{fRp(used)}</span>
-                    <span style={{ color: "#5A4A40", fontWeight: 500 }}>{fRp(sisa)} sisa</span>
-                  </div>
-                  {/* Target */}
-                  <div style={{ fontSize: "clamp(8px, 2vw, 10px)", color: "#9A8C85" }}>Target: {fRp(item.target)}</div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* ── Riwayat Transaksi ── */}
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", color: "#178A4C" }}>Riwayat Transaksi ({txFil.length})</div>
-            <div style={{ display: "flex", gap: 8 }}>
-              {(["semua", "masuk", "keluar"] as const).map(f => (
-                <button key={f} onClick={() => setFTipe(f)} style={{
-                  padding: "clamp(6px, 2vw, 8px) clamp(12px, 3vw, 16px)", fontSize: 11, fontWeight: 700, letterSpacing: ".07em", textTransform: "uppercase",
-                  border: fTipe === f ? "1.5px solid #178A4C" : "1.5px solid rgba(46,125,79,.2)", borderRadius: 8, cursor: "pointer", transition: "all 0.3s",
-                  background: fTipe === f ? "linear-gradient(135deg,#178A4C,#7FC79B)" : "rgba(255,254,249,.8)",
-                  color: fTipe === f ? "#FFF" : "#173D29",
-                  boxShadow: fTipe === f ? "0 4px 12px rgba(46,125,79,.2)" : "none",
-                }}>
-                  {f}
-                </button>
-              ))}
+        <section aria-labelledby="riwayat-transparansi">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 14,
+              marginBottom: 14,
+            }}
+          >
+            <h2 id="riwayat-transparansi" style={judulBagian}>
+              {teks(bahasa, "Riwayat transaksi", "Transaction history")} (
+              {jumlahTampil})
+            </h2>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 14,
+              }}
+            >
+              <div
+                role="group"
+                aria-label={teks(
+                  bahasa,
+                  "Saring transaksi",
+                  "Filter transactions",
+                )}
+                style={{ display: "flex", gap: 14 }}
+              >
+                {(
+                  [
+                    ["semua", teks(bahasa, "Semua", "All")],
+                    ["masuk", teks(bahasa, "Masuk", "In")],
+                    ["keluar", teks(bahasa, "Keluar", "Out")],
+                  ] as [FilterTipe, string][]
+                ).map(([nilai, label]) => (
+                  <button
+                    key={nilai}
+                    type="button"
+                    aria-pressed={filterTipe === nilai}
+                    onClick={() => setFilterTipe(nilai)}
+                    style={{
+                      padding: "4px 0",
+                      border: "none",
+                      borderBottom:
+                        filterTipe === nilai
+                          ? `2px solid ${WARNA.aksi}`
+                          : "2px solid transparent",
+                      background: "transparent",
+                      color:
+                        filterTipe === nilai ? WARNA.pekat : WARNA.teksLembut,
+                      fontSize: 13,
+                      fontWeight: filterTipe === nilai ? 800 : 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={unduhBukuKas}
+                disabled={transaksi.length === 0}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 7,
+                  padding: "8px 12px",
+                  border: `1px solid ${WARNA.garis}`,
+                  borderRadius: 99,
+                  background: WARNA.permukaan,
+                  color: WARNA.pekat,
+                  fontSize: 12.5,
+                  fontWeight: 750,
+                  cursor: transaksi.length ? "pointer" : "not-allowed",
+                  opacity: transaksi.length ? 1 : 0.55,
+                }}
+              >
+                <ArrowDownCircle size={16} strokeWidth={1.7} />
+                {teks(bahasa, "Unduh CSV", "Download CSV")}
+              </button>
             </div>
           </div>
 
-          <div style={{ background: "linear-gradient(135deg,rgba(255,254,249,.95),rgba(232,245,238,.5))", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 16, overflow: "hidden" }}>
-            {/* Mobile: kartu per transaksi, keterangan lega tidak kepotong */}
-            <div className="tx-kartu-mobile">
-              {txFil.map(t => (
-                <article key={t.id} style={{ padding: "14px 16px", borderBottom: "1px solid rgba(46,125,79,.1)", display: "flex", gap: 12, alignItems: "flex-start" }}>
-                  <span aria-hidden style={{ flexShrink: 0, width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800,
-                    background: t.tipe === "masuk" ? "rgba(111,175,135,.18)" : "rgba(184,72,48,.14)",
-                    color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>{t.tipe === "masuk" ? "↓" : "↑"}</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: "#173D29", lineHeight: 1.45, overflowWrap: "anywhere" }}>{t.keterangan}</p>
-                      <strong style={{ flexShrink: 0, fontSize: 14, whiteSpace: "nowrap", color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>
-                        {t.tipe === "masuk" ? "+" : "−"}{fRp(t.jumlah)}
-                      </strong>
-                    </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 7 }}>
-                      <span style={{ fontSize: 11.5, color: "#5A4A40" }}>
-                        {new Date(t.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
-                      </span>
-                      <span style={{ padding: "2px 9px", background: "rgba(46,125,79,.08)", borderRadius: 99, fontSize: 11, fontWeight: 600, color: "#178A4C" }}>{t.kategori}</span>
-                      <span style={{ padding: "2px 9px", borderRadius: 99, fontSize: 11, fontWeight: 700,
-                        background: t.tipe === "masuk" ? "rgba(111,175,135,.15)" : "rgba(184,72,48,.15)",
-                        color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>{t.tipe === "masuk" ? "Masuk" : "Keluar"}</span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-              {txFil.length === 0 && (
-                <p style={{ margin: 0, padding: "32px 16px", textAlign: "center", color: "#9A8C85", fontSize: 13 }}>{statusData === "memuat" ? "Memuat transaksi…" : statusData === "gagal" ? "Transaksi gagal dimuat. Coba muat ulang halaman." : "Belum ada transaksi tercatat."}</p>
-              )}
-            </div>
-            <div className="tx-tabel-desktop" style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "'Inter',system-ui,sans-serif" }}>
-                <thead>
-                  <tr style={{ borderBottom: "1.5px solid rgba(46,125,79,.12)" }}>
-                    {["Tanggal", "Keterangan", "Kategori", "Tipe", "Jumlah"].map((h, i) => (
-                      <th key={h} style={{ padding: "clamp(10px, 3vw, 14px) clamp(12px, 3vw, 16px)", fontSize: 10, fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "#178A4C", textAlign: i === 4 ? "right" : "left", whiteSpace: "nowrap" }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {txFil.map((t, i) => (
-                    <tr key={t.id} style={{ borderBottom: i < txFil.length - 1 ? "1px solid rgba(46,125,79,.1)" : "none", transition: "background .15s" }}
-                      onMouseEnter={e => (e.currentTarget.style.background = "rgba(46,125,79,.05)")}
-                      onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                      <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)", fontSize: 12, color: "#5A4A40", whiteSpace: "nowrap", fontWeight: 500 }}>
-                        {new Date(t.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
-                      </td>
-                      <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)", fontSize: 13, color: "#173D29", maxWidth: 240, fontWeight: 500 }}>{t.keterangan}</td>
-                      <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)" }}>
-                        <span style={{ padding: "clamp(4px, 1vw, 4px) clamp(8px, 2vw, 12px)", background: "rgba(46,125,79,.08)", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#178A4C", whiteSpace: "nowrap" }}>
-                          {t.kategori}
-                        </span>
-                      </td>
-                      <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)" }}>
-                        <span style={{
-                          padding: "clamp(4px, 1vw, 4px) clamp(8px, 2vw, 12px)", borderRadius: 8, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap",
-                          background: t.tipe === "masuk" ? "rgba(111,175,135,.15)" : "rgba(184,72,48,.15)",
-                          color: t.tipe === "masuk" ? "#178A4C" : "#B8472F",
-                        }}>
-                          {t.tipe === "masuk" ? "↑ Masuk" : "↓ Keluar"}
-                        </span>
-                      </td>
-                      <td style={{ padding: "clamp(10px, 3vw, 13px) clamp(12px, 3vw, 16px)", textAlign: "right", fontWeight: 700, whiteSpace: "nowrap", fontSize: 13, color: t.tipe === "masuk" ? "#178A4C" : "#B8472F" }}>
-                        {t.tipe === "masuk" ? "+" : "−"}{fRp(t.jumlah)}
-                      </td>
-                    </tr>
-                  ))}
-                  {txFil.length === 0 && (
-                    <tr><td colSpan={5} style={{ padding: "clamp(24px, 6vw, 40px)", textAlign: "center", color: "#9A8C85", fontSize: 13 }}>{statusData === "memuat" ? "Memuat transaksi…" : statusData === "gagal" ? "Transaksi gagal dimuat. Coba muat ulang halaman." : "Belum ada transaksi tercatat."}</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {/* Footer */}
-            <div style={{ padding: "clamp(10px, 3vw, 14px) clamp(16px, 4vw, 22px)", borderTop: "1px solid rgba(46,125,79,.12)", display: "flex", justifyContent: "flex-end", gap: 24, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#178A4C" }}>Masuk: {fRp(totMasuk)}</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#B8472F" }}>Keluar: {fRp(totKeluar)}</span>
-              <span style={{ fontSize: 13, fontWeight: 900, color: "#173D29" }}>Saldo: {fRp(saldo)}</span>
-            </div>
-          </div>
-
-          <div style={{ marginTop: 16, padding: "clamp(10px, 3vw, 13px) clamp(14px, 4vw, 18px)", background: "rgba(184,148,63,.08)", border: "1px solid rgba(184,148,63,.2)", borderRadius: 13, display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <div style={{ fontSize: 12, lineHeight: 1.7, color: "#7A6B5D" }}>
-              Pertanyaan terkait keuangan: <strong>ciburial.smarthub@gmail.com</strong>
-            </div>
-          </div>
-
-          {/* METODE DONASI & WALLET */}
-          <div style={{ marginTop: 40, padding: 0 }}>
-            <h3 className="fnt" style={{ fontSize: 24, fontWeight: 300, color: "#173D29", marginBottom: 24, borderBottom: "2px solid rgba(46,125,79,.2)", paddingBottom: "clamp(8px, 2vw, 12px)" }}>Dukung Ciburial</h3>
-            
-            <div className="donasi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "clamp(14px, 3vw, 20px)" }}>
-              {[
-                { 
-                  icon: <Smartphone size={24} strokeWidth={1.5} />, 
-                  title: "QRIS & E-Wallet", 
-                  detail: "Di bagian Dukung Ciburial, halaman utama"
-                },
-                { 
-                  icon: <Landmark size={24} strokeWidth={1.5} />, 
-                  title: "Transfer Bank", 
-                  detail: `SeaBank: ${SEABANK_REKENING}\na.n Ubay Rahmat H`,
-                  copyText: SEABANK_REKENING
-                },
-                { 
-                  icon: <Crypto size={24} strokeWidth={1.5} />, 
-                  title: "Crypto (EVM)", 
-                  detail: "0x71723715478b344164e992b49ae1fceb6467888b",
-                  copyText: "0x71723715478b344164e992b49ae1fceb6467888b"
-                },
-                { 
-                  icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, 
-                  title: "PayPal", 
-                  detail: "Di bagian Dukung Ciburial, halaman utama atau Proposal"
-                }
-              ].map((m, i) => (
-                <div key={i} style={{ padding: "clamp(16px, 4vw, 20px)", background: "rgba(46,125,79,.04)", border: "1.5px solid rgba(46,125,79,.12)", borderRadius: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-                  <div style={{ fontSize: 32 }}>{m.icon}</div>
-                  <div>
-                    <h4 style={{ fontSize: 14, fontWeight: 700, color: "#173D29", marginBottom: 6 }}>{m.title}</h4>
-                    <div style={{ padding: "clamp(8px, 2vw, 12px)", background: "rgba(255,255,255,.6)", borderRadius: 8, border: "1px solid rgba(46,125,79,.1)", fontSize: 12, color: "#173D29", fontFamily: "monospace", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
-                      {m.detail}
-                    </div>
-                    {m.copyText && (
-                      <button 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigator.clipboard.writeText(m.copyText!);
-                          alert("Disalin: " + m.copyText);
+          <div
+            style={{
+              overflow: "hidden",
+              background: WARNA.permukaan,
+              border: `1px solid ${WARNA.garis}`,
+              borderRadius: 20,
+            }}
+          >
+            {kelompokBulan.map((grup) => (
+              <section key={grup.kunci || "tanpa-tanggal"}>
+                <header
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    gap: 16,
+                    padding: "13px clamp(16px,3vw,22px)",
+                    background: WARNA.lembut,
+                    borderBottom: `1px solid ${WARNA.garis}`,
+                  }}
+                >
+                  <h3
+                    className="fnt"
+                    style={{
+                      margin: 0,
+                      fontSize: 19,
+                      fontWeight: 500,
+                      color: WARNA.utama,
+                    }}
+                  >
+                    {labelBulanPanjang(grup.kunci, bahasa)}
+                  </h3>
+                  <strong
+                    style={{
+                      flexShrink: 0,
+                      fontSize: 13,
+                      color:
+                        grup.subtotal < 0 ? WARNA.bahaya : WARNA.sedang,
+                    }}
+                  >
+                    {formatBertanda(grup.subtotal)}
+                  </strong>
+                </header>
+                <div>
+                  {grup.baris.map((item) => (
+                    <article
+                      key={item.id}
+                      className="transparansi-baris"
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "104px minmax(0,1fr) auto",
+                        gap: "8px 18px",
+                        alignItems: "start",
+                        padding: "15px clamp(16px,3vw,22px)",
+                        borderBottom: `1px solid ${WARNA.garis}`,
+                      }}
+                    >
+                      <time
+                        dateTime={item.tanggal}
+                        style={{
+                          paddingTop: 2,
+                          fontSize: 12.5,
+                          color: WARNA.teksSamar,
+                          whiteSpace: "nowrap",
                         }}
-                        style={{ marginTop: 8, background: "rgba(46,125,79,.1)", border: "none", color: "#173D29", padding: "6px 12px", borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
                       >
-                        SALIN
-                      </button>
-                    )}
-                  </div>
+                        {formatTanggal(item.tanggal, bahasa)}
+                      </time>
+                      <div style={{ minWidth: 0 }}>
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: 14,
+                            fontWeight: 600,
+                            lineHeight: 1.5,
+                            color: WARNA.teks,
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {item.keterangan}
+                        </p>
+                        <p
+                          style={{
+                            margin: "4px 0 0",
+                            fontSize: 12,
+                            color: WARNA.teksSamar,
+                          }}
+                        >
+                          {item.kategori} ·{" "}
+                          {item.tipe === "masuk"
+                            ? teks(bahasa, "Masuk", "In")
+                            : teks(bahasa, "Keluar", "Out")}
+                        </p>
+                      </div>
+                      <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                        <strong
+                          style={{
+                            display: "block",
+                            fontSize: 14,
+                            color:
+                              item.tipe === "masuk"
+                                ? WARNA.aksi
+                                : WARNA.bahaya,
+                          }}
+                        >
+                          {formatBertanda(nilaiBertanda(item))}
+                        </strong>
+                        <span
+                          style={{
+                            display: "block",
+                            marginTop: 4,
+                            fontSize: 11.5,
+                            color: WARNA.teksSamar,
+                          }}
+                        >
+                          {teks(bahasa, "Saldo", "Balance")} {fRp(item.saldoBerjalan)}
+                        </span>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </section>
+            ))}
+
+            {jumlahTampil === 0 && (
+              <p
+                style={{
+                  margin: 0,
+                  padding: "34px 18px",
+                  textAlign: "center",
+                  color: WARNA.teksSamar,
+                  fontSize: 13.5,
+                }}
+              >
+                {statusData === "memuat"
+                  ? teks(bahasa, "Memuat transaksi…", "Loading transactions…")
+                  : statusData === "gagal"
+                    ? teks(
+                        bahasa,
+                        "Transaksi gagal dimuat. Coba muat ulang halaman.",
+                        "Transactions failed to load. Please reload the page.",
+                      )
+                    : teks(
+                        bahasa,
+                        "Belum ada transaksi tercatat.",
+                        "No transactions recorded yet.",
+                      )}
+              </p>
+            )}
           </div>
-        </div>
+
+          <p
+            style={{
+              margin: "14px 2px 0",
+              fontSize: 12.5,
+              lineHeight: 1.65,
+              color: WARNA.teksLembut,
+            }}
+          >
+            {teks(
+              bahasa,
+              "Pertanyaan terkait keuangan:",
+              "Questions about finances:",
+            )}{" "}
+            <a
+              href="mailto:ciburial.smarthub@gmail.com"
+              style={{ color: WARNA.pekat, fontWeight: 700 }}
+            >
+              ciburial.smarthub@gmail.com
+            </a>
+          </p>
+        </section>
+
+        <section
+          aria-labelledby="dukung-transparansi"
+          style={{ marginTop: "clamp(38px,6vw,56px)" }}
+        >
+          <h2
+            id="dukung-transparansi"
+            className="fnt"
+            style={{
+              margin: "0 0 18px",
+              paddingBottom: 12,
+              borderBottom: `1px solid ${WARNA.garis}`,
+              fontSize: "clamp(26px,4vw,34px)",
+              fontWeight: 300,
+              color: WARNA.utama,
+            }}
+          >
+            {teks(bahasa, "Dukung Ciburial", "Support Ciburial")}
+          </h2>
+          <div
+            className="transparansi-dukung"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+              gap: 14,
+            }}
+          >
+            {metodeDukung.map((metode) => (
+              <article
+                key={metode.id}
+                style={{
+                  display: "flex",
+                  gap: 14,
+                  alignItems: "flex-start",
+                  minWidth: 0,
+                  padding: 18,
+                  background: WARNA.permukaan,
+                  border: `1px solid ${WARNA.garis}`,
+                  borderRadius: 16,
+                }}
+              >
+                <span aria-hidden style={{ flexShrink: 0, lineHeight: 0 }}>
+                  {metode.icon}
+                </span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <h3
+                    style={{
+                      margin: "0 0 6px",
+                      fontSize: 14.5,
+                      fontWeight: 750,
+                      color: WARNA.utama,
+                    }}
+                  >
+                    {metode.title}
+                  </h3>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 12.5,
+                      lineHeight: 1.6,
+                      color: WARNA.teksLembut,
+                      whiteSpace: "pre-wrap",
+                      overflowWrap: "anywhere",
+                      fontFamily: metode.copyText ? "monospace" : undefined,
+                    }}
+                  >
+                    {metode.detail}
+                  </p>
+                  {metode.copyText && (
+                    <button
+                      type="button"
+                      onClick={() => salin(metode.copyText!, metode.id)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        marginTop: 10,
+                        padding: "6px 10px",
+                        border: `1px solid ${WARNA.garis}`,
+                        borderRadius: 99,
+                        background: WARNA.lembut,
+                        color: WARNA.pekat,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        letterSpacing: ".04em",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {tersalin === metode.id && (
+                        <CheckCircle size={14} strokeWidth={1.7} />
+                      )}
+                      {tersalin === metode.id
+                        ? teks(bahasa, "TERSALIN", "COPIED")
+                        : teks(bahasa, "SALIN", "COPY")}
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       </div>
 
-      <style>{`@keyframes dashPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}
-        .tx-kartu-mobile{display:none}
-        @media (max-width:640px){.tx-kartu-mobile{display:block}.tx-tabel-desktop{display:none}}`}</style>
+      <style>{`
+        @media (max-width: 720px) {
+          .transparansi-saldo { grid-template-columns: minmax(0,1fr) !important; }
+          .transparansi-sumber {
+            padding-left: 0 !important;
+            padding-top: 20px;
+            border-left: none !important;
+            border-top: 1px solid var(--warna-garis);
+          }
+          .transparansi-dukung { grid-template-columns: minmax(0,1fr) !important; }
+        }
+        @media (max-width: 560px) {
+          .transparansi-baris {
+            grid-template-columns: minmax(0,1fr) auto !important;
+          }
+          .transparansi-baris time {
+            grid-column: 1 / -1;
+            padding-top: 0 !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
