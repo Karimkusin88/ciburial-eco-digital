@@ -595,7 +595,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Komunitas RW 08 Ciburial": "RW 08 Ciburial Community",
   "Tap kartu, berikan suara. Sesederhana itu hak pilih Anda dihitung dan dihormati sistem Eco Digital.":
     "Tap your card, cast your vote. It is that simple for your vote to be counted and respected by the Eco Digital system.",
-  "Tim TI Kampung Ciburial": "Ciburial Village IT Team",
+  "Tim TI Kampung Ciburial": "Kampung Ciburial IT Team",
   "Suara Anda hari ini adalah warisan terbaik yang bisa kita titipkan kepada generasi penerus kampung kita.":
     "Your vote today is the best legacy we can entrust to our village's next generation.",
   "Pesan KPK Ciburial RW 08": "Message from the Ciburial RW 08 Village Election Commission",
@@ -762,7 +762,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "suara tercatat": "votes recorded",
   "suara": "votes",
   "Pemilihan Kampung Ciburial — gunakan e-KTP NFC Anda di bilik suara saat agenda berjalan.":
-    "Ciburial Village Election — use your NFC e-KTP in the voting booth while an agenda is running.",
+    "Kampung Ciburial Election — use your NFC e-KTP in the voting booth while an agenda is running.",
   "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.":
     "The has-voted marker and the choice counts are stored separately; the counts do not contain voters' names.",
   "Belum punya e-KTP? Hubungi pengurus RT/RW setempat.":
@@ -831,7 +831,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Warga Ciburial": "Ciburial Residents",
   "Masuk dengan e-KTP": "Sign In with a e-KTP",
   "Tempelkan e-KTP di HP untuk masuk langsung — khusus warga Kampung Ciburial.":
-    "Tap your e-KTP on the phone to sign in directly — for Ciburial Village residents only.",
+    "Tap your e-KTP on the phone to sign in directly — for Kampung Ciburial residents only.",
   "MEMINDAI…": "SCANNING…",
   "TEMPEL KARTU": "TAP CARD",
   "HP Android · NFC aktif": "Android phone · NFC on",

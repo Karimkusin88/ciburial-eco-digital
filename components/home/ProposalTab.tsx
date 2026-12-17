@@ -29,7 +29,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           </div>
           <p style={{ marginBottom: 14 }}>Kepada Yth, <strong>[Instansi / Perusahaan / Donatur]</strong> di Tempat. Dengan hormat,</p>
           <p style={{ marginBottom: 14 }}>Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program <strong>"Ciburial Eco Digital"</strong>.</p>
-          <p style={{ marginBottom: 14 }}>Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.</p>
+          <p style={{ marginBottom: 14 }}>Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem kampung yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.</p>
           <p style={{ marginBottom: 28 }}>Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 180px),1fr))", gap: "clamp(8px, 2vw, 12px)" }}>
             {[
@@ -87,7 +87,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           {[
             { icon: <BookOpen size={20} strokeWidth={1.5} color="currentColor" />, t: "SDM Unggul", d: "Lab & Perpustakaan sebagai inkubator pemuda Ciburial." },
             { icon: <Leaf size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian Warga", d: "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang." },
-            { icon: <BarChart2 size={20} strokeWidth={1.5} color="currentColor" />, t: "Tata Kelola Transparan", d: "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital desa terintegrasi." },
+            { icon: <BarChart2 size={20} strokeWidth={1.5} color="currentColor" />, t: "Tata Kelola Transparan", d: "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital kampung terintegrasi." },
           ].map((v, i) => (
             <div key={i} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--cr)", borderRadius: 13, border: "1px solid var(--bo)" }}>
               <div style={{ fontSize: 26, marginBottom: 10 }}>{v.icon}</div>
@@ -103,7 +103,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
-            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan Kelas Teknologi." },
+            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan kampung, dan Kelas Teknologi." },
             { icon: <Wheat size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian dan Pengelolaan Sampah", d: "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah." },
             { icon: <Zap size={20} strokeWidth={1.5} color="currentColor" />, t: "Instalasi PJU & Pos Ronda Digital", d: "PJU dan jaringan CCTV untuk sistem keamanan lingkungan." },
             { icon: <ShoppingCart size={20} strokeWidth={1.5} color="currentColor" />, t: "Marketplace Ciburial", d: "Tempat warga menjual produk warga, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi." },

@@ -5,27 +5,27 @@ import { DESKRIPSI_UTAMA, JUDUL_UTAMA, metadataHalaman } from "@/lib/seo";
 
 const TAB: Record<string, { title: string; description: string; titleEn: string; descriptionEn: string }> = {
   kegiatan: {
-    title: "Galeri Ciburial Garut",
+    title: "Galeri Kampung Ciburial Garut",
     description: "Arsip foto kegiatan Kampung Ciburial, Desa Hanjuang, Bungbulang, Garut: peresmian Masjid Al Husain, pemasangan PJU, dan kegiatan warga dari tahun ke tahun.",
-    titleEn: "Ciburial Garut Gallery",
+    titleEn: "Kampung Ciburial Garut Gallery",
     descriptionEn: "Photo archive of Kampung Ciburial, Hanjuang, Bungbulang, Garut: Al Husain Mosque, street lighting installation, and community activities over the years.",
   },
   proposal: {
-    title: "Proposal Program Ciburial Garut",
+    title: "Proposal Program Kampung Ciburial Garut",
     description: "Proposal program Kampung Ciburial RW 08, Garut: PJU, drainase, dan pengolahan sampah dengan rencana anggaran terbuka untuk pendukung dan sponsor.",
-    titleEn: "Ciburial Garut Program Proposal",
+    titleEn: "Kampung Ciburial Garut Program Proposal",
     descriptionEn: "Program proposal for Kampung Ciburial RW 08, Garut: street lighting, drainage, and waste processing with an open budget for supporters and sponsors.",
   },
   transparansi: {
-    title: "Transparansi Dana Ciburial Garut",
-    description: "Buku kas terbuka Ciburial Eco Digital Garut: saldo, dana masuk, dana keluar, sumber dana, dan riwayat transaksi yang bisa dilihat siapa saja.",
-    titleEn: "Ciburial Garut Fund Transparency",
-    descriptionEn: "Open ledger of Ciburial Eco Digital, Garut: balance, funds in, funds out, funding sources, and transaction history anyone can inspect.",
+    title: "Transparansi Dana Kampung Ciburial Garut",
+    description: "Buku kas terbuka Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut: saldo, dana masuk, dana keluar, sumber dana, dan riwayat transaksi yang bisa dilihat siapa saja.",
+    titleEn: "Kampung Ciburial Garut Fund Transparency",
+    descriptionEn: "Open ledger of Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut: balance, funds in, funds out, funding sources, and transaction history anyone can inspect.",
   },
   marketplace: {
-    title: "Marketplace Ciburial Garut — Produk Warga",
+    title: "Marketplace Kampung Ciburial Garut — Produk Warga",
     description: "Marketplace produk warga Kampung Ciburial, Garut. Belanja hasil bumi dan produk lokal, komisi 5% masuk kas kampung dan tercatat di Transparansi.",
-    titleEn: "Ciburial Garut Marketplace — Local Products",
+    titleEn: "Kampung Ciburial Garut Marketplace — Local Products",
     descriptionEn: "Marketplace for products from Kampung Ciburial, Garut. Shop local produce and goods; a 5% commission enters the community fund and is recorded openly.",
   },
 };
@@ -40,7 +40,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       path: "/",
       title: JUDUL_UTAMA,
       description: DESKRIPSI_UTAMA,
-      titleEn: "Ciburial Eco Digital Garut — Transparent. Measurable. Impactful.",
+      titleEn: "Kampung Ciburial Garut — Ciburial Eco Digital, Transparent. Measurable. Impactful.",
       descriptionEn: "Ciburial Eco Digital is the website of Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut, Indonesia: community work, resident services, a local marketplace, and support funds recorded openly.",
       bahasa,
     });

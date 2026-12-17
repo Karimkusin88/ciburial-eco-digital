@@ -88,7 +88,7 @@ export const KAMUS_MARKETPLACE: Record<string, string> = {
   "Simpan nomor pesanan di atas. Statusnya bisa dicek di": "Save the order number above. You can check its status in",
   "Cek Pesanan": "Check Order",
   "dengan nomor pesanan dan nomor WhatsApp yang kamu pakai saat memesan.": "using your order number and the WhatsApp number you used when ordering.",
-  "Barang diambil di Pos Kampung Ciburial setelah penjual selesai memprosesnya.": "Pick up your item at the Ciburial Village Post once the seller has finished processing it.",
+  "Barang diambil di Pos Kampung Ciburial setelah penjual selesai memprosesnya.": "Pick up your item at the Kampung Ciburial post once the seller has finished processing it.",
   "Barang diantar kurir kampung untuk area Ciburial setelah penjual memprosesnya.": "Your item will be delivered by the village courier within the Ciburial area once the seller has processed it.",
   "Barang dikirim lewat": "Your item will be shipped via",
   "ekspedisi pilihanmu": "your chosen courier service",
@@ -158,7 +158,7 @@ export const KAMUS_MARKETPLACE: Record<string, string> = {
   // ── MarketplaceTab: detail produk ─────────────────────────────────
   "← Kembali ke Marketplace": "← Back to Marketplace",
   "ulasan": "reviews",
-  "Kampung Ciburial": "Ciburial Village",
+  "Kampung Ciburial": "Kampung Ciburial",
   "HARGA": "PRICE",
   "Berat": "Weight",
   "Ongkir mulai": "Shipping from",
@@ -393,7 +393,7 @@ export const KAMUS_MARKETPLACE: Record<string, string> = {
   "⭐ Beri Ulasan Produk": "⭐ Review the Product",
   "Nomor pesanan dan nomor WhatsApp harus sama": "Your order number and WhatsApp number must match",
   "dengan yang dipakai saat memesan. Nomor pesanan tampil di layar setelah pembayaran dan diawali": "the ones used when ordering. The order number appears on screen after payment and starts with",
-  ". Jika tetap tidak ketemu, hubungi penjual toko tempat kamu membeli atau datang ke Pos Kampung Ciburial.": ". If you still can't find it, contact the seller of the shop you bought from or come to the Ciburial Village Post.",
+  ". Jika tetap tidak ketemu, hubungi penjual toko tempat kamu membeli atau datang ke Pos Kampung Ciburial.": ". If you still can't find it, contact the seller of the shop you bought from or come to the Kampung Ciburial post.",
 
   // ── Review pesanan ────────────────────────────────────────────────
   "Pesanan tidak ditemukan atau nomor WhatsApp tidak cocok.": "Order not found or the WhatsApp number doesn't match.",
@@ -420,7 +420,7 @@ export const KAMUS_MARKETPLACE: Record<string, string> = {
   "Memuat toko...": "Loading shop...",
   "Toko Tidak Ditemukan": "Shop Not Found",
   "← Kembali ke Beranda": "← Back to Home",
-  "Kampung Ciburial, Garut": "Ciburial Village, Garut",
+  "Kampung Ciburial, Garut": "Kampung Ciburial, Garut",
   "Terjual": "Sold",
   "Semua Produk": "All Products",
   "Etalase Masih Kosong": "The Shopfront Is Still Empty",

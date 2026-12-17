@@ -3,7 +3,7 @@ import { metadataHalaman } from "@/lib/seo";
 
 export const metadata = metadataHalaman({
   path: "/learning-hub",
-  title: "Ruang Belajar Ciburial Garut",
+  title: "Ruang Belajar Kampung Ciburial Garut",
   description: "Ruang Belajar Ciburial Eco Digital: 300 ebook SIBI, video pembelajaran, dan dokumen warga, terbuka untuk umum tanpa login.",
   titleEn: "Ciburial Garut Learning Space",
   descriptionEn: "Ciburial Eco Digital learning space: 300 SIBI ebooks, learning videos, and resident documents, open to everyone without login.",

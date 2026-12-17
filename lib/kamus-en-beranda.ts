@@ -79,8 +79,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "We didn't wait for an answer. We started building.",
   "hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.":
     "stands as a bridge between local wisdom and modern technology — bringing a system that is transparent, structured, and truly impactful for the community.",
-  "Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari desa — oleh mereka yang berani memulai.":
-    "We believe the future does not belong only to big cities. The future can be built from a village — by those who dare to begin.",
+  "Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari kampung — oleh mereka yang berani memulai.":
+    "We believe the future does not belong only to big cities. The future can be built from a kampung — by those who dare to begin.",
 
   /* ── components/home/TransparansiTab.tsx ── */
   "Butuh min. 2 bulan data untuk chart": "At least 2 months of data are needed for the chart",
@@ -162,10 +162,10 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "di Tempat. Dengan hormat,": "in Place. With respect,",
   "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program":
     "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Irmas Al Husain Ciburial would like to present the program proposal",
-  "Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem desa yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.":
-    "This program is a grassroots, community self-help initiative to build a village ecosystem that is self-reliant, smart, and environmentally friendly. It combines organic natural wealth with digital technology literacy to create food security, environmental safety, and better human resources for the younger generation.",
+  "Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem kampung yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.":
+    "This program is a grassroots, community self-help initiative to build a kampung ecosystem that is self-reliant, smart, and environmentally friendly. It combines organic natural wealth with digital technology literacy to create food security, environmental safety, and better human resources for the younger generation.",
   "Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.":
-    "Given the scale of this movement, we open the door to collaboration and respectfully request your support to realize this Village Plan.",
+    "Given the scale of this movement, we open the door to collaboration and respectfully request your support to realize this Kampung Plan.",
   "Ketua Irmas Al Husain Ciburial": "Chair of Irmas Al Husain Ciburial",
   "Tanda Tangan & Stempel": "Signature & Stamp",
   "Ketua DKM Ciburial": "Chair of the Ciburial Mosque Board (DKM)",
@@ -173,7 +173,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Ketua RW Kp. Ciburial": "Head of the Ciburial Hamlet Community Unit (RW)",
   "Bab I — Latar Belakang": "Chapter I — Background",
   "Dunia bergerak sangat cepat menuju era digital, namun masyarakat desa seringkali hanya menjadi penonton. Di Kampung Ciburial, kami menolak tertinggal. Kami memiliki kekayaan alam yang melimpah — pertanian organik, peternakan komunal — namun potensinya kerap tidak maksimal akibat minimnya infrastruktur dan panjangnya rantai distribusi.":
-    "The world is moving very fast toward the digital era, yet village communities often remain mere spectators. In Ciburial Village, we refuse to be left behind. We have abundant natural wealth — organic farming, communal livestock — but its potential often goes unrealized due to minimal infrastructure and long distribution chains.",
+    "The world is moving very fast toward the digital era, yet village communities often remain mere spectators. In Kampung Ciburial, we refuse to be left behind. We have abundant natural wealth — organic farming, communal livestock — but its potential often goes unrealized due to minimal infrastructure and long distribution chains.",
   "Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama":
     "Therefore, through the mutual-cooperation spirit of the youth and IRMAS Al Husain, an initiative was born called",
   ". Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata memakai teknologi tepat guna untuk kampung.":
@@ -201,12 +201,12 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang.":
     "A local marketplace for organic vegetables, livestock products, and recycled goods.",
   "Tata Kelola Transparan": "Transparent Governance",
-  "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital desa terintegrasi.":
-    "Support Funds flow open in real time through an integrated village digital dashboard.",
+  "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital kampung terintegrasi.":
+    "Support Funds flow open in real time through an integrated kampung digital dashboard.",
   "Bab IV — Program Kerja Unggulan (5 Program)": "Chapter IV — Featured Work Programs (5 Programs)",
   "Serambi Belajar Ciburial & Balai Warga": "Ciburial Learning Veranda & Community Hall",
-  "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan desa, dan Kelas Teknologi.":
-    "An eco-friendly interaction space for youth religious study, a village library, and a Technology Class.",
+  "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan kampung, dan Kelas Teknologi.":
+    "An eco-friendly interaction space for youth religious study, a kampung library, and a Technology Class.",
   "Pertanian dan Pengelolaan Sampah": "Farming and Waste Management",
   "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah.":
     "Residents' vegetables and livestock are managed together. Animal manure becomes compost fertilizer, and plastic waste is sorted through the waste bank.",
