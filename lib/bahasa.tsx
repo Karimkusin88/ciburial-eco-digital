@@ -71,7 +71,7 @@ export function PenerjemahBahasa() {
 export function TombolBahasa() {
   const [bahasa, ganti] = useBahasa();
   const gaya = (aktif: boolean): React.CSSProperties => ({
-    padding: "5px 9px", fontSize: 11, fontWeight: 700, letterSpacing: ".04em",
+    padding: "4px 7px", fontSize: 10, fontWeight: 700, letterSpacing: ".04em",
     border: "none", borderRadius: 99, cursor: "pointer", lineHeight: 1,
     background: aktif ? "var(--warna-utama-pekat)" : "transparent",
     color: aktif ? "#FAF7F1" : "var(--warna-teks-lembut)",

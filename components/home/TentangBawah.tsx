@@ -65,7 +65,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                             },
                             {
                                 title: "Ronda",
-                                desc: "Keamanan real-time berbasis E-KTP",
+                                desc: "Jadwal regu, kehadiran & laporan patroli",
                                 icon: <IkonArt jenis="ronda" ukuran={36} />,
                                 link: "/ronda",
                                 color: "#0E4D2E",

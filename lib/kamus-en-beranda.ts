@@ -33,7 +33,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Tracking gizi & kesehatan balita": "Tracking toddler nutrition & health",
   "KESEHATAN": "HEALTH",
   "Ronda": "Night Patrol",
-  "Keamanan real-time berbasis E-KTP": "Real-time security based on the national ID card (E-KTP)",
+  "Jadwal regu, kehadiran & laporan patroli": "Patrol roster, attendance & incident reports",
   "KEAMANAN": "SECURITY",
   "Zakat": "Zakat",
   "Cek kewajiban & hak Zakat": "Check your Zakat obligations & entitlements",
