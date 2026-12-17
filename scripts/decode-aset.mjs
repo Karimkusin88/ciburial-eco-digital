@@ -11,6 +11,7 @@ const PETA = {
   "tekstur-terrazzo.jpg.b64": "public/tekstur-terrazzo.jpg",
   "icon-192x192.png.b64": "public/icon-192x192.png",
   "icon-512x512.png.b64": "public/icon-512x512.png",
+  "sponsor-iys-works.png.b64": "public/sponsor-iys-works.png",
 };
 
 for (const [sumber, tujuan] of Object.entries(PETA)) {

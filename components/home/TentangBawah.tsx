@@ -11,6 +11,7 @@ import { SEABANK_REKENING } from "@/lib/konstanta";
 
 // Di bawah lipatan: chunk terpisah, tidak ikut JS awal beranda.
 const CommunityDashboard = dynamic(() => import("@/components/home/CommunityDashboard"));
+const SponsorStrip = dynamic(() => import("@/components/home/SponsorStrip"));
 const FormDonasiMidtrans = dynamic(() => import("./FormDonasiMidtrans"));
 const FormDonasiPayPal = dynamic(() => import("./FormDonasiPayPal"));
 
@@ -31,6 +32,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
         <>
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
+
+            {/* SPONSOR — strip kecil Didukung oleh */}
+            <SponsorStrip />
 
             {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
             <section className="sec latar-terrazzo" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)" }}>
