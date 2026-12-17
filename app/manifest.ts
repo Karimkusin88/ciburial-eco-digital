@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Ciburial Eco Digital',
     short_name: 'Ciburial',
-    description: 'Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna — Kp. Ciburial, Garut.',
+    description: 'Ciburial Eco Digital Garut: gotong royong, layanan warga, marketplace, dan dana dukungan Kampung Ciburial yang tercatat terbuka.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FAF6EC',

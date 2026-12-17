@@ -161,7 +161,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 8, borderRadius: 14, height: "100%" }}>
               <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 10, overflow: "hidden", marginBottom: 8, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
                 {b.foto_sampul ? (
-                  <img src={b.foto_sampul} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
+                  <img src={b.foto_sampul} alt={`Sampul buku ${b.judul}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
                 ) : (
                   <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", padding: "16px 14px", color: "#FFFDF8" }}>
                     <div style={{ fontSize: 11, fontWeight: 700, color: "var(--warna-aksen-terang)", marginBottom: "auto" }}>{b.kategori || "Buku Digital"}</div>
@@ -242,7 +242,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
                 <a key={v.id} href={v.url} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ display: "flex", flexDirection: "column", textDecoration: "none", overflow: "hidden", padding: 0 }}>
                   <div style={{ width: "100%", aspectRatio: "16/9", background: "var(--warna-permukaan-lembut)", position: "relative" }}>
                     {thumbUrl ? (
-                      <img src={thumbUrl} alt="" style={{width: "100%", height: "100%", objectFit: "cover"}} loading="lazy" />
+                      <img src={thumbUrl} alt={`Thumbnail video ${v.judul}`} style={{width: "100%", height: "100%", objectFit: "cover"}} loading="lazy" />
                     ) : (
                       <div style={{width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-sedang)"}}><PlaySquare size={40} /></div>
                     )}

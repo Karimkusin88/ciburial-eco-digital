@@ -105,7 +105,7 @@ function AlurSirkular() {
             <div className="sirkular-tengah" aria-hidden="true">
                 {hasil.map((h, i) => h.foto ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={h.label} src={h.foto} alt="" width={96} height={96} loading="lazy" decoding="async" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
+                    <img key={h.label} src={h.foto} alt={`Hasil gotong royong Ciburial Garut: ${h.label}`} width={96} height={96} loading="lazy" decoding="async" className="sirkular-ganti-foto" style={{ animationDelay: `${i * 12}s` }} />
                 ) : null)}
             </div>
         </div>

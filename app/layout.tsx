@@ -1,5 +1,5 @@
 import './globals.css'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import Script from 'next/script'
 import { Suspense } from 'react'
@@ -7,6 +7,7 @@ import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
 import CommandPaletteWrapper from '@/components/CommandPaletteWrapper'
 import BottomNav from '@/components/ui/BottomNav'
 import { PenerjemahBahasa } from '@/lib/bahasa'
+import { DESKRIPSI_UTAMA, GAMBAR_OG, JUDUL_UTAMA, SITUS } from '@/lib/seo'
 
 // Font di-host sendiri, sudah dirampingkan (subset latin + rentang
 // bobot dibatasi ke yang benar-benar dipakai): DM Sans 37KB -> 21KB,
@@ -37,20 +38,23 @@ const cormorant = localFont({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.ciburial.my.id'),
+  metadataBase: new URL(SITUS),
   title: {
-    default: 'Ciburial Eco Digital',
+    default: JUDUL_UTAMA,
     template: '%s | Ciburial Eco Digital',
   },
-  description: 'Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna — Kp. Ciburial, Garut, Jawa Barat.',
+  description: DESKRIPSI_UTAMA,
   keywords: [
-    'ciburial', 'ciburial garut', 'desa digital', 'garut',
-    'kampung digital', 'desa mandiri', 'bank sampah',
-    'posyandu digital', 'voting desa', 'transparansi dana desa',
+    'Ciburial', 'Ciburial Garut', 'Kampung Ciburial', 'Ciburial Hanjuang',
+    'Ciburial Bungbulang', 'Ciburial Eco Digital', 'Dukung Ciburial',
+    'donasi Ciburial', 'transparansi dana Ciburial', 'marketplace Ciburial',
+    'bank sampah Ciburial', 'posyandu Ciburial', 'ronda Ciburial',
+    'zakat Ciburial', 'kampung digital Garut', 'desa digital Garut',
   ],
-  authors: [{ name: 'Irmas Al Husain Ciburial', url: 'https://www.ciburial.my.id' }],
-  creator: 'Irmas Al Husain Ciburial',
+  authors: [{ name: 'Ciburial Eco Digital', url: SITUS }],
+  creator: 'Ciburial Eco Digital',
   publisher: 'Ciburial Eco Digital',
+  category: 'community',
   robots: {
     index: true,
     follow: true,
@@ -59,35 +63,40 @@ export const metadata: Metadata = {
       follow: true,
       'max-image-preview': 'large',
       'max-snippet': -1,
+      'max-video-preview': -1,
     },
   },
   openGraph: {
-    title: 'Ciburial Eco Digital',
-    description: 'Merawat akar, menumbuhkan harapan. Desa inovatif berbasis kearifan lokal dan Teknologi Tepat Guna.',
-    url: 'https://www.ciburial.my.id',
+    title: JUDUL_UTAMA,
+    description: DESKRIPSI_UTAMA,
+    url: '/',
     siteName: 'Ciburial Eco Digital',
     locale: 'id_ID',
+    alternateLocale: ['en_US'],
     type: 'website',
     images: [
       {
-        url: '/sawah.jpeg',
-        width: 606,
-        height: 404,
-        alt: 'Ciburial Eco Digital — Kp. Ciburial, Garut',
+        url: GAMBAR_OG,
+        width: 1200,
+        height: 630,
+        alt: 'Ciburial Eco Digital, Kampung Ciburial, Garut',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ciburial Eco Digital',
-    description: 'Merawat akar, menumbuhkan harapan. Desa inovatif berbasis kearifan lokal dan Teknologi Tepat Guna.',
-    images: ['/sawah.jpeg'],
+    title: JUDUL_UTAMA,
+    description: DESKRIPSI_UTAMA,
+    images: [GAMBAR_OG],
   },
   alternates: {
-    canonical: 'https://www.ciburial.my.id',
+    canonical: '/',
+    languages: {
+      'id-ID': '/',
+      en: '/?lang=en',
+      'x-default': '/',
+    },
   },
-  themeColor: '#178A4C',
-  colorScheme: 'light',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -95,10 +104,68 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: '#178A4C',
+  colorScheme: 'light',
+}
+
+const DATA_TERSTRUKTUR = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITUS}/#organisasi`,
+      name: 'Ciburial Eco Digital',
+      alternateName: 'Kampung Ciburial Eco Digital',
+      url: SITUS,
+      logo: `${SITUS}/icon-512x512.png`,
+      image: `${SITUS}${GAMBAR_OG}`,
+      description: DESKRIPSI_UTAMA,
+      email: 'support.ciburial@gmail.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Kp. Ciburial RW 08, Desa Hanjuang',
+        addressLocality: 'Bungbulang',
+        addressRegion: 'Garut, Jawa Barat',
+        postalCode: '44165',
+        addressCountry: 'ID',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITUS}/#situs`,
+      name: 'Ciburial Eco Digital',
+      alternateName: 'Ciburial Garut',
+      url: SITUS,
+      inLanguage: ['id-ID', 'en'],
+      publisher: { '@id': `${SITUS}/#organisasi` },
+    },
+    {
+      '@type': 'Place',
+      '@id': `${SITUS}/#tempat`,
+      name: 'Kampung Ciburial',
+      description: 'Kampung Ciburial RW 08, Desa Hanjuang, Kecamatan Bungbulang, Kabupaten Garut, Jawa Barat.',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Kp. Ciburial RW 08, Desa Hanjuang',
+        addressLocality: 'Bungbulang',
+        addressRegion: 'Garut, Jawa Barat',
+        postalCode: '44165',
+        addressCountry: 'ID',
+      },
+      containedInPlace: {
+        '@type': 'AdministrativeArea',
+        name: 'Desa Hanjuang, Bungbulang, Garut',
+      },
+    },
+  ],
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
       <body className={`${dmSans.variable} ${cormorant.variable} font-sans antialiased`} style={{ background: 'var(--warna-latar)', color: 'var(--warna-teks)' }}>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA_TERSTRUKTUR) }} />
           <PenerjemahBahasa />
           {children}
           <FloatingWidgetWrapper />

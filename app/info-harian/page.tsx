@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
+import { metadataHalaman } from "@/lib/seo";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Newspaper } from "@/components/ui/IkonTangan";
 import { ambilBerita, type Berita } from "@/lib/berita";
 
 // Berita — judul dan ringkasan pendek dari RSS ANTARA, Republika,
 // dan Detik; membaca selengkapnya di situs sumbernya.
-export const metadata: Metadata = {
-  title: "Berita",
-  description: "Berita terkini dari ANTARA, Republika, dan Detik untuk warga Ciburial.",
-};
+export const metadata = metadataHalaman({
+  path: "/info-harian",
+  title: "Berita Ciburial Garut dan Sekitarnya",
+  description: "Berita terkini dari ANTARA, Republika, dan Detik untuk warga Kampung Ciburial, Garut, dengan tautan ke sumber aslinya.",
+  titleEn: "Ciburial Garut News",
+  descriptionEn: "Latest news from ANTARA, Republika, and Detik for Kampung Ciburial, Garut residents, linked to the original sources.",
+});
 
 export const revalidate = 1800;
 
@@ -42,7 +45,7 @@ function KartuBerita({ b }: { b: Berita }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={b.gambar}
-          alt=""
+          alt={`Foto berita: ${b.judul}`}
           loading="lazy"
           referrerPolicy="no-referrer"
           style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", display: "block", background: "var(--warna-permukaan-lembut)" }}

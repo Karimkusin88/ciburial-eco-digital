@@ -1,6 +1,6 @@
 # Desain Ciburial — Sistem Warna & Aturan Pakai
 
-Fondasi visual Ciburial Eco-Digital Village. Jiwa warga RW 08, masjid
+Fondasi visual Ciburial Eco Digital. Jiwa warga RW 08, masjid
 Al Husain sebagai pusat, gotong royong yang dicatat digital. Elegan,
 simpel, berbobot — bukan template rame.
 

@@ -41,16 +41,34 @@ export default function Footer({ onNavigate }: FooterProps) {
           <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-utama-sedang)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Navigasi", "Navigation")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {TABS.map(t => (
-              <button
+              <a
                 key={t.key}
-                onClick={() => onNavigate(t.key)}
+                href={t.key === "tentang" ? "/" : `/?tab=${t.key}`}
+                onClick={e => { e.preventDefault(); onNavigate(t.key); }}
                 className="footer-nav-btn"
-                style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, padding: 0, transition: "color .2s", lineHeight: 1.2, margin: 0, height: "auto", minHeight: 0 }}
+                style={{ fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
                 onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
                 onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
               >
                 {teks(bahasa, t.label, ({ kegiatan: "Gallery", proposal: "Proposal", transparansi: "Fund Transparency", marketplace: "Marketplace" } as Record<string,string>)[t.key] ?? t.label)}
-              </button>
+              </a>
+            ))}
+            {[
+              ["/bank-sampah", "Bank Sampah", "Waste Bank"],
+              ["/learning-hub", "Ruang Belajar", "Learning Space"],
+              ["/posyandu", "Posyandu", "Posyandu"],
+              ["/ronda", "Ronda", "Night Patrol"],
+              ["/zakat", "Zakat", "Zakat"],
+              ["/voting", "E-Voting", "E-Voting"],
+              ["/pengaduan", "Pengaduan", "Resident Reports"],
+            ].map(([href, id, en]) => (
+              <a key={href} href={href}
+                style={{ fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
+                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
+              >
+                {teks(bahasa, id, en)}
+              </a>
             ))}
             <a href="/kalender" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}

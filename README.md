@@ -1,4 +1,4 @@
-# 🌿 Ciburial Eco-Digital Village
+# 🌿 Ciburial Eco Digital
 
 Inovasi Desa Mandiri Berbasis Kearifan Lokal dan Teknologi Tepat Guna.
 
@@ -98,4 +98,4 @@ Kp. Ciburial, Desa Hanjuang, Kec. Bungbulang, Kab. Garut, Jawa Barat 44165
 
 ## 📝 License
 
-© 2026 Ciburial Eco-Digital Village. All Rights Reserved.
+© 2026 Ciburial Eco Digital. All Rights Reserved.

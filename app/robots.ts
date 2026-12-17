@@ -1,15 +1,15 @@
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/admin/', '/api/'],
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin/", "/api/"],
       },
     ],
-    sitemap: 'https://www.ciburial.my.id/sitemap.xml',
-    host: 'https://www.ciburial.my.id',
-  }
+    sitemap: "https://www.ciburial.my.id/sitemap.xml",
+    host: "https://www.ciburial.my.id",
+  };
 }

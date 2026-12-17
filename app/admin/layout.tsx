@@ -10,9 +10,16 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminFromCookies, safeAdminNext } from "@/lib/admin-auth";
 import AdminNav from "./AdminNav";
+import { metadataHalaman } from "@/lib/seo";
 import "./admin-shared.css";
 
 export const dynamic = "force-dynamic";
+export const metadata = metadataHalaman({
+  path: "/admin",
+  title: "Admin Ciburial",
+  description: "Panel pengelola Ciburial Eco Digital Garut.",
+  index: false,
+});
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const h = await headers();
