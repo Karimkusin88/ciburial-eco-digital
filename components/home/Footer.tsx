@@ -23,8 +23,7 @@ export default function Footer({ onNavigate }: FooterProps) {
         {/* Brand */}
         <div>
           <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
-          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)", marginBottom: 8 }}>Eco Digital</div>
-          <p style={{ fontSize: BODY_SIZE, lineHeight: 1.6, color: MUTED_COLOR, margin: 0 }}>{teks(bahasa, "Pelopor Ciburial Eco Digital sejak 2026 — dari Garut untuk dunia.", "Pioneering Ciburial Eco Digital since 2026 — from Garut to the world.")}</p>
+          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Eco Digital</div>
         </div>
 
         {/* Lokasi */}

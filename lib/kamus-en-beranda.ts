@@ -316,8 +316,6 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Profil Ciburial": "Ciburial profile",
 
   /* ── components/home/Footer.tsx ── */
-  "Pelopor Ciburial Eco Digital sejak 2026 — dari Garut untuk dunia.":
-    "Pioneering Ciburial Eco Digital since 2026 — from Garut to the world.",
   "Kp Ciburial": "Ciburial Hamlet",
   "Desa Hanjuang, Kec. Bungbulang": "Hanjuang Village, Bungbulang District",
   "Kab. Garut 44165": "Garut Regency 44165",
