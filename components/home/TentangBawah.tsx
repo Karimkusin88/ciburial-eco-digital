@@ -35,56 +35,12 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
 
-            {/* FOKUS EMPAT PINTU — dampak, layanan utama, marketplace.
+            {/* FOKUS EMPAT PINTU — layanan utama dan marketplace.
                 Delapan layanan tidak lagi dipamerkan sekaligus di
                 beranda; daftar lengkapnya hidup di /layanan. */}
             <section className="sec latar-terrazzo" style={{ padding: "clamp(38px,6vw,76px) clamp(14px,3vw,28px) clamp(30px,5vw,58px)", overflowX: "clip" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-                    <Reveal>
-                        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
-                            {teks(bahasa, "Dampak nyata", "Real impact")}
-                        </p>
-                        <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "clamp(32px,5vw,48px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
-                            {teks(bahasa, "Yang sudah bekerja", "What is already working")}
-                        </h2>
-                    </Reveal>
-
-                    <div className="fokus-dampak" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
-                        <a
-                            href="/?tab=kegiatan"
-                            onClick={(e) => { e.preventDefault(); onNavigate("kegiatan"); }}
-                            aria-label={teks(bahasa, "Lihat Galeri Kampung Ciburial", "View the Kampung Ciburial Gallery")}
-                            style={{
-                                position: "relative",
-                                display: "block",
-                                minHeight: 220,
-                                overflow: "hidden",
-                                borderRadius: 24,
-                                border: "1px solid var(--warna-garis)",
-                                backgroundImage: "url('/sawah.jpeg')",
-                                backgroundSize: "cover",
-                                backgroundPosition: "center",
-                                boxShadow: "var(--bayangan-kartu)",
-                            }}
-                        >
-                            <span style={{ position: "absolute", left: 16, bottom: 16, padding: "7px 12px", borderRadius: 99, background: "var(--warna-latar)", color: "var(--warna-utama-pekat)", fontSize: 13, fontWeight: 800 }}>
-                                {teks(bahasa, "Kampung Ciburial", "Kampung Ciburial")}
-                            </span>
-                        </a>
-                        <div style={{ display: "grid", gap: 14 }}>
-                            {[
-                                { angka: teks(bahasa, "7 titik", "7 points"), label: teks(bahasa, "PJU sudah menyala", "street lights already on") },
-                                { angka: "171 kg", label: teks(bahasa, "sampah tercatat", "waste recorded") },
-                            ].map((fakta) => (
-                                <div key={fakta.label} style={{ padding: "20px 22px", borderRadius: 20, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)" }}>
-                                    <strong className="fnt" style={{ display: "block", fontSize: 32, lineHeight: 1, fontWeight: 600, color: "var(--warna-utama-pekat)" }}>{fakta.angka}</strong>
-                                    <span style={{ display: "block", marginTop: 7, fontSize: 14, color: "var(--warna-teks-lembut)" }}>{fakta.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div style={{ marginTop: "clamp(42px,7vw,68px)" }}>
+                    <div>
                         <Reveal>
                             <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
                                 {teks(bahasa, "Layanan Warga", "Resident Services")}
@@ -178,7 +134,6 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 </div>
                 <style>{`
                     @media (min-width: 768px) {
-                        .fokus-dampak { grid-template-columns: 1.25fr 1fr !important; }
                         .fokus-layanan { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
                         .fokus-marketplace { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
                     }
