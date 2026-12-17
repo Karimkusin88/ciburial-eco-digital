@@ -1,20 +1,63 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Kegiatan, KAT_CFG } from "./types";
+import { Kegiatan } from "./types";
 import { Image as ImageIcon, X, ChevronLeft, ChevronRight } from "@/components/ui/IkonTangan";
-import { useBahasa, t as teks } from "@/lib/bahasa";
+import { t as teks, useBahasa, type Bahasa } from "@/lib/bahasa";
+
+/* Galeri sebagai arsip kampung: judul rata kiri satu sistem, satu foto
+   unggulan besar, kartu foto penuh dengan judul menempel, kelompok per
+   tahun. Deskripsi di kartu cukup ringkasan dua baris; cerita lengkapnya
+   tampil di lightbox bersama tanggalnya. */
+
+function fotoDari(k: Kegiatan): string[] {
+  if (k.fotos && k.fotos.length) return k.fotos.filter(Boolean);
+  return k.foto ? k.foto.split(",").map(s => s.trim()).filter(Boolean) : [];
+}
+
+function adalahVideo(url: string): boolean {
+  const u = url.toLowerCase();
+  return u.includes(".mp4") || u.includes(".webm");
+}
+
+function formatTanggal(tanggal: string, bahasa: Bahasa): string {
+  const d = new Date(tanggal);
+  if (Number.isNaN(d.getTime())) return tanggal;
+  return d.toLocaleDateString(bahasa === "en" ? "en-GB" : "id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function tahunDari(tanggal: string): string {
+  const d = new Date(tanggal);
+  return Number.isNaN(d.getTime()) ? "" : String(d.getFullYear());
+}
 
 /* ─── LIGHTBOX ─── */
 interface LightboxProps {
+  kegiatan: Kegiatan;
   fotos: string[];
-  judul: string;
   startIdx: number;
+  bahasa: Bahasa;
   onClose: () => void;
 }
 
-function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
+function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps) {
   const [cur, setCur] = useState(startIdx);
+  const sentuhX = useRef<number | null>(null);
+  const geserTerakhir = useRef(0);
+  const tanganiGeser = (xAkhir: number) => {
+    if (sentuhX.current === null || fotos.length < 2) return;
+    const dx = xAkhir - sentuhX.current;
+    sentuhX.current = null;
+    if (Math.abs(dx) < 40) return;
+    const kini = Date.now();
+    if (kini - geserTerakhir.current < 500) return;
+    geserTerakhir.current = kini;
+    if (dx < 0) next(); else prev();
+  };
 
   const prev = useCallback(() => setCur(i => (i - 1 + fotos.length) % fotos.length), [fotos.length]);
   const next = useCallback(() => setCur(i => (i + 1) % fotos.length), [fotos.length]);
@@ -34,7 +77,6 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
   }, [onClose, prev, next]);
 
   const url = fotos[cur];
-  const isVideo = url.toLowerCase().includes(".mp4") || url.toLowerCase().includes(".webm");
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -45,10 +87,9 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
       onClick={onClose}
       style={{
         position: "fixed", inset: 0, zIndex: 9999,
-        background: "rgba(0,0,0,0.92)",
+        background: "rgba(10,24,17,0.94)",
         backdropFilter: "blur(12px)",
         display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
         animation: "lbFadeIn .2s ease",
       }}
     >
@@ -56,49 +97,51 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
       <div
         onClick={e => e.stopPropagation()}
         style={{
-          position: "absolute", top: 0, left: 0, right: 0,
-          padding: "16px 20px",
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          background: "linear-gradient(to bottom, rgba(0,0,0,0.7), transparent)",
-          zIndex: 2,
+          padding: "14px 18px 10px",
+          display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12,
         }}
       >
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#FAF7F1", lineHeight: 1.3 }}>{judul}</div>
-          {fotos.length > 1 && (
-            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
-              {cur + 1} / {fotos.length}
-            </div>
-          )}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-aksi-terang)" }}>
+            {formatTanggal(kegiatan.tanggal, bahasa)}
+          </div>
+          <div className="fnt" style={{ fontSize: "clamp(19px,4.5vw,26px)", fontWeight: 400, color: "#FAF7F1", lineHeight: 1.2, marginTop: 3 }}>
+            {kegiatan.judul}
+          </div>
         </div>
         <button
           onClick={onClose}
+          aria-label={teks(bahasa, "Tutup", "Close")}
           style={{
+            flex: "0 0 auto",
             width: 40, height: 40, borderRadius: "50%",
             background: "rgba(255,255,255,0.12)",
             border: "1px solid rgba(255,255,255,0.2)",
             color: "#FAF7F1", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
-            transition: "background .2s",
           }}
-          onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.22)")}
-          onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.12)")}
         >
           <X size={18} strokeWidth={2} />
         </button>
       </div>
 
-      {/* Media */}
+      {/* Media — bisa digeser pakai jari */}
       <div
         onClick={e => e.stopPropagation()}
+        onTouchStart={e => { sentuhX.current = e.touches[0].clientX; }}
+        onTouchEnd={e => tanganiGeser(e.changedTouches[0].clientX)}
+        onPointerDown={e => { sentuhX.current = e.clientX; }}
+        onPointerUp={e => tanganiGeser(e.clientX)}
         style={{
-          position: "absolute",
-          top: 80, bottom: 60, left: 16, right: 16,
+          position: "relative", flex: 1, minHeight: 0,
           display: "flex", alignItems: "center", justifyContent: "center",
+          padding: "4px 14px",
+          touchAction: "pan-y",
         }}
       >
-        {isVideo ? (
+        {adalahVideo(url) ? (
           <video
+            key={url}
             src={url}
             controls
             autoPlay
@@ -107,8 +150,10 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
           />
         ) : (
           <img
+            key={url}
             src={url}
-            alt={judul}
+            alt={kegiatan.judul}
+            draggable={false}
             style={{
               maxWidth: "100%", maxHeight: "100%",
               objectFit: "contain",
@@ -118,159 +163,235 @@ function Lightbox({ fotos, judul, startIdx, onClose }: LightboxProps) {
             }}
           />
         )}
+
+        {fotos.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              aria-label={teks(bahasa, "Foto sebelumnya", "Previous photo")}
+              style={{
+                position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)",
+                width: 42, height: 42, borderRadius: "50%",
+                background: "rgba(255,255,255,0.12)",
+                border: "1px solid rgba(255,255,255,0.2)",
+                color: "#FAF7F1", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >
+              <ChevronLeft size={21} strokeWidth={2} />
+            </button>
+            <button
+              onClick={next}
+              aria-label={teks(bahasa, "Foto berikutnya", "Next photo")}
+              style={{
+                position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
+                width: 42, height: 42, borderRadius: "50%",
+                background: "rgba(255,255,255,0.12)",
+                border: "1px solid rgba(255,255,255,0.2)",
+                color: "#FAF7F1", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >
+              <ChevronRight size={21} strokeWidth={2} />
+            </button>
+          </>
+        )}
       </div>
 
-      {/* Prev / Next */}
-      {fotos.length > 1 && (
-        <>
-          <button
-            onClick={e => { e.stopPropagation(); prev(); }}
+      {/* Cerita lengkap + strip thumbnail */}
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{ padding: "10px 18px calc(16px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        {kegiatan.deskripsi && (
+          <p style={{
+            margin: "0 auto", maxWidth: 680, textAlign: "center",
+            fontSize: 13.5, lineHeight: 1.65, color: "rgba(250,247,241,0.85)",
+            maxHeight: "18vh", overflowY: "auto",
+          }}>
+            {kegiatan.deskripsi}
+          </p>
+        )}
+        {fotos.length > 1 && (
+          <div
+            className="galeri-thumb-strip"
             style={{
-              position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)",
-              width: 44, height: 44, borderRadius: "50%",
-              background: "rgba(255,255,255,0.12)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              color: "#FAF7F1", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background .2s",
+              marginTop: kegiatan.deskripsi ? 12 : 2,
+              display: "flex", gap: 8, justifyContent: "center",
+              overflowX: "auto", padding: "2px 2px 4px",
             }}
-            onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.25)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.12)")}
           >
-            <ChevronLeft size={22} strokeWidth={2} />
-          </button>
-          <button
-            onClick={e => { e.stopPropagation(); next(); }}
-            style={{
-              position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)",
-              width: 44, height: 44, borderRadius: "50%",
-              background: "rgba(255,255,255,0.12)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              color: "#FAF7F1", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background .2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.25)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.12)")}
-          >
-            <ChevronRight size={22} strokeWidth={2} />
-          </button>
-        </>
-      )}
-
-      {/* Dot indicators */}
-      {fotos.length > 1 && (
-        <div
-          onClick={e => e.stopPropagation()}
-          style={{
-            position: "absolute", bottom: 24,
-            display: "flex", gap: 8,
-          }}
-        >
-          {fotos.map((_, i) => (
-            <div
-              key={i}
-              onClick={() => setCur(i)}
-              style={{
-                width: i === cur ? 24 : 8, height: 8, borderRadius: 99,
-                background: i === cur ? "var(--warna-aksi-terang)" : "rgba(255,255,255,0.35)",
-                cursor: "pointer",
-                transition: "all .3s cubic-bezier(.22,1,.36,1)",
-              }}
-            />
-          ))}
-        </div>
-      )}
+            {fotos.map((f, i) => (
+              <button
+                key={i}
+                onClick={() => setCur(i)}
+                aria-label={`${teks(bahasa, "Foto", "Photo")} ${i + 1} / ${fotos.length}`}
+                style={{
+                  flex: "0 0 auto", width: 54, height: 40, padding: 0,
+                  borderRadius: 8, overflow: "hidden", cursor: "pointer",
+                  border: i === cur ? "2px solid var(--warna-aksi-terang)" : "2px solid rgba(255,255,255,0.18)",
+                  opacity: i === cur ? 1 : 0.55,
+                  background: "rgba(255,255,255,0.08)",
+                  transition: "opacity .2s, border-color .2s",
+                }}
+              >
+                {adalahVideo(f) ? (
+                  <video src={f} muted playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                ) : (
+                  <img src={f} alt="" loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+        {fotos.length > 1 && (
+          <div style={{ textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 6 }}>
+            {cur + 1} / {fotos.length}
+          </div>
+        )}
+      </div>
 
       <style>{`
         @keyframes lbFadeIn { from { opacity:0 } to { opacity:1 } }
+        .galeri-thumb-strip::-webkit-scrollbar { display: none; }
+        .galeri-thumb-strip { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
     </div>,
     document.body
   );
 }
 
-/* ─── SLIDER (thumbnail in card) ─── */
-interface SliderProps {
+/* ─── MEDIA KARTU (geser dalam kartu) ─── */
+function MediaKartu({
+  fotos, judul, unggulan, onOpen,
+}: {
   fotos: string[];
   judul: string;
-  onOpenLightbox: (idx: number) => void;
-}
-
-function KegiatanSlider({ fotos, judul, onOpenLightbox }: SliderProps) {
+  unggulan?: boolean;
+  onOpen: (idx: number) => void;
+}) {
   const [act, setAct] = useState(0);
+  if (fotos.length === 0) {
+    return (
+      <div style={{ width: "100%", height: "100%", background: "var(--warna-permukaan-lembut)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-lembut)" }}>
+        <ImageIcon size={40} strokeWidth={1.5} />
+      </div>
+    );
+  }
   return (
-    <div style={{ position: "relative", width: "100%", aspectRatio: "4/3", overflow: "hidden", background: "var(--warna-pekat)", cursor: "zoom-in" }}>
+    <>
       <div
-        className="hide-scroll"
+        className="galeri-media-scroll"
         onScroll={e => {
           const w = e.currentTarget.clientWidth;
+          if (!w) return;
           const idx = Math.round(e.currentTarget.scrollLeft / w);
           if (idx !== act) setAct(idx);
         }}
-        style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", width: "100%", height: "100%", scrollBehavior: "smooth" }}
+        style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", width: "100%", height: "100%" }}
       >
         {fotos.map((url, idx) => (
           <div
             key={idx}
-            onClick={() => onOpenLightbox(idx)}
-            style={{ scrollSnapAlign: "center", flex: "0 0 100%", height: "100%", position: "relative" }}
+            onClick={() => onOpen(idx)}
+            style={{ scrollSnapAlign: "center", flex: "0 0 100%", height: "100%", cursor: "zoom-in" }}
           >
-            {(url.toLowerCase().includes(".mp4") || url.toLowerCase().includes(".webm")) ? (
-              <video src={url} playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {adalahVideo(url) ? (
+              <video src={url} playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             ) : (
-              <img src={url} alt={`${judul} ${idx}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              <img
+                src={url}
+                alt={idx === 0 ? judul : `${judul} ${idx + 1}`}
+                loading={unggulan && idx === 0 ? "eager" : "lazy"}
+                decoding="async"
+                draggable={false}
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
             )}
           </div>
         ))}
       </div>
-      <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 6, background: "rgba(0,0,0,0.5)", padding: "6px 10px", borderRadius: 16, backdropFilter: "blur(4px)" }}>
-        {fotos.map((_, idx) => (
-          <div key={idx} style={{ width: 6, height: 6, borderRadius: "50%", background: act === idx ? "#FAF7F1" : "rgba(255,255,255,0.4)", transition: "background .3s", boxShadow: act === idx ? "0 0 8px rgba(255,255,255,0.8)" : "none" }} />
-        ))}
-      </div>
-      <div style={{ position: "absolute", top: 12, right: 12, background: "rgba(0,0,0,0.5)", color: "white", padding: "4px 10px", borderRadius: 12, fontSize: 10, fontWeight: 800, backdropFilter: "blur(4px)", letterSpacing: ".1em" }}>
-        {act + 1} / {fotos.length}
-      </div>
-    </div>
+      {fotos.length > 1 && (
+        <div style={{
+          position: "absolute", top: 12, right: 12, zIndex: 3,
+          background: "rgba(10,24,17,0.55)", color: "#FAF7F1",
+          padding: "3px 9px", borderRadius: 99, fontSize: 10.5, fontWeight: 700,
+          letterSpacing: ".06em", backdropFilter: "blur(4px)", pointerEvents: "none",
+        }}>
+          {act + 1} / {fotos.length}
+        </div>
+      )}
+    </>
   );
 }
 
-/* ─── EXPANDABLE TEXT ─── */
-function ExpandableText({ text }: { text: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const isLong = text.length > 120;
-
+/* ─── KARTU FOTO PENUH ─── */
+function KartuGaleri({
+  k, bahasa, unggulan, onOpen,
+}: {
+  k: Kegiatan;
+  bahasa: Bahasa;
+  unggulan?: boolean;
+  onOpen: (k: Kegiatan, idx: number) => void;
+}) {
+  const fotos = fotoDari(k);
   return (
-    <div>
-      <p style={{ 
-        fontSize: "clamp(11px, 2.8vw, 13px)", 
-        lineHeight: 1.5, 
-        color: "var(--warna-teks-lembut)", 
-        marginBottom: isLong && !expanded ? 4 : (isLong && expanded ? 8 : 0),
-        display: expanded ? "block" : "-webkit-box",
-        WebkitLineClamp: expanded ? "unset" : 3,
-        WebkitBoxOrient: "vertical",
-        overflow: "hidden"
-      }}>
-        {text}
-      </p>
-      {isLong && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }} 
-          style={{ 
-            background: "none", border: "none", color: "var(--warna-aksi)", 
-            fontSize: "clamp(11px, 2.8vw, 12px)", fontWeight: 700, 
-            padding: 0, cursor: "pointer", display: "inline-block",
-            transition: "color 0.2s"
+    <article
+      className={unggulan ? "galeri-unggulan" : "galeri-kartu"}
+      style={{
+        position: "relative", overflow: "hidden",
+        borderRadius: unggulan ? 20 : 16,
+        background: "var(--warna-pekat)",
+        boxShadow: "var(--bayangan-kartu)",
+      }}
+    >
+      <MediaKartu fotos={fotos} judul={k.judul} unggulan={unggulan} onOpen={idx => onOpen(k, idx)} />
+      {/* Judul + ringkasan menempel di foto */}
+      <div
+        style={{
+          position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 2,
+          padding: unggulan ? "clamp(44px,8vw,72px) clamp(18px,3.5vw,32px) clamp(16px,3vw,26px)" : "44px 14px 13px",
+          background: "linear-gradient(to top, rgba(10,24,17,0.82) 0%, rgba(10,24,17,0.45) 55%, transparent 100%)",
+          pointerEvents: "none",
+        }}
+      >
+        <div style={{
+          fontSize: unggulan ? 11.5 : 10, fontWeight: 700,
+          letterSpacing: ".1em", textTransform: "uppercase",
+          color: "var(--warna-aksi-terang)",
+        }}>
+          <span style={{ color: "rgba(250,247,241,0.85)", letterSpacing: ".04em", textTransform: "none", fontWeight: 600 }}>
+            {formatTanggal(k.tanggal, bahasa)}
+          </span>
+        </div>
+        <h3
+          className="fnt"
+          style={{
+            margin: unggulan ? "6px 0 0" : "4px 0 0",
+            fontSize: unggulan ? "clamp(24px,4.6vw,40px)" : "clamp(15px,2.2vw,19px)",
+            fontWeight: 400, lineHeight: 1.18, letterSpacing: "-.01em",
+            color: "#FAF7F1",
+            display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
           }}
-          onMouseEnter={e => e.currentTarget.style.color = "var(--warna-utama)"}
-          onMouseLeave={e => e.currentTarget.style.color = "var(--warna-aksi)"}
         >
-          {expanded ? "Sembunyikan" : "Lihat selengkapnya"}
-        </button>
-      )}
-    </div>
+          {k.judul}
+        </h3>
+        {k.deskripsi && (
+          <p
+            className={unggulan ? undefined : "galeri-ringkas"}
+            style={{
+              margin: unggulan ? "8px 0 0" : "5px 0 0",
+              maxWidth: unggulan ? 620 : undefined,
+              fontSize: unggulan ? "clamp(13px,2vw,15px)" : 12,
+              lineHeight: 1.55, color: "rgba(250,247,241,0.85)",
+              display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+            }}
+          >
+            {k.deskripsi}
+          </p>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -282,112 +403,168 @@ interface KegiatanTabProps {
 
 export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
   const [bahasa] = useBahasa();
-  const [lightbox, setLightbox] = useState<{ fotos: string[]; judul: string; idx: number } | null>(null);
+  const [lightbox, setLightbox] = useState<{ k: Kegiatan; idx: number } | null>(null);
 
-  const kegFil = kegiatan;
+  const terurut = useMemo(
+    () => [...kegiatan].sort((a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime()),
+    [kegiatan]
+  );
+  const unggulan = terurut.find(k => fotoDari(k).length > 0) ?? terurut[0];
+  const sisanya = terurut.filter(k => k !== unggulan);
 
-  const openLightbox = (fotos: string[], judul: string, idx = 0) => setLightbox({ fotos, judul, idx });
-  const closeLightbox = () => setLightbox(null);
+  const totalFoto = terurut.reduce((n, k) => n + fotoDari(k).length, 0);
+  const tahunList = terurut.map(k => tahunDari(k.tanggal)).filter(Boolean);
+  const rentangTahun = tahunList.length
+    ? (Math.min(...tahunList.map(Number)) === Math.max(...tahunList.map(Number))
+        ? tahunList[0]
+        : `${Math.min(...tahunList.map(Number))}–${Math.max(...tahunList.map(Number))}`)
+    : "";
+
+  const kelompokTahun = useMemo(() => {
+    const peta = new Map<string, Kegiatan[]>();
+    for (const k of sisanya) {
+      const th = tahunDari(k.tanggal) || teks(bahasa, "Lainnya", "Other");
+      const arr = peta.get(th) ?? [];
+      arr.push(k);
+      peta.set(th, arr);
+    }
+    return [...peta.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sisanya, bahasa]);
+
+  const buka = (k: Kegiatan, idx: number) => {
+    if (fotoDari(k).length) setLightbox({ k, idx });
+  };
 
   return (
-    <div className="pi latar-terrazzo" style={{ paddingTop: "clamp(48px,7vw,84px)", paddingBottom: "clamp(56px,8vw,96px)", minHeight: "100vh" }}>
-
-      {/* Lightbox */}
+    <div className="pi latar-terrazzo" style={{ paddingTop: "clamp(40px,6vw,72px)", paddingBottom: "clamp(52px,7vw,88px)", minHeight: "100vh" }}>
       {lightbox && (
         <Lightbox
-          fotos={lightbox.fotos}
-          judul={lightbox.judul}
+          kegiatan={lightbox.k}
+          fotos={fotoDari(lightbox.k)}
           startIdx={lightbox.idx}
-          onClose={closeLightbox}
+          bahasa={bahasa}
+          onClose={() => setLightbox(null)}
         />
       )}
 
-      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
-
-        {/* Header */}
-        <div style={{ marginBottom: 36, textAlign: "center" }}>
-          <div style={{ display: "inline-block", width: "44px", height: "3px", background: "var(--warna-aksen)", borderRadius: "99px", marginBottom: "24px" }} />
-          <h1 className="fnt" style={{ fontSize: "clamp(40px,7vw,64px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: 12 }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
+        {/* Header rata kiri satu sistem */}
+        <div style={{ marginBottom: "clamp(22px,4vw,36px)" }}>
+          <h1 className="fnt" style={{ margin: 0, fontSize: "clamp(36px,6vw,56px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.05, letterSpacing: "-.03em" }}>
             {teks(bahasa, "Galeri", "Gallery")}
           </h1>
+          {!dataLoad && terurut.length > 0 && (
+            <div style={{ marginTop: 10, fontSize: 13, color: "var(--warna-teks-lembut)" }}>
+              {terurut.length} {teks(bahasa, "kegiatan", terurut.length === 1 ? "activity" : "activities")}
+              {" · "}{totalFoto} {teks(bahasa, "foto", totalFoto === 1 ? "photo" : "photos")}
+              {rentangTahun ? ` · ${rentangTahun}` : ""}
+            </div>
+          )}
         </div>
-
 
         {/* Skeleton */}
         {dataLoad && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px),1fr))", gap: 24 }}>
-            {[1, 2, 3].map(i => <div key={i} className="sk" style={{ aspectRatio: "4/3", borderRadius: 16 }} />)}
+          <div>
+            <div className="sk galeri-unggulan" style={{ borderRadius: 20, marginBottom: 24 }} />
+            <div className="galeri-grid">
+              {[1, 2, 3].map(i => <div key={i} className="sk galeri-kartu" style={{ borderRadius: 16 }} />)}
+            </div>
           </div>
         )}
 
-        {/* Grid */}
-        {!dataLoad && (
-          kegFil.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={44} strokeWidth={1.5} /></div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>Belum ada foto.</div>
-              <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>Foto kegiatan berikutnya akan tampil di sini.</div>
+        {!dataLoad && terurut.length === 0 && (
+          <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={44} strokeWidth={1.5} /></div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>
+              {teks(bahasa, "Belum ada foto.", "No photos yet.")}
             </div>
-          ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px),1fr))", gap: 24 }} className="kegiatan-grid">
-              {kegFil.map((k) => {
-                const kat = KAT_CFG[k.kategori] || { label: "Lainnya", bg: "rgba(90,74,64,.08)", color: "var(--warna-teks-lembut)" };
-                const d = new Date(k.tanggal);
-                const fotoList = k.foto ? k.foto.split(',').filter(Boolean) : [];
-                return (
-                  <div
-                    key={k.id}
-                    className="keg-card"
-                    style={{
-                      background: "var(--warna-permukaan)",
-                      border: "1px solid var(--warna-garis)",
-                      borderRadius: 16, overflow: "hidden",
-                      transition: "all 0.35s cubic-bezier(.22,1,.36,1)",
-                      boxShadow: "var(--bayangan-kartu)"
-                    }}
-                    onMouseEnter={e => {
-                      (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "var(--bayangan-angkat)";
-                    }}
-                    onMouseLeave={e => {
-                      (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "var(--bayangan-kartu)";
-                    }}
-                  >
-                    {/* Media area */}
-                    {fotoList.length > 1 ? (
-                      <KegiatanSlider fotos={fotoList} judul={k.judul} onOpenLightbox={(idx) => openLightbox(fotoList, k.judul, idx)} />
-                    ) : fotoList.length === 1 ? (
-                      <div
-                        onClick={() => openLightbox(fotoList, k.judul, 0)}
-                        style={{ position: "relative", width: "100%", aspectRatio: "4/3", overflow: "hidden", cursor: "zoom-in", background: "var(--warna-permukaan-lembut)" }}
-                      >
-                        {(fotoList[0].toLowerCase().includes(".mp4") || fotoList[0].toLowerCase().includes(".webm")) ? (
-                          <video src={fotoList[0]} playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                        ) : (
-                          <img src={fotoList[0]} alt={k.judul} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ aspectRatio: "4/3", background: "var(--warna-permukaan-lembut)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-lembut)" }}><ImageIcon size={40} strokeWidth={1.5} /></div>
-                    )}
+            <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>
+              {teks(bahasa, "Foto kegiatan berikutnya akan tampil di sini.", "Photos from upcoming activities will appear here.")}
+            </div>
+          </div>
+        )}
 
-                    {/* Info */}
-                    <div style={{ padding: "16px 18px 18px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, gap: 8 }}>
-                        <span style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".08em", padding: "clamp(4px, 1vw, 6px) clamp(8px, 2vw, 13px)", borderRadius: 6, background: kat.bg, color: kat.color }}>{kat.label}</span>
-                        <span style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", whiteSpace: "nowrap" }}>{d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span>
-                      </div>
-                      <h3 style={{ fontSize: 15.5, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 5, lineHeight: 1.35 }}>{k.judul}</h3>
-                      {k.deskripsi && <ExpandableText text={k.deskripsi} />}
-                    </div>
-                  </div>
-                );
-              })}
+        {!dataLoad && unggulan && (
+          <>
+            {/* Foto unggulan kegiatan terbaru */}
+            <KartuGaleri k={unggulan} bahasa={bahasa} unggulan onOpen={buka} />
+
+            {/* Kelompok per tahun */}
+            {kelompokTahun.map(([tahun, daftar]) => (
+              <section key={tahun} style={{ marginTop: "clamp(34px,5vw,52px)" }}>
+                <div style={{
+                  display: "flex", alignItems: "baseline", gap: 12,
+                  borderTop: "1px solid var(--warna-garis)",
+                  paddingTop: "clamp(16px,3vw,24px)", marginBottom: 18,
+                }}>
+                  <h2 className="fnt" style={{ margin: 0, fontSize: "clamp(28px,4.5vw,40px)", fontWeight: 300, lineHeight: 1, letterSpacing: "-.02em", color: "var(--warna-utama)" }}>
+                    {tahun}
+                  </h2>
+                  <span style={{ fontSize: 12.5, color: "var(--warna-teks-samar)" }}>
+                    {daftar.length} {teks(bahasa, "kegiatan", daftar.length === 1 ? "activity" : "activities")}
+                  </span>
+                </div>
+                <div className="galeri-grid">
+                  {daftar.map(k => (
+                    <KartuGaleri key={k.id} k={k} bahasa={bahasa} onOpen={buka} />
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {/* Penutup: galeri hidup dari warga */}
+            <div style={{
+              marginTop: "clamp(40px,6vw,64px)",
+              borderTop: "1px solid var(--warna-garis)",
+              paddingTop: "clamp(22px,4vw,32px)",
+              display: "flex", flexWrap: "wrap", alignItems: "center",
+              justifyContent: "space-between", gap: 14,
+            }}>
+              <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--warna-teks-lembut)", maxWidth: 520 }}>
+                {teks(
+                  bahasa,
+                  "Punya foto kegiatan kampung? Kirim ke admin, biar arsip Ciburial makin lengkap.",
+                  "Have photos of village activities? Send them to the admin so the Ciburial archive keeps growing."
+                )}
+              </p>
+              <a
+                href={`https://wa.me/6285520934340?text=${encodeURIComponent(teks(bahasa, "Halo admin, saya mau kirim foto kegiatan untuk Galeri Ciburial.", "Hello admin, I would like to send activity photos for the Ciburial Gallery."))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 8,
+                  background: "var(--warna-aksi)", color: "#FFFDF8",
+                  fontSize: 13, fontWeight: 700, letterSpacing: ".02em",
+                  padding: "11px 20px", borderRadius: 99, textDecoration: "none",
+                  boxShadow: "var(--bayangan-kartu)",
+                }}
+              >
+                {teks(bahasa, "Kirim foto", "Send photos")}
+              </a>
             </div>
-          )
+          </>
         )}
       </div>
+
+      <style>{`
+        .galeri-media-scroll::-webkit-scrollbar { display: none; }
+        .galeri-media-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .galeri-unggulan { aspect-ratio: 16 / 9; }
+        .galeri-kartu { aspect-ratio: 4 / 3; }
+        .galeri-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+          gap: 22px;
+        }
+        @media (max-width: 640px) {
+          .galeri-unggulan { aspect-ratio: 4 / 3; }
+          .galeri-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+          .galeri-kartu { aspect-ratio: 3 / 4; border-radius: 14px !important; }
+          /* Di dua kolom HP ringkasan bikin sempit; cerita lengkapnya di lightbox. */
+          .galeri-ringkas { display: none !important; }
+        }
+      `}</style>
     </div>
   );
 }
