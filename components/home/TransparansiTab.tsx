@@ -27,6 +27,35 @@ const KATEGORI_DANA_RAB = new Set([
   "Donasi Perantau",
 ]);
 
+// Terjemahan label kategori untuk tampilan mode EN saja. Nilai kategori di
+// data dan logika pencocokan (KATEGORI_DANA_RAB, alokasi, ringkasan sumber
+// dana) tetap memakai label Indonesia aslinya; kategori yang tidak dikenal
+// tampil apa adanya. Daftar mengikuti kategori masuk/keluar di admin,
+// kategori yang dibuat server (komisi, kontribusi ronda), dan label ALOKASI.
+const KATEGORI_EN: Record<string, string> = {
+  "Donasi Online": "Online Donation",
+  "Donasi Warga": "Resident Donation",
+  "Donasi Institusi": "Institutional Donation",
+  "Donasi Perantau": "Diaspora Donation",
+  "Komisi Marketplace": "Marketplace Commission",
+  "Kontribusi Ronda": "Patrol Contribution",
+  "Infak / Sedekah DKM": "Infaq / Charity (DKM)",
+  Marketplace: "Marketplace",
+  "Bank Sampah": "Waste Bank",
+  Lainnya: "Other",
+  "Tiang PJU Stainless": "Stainless Street Light Poles",
+  "Lampu PJU Cobra 50Watt": "50W Cobra Street Lights",
+  "Kabel Twisted SR 2x10mm": "2x10mm Twisted SR Cable",
+  "Semen & Pasir": "Cement & Sand",
+  "Cetakan PJU": "Street Light Molds",
+  "Cat & Material": "Paint & Materials",
+};
+
+function labelKategori(kategori: string, bahasa: Bahasa): string {
+  if (bahasa !== "en") return kategori;
+  return KATEGORI_EN[kategori] ?? kategori;
+}
+
 type FilterTipe = "semua" | "masuk" | "keluar";
 type TransaksiBerjalan = Transaksi & { saldoBerjalan: number };
 
@@ -290,6 +319,7 @@ export default function TransparansiTab() {
       new Date().toLocaleTimeString("id-ID", {
         hour: "2-digit",
         minute: "2-digit",
+        timeZone: "Asia/Jakarta",
       }),
     );
   }, []);
@@ -423,7 +453,7 @@ export default function TransparansiTab() {
         ...transaksiKronologis.map((item) => [
           item.tanggal.slice(0, 10),
           item.keterangan,
-          item.kategori,
+          labelKategori(item.kategori, bahasa),
           item.tipe === "masuk"
             ? teks(bahasa, "Masuk", "In")
             : teks(bahasa, "Keluar", "Out"),
@@ -559,8 +589,8 @@ export default function TransparansiTab() {
               : live
                 ? teks(
                     bahasa,
-                    `Diperbarui ${updated}`,
-                    `Updated ${updated.replace(".", ":")}`,
+                    `Diperbarui ${updated} WIB`,
+                    `Updated ${updated.replace(".", ":")} WIB`,
                   )
                 : teks(bahasa, "Memuat data…", "Loading data…")}
           </p>
@@ -934,7 +964,7 @@ export default function TransparansiTab() {
                           color: WARNA.utama,
                         }}
                       >
-                        {item.label}
+                        {labelKategori(item.label, bahasa)}
                       </h3>
                       <p
                         style={{
@@ -963,7 +993,7 @@ export default function TransparansiTab() {
                   </div>
                   <div
                     role="progressbar"
-                    aria-label={item.label}
+                    aria-label={labelKategori(item.label, bahasa)}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(Math.min(100, persen))}
@@ -1166,7 +1196,7 @@ export default function TransparansiTab() {
                             color: WARNA.teksSamar,
                           }}
                         >
-                          {item.kategori} ·{" "}
+                          {labelKategori(item.kategori, bahasa)} ·{" "}
                           {item.tipe === "masuk"
                             ? teks(bahasa, "Masuk", "In")
                             : teks(bahasa, "Keluar", "Out")}
