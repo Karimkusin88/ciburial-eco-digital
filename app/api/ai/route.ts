@@ -410,14 +410,26 @@ async function execTool(name: string, args: any, req?: NextRequest, keadaan?: { 
             nama_pelapor: teksBersih(args?.nama_pelapor, 80) || "Anonim",
             no_wa_pelapor: teksBersih(args?.no_wa_pelapor, 20),
             status: "masuk",
+            // Moderasi sama dengan halaman pengaduan: belum tayang
+            // sampai admin menyetujui.
+            tampil_publik: false,
           })
           .select("id")
           .single();
-        if (error) return JSON.stringify({ error: "Pengaduan gagal terkirim. Coba lewat halaman /pengaduan." });
+        let hasilAkhir = { data, error };
+        if (error && /tampil_publik|column/i.test(error.message ?? "")) {
+          hasilAkhir = await db.from("pengaduan").insert({
+            judul, deskripsi, kategori,
+            nama_pelapor: teksBersih(args?.nama_pelapor, 80) || "Anonim",
+            no_wa_pelapor: teksBersih(args?.no_wa_pelapor, 20),
+            status: "masuk",
+          }).select("id").single();
+        }
+        if (hasilAkhir.error) return JSON.stringify({ error: "Pengaduan gagal terkirim. Coba lewat halaman /pengaduan." });
         return JSON.stringify({
           success: true,
-          id: data?.id,
-          message: "Pengaduan berhasil terkirim dan masuk daftar admin untuk ditindaklanjuti.",
+          id: hasilAkhir.data?.id,
+          message: "Pengaduan berhasil terkirim, masuk daftar admin untuk dibaca dan dimoderasi sebelum tayang.",
         });
       }
 

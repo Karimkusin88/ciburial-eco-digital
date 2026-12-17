@@ -1,6 +1,9 @@
 "use client";
-// Kelola pengaduan warga. Data lewat /api/admin/data (server, sesi admin);
-// nama dan nomor WA pelapor hanya tampil di sini, tidak di halaman publik.
+// Kelola + moderasi pengaduan warga. Laporan baru TIDAK langsung tayang:
+// admin membaca di sini lalu menekan "Tayangkan" untuk yang layak
+// (tampil_publik), atau membiarkannya tertahan. Data lewat
+// /api/admin/data (server, sesi admin); nama dan nomor WA pelapor hanya
+// tampil di sini, tidak di halaman publik.
 import { useCallback, useEffect, useState } from "react";
 import "../admin-styles-heroic.css";
 import { supabase } from "@/lib/admin-supabase";
@@ -13,12 +16,14 @@ interface Pengaduan {
   judul: string;
   deskripsi: string;
   status: string;
+  tampil_publik?: boolean | null;
   tanggapan?: string | null;
   created_at: string;
 }
 
 const STATUS = [
   { v: "semua", label: "Semua" },
+  { v: "menunggu", label: "Menunggu moderasi" },
   { v: "masuk", label: "Baru masuk" },
   { v: "diproses", label: "Sedang diproses" },
   { v: "selesai", label: "Selesai" },
@@ -41,6 +46,8 @@ export default function AdminPengaduanPage() {
   const [draftTanggapan, setDraftTanggapan] = useState<Record<string, string>>({});
   const [menyimpanTanggapan, setMenyimpanTanggapan] = useState<string | null>(null);
   const [kolomTanggapanAda, setKolomTanggapanAda] = useState<boolean | null>(null);
+  const [kolomModerasiAda, setKolomModerasiAda] = useState<boolean | null>(null);
+  const [memoderasi, setMemoderasi] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
 
   const ambil = useCallback(async () => {
@@ -49,17 +56,29 @@ export default function AdminPengaduanPage() {
     // itu dulu; bila gagal, ulangi tanpa kolomnya supaya halaman tetap jalan.
     let hasil = await supabase
       .from("pengaduan")
-      .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,tanggapan,created_at")
+      .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,tampil_publik,tanggapan,created_at")
       .order("created_at", { ascending: false })
       .limit(500);
+    if (!hasil.error) { setKolomTanggapanAda(true); setKolomModerasiAda(true); }
     if (hasil.error) {
-      const tanpa = await supabase
+      // Kolom tampil_publik belum ada (SQL moderasi belum jalan): turun
+      // bertahap supaya halaman tetap jalan dan admin diberi tahu.
+      const tanpaModerasi = await supabase
         .from("pengaduan")
-        .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,created_at")
+        .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,tanggapan,created_at")
         .order("created_at", { ascending: false })
         .limit(500);
-      if (!tanpa.error) { setKolomTanggapanAda(false); hasil = tanpa; }
-    } else setKolomTanggapanAda(true);
+      if (!tanpaModerasi.error) {
+        setKolomTanggapanAda(true); setKolomModerasiAda(false); hasil = tanpaModerasi;
+      } else {
+        const tanpa = await supabase
+          .from("pengaduan")
+          .select("id,nama_pelapor,no_wa_pelapor,kategori,judul,deskripsi,status,created_at")
+          .order("created_at", { ascending: false })
+          .limit(500);
+        if (!tanpa.error) { setKolomTanggapanAda(false); setKolomModerasiAda(false); hasil = tanpa; }
+      }
+    }
     if (hasil.error) setGagal("Gagal memuat pengaduan. Coba muat ulang halaman ini.");
     else { setGagal(""); setList(hasil.data || []); }
     setLoading(false);
@@ -77,6 +96,22 @@ export default function AdminPengaduanPage() {
     setList((lama) => lama.map((x) => (x.id === p.id ? { ...x, status } : x)));
   }
 
+  async function ubahTayang(p: Pengaduan, tayang: boolean) {
+    setMemoderasi(p.id);
+    const { error } = await supabase.from("pengaduan").update({ tampil_publik: tayang }).eq("id", p.id);
+    setMemoderasi(null);
+    if (error) {
+      setKolomModerasiAda(false);
+      setGagal("Gagal mengubah tayangan — kolom moderasi tampaknya belum ada di basis data. Jalankan SQL yang tertera di atas, lalu coba lagi.");
+      return;
+    }
+    setGagal("");
+    setPesan(tayang
+      ? "Laporan ditayangkan di daftar publik (tanpa nama pelapor)."
+      : "Laporan disembunyikan dari daftar publik. Isinya tetap tersimpan di admin.");
+    setList((lama) => lama.map((x) => (x.id === p.id ? { ...x, tampil_publik: tayang } : x)));
+  }
+
   async function simpanTanggapan(p: Pengaduan) {
     const isi = (draftTanggapan[p.id] ?? p.tanggapan ?? "").trim();
     setMenyimpanTanggapan(p.id);
@@ -89,18 +124,21 @@ export default function AdminPengaduanPage() {
       return;
     }
     setGagal("");
-    setPesan("Tanggapan tersimpan dan tampil di daftar pengaduan publik (tanpa nama pelapor).");
+    setPesan(p.tampil_publik
+      ? "Tanggapan tersimpan dan tampil di daftar pengaduan publik (tanpa nama pelapor)."
+      : "Tanggapan tersimpan. Laporan ini belum tayang, jadi tanggapan ikut tampil setelah laporan ditayangkan.");
     setList((lama) => lama.map((x) => (x.id === p.id ? { ...x, tanggapan: isi || null } : x)));
   }
 
   function eksporCsv() {
     const sel = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const baris = [
-      ["Tanggal", "Kategori", "Judul", "Isi laporan", "Status", "Nama pelapor", "No. WhatsApp pelapor", "Tanggapan admin"].map(sel).join(";"),
+      ["Tanggal", "Kategori", "Judul", "Isi laporan", "Status", "Tayang publik", "Nama pelapor", "No. WhatsApp pelapor", "Tanggapan admin"].map(sel).join(";"),
       ...tampil.map((p) => [
         new Date(p.created_at).toLocaleDateString("id-ID"),
         p.kategori, p.judul, p.deskripsi,
         STATUS_LABEL[p.status] || p.status,
+        p.tampil_publik ? "Tayang" : "Belum tayang",
         p.nama_pelapor || "Anonim", p.no_wa_pelapor || "", p.tanggapan || "",
       ].map(sel).join(";")),
     ];
@@ -114,7 +152,8 @@ export default function AdminPengaduanPage() {
   }
 
   const tampil = list.filter((p) => {
-    if (filter !== "semua" && p.status !== filter) return false;
+    if (filter === "menunggu" && p.tampil_publik) return false;
+    if (filter !== "semua" && filter !== "menunggu" && p.status !== filter) return false;
     const q = cari.trim().toLowerCase();
     if (!q) return true;
     return [p.judul, p.deskripsi, p.kategori, p.nama_pelapor || ""]
@@ -126,12 +165,15 @@ export default function AdminPengaduanPage() {
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px 48px" }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: "#1a2e1f", margin: "0 0 4px" }}>📢 Pengaduan Warga</h1>
         <p style={{ color: "#4E5B52", fontSize: 14, margin: "0 0 20px" }}>
-          Baca laporan warga dan ubah statusnya. Nama pelapor hanya terlihat di halaman admin ini.
+          Laporan baru tidak langsung tayang. Baca dulu di sini, lalu tayangkan yang layak;
+          yang berisi fitnah atau nomor orang lain biar tertahan. Nama pelapor hanya terlihat di halaman admin ini.
         </p>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
           {STATUS.map((s) => {
-            const jumlah = s.v === "semua" ? list.length : list.filter((p) => p.status === s.v).length;
+            const jumlah = s.v === "semua" ? list.length
+              : s.v === "menunggu" ? list.filter((p) => !p.tampil_publik).length
+              : list.filter((p) => p.status === s.v).length;
             return (
               <button key={s.v} onClick={() => setFilter(s.v)} style={{
                 minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
@@ -158,6 +200,13 @@ export default function AdminPengaduanPage() {
           style={{ width: "100%", minHeight: 44, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", marginBottom: 18, boxSizing: "border-box" }}
         />
 
+        {kolomModerasiAda === false && (
+          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
+            Kolom <strong>tampil_publik</strong> belum ada di basis data, jadi moderasi belum aktif dan laporan masih tayang seperti sebelumnya.
+            Jalankan sekali <code style={{ background: "rgba(0,0,0,0.06)", padding: "2px 6px", borderRadius: 6 }}>supabase/pengaduan-moderasi.sql</code> di SQL Editor Supabase,
+            lalu muat ulang halaman ini.
+          </div>
+        )}
         {kolomTanggapanAda === false && (
           <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
             Kolom <strong>tanggapan</strong> belum ada di basis data, jadi tanggapan admin belum bisa disimpan/ditampilkan ke warga.
@@ -193,6 +242,9 @@ export default function AdminPengaduanPage() {
                 <span style={{ fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: `${STATUS_WARNA[p.status] || "#4E5B52"}18`, color: STATUS_WARNA[p.status] || "#4E5B52" }}>
                   {STATUS_LABEL[p.status] || p.status}
                 </span>
+                <span style={{ fontSize: 11, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: p.tampil_publik ? "rgba(45,90,64,0.12)" : "rgba(184,148,63,0.18)", color: p.tampil_publik ? "#2d5a40" : "#8a6d1f" }}>
+                  {p.tampil_publik ? "Tayang publik" : "Belum tayang"}
+                </span>
                 <span style={{ fontSize: 12, color: "#93a596" }}>
                   {new Date(p.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                 </span>
@@ -203,6 +255,19 @@ export default function AdminPengaduanPage() {
                 Pelapor: <strong>{p.nama_pelapor?.trim() ? p.nama_pelapor : "Anonim"}</strong>
                 {p.no_wa_pelapor?.trim() && (
                   <> · <a href={`https://wa.me/${p.no_wa_pelapor.replace(/[^0-9]/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer" style={{ color: "#2d5a40", fontWeight: 700 }}>Balas lewat WhatsApp</a></>
+                )}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+                {p.tampil_publik ? (
+                  <button onClick={() => ubahTayang(p, false)} disabled={memoderasi === p.id || kolomModerasiAda === false}
+                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "1px solid rgba(139,32,32,0.35)", background: "white", color: "#8b2020", fontWeight: 700, fontSize: 14, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer", opacity: kolomModerasiAda === false ? 0.5 : 1 }}>
+                    {memoderasi === p.id ? "Menyimpan…" : "Sembunyikan dari publik"}
+                  </button>
+                ) : (
+                  <button onClick={() => ubahTayang(p, true)} disabled={memoderasi === p.id || kolomModerasiAda === false}
+                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "none", background: kolomModerasiAda === false ? "#b9c4ba" : "#2d5a40", color: "white", fontWeight: 700, fontSize: 14, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer" }}>
+                    {memoderasi === p.id ? "Menyimpan…" : kolomModerasiAda === false ? "Belum bisa tayang (SQL belum jalan)" : "Tayangkan ke publik"}
+                  </button>
                 )}
               </div>
               <label style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 13, fontWeight: 700, color: "#33503d" }}>
@@ -221,7 +286,7 @@ export default function AdminPengaduanPage() {
               </label>
               <div style={{ marginTop: 16 }}>
                 <label htmlFor={`tanggapan-${p.id}`} style={{ display: "block", fontSize: 13, fontWeight: 700, color: "#33503d", marginBottom: 6 }}>
-                  Tanggapan untuk warga <span style={{ fontWeight: 400, color: "#7a9a7e" }}>(tampil di daftar publik, tanpa nama pelapor)</span>
+                  Tanggapan untuk warga <span style={{ fontWeight: 400, color: "#7a9a7e" }}>(tampil di daftar publik setelah laporan ditayangkan, tanpa nama pelapor)</span>
                 </label>
                 <textarea
                   id={`tanggapan-${p.id}`} rows={3}

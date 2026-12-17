@@ -12,6 +12,7 @@ interface Pengaduan {
   judul: string;
   deskripsi?: string | null;
   status: string;
+  tampil_publik?: boolean;
   tanggapan?: string | null;
   created_at: string;
 }
@@ -129,7 +130,11 @@ export default function PengaduanPage() {
   }
 
   function kartuLaporan(p: Pengaduan) {
-    const status = STATUS[p.status] ?? { label: p.status, kelas: "chip-info" };
+    // Laporan sendiri yang belum lolos moderasi: labelnya jujur menunggu
+    // admin, bukan "Baru masuk" seolah sudah tayang.
+    const status = p.tampil_publik === false
+      ? { label: "Menunggu moderasi admin", kelas: "chip-peringatan" }
+      : STATUS[p.status] ?? { label: p.status, kelas: "chip-info" };
     const isi = p.deskripsi?.trim() ?? "";
     const panjang = isi.length > 180;
     const tampilPenuh = terbuka.has(p.id);
@@ -204,8 +209,9 @@ export default function PengaduanPage() {
             <div style={{ ...gayaKartu, padding: "clamp(24px, 5vw, 36px)", textAlign: "center" }}>
               <h2 style={{ color: "var(--warna-utama)", margin: "0 0 8px", fontSize: 20 }}>Laporanmu sudah masuk</h2>
               <p style={{ color: "var(--warna-teks-lembut)", margin: "0 0 18px", lineHeight: 1.6 }}>
-                Admin kampung akan membacanya. Simpan kode ini untuk melihat perkembangannya
-                di tab Laporan warga — tidak perlu menulis nama di daftar publik.
+                Admin kampung akan membacanya dulu; laporan yang layak baru tayang di daftar
+                publik. Simpan kode ini untuk melihat perkembangannya di tab Laporan warga —
+                tidak perlu menulis nama di daftar publik.
               </p>
               <div style={{
                 display: "inline-block", fontSize: 22, fontWeight: 800, letterSpacing: "0.06em",
@@ -228,7 +234,8 @@ export default function PengaduanPage() {
               <h2 style={{ margin: "0 0 6px", color: "var(--warna-utama)", fontSize: 18 }}>Ada yang perlu diperbaiki di kampung?</h2>
               <p style={{ margin: "0 0 20px", color: "var(--warna-teks-lembut)", fontSize: 14, lineHeight: 1.6 }}>
                 Lampu jalan mati, jalan berlubang, sampah menumpuk, atau usulan untuk kampung —
-                tulis di sini. Nama dan nomor WhatsApp boleh dikosongkan; kalau diisi, hanya admin
+                tulis di sini. Laporan dibaca admin dulu sebelum tayang di daftar publik.
+                Nama dan nomor WhatsApp boleh dikosongkan; kalau diisi, hanya admin
                 kampung yang melihatnya, tidak tampil di daftar publik.
               </p>
 
@@ -326,6 +333,7 @@ export default function PengaduanPage() {
               </button>
             </div>
             <p style={{ margin: 0, fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
+              Hanya laporan yang sudah dibaca dan disetujui admin kampung yang tayang di sini.
               Nama pelapor tidak ditampilkan. Tanggapan admin kampung tampil di bawah laporan yang sudah dijawab.
             </p>
 
@@ -336,7 +344,7 @@ export default function PengaduanPage() {
               </div>
             ) : list.length === 0 ? (
               <div style={{ ...gayaKartu, textAlign: "center", padding: "clamp(24px, 5vw, 36px)", color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
-                {memuatDaftar ? "Memuat laporan…" : "Belum ada laporan masuk. Kalau ada yang perlu diperbaiki di kampung, laporan pertamamu bisa mulai dari tab Buat laporan."}
+                {memuatDaftar ? "Memuat laporan…" : "Belum ada laporan yang tayang. Kalau ada yang perlu diperbaiki di kampung, laporan pertamamu bisa mulai dari tab Buat laporan."}
               </div>
             ) : (
               <>

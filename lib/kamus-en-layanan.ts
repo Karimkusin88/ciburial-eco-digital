@@ -452,6 +452,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Sosial": "Social",
   "Usulan": "Suggestion",
   "Baru masuk": "Just received",
+  "Menunggu moderasi admin": "Awaiting admin moderation",
   "Sedang ditangani": "Being handled",
   "Tidak diteruskan": "Not forwarded",
   "Judul dan isi laporan wajib diisi dulu.": "The report title and contents must be filled in first.",
@@ -470,13 +471,13 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Buat laporan": "Create a report",
   "Laporan warga": "Resident reports",
   "Laporanmu sudah masuk": "Your report has been received",
-  "Admin kampung akan membacanya. Simpan kode ini untuk melihat perkembangannya di tab Laporan warga — tidak perlu menulis nama di daftar publik.":
-    "The village admin will read it. Keep this code to follow its progress in the Resident reports tab — no need to put your name on the public list.",
+  "Admin kampung akan membacanya dulu; laporan yang layak baru tayang di daftar publik. Simpan kode ini untuk melihat perkembangannya di tab Laporan warga — tidak perlu menulis nama di daftar publik.":
+    "The village admin will read it first; suitable reports are then published on the public list. Keep this code to follow its progress in the Resident reports tab — no need to put your name on the public list.",
   "Buat laporan lain": "Create another report",
   "Lihat laporan warga": "View resident reports",
   "Ada yang perlu diperbaiki di kampung?": "Is there something in the village that needs fixing?",
-  "Lampu jalan mati, jalan berlubang, sampah menumpuk, atau usulan untuk kampung — tulis di sini. Nama dan nomor WhatsApp boleh dikosongkan; kalau diisi, hanya admin kampung yang melihatnya, tidak tampil di daftar publik.":
-    "A dead street light, a potholed road, piling-up waste, or a suggestion for the village — write it here. Your name and WhatsApp number may be left blank; if filled in, only the village admin sees them, and they do not appear on the public list.",
+  "Lampu jalan mati, jalan berlubang, sampah menumpuk, atau usulan untuk kampung — tulis di sini. Laporan dibaca admin dulu sebelum tayang di daftar publik. Nama dan nomor WhatsApp boleh dikosongkan; kalau diisi, hanya admin kampung yang melihatnya, tidak tampil di daftar publik.":
+    "A dead street light, a potholed road, piling-up waste, or a suggestion for the village — write it here. Reports are read by the admin before appearing on the public list. Your name and WhatsApp number may be left blank; if filled in, only the village admin sees them, and they do not appear on the public list.",
   "Soal apa laporan ini?": "What is this report about?",
   "Judul laporan": "Report title",
   "Contoh: Lampu jalan dekat masjid mati": "Example: Street light near the mosque is out",
@@ -498,13 +499,13 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Lihat status": "View status",
   "Laporan terbaru warga": "Latest resident reports",
   "Muat ulang": "Reload",
-  "Nama pelapor tidak ditampilkan. Tanggapan admin kampung tampil di bawah laporan yang sudah dijawab.":
-    "Reporter names are not shown. Village admin responses appear below reports that have been answered.",
+  "Hanya laporan yang sudah dibaca dan disetujui admin kampung yang tayang di sini. Nama pelapor tidak ditampilkan. Tanggapan admin kampung tampil di bawah laporan yang sudah dijawab.":
+    "Only reports read and approved by the village admin appear here. Reporter names are not shown. Village admin responses appear below reports that have been answered.",
   "Daftar laporan gagal dimuat.": "The report list failed to load.",
   "Coba muat lagi": "Try loading again",
   "Memuat laporan…": "Loading reports…",
-  "Belum ada laporan masuk. Kalau ada yang perlu diperbaiki di kampung, laporan pertamamu bisa mulai dari tab Buat laporan.":
-    "No reports have come in yet. If something in the village needs fixing, your first report can start from the Create a report tab.",
+  "Belum ada laporan yang tayang. Kalau ada yang perlu diperbaiki di kampung, laporan pertamamu bisa mulai dari tab Buat laporan.":
+    "No reports have been published yet. If something in the village needs fixing, your first report can start from the Create a report tab.",
   "Muat laporan yang lebih lama": "Load older reports",
 
   /* ── app/tukar-poin/page.tsx ── */
