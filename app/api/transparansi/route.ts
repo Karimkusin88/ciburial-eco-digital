@@ -41,7 +41,10 @@ export async function GET(req: NextRequest) {
       ...t,
       keterangan: keteranganPublik(t.keterangan),
     }));
-    return NextResponse.json({ ok: true, transaksi, totalMasuk, totalKeluar, saldoAwal });
+    return NextResponse.json(
+      { ok: true, transaksi, totalMasuk, totalKeluar, saldoAwal },
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
+    );
   } catch {
     return serverError();
   }

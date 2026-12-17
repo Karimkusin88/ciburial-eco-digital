@@ -96,7 +96,7 @@ export async function GET(req: NextRequest) {
       anakBelumDitimbang,
       sampahKg: deret.map((b) => b.total),
       sampahLbl: deret.map((b) => b.label),
-    });
+    }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch {
     return serverError();
   }

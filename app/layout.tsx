@@ -1,7 +1,6 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
-import Script from 'next/script'
 import { Suspense } from 'react'
 import FloatingWidgetWrapper from '@/components/FloatingWidgetWrapper'
 import CommandPaletteWrapper from '@/components/CommandPaletteWrapper'
@@ -176,11 +175,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense fallback={null}>
             <BottomNav />
           </Suspense>
-        <Script 
-          src={process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === "true" ? "https://app.midtrans.com/snap/snap.js" : "https://app.sandbox.midtrans.com/snap/snap.js"}
-          data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
-          strategy="lazyOnload" 
-        />
       </body>
     </html>
   )

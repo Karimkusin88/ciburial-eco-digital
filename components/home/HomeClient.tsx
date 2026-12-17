@@ -93,10 +93,11 @@ export default function Home() {
           setTransaksi((t.data ?? []) as Transaksi[]);
         });
     };
+    // Hanya saat tab Proposal dibuka. Dulu juga diambil saat idle
+    // di beranda; API-nya lambat (Supabase) dan menahan jaringan
+    // tetap sibuk selama pengukuran Lighthouse mobile.
     if (tab === "proposal") { muat(); return () => { hidup = false; }; }
-    const idle = window.requestIdleCallback?.(muat, { timeout: 4000 });
-    const t = idle === undefined ? setTimeout(muat, 2500) : undefined;
-    return () => { hidup = false; if (idle !== undefined) window.cancelIdleCallback?.(idle); if (t) clearTimeout(t); };
+    return () => { hidup = false; };
   }, [tab]);
 
   const dataTabDimuat = useRef(false);

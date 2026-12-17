@@ -3,6 +3,7 @@
 // checkout + OTP yang dikirim ke nomor itu. Tanpa akun/password.
 // Sesi cookie httpOnly 7 hari; riwayat hanya milik nomor tersebut.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ambilSnap } from "@/lib/muat-snap";
 import { BATAS_BAYAR_MENIT, sisaBayarMs, formatSisaBayar } from "@/lib/batas-bayar";
 
 interface Item {
@@ -224,7 +225,7 @@ export default function RiwayatPembelianPage() {
         setError(data?.error || "Pembayaran belum bisa dimulai. Coba lagi sebentar lagi.");
         return;
       }
-      const snap = (window as unknown as { snap?: { pay: (t: string, o: object) => void } }).snap;
+      const snap = await ambilSnap();
       if (snap) {
         snap.pay(data.token, {
           onSuccess: () => void ambilRiwayat(),

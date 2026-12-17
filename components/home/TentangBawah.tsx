@@ -232,7 +232,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                         { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet" },
                                         { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
                                         { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", rek: "0x71723715478b344164e992b49ae1fceb6467888b", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal" }
+                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="/logo-paypal.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (

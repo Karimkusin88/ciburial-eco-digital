@@ -1,5 +1,6 @@
 "use client";
 import { Produk, Iklan, fRp } from "./types";
+import { ambilSnap } from "@/lib/muat-snap";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { playSound } from "@/lib/sound";
@@ -540,7 +541,8 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         body: JSON.stringify({ jenis: "pesanan", order_id: orderId }),
       });
       const tokenData = await tokenRes.json().catch(() => null);
-      if (!tokenRes.ok || !tokenData?.token || !(window as any).snap) {
+      const snap = await ambilSnap();
+      if (!tokenRes.ok || !tokenData?.token || !snap) {
         // Pesanan sudah tersimpan pending; jangan buat pesanan baru.
         // Layar berikutnya menyediakan tombol bayar ulang untuk nomor ini.
         setCart((prev) => prev.filter((c) => c.selected === false));
@@ -557,7 +559,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         setShowCart(false);
         setShowCheckout(false);
       };
-      (window as any).snap.pay(tokenData.token, {
+      snap.pay(tokenData.token, {
         onSuccess: (r: any) => {
           // Pembayaran diterima Midtrans; status pesanan menjadi
           // "dibayar" lewat webhook server, bukan klaim browser ini.
@@ -597,11 +599,12 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         body: JSON.stringify({ jenis: "pesanan", order_id: orderId }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.token || !(window as any).snap) {
+      const snap = await ambilSnap();
+      if (!res.ok || !data?.token || !snap) {
         alert(data?.error || "Pembayaran belum bisa dimulai. Coba lagi sebentar lagi; nomor pesananmu tetap sama.");
         return;
       }
-      (window as any).snap.pay(data.token, {
+      snap.pay(data.token, {
         onSuccess: (r: any) => {
           playSound("success");
           onPaymentSuccess?.(totalBayar, true, orderId, r.payment_type || "Midtrans");

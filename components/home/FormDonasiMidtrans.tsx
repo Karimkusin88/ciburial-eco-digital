@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ambilSnap } from "@/lib/muat-snap";
 import { DONASI_MINIMUM } from "@/lib/konstanta";
 
 /* Form donasi QRIS & E-Wallet (Midtrans Snap).
@@ -52,7 +53,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
         });
         return;
       }
-      const snap = (window as any).snap;
+      const snap = await ambilSnap();
       if (snap?.pay) {
         snap.pay(data.token, {
           onSuccess: (r: any) => {

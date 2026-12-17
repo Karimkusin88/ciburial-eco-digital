@@ -1,5 +1,6 @@
 "use client";
 import SelipanInfo from "@/components/SelipanInfo";
+import { ambilSnap } from "@/lib/muat-snap";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import { 
@@ -155,7 +156,7 @@ export default function ZakatKioskPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) { setPesanBayar(data.error || "Pembayaran zakat gagal dimulai."); return; }
-      const snap = (window as any).snap;
+      const snap = await ambilSnap();
       if (snap?.pay) snap.pay(data.token, {
         onSuccess: () => { setPesanBayar("Zakat diterima dan tercatat terpisah dari dana dukungan. Kwitansi WA dikirim bila nomor diisi."); fetchAll(); },
         onPending: () => setPesanBayar("Menunggu pembayaran QRIS selesai."),

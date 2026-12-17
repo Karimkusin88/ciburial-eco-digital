@@ -32,15 +32,14 @@ export default function CommunityDashboard() {
         saldoKas: data.saldoKas ?? 0,
       });
       setGagal(false);
-    } catch (e) {
-      console.error("Dashboard err:", e);
+    } catch {
       setGagal(true);
     }
   }, []);
 
   useEffect(() => {
     refresh();
-    const t = setInterval(refresh, 30000);
+    const t = setInterval(() => { if (!document.hidden) refresh(); }, 180000);
     return () => clearInterval(t);
   }, [refresh]);
 

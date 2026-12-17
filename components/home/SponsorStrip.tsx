@@ -32,7 +32,10 @@ export default function SponsorStrip() {
 
     useEffect(() => {
         let hidup = true;
+        let sudah = false;
         const muat = () => {
+            if (sudah) return;
+            sudah = true;
             fetch("/api/sponsor")
                 .then((r) => r.json())
                 .then((d) => {
@@ -42,14 +45,25 @@ export default function SponsorStrip() {
                 })
                 .catch(() => { /* bawaan tetap tampil */ });
         };
-        const t = setTimeout(muat, 1200);
-        return () => { hidup = false; clearTimeout(t); };
+        // Panel ada di atas footer: ambil data saat mendekati
+        // layar saja, jangan berebut jaringan dengan hero.
+        const el = document.getElementById("panel-sponsor");
+        if (!el || typeof IntersectionObserver === "undefined") {
+            const t = setTimeout(muat, 4000);
+            return () => { hidup = false; clearTimeout(t); };
+        }
+        const pengamat = new IntersectionObserver((entri) => {
+            if (entri.some((e) => e.isIntersecting)) { muat(); pengamat.disconnect(); }
+        }, { rootMargin: "600px" });
+        pengamat.observe(el);
+        return () => { hidup = false; pengamat.disconnect(); };
     }, []);
 
     const judul = teks(bahasa, "Didukung oleh", "Supported by");
 
     return (
         <section
+            id="panel-sponsor"
             aria-label={judul}
             style={{
                 background: "var(--warna-permukaan)",

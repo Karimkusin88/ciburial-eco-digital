@@ -204,7 +204,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             {[
               { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Transfer Bank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
               { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
-              { id: "paypal", icon: <img src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Paypal_2014_logo.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
+              { id: "paypal", icon: <img src="/logo-paypal.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
               { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (
               <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : m.id === "paypal" ? () => setFormPayPalTerbuka(!formPayPalTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" || m.id === "paypal" ? "pointer" : "default", transition: "background .2s" }}
