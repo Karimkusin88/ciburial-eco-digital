@@ -436,11 +436,15 @@ vercel-toolbar,
   main{
     padding-bottom: 80px !important;
   }
-  /* Footer pas di ujung bawah: latarnya mengisi celah aman nav
-     bawah, bukan berhenti di atasnya (koreksi Ubay 17 Des 2026). */
+  /* Footer pas di ujung bawah (koreksi Ubay 17 Des 2026): ruang
+     aman nav bawah terhitung dobel — padding main 80px di atas
+     plus spacer nav 74px sesudah main — sehingga copyright
+     berhenti ±80px di atas nav dan kelihatan ngangkat. Latar
+     footer diperpanjang menembus keduanya sampai ujung dokumen,
+     copyright-nya pas di atas nav bawah tanpa celah kosong. */
   main > footer{
-    margin-bottom: -80px;
-    padding-bottom: 80px;
+    margin-bottom: calc(-154px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 }
 
