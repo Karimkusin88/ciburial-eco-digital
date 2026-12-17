@@ -14,8 +14,17 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, serverError } from "@/lib/api-guard";
 import { hitungGender, deretEnamBulan } from "@/lib/angka";
 
+// Cache memori per instance 60 detik (lihat catatan di
+// app/api/transparansi/route.ts).
+let cache: { waktu: number; isi: unknown } | null = null;
+
 export async function GET(req: NextRequest) {
   if (rateLimited(req, "komunitas", 60)) return tooMany();
+  if (cache && Date.now() - cache.waktu < 60_000) {
+    return NextResponse.json(cache.isi, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
+  }
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
@@ -76,7 +85,7 @@ export async function GET(req: NextRequest) {
       kas.filter((t: any) => t.tipe === "masuk").reduce((sum: number, t: any) => sum + (Number(t.jumlah) || 0), 0) -
       kas.filter((t: any) => t.tipe === "keluar").reduce((sum: number, t: any) => sum + (Number(t.jumlah) || 0), 0);
 
-    return NextResponse.json({
+    const isi = {
       ok: true,
       saldoKas,
       kk: kkRes.count ?? 0,
@@ -96,7 +105,11 @@ export async function GET(req: NextRequest) {
       anakBelumDitimbang,
       sampahKg: deret.map((b) => b.total),
       sampahLbl: deret.map((b) => b.label),
-    }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
+    };
+    cache = { waktu: Date.now(), isi };
+    return NextResponse.json(isi, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
   } catch {
     return serverError();
   }

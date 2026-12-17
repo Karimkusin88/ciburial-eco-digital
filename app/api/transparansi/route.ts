@@ -7,8 +7,18 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, serverError } from "@/lib/api-guard";
 import { keteranganPublik } from "@/lib/donasi";
 
+// Cache memori per instance 60 detik: Supabase sedang lambat
+// (TTFB API 1,8-3,5 dtk) dan header s-maxage saja tidak cukup
+// menahan hit berulang ke database.
+let cache: { waktu: number; isi: unknown } | null = null;
+
 export async function GET(req: NextRequest) {
   if (rateLimited(req, "transparansi", 120)) return tooMany();
+  if (cache && Date.now() - cache.waktu < 60_000) {
+    return NextResponse.json(cache.isi, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
+  }
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
@@ -41,8 +51,10 @@ export async function GET(req: NextRequest) {
       ...t,
       keterangan: keteranganPublik(t.keterangan),
     }));
+    const isi = { ok: true, transaksi, totalMasuk, totalKeluar, saldoAwal };
+    cache = { waktu: Date.now(), isi };
     return NextResponse.json(
-      { ok: true, transaksi, totalMasuk, totalKeluar, saldoAwal },
+      isi,
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch {
