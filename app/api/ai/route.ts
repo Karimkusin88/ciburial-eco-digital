@@ -8,6 +8,7 @@ import { parseDeskripsiVoting } from "@/lib/voting-meta";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { hariWib } from "@/lib/warga-server";
 import { SEABANK_REKENING } from "@/lib/konstanta";
+import { rateLimitedPersisten } from "@/lib/api-guard";
 
 /* ═══════════════════════════════════════════════════════════════════════
    RATE LIMIT
@@ -197,7 +198,7 @@ function teksBersih(v: unknown, maks: number): string {
  * atau data publik — tidak ada nama balita, kontak pengurus, atau baris
  * warga per orang.
  */
-async function execTool(name: string, args: any): Promise<string> {
+async function execTool(name: string, args: any, req?: NextRequest, keadaan?: { pengaduanTerkirim: boolean }): Promise<string> {
   if (!isServiceRoleReady()) {
     return JSON.stringify({ error: "Data kampung sedang tidak tersedia. Coba lagi nanti." });
   }
@@ -383,6 +384,15 @@ async function execTool(name: string, args: any): Promise<string> {
       }
 
       case "submit_pengaduan": {
+        // Pagar sama dengan halaman pengaduan: maks 1 per permintaan
+        // AI + rate limit persisten 8/15 menit per IP.
+        if (keadaan?.pengaduanTerkirim) {
+          return JSON.stringify({ error: "Satu pengaduan saja per percakapan ini. Pengaduan berikutnya lewat halaman /pengaduan." });
+        }
+        if (keadaan) keadaan.pengaduanTerkirim = true; // sebelum await: tool paralel tidak dobel
+        if (req && await rateLimitedPersisten(req, "pengaduan-kirim", 8, 15 * 60_000)) {
+          return JSON.stringify({ error: "Terlalu banyak pengaduan dari jaringan ini. Coba lagi nanti." });
+        }
         const judul = teksBersih(args?.judul, 120);
         const deskripsi = teksBersih(args?.deskripsi, 2000);
         if (!judul || !deskripsi) {
@@ -586,6 +596,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ── TEXT + TOOL CALLING MODE (Agentic Loop) ───────────────────────
+    const keadaanTool = { pengaduanTerkirim: false };
     for (let i = 0; i < MAX_ITERATIONS; i++) {
       const data = await callGroq(convo, false);
       const msg = data.choices?.[0]?.message;
@@ -607,7 +618,7 @@ export async function POST(req: NextRequest) {
                 ? JSON.parse(tc.function.arguments || "{}")
                 : tc.function.arguments ?? {};
             } catch { args = {}; }
-            const result = await execTool(tc.function.name, args);
+            const result = await execTool(tc.function.name, args, req, keadaanTool);
             return {
               role: "tool",
               tool_call_id: tc.id,

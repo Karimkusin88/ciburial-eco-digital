@@ -290,6 +290,7 @@ function DanaFlowChart({
 export default function TransparansiTab() {
   const [bahasa] = useBahasa();
   const [transaksi, setTransaksi] = useState<Transaksi[]>([]);
+  const [agregat, setAgregat] = useState<{ totalMasuk: number; totalKeluar: number; saldoAwal: number } | null>(null);
   const [statusData, setStatusData] = useState<"memuat" | "ok" | "gagal">(
     "memuat",
   );
@@ -308,6 +309,9 @@ export default function TransparansiTab() {
         return;
       }
       setTransaksi((json.transaksi ?? []) as Transaksi[]);
+      if (typeof json.totalMasuk === "number") {
+        setAgregat({ totalMasuk: json.totalMasuk, totalKeluar: json.totalKeluar ?? 0, saldoAwal: json.saldoAwal ?? 0 });
+      }
     } catch {
       setStatusData("gagal");
       setLive(false);
@@ -337,7 +341,7 @@ export default function TransparansiTab() {
   }, [tersalin]);
 
   const transaksiKronologis = useMemo<TransaksiBerjalan[]>(() => {
-    let saldoBerjalan = 0;
+    let saldoBerjalan = agregat?.saldoAwal ?? 0;
     return [...transaksi]
       .sort((a, b) => {
         const tanggal = a.tanggal.localeCompare(b.tanggal);
@@ -347,12 +351,12 @@ export default function TransparansiTab() {
         saldoBerjalan += nilaiBertanda(item);
         return { ...item, saldoBerjalan };
       });
-  }, [transaksi]);
+  }, [transaksi, agregat]);
 
-  const totalMasuk = transaksi
+  const totalMasuk = agregat?.totalMasuk ?? transaksi
     .filter((item) => item.tipe === "masuk")
     .reduce((jumlah, item) => jumlah + item.jumlah, 0);
-  const totalKeluar = transaksi
+  const totalKeluar = agregat?.totalKeluar ?? transaksi
     .filter((item) => item.tipe === "keluar")
     .reduce((jumlah, item) => jumlah + item.jumlah, 0);
   const saldo = totalMasuk - totalKeluar;

@@ -46,7 +46,7 @@ export default function TentangPage() {
     if (!isSupabaseReady()) return;
     (async () => {
       try {
-        const pgRes = await supabase.from("pengurus_desa").select("*").order("urutan", { ascending: true });
+        const pgRes = await supabase.from("pengurus_desa").select("id,kategori,jabatan,nama,foto,urutan,created_at").order("urutan", { ascending: true });
         if (pgRes.data && pgRes.data.length > 0) {
           setPengurusDb(pgRes.data);
         }

@@ -108,12 +108,12 @@ export default function Home() {
     (async () => {
       setDataLoad(true);
       const [k, p, tokoPublik, ikl, tj] = await Promise.all([
-        ambilTabelPublik<Kegiatan>("kegiatan", "select=*&order=tanggal.desc"),
+        ambilTabelPublik<Kegiatan>("kegiatan", "select=id,judul,deskripsi,tanggal,kategori,foto_url,created_at,jam_mulai,jam_selesai,lokasi,foto&order=tanggal.desc"),
         // Tanpa embed toko(*): info toko digabung dari toko_publik di bawah
         // agar kolom sensitif toko tidak ikut terkirim ke browser.
-        ambilTabelPublik<Produk>("produk", "select=*&order=created_at.desc"),
+        ambilTabelPublik<Produk>("produk", "select=id,nama,deskripsi,harga,tag,icon,foto_url,stok,aktif,created_at,foto,fotos,toko_id,foto_urls,rating_avg,rating_count,terjual,berat_gram&order=created_at.desc"),
         ambilTokoPublik(),
-        ambilTabelPublik<Iklan>("iklan", "select=*&order=created_at.desc"),
+        ambilTabelPublik<Iklan>("iklan", "select=id,created_at,judul,deskripsi,tipe,mediaUrl,linkTujuan&order=created_at.desc"),
         // Jumlah terjual dihitung server dari pesanan terbayar.
         fetch("/api/marketplace/terjual").then(async (r) => { const j = await r.json().catch(() => null); return r.ok && j?.ok ? { data: j.terjual as Record<string, number>, error: null } : { data: null, error: true }; }).catch(() => ({ data: null, error: true })),
       ]);

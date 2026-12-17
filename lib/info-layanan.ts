@@ -78,7 +78,7 @@ const TOPIK: Record<TopikInfo, KonfigTopik> = {
 };
 
 export function topikValid(s: string | null): s is TopikInfo {
-  return !!s && s in TOPIK;
+  return !!s && Object.hasOwn(TOPIK, s);
 }
 
 export async function ambilInfoLayanan(topik: TopikInfo): Promise<Berita[]> {

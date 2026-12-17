@@ -59,10 +59,12 @@ export async function POST(req: Request) {
     // masuk kas harus dibalik. partial_refund tidak ditangani di sini
     // karena porsi barang vs ongkirnya tidak diketahui dari webhook.
     const uangKembali = statusTx === "refund" || statusTx === "chargeback";
+    const refundParsial = statusTx === "partial_refund";
     const isMarketplace = orderId.startsWith("MKT-");
     const isZakat = orderId.startsWith("ZAKAT-");
 
-    if (!lunas && !((isMarketplace || isZakat) && (batal || uangKembali))) {
+    if (!lunas && !((isMarketplace || isZakat) && (batal || uangKembali)) &&
+        !(!isMarketplace && !isZakat && (uangKembali || refundParsial))) {
       // pending/challenge/dll: belum ada yang perlu diubah.
       return NextResponse.json({ status: "success" });
     }
@@ -93,8 +95,11 @@ export async function POST(req: Request) {
         await catatAuditZakat(db, "zakat_online_refund", "midtrans", { orderId, statusTx });
         return NextResponse.json({ status: "success" });
       }
-      if (bayar.status !== "pending") return NextResponse.json({ status: "success" });
+      if (bayar.status === "refund" || bayar.status === "chargeback") {
+        return NextResponse.json({ status: "success" });
+      }
       if (!lunas) {
+        if (bayar.status !== "pending") return NextResponse.json({ status: "success" });
         await db.from("pembayaran_zakat_online")
           .update({ status: statusTx === "expire" ? "kedaluwarsa" : "gagal" })
           .eq("order_id", orderId).eq("status", "pending");
@@ -104,12 +109,19 @@ export async function POST(req: Request) {
         console.error(`Midtrans Webhook: nominal zakat ${orderId} tidak cocok`);
         return NextResponse.json({ status: "success", catatan: "nominal tidak cocok, perlu dicek manual" });
       }
-      const { data: diubah, error: ubahError } = await db
-        .from("pembayaran_zakat_online")
-        .update({ status: "dibayar", metode_bayar: teks(data.payment_type, 60) || null, dibayar_at: new Date().toISOString() })
-        .eq("order_id", orderId).eq("status", "pending").select("order_id");
-      if (ubahError) throw ubahError;
-      if (!diubah?.length) return NextResponse.json({ status: "success" });
+      // Lunas sesudah kedaluwarsa/gagal tetap uang zakat yang masuk:
+      // terima dan catat, jangan diabaikan. Webhook ulangan saat
+      // sudah dibayar tetap menyelesaikan baris zakat bila pencatatan
+      // sebelumnya gagal (insert di bawah dedupe 23505).
+      let baruDibayar = bayar.status !== "dibayar";
+      if (baruDibayar) {
+        const { data: diubah, error: ubahError } = await db
+          .from("pembayaran_zakat_online")
+          .update({ status: "dibayar", metode_bayar: teks(data.payment_type, 60) || null, dibayar_at: new Date().toISOString() })
+          .eq("order_id", orderId).eq("status", bayar.status).select("order_id");
+        if (ubahError) throw ubahError;
+        if (!diubah?.length) baruDibayar = false;
+      }
       if (bayar.jenis === "fitrah" && bayar.kk_id) {
         const { error } = await db.from("zakat_fitrah").insert({
           kk_id: bayar.kk_id, tahun: bayar.tahun, jumlah_jiwa: bayar.jumlah_jiwa,
@@ -129,8 +141,8 @@ export async function POST(req: Request) {
         });
         if (error && error.code !== "23505") throw error;
       }
-      await catatAuditZakat(db, "zakat_online_lunas", "midtrans", { orderId, jenis: bayar.jenis, nominal });
-      if (bayar.no_wa) {
+      if (baruDibayar) await catatAuditZakat(db, "zakat_online_lunas", "midtrans", { orderId, jenis: bayar.jenis, nominal });
+      if (baruDibayar && bayar.no_wa) {
         await kirimWa(String(bayar.no_wa), [
           "*Ciburial Eco Digital — Kwitansi Zakat*",
           "",
@@ -205,8 +217,30 @@ export async function POST(req: Request) {
         return NextResponse.json({ status: "success" });
       }
       if (order.status !== "pending") {
-        // Sudah dibayar/diproses/dikirim/selesai/dibatalkan: webhook ulangan
-        // tidak mengubah apa pun (idempoten, tidak menurunkan status).
+        if (lunas && ["dibayar", "diproses", "dikirim", "selesai"].includes(order.status)) {
+          // Webhook ulangan: pastikan komisi tercatat (dedupe di
+          // dalam), menutup celah pencatatan gagal sesudah status
+          // berubah pada webhook pertama.
+          await catatKomisiMarketplace(db, orderId, Number(order.total_harga) || 0, order.toko_id);
+        } else if (lunas && order.status === "dibatalkan") {
+          // Uang masuk sesudah pesanan batal/kedaluwarsa: jangan
+          // hilang diam-diam. Catat masuk+keluar berpasangan di buku
+          // kas (saldo neto nol) sebagai penanda menunggu refund ke
+          // pembeli, dedupe per order.
+          const penanda = `(ID: ${orderId}:setelah-batal)`;
+          const { data: sudah } = await db.from("transaksi").select("id")
+            .like("keterangan", `%${penanda.replace(/[%_\\]/g, "\\$&")}%`).maybeSingle();
+          if (!sudah) {
+            const tgl = hariWib();
+            await db.from("transaksi").insert([
+              { tanggal: tgl, kategori: "Marketplace", tipe: "masuk", jumlah: nominal,
+                keterangan: `Pembayaran pesanan ${orderId} masuk setelah pesanan dibatalkan — menunggu refund ke pembeli ${penanda}` },
+              { tanggal: tgl, kategori: "Marketplace", tipe: "keluar", jumlah: nominal,
+                keterangan: `Dana pembayaran setelah batal disisihkan untuk refund pembeli ${orderId} ${penanda}` },
+            ]);
+            console.error(`Midtrans Webhook: ${orderId} lunas setelah dibatalkan, perlu refund manual`);
+          }
+        }
         return NextResponse.json({ status: "success" });
       }
       if (lunas && Math.abs(Number(order.total_bayar) - nominal) > 0.01) {
@@ -263,17 +297,40 @@ export async function POST(req: Request) {
       return NextResponse.json({ status: "success" });
     }
 
+    // Hanya order donasi buatan server (prefix DONASI-) yang masuk
+    // kas; transaksi lain di akun Midtrans yang sama tidak tercampur.
+    if (!orderId.startsWith("DONASI-")) {
+      console.warn(`Midtrans Webhook: order asing ${orderId} diabaikan`);
+      return NextResponse.json({ status: "success" });
+    }
+    if (uangKembali || refundParsial) {
+      // Refund/chargeback donasi dibalik keluar sebesar nominal
+      // refund, dedupe per order+status+nominal.
+      const penanda = `(ID: ${orderId}:refund:${statusTx}:${Math.round(nominal)})`;
+      const { data: sudah } = await db.from("transaksi").select("id")
+        .like("keterangan", `%${penanda.replace(/[%_\\]/g, "\\$&")}%`).maybeSingle();
+      if (!sudah) {
+        const { error } = await db.from("transaksi").insert({
+          tanggal: hariWib(), kategori: "Donasi Online", tipe: "keluar",
+          jumlah: nominal,
+          keterangan: `Pengembalian donasi (${statusTx}) ${penanda}`,
+        });
+        if (error) throw error;
+      }
+      return NextResponse.json({ status: "success" });
+    }
     // Donasi kampung: catat ke kas (transaksi), dedupe per order_id.
     // custom_field1 = program, custom_field2 = nama donatur (dari form
     // donasi lewat tokenize). Nama kosong tampil "Hamba Allah".
     const namaItem = Array.isArray(data.item_details)
       ? teks(data.item_details[0]?.name, 120).replace(/^Donasi\s+/i, "")
       : "";
-    const program =
+    const program = (
       teks(data.custom_field1, 120) ||
       teks(data.metadata?.program, 120) ||
       teks(data.metadata?.program_id, 120) ||
-      (/^ciburial/i.test(namaItem) ? "" : namaItem);
+      (/^ciburial/i.test(namaItem) ? "" : namaItem)
+    ).replace(/[()]/g, "").trim().slice(0, 80);
     const nama =
       namaDonaturBersih(data.custom_field2) ||
       namaDonaturBersih(data.metadata?.nama) ||

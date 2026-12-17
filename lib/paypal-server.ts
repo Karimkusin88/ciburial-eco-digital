@@ -364,12 +364,23 @@ export async function balikCapturePayPal(refund: any): Promise<boolean> {
     .like("keterangan", `%${penandaAsal.replace(/[%_\\]/g, "\\$&")}%`)
     .maybeSingle();
   if (!asal) return false;
+  // Refund parsial membalik sebesar nominal refund aktual (konversi
+  // kurs yang sama dengan catatan asal), bukan seluruh donasi.
+  const jumlahAsal = Number(asal.jumlah) || 0;
+  const refundUsd = Number(refund?.amount?.value);
+  const captureUsd = Number(
+    String(asal.keterangan ?? "").match(/US\$([0-9]+(?:\.[0-9]+)?)/)?.[1]
+  );
+  const jumlahBalik =
+    Number.isFinite(refundUsd) && refundUsd > 0 && Number.isFinite(captureUsd) && captureUsd > 0
+      ? Math.min(jumlahAsal, Math.round(jumlahAsal * (refundUsd / captureUsd)))
+      : jumlahAsal;
   const { error } = await db.from("transaksi").insert({
     tanggal: tanggalJakarta(refund?.create_time),
     keterangan: `Pengembalian donasi PayPal (refund) ${penandaRefund}`,
     kategori: "Donasi Online",
     tipe: "keluar",
-    jumlah: Number(asal.jumlah) || 0,
+    jumlah: jumlahBalik,
   });
   if (error) throw error;
   return true;

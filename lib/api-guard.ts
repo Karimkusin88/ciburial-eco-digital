@@ -165,7 +165,7 @@ export function serverError(error = "Layanan sedang tidak tersedia. Coba lagi na
 export function parseNfcId(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const clean = value.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
-  if (clean.length < 4 || clean.length > 32) return null;
+  if (clean.length < 8 || clean.length > 32) return null; // UID asli >= 4 byte (8 hex)
   return clean;
 }
 

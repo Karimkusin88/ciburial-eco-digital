@@ -4,6 +4,7 @@
 // siapa amilnya, dan keluarga menerima tanda terima WA pribadi.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
+import { ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession } from "@/lib/admin-auth";
 import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
 import {
   catatAuditZakat, fmtKg, fmtRp, kwitansiWaZakat, ringkasanZakat,
@@ -12,6 +13,20 @@ import {
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "zakat-ambil")) return tooMany();
+  // Penyerahan jatah wajib sesi admin (amil yang login di perangkat
+  // kiosk): nama amil teks bebas saja tidak cukup — tanpa ini siapa
+  // pun yang tahu UID mustahiq bisa menandai jatah sudah diambil
+  // dari mana saja dan keluarga kehilangan haknya.
+  const sesiAdmin = await resolveAdminSession(
+    req.cookies.get(ADMIN_COOKIE)?.value,
+    req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
+  );
+  if (!sesiAdmin) {
+    return NextResponse.json(
+      { ok: false, error: "Penyerahan zakat wajib oleh amil yang login admin di perangkat ini. Login dulu di /admin, lalu ulangi." },
+      { status: 401 }
+    );
+  }
   const body = await readJson(req);
   const nfcId = parseNfcId(body?.nfc_id);
   const tipe = body?.tipe;

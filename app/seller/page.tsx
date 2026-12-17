@@ -87,7 +87,7 @@ export default function SellerLoginPage() {
   }
 
   async function handleVerifyOtp() {
-    if (loginForm.otp.length !== 4) return;
+    if (loginForm.otp.length !== 6) return;
     setLoginLoading(true);
     setError("");
     try {
@@ -266,8 +266,8 @@ export default function SellerLoginPage() {
                 <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Kode masuk dari WhatsApp</label>
                 <input 
                   type="text" 
-                  placeholder="4 angka" 
-                  maxLength={4}
+                  placeholder="6 angka" 
+                  maxLength={6}
                   value={loginForm.otp}
                   onChange={e => setLoginForm({...loginForm, otp: e.target.value.replace(/\D/g, "")})}
                   className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[20px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
@@ -278,7 +278,7 @@ export default function SellerLoginPage() {
                 </p>
                 <button 
                   onClick={handleVerifyOtp}
-                  disabled={loginLoading || loginForm.otp.length < 4}
+                  disabled={loginLoading || loginForm.otp.length < 6}
                   className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
                 >
                   {loginLoading ? "Memeriksa…" : "Periksa kode & masuk"}

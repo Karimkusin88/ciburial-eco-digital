@@ -32,7 +32,7 @@ export default function PublicTokoPage() {
       if (tData && tData.status === "aktif") {
         setToko(tData);
         const { data: pData } = await supabase
-          .from("produk").select("*").eq("toko_id", id).order("created_at", { ascending: false });
+          .from("produk").select("id,nama,deskripsi,harga,tag,icon,foto_url,stok,aktif,created_at,foto,fotos,toko_id,foto_urls,rating_avg,rating_count,terjual,berat_gram").eq("toko_id", id).order("created_at", { ascending: false });
         if (pData) setProduk(pData);
       }
       setLoading(false);

@@ -55,9 +55,13 @@ export async function GET(req: NextRequest) {
       const { petugas, belumAda } = await petugasJadwal(db, jadwalId);
       return NextResponse.json({
         ok: true,
-        hadir: q.data ?? [],
+        // id absensi adalah bukti untuk laporan patroli — hanya
+        // diterima petugas yang tap sendiri, tidak disiarkan publik.
+        hadir: (q.data ?? []).map((h: any) => ({
+          nama: h.nama, metode: h.metode, waktu_tap: h.waktu_tap, telat: h.telat,
+        })),
         petugas: petugas.map((p) => ({
-          id: p.id, nama: p.nama, status: p.status,
+          nama: p.nama, status: p.status,
           regu_nama: p.regu_nama, pengganti_nama: p.pengganti_nama,
         })),
         tabel_petugas_belum_ada: belumAda,
@@ -90,7 +94,7 @@ export async function GET(req: NextRequest) {
       const hasil = await petugasJadwal(db, jadwal[0].id);
       tabelPetugasBelumAda = hasil.belumAda;
       petugasAktif = hasil.petugas.map((p) => ({
-        id: p.id, nama: p.nama, status: p.status,
+        nama: p.nama, status: p.status,
         regu_nama: p.regu_nama, pengganti_nama: p.pengganti_nama,
       }));
     }

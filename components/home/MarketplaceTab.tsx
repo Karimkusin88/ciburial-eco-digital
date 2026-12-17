@@ -435,7 +435,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       try {
         const { data, error } = await supabase
           .from("reviews")
-          .select("*")
+          .select("id,produk_id,nama,rating,komentar,created_at,updated_at")
           .eq("produk_id", selectedProduct.id)
           .order("created_at", { ascending: false });
         if (error) throw error;
@@ -474,7 +474,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
         alert(data?.error || "Ulasan gagal disimpan.");
         return;
       }
-      const { data: segar } = await supabase.from("reviews").select("*").eq("produk_id", selectedProduct.id).order("created_at", { ascending: false });
+      const { data: segar } = await supabase.from("reviews").select("id,produk_id,nama,rating,komentar,created_at,updated_at").eq("produk_id", selectedProduct.id).order("created_at", { ascending: false });
       if (segar) setReviews(segar);
       setNewReview({ order_id: "", no_wa: "", rating: 5, komentar: "" });
       setShowReviewForm(false);

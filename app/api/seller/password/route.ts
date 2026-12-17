@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 import { cekPasswordPenjual, hashPasswordPenjual, passwordSah } from "@/lib/password-penjual";
-import { cekOtp, kolomBelumAdaSeller, kunciOtpPassword, tokoDariRequest } from "@/lib/seller-server";
+import { buatTokenSeller, cekOtp, cookieSeller, kolomBelumAdaSeller, kunciOtpPassword, tokenVersiToko, tokoDariRequest } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "seller-password", 10, 5 * 60_000)) return tooMany();
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     let terverifikasi = false;
     if (otp) {
-      terverifikasi = /^\d{4}$/.test(otp) && cekOtp(kunciOtpPassword(String(toko.no_wa ?? "")), otp);
+      terverifikasi = /^\d{6}$/.test(otp) && cekOtp(kunciOtpPassword(String(toko.no_wa ?? "")), otp);
       if (!terverifikasi) {
         return NextResponse.json(
           { ok: false, error: "Kode OTP tidak valid atau sudah kedaluwarsa. Minta kirim ulang." },
@@ -71,9 +71,17 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const { error } = await db.from("toko")
-      .update({ password_hash: hashPasswordPenjual(passwordBaru) })
+    // Naikkan token_versi: sesi seller lain (termasuk cookie curian)
+    // langsung tidak berlaku; sesi ini diterbitkan ulang di bawah.
+    const versiBaru = (await tokenVersiToko(tokoId)) + 1;
+    let { error } = await db.from("toko")
+      .update({ password_hash: hashPasswordPenjual(passwordBaru), token_versi: versiBaru })
       .eq("id", tokoId);
+    if (error && kolomBelumAdaSeller(error)) {
+      ({ error } = await db.from("toko")
+        .update({ password_hash: hashPasswordPenjual(passwordBaru) })
+        .eq("id", tokoId));
+    }
     if (error) {
       if (kolomBelumAdaSeller(error)) {
         return NextResponse.json(
@@ -83,10 +91,13 @@ export async function POST(req: NextRequest) {
       }
       throw error;
     }
-    return NextResponse.json({
+    const res = NextResponse.json({
       ok: true,
-      message: "Password penjual tersimpan. Berikutnya bisa masuk pakai nomor WhatsApp + password ini.",
+      message: "Password penjual tersimpan. Sesi lain dikeluarkan. Berikutnya bisa masuk pakai nomor WhatsApp + password ini.",
     });
+    const tokenBaru = buatTokenSeller(tokoId, versiBaru);
+    if (tokenBaru) res.cookies.set(cookieSeller(tokenBaru));
+    return res;
   } catch {
     return NextResponse.json({ ok: false, error: "Layanan sedang tidak tersedia." }, { status: 503 });
   }

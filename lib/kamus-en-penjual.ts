@@ -31,7 +31,7 @@ export const KAMUS_PENJUAL: Record<string, string> = {
   "Memeriksa nomor…": "Checking number…",
   "Kirim kode masuk": "Send login code",
   "Kode masuk dari WhatsApp": "Login code from WhatsApp",
-  "4 angka": "4 digits",
+  "6 angka": "6 digits",
   "Kode dikirim ke WhatsApp": "The code was sent to WhatsApp",
   "Ganti Nomor": "Change Number",
   "Periksa kode & masuk": "Verify code & log in",

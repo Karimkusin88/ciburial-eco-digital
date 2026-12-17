@@ -72,6 +72,20 @@ export async function POST(req: NextRequest) {
     if (!hasil) return notFound("Kartu tidak terdaftar.");
     const { warga } = hasil;
 
+    // Maks 2 penukaran pending per orang: stok tidak bisa dikunci
+    // massal dan saldo tidak terkuras jadi reservasi menumpuk.
+    const { count: pendingKini } = await db
+      .from("penukaran_poin")
+      .select("id", { count: "exact", head: true })
+      .eq("anggota_id", warga.id)
+      .eq("status", "pending");
+    if ((pendingKini ?? 0) >= 2) {
+      return NextResponse.json(
+        { ok: false, error: "Kamu masih punya 2 penukaran menunggu persetujuan. Tunggu diproses pengurus dulu." },
+        { status: 409 }
+      );
+    }
+
     const hadiah = await bacaHadiah(db, hadiahId);
     if (!hadiah || hadiah.aktif === false) {
       return badRequest("Hadiah ini sudah tidak tersedia. Muat ulang katalog untuk melihat pilihan terbaru.");

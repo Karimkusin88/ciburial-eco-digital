@@ -28,10 +28,10 @@ const TABLES = new Set([
   "kegiatan","keluarga","lab_komputer","orders_marketplace","pengaduan",
   "pengambilan_zakat","pengurus_desa","penukaran_poin","pilihan_voting","produk",
   "riwayat_poin","saldo_poin","setor_sampah","testimoni","toko","transaksi",
-  "tumbuh_kembang","video_pembelajaran","vote_record","voting","zakat_fitrah",
+  "tumbuh_kembang","video_pembelajaran","voting","zakat_fitrah",
   "pembeli","user_learning","sesi_learning","riwayat_pinjam_buku","sesi_komputer",
   "inventaris_lab","katalog_buku","notifikasi_log","pengumuman","donasi",
-  "program_donasi","reviews","suara_voting","layanan_posyandu","rujukan_posyandu",
+  "program_donasi","reviews","layanan_posyandu","rujukan_posyandu",
   "wa_pengingat_log","siaran_darurat_log","regu_ronda","anggota_regu_ronda",
   "petugas_ronda","laporan_ronda","pengaturan_ronda","siaran_keamanan_log",
   "pengaturan_zakat","zakat_mal","pembayaran_zakat_online","zakat_audit","infaq",
@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
   if (!TABLES.has(table) || !OPS.has(op)) return tolak("Permintaan tidak valid.");
   // Tabel E-Voting hanya boleh dibaca lewat jalur generik; semua mutasi
   // wajib lewat /api/voting/admin agar kunci agenda + log audit berlaku.
-  if (["voting", "pilihan_voting", "vote_record", "suara_voting"].includes(table) && op !== "select")
+  if (["voting", "pilihan_voting"].includes(table) && op !== "select")
     return tolak("Data E-Voting terkunci: ubah agenda lewat halaman Pemungutan Suara.");
   // Tabel Ronda lengkap hanya dibaca lewat jalur generik; mutasi wajib
   // lewat /api/ronda/admin agar snapshot regu, tukar jadwal, dan
@@ -195,10 +195,23 @@ export async function POST(req: NextRequest) {
       return tolak("Data tidak valid.");
   }
 
-  // Ubah/hapus tanpa filter sah ditolak (cegah operasi massal). Karena
-  // filter tidak valid sudah ditolak di atas, tersisa cek keberadaan.
-  if ((op === "update" || op === "delete") && filters.length === 0)
-    return tolak("Filter wajib untuk ubah/hapus.");
+  // Ubah/hapus tanpa filter sah ditolak (cegah operasi massal), dan
+  // wajib ada filter eq/in penunjuk baris — filter longgar saja
+  // (neq/gt/lt) bisa menyapu hampir semua baris.
+  if ((op === "update" || op === "delete") &&
+      !filters.some((f) => f.op === "eq" || f.op === "in"))
+    return tolak("Filter penunjuk baris (eq/in) wajib untuk ubah/hapus.");
+  // Kolom rahasia tidak boleh ditulis lewat jalur generik: hash
+  // password, versi token, dan UID/hash NFC hanya lewat endpoint
+  // khusus yang meng-hash dan mengaudit.
+  const KOLOM_RAHASIA = /^(password_hash|token_versi|nfc_id|nfc_uid|.*_hash)$/;
+  if (op !== "select" && op !== "delete") {
+    const rows = op === "update" ? [b.values] : (Array.isArray(b.values) ? b.values : [b.values]);
+    for (const r of rows) {
+      if (isObj(r) && Object.keys(r).some((k) => KOLOM_RAHASIA.test(k)))
+        return tolak("Kolom rahasia tidak bisa diubah lewat jalur ini.");
+    }
+  }
 
   const db = getSupabaseAdmin();
   // Membuka Kelola Pesanan menyinkronkan pesanan pending ke Midtrans:
@@ -287,8 +300,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Nilai kolom rahasia tidak pernah dikirim ke browser admin;
+  // diganti penanda keberadaan (true) agar UI "kartu terdaftar"
+  // tetap jalan tanpa membocorkan UID/hash/password.
+  const samarkan = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(samarkan);
+    if (isObj(v)) {
+      const out: Obj = {};
+      for (const [k, val] of Object.entries(v)) {
+        out[k] = /^(password_hash|token_versi|nfc_id|nfc_uid|.*_hash)$/.test(k)
+          ? (val ? true : null)
+          : samarkan(val);
+      }
+      return out;
+    }
+    return v;
+  };
   return balas({
-    data: data ?? null,
+    data: samarkan(data ?? null),
     error: error ? { message: error.message, code: error.code } : null,
     count: count ?? null,
   });

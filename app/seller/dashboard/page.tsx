@@ -941,7 +941,7 @@ export default function SellerDashboard() {
                   <label className="block text-sm font-bold text-[var(--tp)] mb-1.5">Kode OTP WhatsApp toko</label>
                   <div className="flex gap-2">
                     <input
-                      type="text" inputMode="numeric" maxLength={4} placeholder="4 angka"
+                      type="text" inputMode="numeric" maxLength={6} placeholder="6 angka"
                       value={formPassword.otp}
                       onChange={e => setFormPassword({ ...formPassword, otp: e.target.value.replace(/\D/g, "") })}
                       className="flex-1 min-w-0 p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-semibold tracking-[0.3em] text-center"

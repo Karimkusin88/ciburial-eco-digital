@@ -473,7 +473,7 @@ export default function RondaKioskPage() {
               const label = ({ terjadwal:"Terjadwal", hadir:"Hadir", izin:"Izin", sakit:"Sakit", tukar:"Tukar jadwal", kontribusi:"Kontribusi uang", alpa:"Alpa" } as Record<string,string>)[p.status] ?? p.status;
               const warna = p.status === "hadir" ? "var(--warna-sukses)" : p.status === "terjadwal" ? "var(--warna-teks-lembut)" : "var(--warna-peringatan)";
               return (
-                <div key={p.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 20px", borderBottom:i<petugas.length-1?"1px solid var(--warna-garis)":"none" }}>
+                <div key={i} style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 20px", borderBottom:i<petugas.length-1?"1px solid var(--warna-garis)":"none" }}>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.nama}</div>
                     {p.status === "tukar" && p.pengganti_nama && (

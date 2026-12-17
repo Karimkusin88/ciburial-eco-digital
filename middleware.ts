@@ -109,6 +109,20 @@ function headersDenganToken(req: NextRequest, pathname: string, search: string, 
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // CSRF lapis kedua: mutasi /api dari browser wajib same-origin.
+  // Webhook server-ke-server (Midtrans/PayPal) tidak mengirim Origin,
+  // jadi hanya Origin yang ADA dan beda host yang ditolak.
+  if (pathname.startsWith("/api/") && ["POST","PUT","PATCH","DELETE"].includes(req.method)) {
+    const origin = req.headers.get("origin");
+    if (origin) {
+      let hostOrigin = "";
+      try { hostOrigin = new URL(origin).host; } catch { /* origin rusak = tolak */ }
+      if (!hostOrigin || hostOrigin !== req.nextUrl.host) {
+        return NextResponse.json({ ok: false, error: "Asal permintaan tidak valid." }, { status: 403 });
+      }
+    }
+    return NextResponse.next();
+  }
   const headers = new Headers(req.headers);
   headers.set("x-pathname", pathname);
   headers.set("x-search", search);
@@ -176,4 +190,4 @@ export async function middleware(req: NextRequest) {
   return lewat();
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/api/:path*"] };

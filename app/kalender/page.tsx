@@ -31,7 +31,7 @@ export default function KalenderPage() {
 
   async function fetchData() {
     if (!isSupabaseReady()) { setStatusData("gagal"); return; }
-    const { data, error } = await supabase.from("kegiatan").select("*").order("tanggal");
+    const { data, error } = await supabase.from("kegiatan").select("id,judul,deskripsi,tanggal,kategori,foto_url,created_at,jam_mulai,jam_selesai,lokasi,foto").order("tanggal");
     if (error) { setStatusData("gagal"); return; }
     setKegiatan((data ?? []) as Kegiatan[]);
     setStatusData("ok");

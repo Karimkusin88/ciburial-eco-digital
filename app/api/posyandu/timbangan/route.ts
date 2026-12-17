@@ -56,6 +56,22 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     if (!anak || anak.kk_id !== ibu.kk_id) return notFound("Data anak tidak ditemukan untuk kartu ini.");
 
+    // Satu timbangan per anak per hari dari kiosk: cegah insert
+    // palsu berulang yang mencemari status gizi dan men-spam WA ibu.
+    // Koreksi data hari yang sama lewat admin kader.
+    const { data: sudahHariIni } = await db
+      .from("tumbuh_kembang")
+      .select("id")
+      .eq("anak_id", anak.id)
+      .eq("tanggal", hariWib())
+      .limit(1);
+    if (sudahHariIni && sudahHariIni.length > 0) {
+      return NextResponse.json(
+        { ok: false, error: "Anak ini sudah ditimbang hari ini. Koreksi lewat kader/admin Posyandu." },
+        { status: 409 }
+      );
+    }
+
     const penerimaId = await penerimaPoin(db, { anggotaId: ibu.id, kkId: ibu.kk_id });
     const nilai = nilaiGiziWho({ jenisKelamin: anak.jenis_kelamin, tglLahir: anak.tgl_lahir, tanggal: hariWib(), bbKg: bb, tbCm: tb });
     const gz = { status: nilai.status, label: nilai.label, color: nilai.warna };

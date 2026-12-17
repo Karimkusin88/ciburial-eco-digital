@@ -44,6 +44,7 @@ export function varianWaKanonis(kanonis: string): string[] {
 //    dibatasi rate limit route verifikasi + rem per nomor di sini.
 const JENDELA_OTP_MS = 5 * 60_000;
 const cobaOtp = new Map<string, { jendela: number; coba: number }>();
+const otpTerpakai = new Map<string, number>(); // kunci nomor:jendela -> waktu pakai
 
 function kodeOtp(noWa: string, jendela: number): string {
   const h = createHmac("sha256", secret() ?? "dev")
@@ -64,11 +65,26 @@ export function cekOtpPembeli(noWaKanonis: string, otp: string): boolean {
     jendela,
     coba: rem && rem.jendela === jendela ? rem.coba + 1 : 1,
   });
-  if (cobaOtp.size > 1000) cobaOtp.clear();
+  while (cobaOtp.size > 1000) {
+    const tertua = cobaOtp.keys().next().value;
+    if (tertua === undefined) break;
+    cobaOtp.delete(tertua);
+  }
   for (const j of [jendela, jendela - 1]) {
     const a = Buffer.from(kodeOtp(noWaKanonis, j));
     const b = Buffer.from(otp);
-    if (a.length === b.length && timingSafeEqual(a, b)) return true;
+    if (a.length === b.length && timingSafeEqual(a, b)) {
+      // Sekali pakai: kode yang sudah berhasil tidak bisa diulang.
+      const kunci = `${noWaKanonis}:${j}`;
+      if (otpTerpakai.has(kunci)) return false;
+      otpTerpakai.set(kunci, Date.now());
+      while (otpTerpakai.size > 2000) {
+        const tertua = otpTerpakai.keys().next().value;
+        if (tertua === undefined) break;
+        otpTerpakai.delete(tertua);
+      }
+      return true;
+    }
   }
   return false;
 }

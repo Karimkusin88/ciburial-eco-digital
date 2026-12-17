@@ -3,7 +3,7 @@
 // pernah dikembalikan ke browser.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
+import { rateLimited, rateLimitedIdentitas, tooMany, readJson } from "@/lib/api-guard";
 import { buatOtp, formatWa } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
@@ -23,6 +23,10 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
+  // Rem per nomor tujuan: rotasi IP tidak bisa men-spam WA penjual
+  // atau menginvalidasi OTP sah berulang-ulang.
+  if (rateLimitedIdentitas(req, "seller-otp-nomor", noWa.replace(/\D/g, ""), 3, 15 * 60_000, 30))
+    return tooMany();
   try {
     const { utama, alt } = formatWa(noWa);
     const db = getSupabaseAdmin();

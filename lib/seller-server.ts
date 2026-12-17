@@ -122,9 +122,13 @@ function hashOtp(noWa: string, otp: string): string {
 }
 
 export function buatOtp(noWa: string): string {
-  const otp = String(randomInt(1000, 10000));
+  const otp = String(randomInt(100000, 1000000));
   otpStore.set(noWa, { hash: hashOtp(noWa, otp), exp: Date.now() + 5 * 60_000, coba: 0 });
-  if (otpStore.size > 1000) otpStore.clear();
+  while (otpStore.size > 1000) {
+    const tertua = otpStore.keys().next().value;
+    if (tertua === undefined) break;
+    otpStore.delete(tertua);
+  }
   return otp;
 }
 
