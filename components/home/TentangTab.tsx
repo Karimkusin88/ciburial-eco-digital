@@ -172,19 +172,19 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             >
                                 {teks(bahasa, "Jelajahi", "Explore")}
                             </button>
-                            <button className="hero-cta-btn"
+                            <button className="hero-cta-btn hero-cta-story"
                                 onClick={() => setShowStory(true)}
                                 style={{
-                                    minHeight: 48, padding: "13px 30px", fontSize: 15, fontWeight: 700,
+                                    minHeight: 38, padding: "8px 18px", fontSize: 13, fontWeight: 700,
                                     border: "1.5px solid rgba(255,253,248,.7)", borderRadius: 99,
                                     background: "transparent", color: "#FFFDF8", cursor: "pointer",
-                                    display: "inline-flex", alignItems: "center", gap: 7,
+                                    display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "center",
                                     transition: "transform .25s ease, background .25s ease",
                                 }}
                                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.background = "rgba(255,253,248,.14)"; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.background = "transparent"; }}
                             >
-                                <BookOpen size={15} /> Story
+                                <BookOpen size={13} /> Story
                             </button>
                         </div>
                     </div>

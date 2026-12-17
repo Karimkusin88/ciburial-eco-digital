@@ -1263,3 +1263,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 @media (max-width:767px){
   .hero-kiva{padding-left:12px !important;}
 }
+
+/* Tombol Story hero dikecilkan, tidak dihapus (arahan Ubay
+   17 Des 2026 11:33): lebih ramping dari Jelajahi di semua ukuran. */
+.hero-kiva .hero-cta-btn.hero-cta-story{min-height:38px !important;padding:8px 18px !important;font-size:13px !important;align-self:center;}
