@@ -263,7 +263,7 @@ export default function CuacaSholatWidget() {
    // Only toggle if not dragging (prevent click after drag)
    if (!isDragging) setIsOpen(!isOpen);
  }}
- className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 active:scale-95 group relative ${isOpen ? 'bg-white text-[var(--fo)]' : 'bg-gradient-to-br from-[var(--fo)] to-[var(--accent)] text-white glow'}`}
+ className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 active:scale-95 group relative ${isOpen ? 'bg-white text-[var(--fo)] border border-[var(--fo)]/20' : 'bg-[#FFF6E3] text-[var(--fo)] border border-[var(--fo)]/25'}`}
  style={{ cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none' }}
  >
  {isOpen ? (
