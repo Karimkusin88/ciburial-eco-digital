@@ -450,8 +450,8 @@ export default function TransparansiTab() {
       title: teks(bahasa, "QRIS & E-Wallet", "QRIS & E-Wallet"),
       detail: teks(
         bahasa,
-        "Di bagian Dukung Ciburial, halaman utama",
-        "In the Support Ciburial section on the homepage",
+        "Semua e-wallet dan m-banking",
+        "All e-wallets and mobile banking",
       ),
     },
     {
@@ -474,8 +474,8 @@ export default function TransparansiTab() {
       title: "PayPal",
       detail: teks(
         bahasa,
-        "Di bagian Dukung Ciburial, halaman utama atau Proposal",
-        "In the Support Ciburial section on the homepage or in the Proposal",
+        "Dari mana saja di dunia",
+        "From anywhere in the world",
       ),
     },
   ];
@@ -505,15 +505,42 @@ export default function TransparansiTab() {
           padding: "0 clamp(16px,3vw,28px)",
         }}
       >
-        <header style={{ marginBottom: "clamp(28px,5vw,44px)" }}>
+        <header
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            flexWrap: "wrap",
+            gap: 14,
+            marginBottom: "clamp(24px,4vw,36px)",
+          }}
+        >
+          <h1
+            className="fnt"
+            style={{
+              margin: 0,
+              fontSize: "clamp(36px,6vw,56px)",
+              fontWeight: 300,
+              lineHeight: 1.05,
+              letterSpacing: "-.025em",
+              color: WARNA.utama,
+            }}
+          >
+            {teks(bahasa, "Transparansi Dana", "Fund Transparency")}
+          </h1>
           <p
             aria-live="polite"
             style={{
               display: "flex",
               alignItems: "center",
               gap: 8,
-              margin: "0 0 12px",
+              margin: 0,
               fontSize: 12.5,
+              padding: "7px 13px",
+              borderRadius: 99,
+              background: "var(--warna-permukaan)",
+              border: `1px solid ${WARNA.garis}`,
+              boxShadow: "var(--bayangan-kartu)",
               color: live ? WARNA.sedang : WARNA.teksSamar,
             }}
           >
@@ -537,19 +564,6 @@ export default function TransparansiTab() {
                   )
                 : teks(bahasa, "Memuat data…", "Loading data…")}
           </p>
-          <h1
-            className="fnt"
-            style={{
-              margin: 0,
-              fontSize: "clamp(36px,6vw,56px)",
-              fontWeight: 300,
-              lineHeight: 1.05,
-              letterSpacing: "-.025em",
-              color: WARNA.utama,
-            }}
-          >
-            {teks(bahasa, "Transparansi Dana", "Fund Transparency")}
-          </h1>
         </header>
 
         {statusData !== "ok" && (
@@ -611,21 +625,23 @@ export default function TransparansiTab() {
 
         <section
           aria-labelledby="saldo-transparansi"
-          className="transparansi-saldo"
+          className="transparansi-saldo latar-hijau-kiva"
           style={{
             display: "grid",
             gridTemplateColumns: "minmax(0,1.35fr) minmax(240px,.65fr)",
             gap: "clamp(24px,5vw,56px)",
-            padding: "clamp(22px,4vw,34px)",
-            background: WARNA.permukaan,
-            border: `1px solid ${WARNA.garis}`,
-            borderRadius: 20,
-            boxShadow: "var(--bayangan-kartu)",
+            padding: "clamp(26px,4.5vw,40px)",
+            borderRadius: 28,
+            boxShadow: "0 18px 44px rgba(18,112,62,.28)",
             marginBottom: 18,
+            color: "#FFFDF8",
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <h2 id="saldo-transparansi" style={judulBagian}>
+            <h2
+              id="saldo-transparansi"
+              style={{ ...judulBagian, color: "rgba(255,253,248,.75)" }}
+            >
               {teks(bahasa, "Saldo dana", "Fund balance")}
             </h2>
             <div
@@ -636,7 +652,7 @@ export default function TransparansiTab() {
                 fontWeight: 300,
                 lineHeight: 1,
                 letterSpacing: "-.035em",
-                color: WARNA.utama,
+                color: "#FFFDF8",
                 overflowWrap: "anywhere",
               }}
             >
@@ -646,22 +662,45 @@ export default function TransparansiTab() {
               style={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: "6px 18px",
+                gap: 10,
                 margin: 0,
-                fontSize: 13.5,
-                color: WARNA.teksLembut,
+                fontSize: 13,
               }}
             >
-              <span>
-                {teks(bahasa, "Masuk", "In")}{" "}
-                <strong style={{ color: WARNA.aksi }}>{fRp(totalMasuk)}</strong>
-              </span>
-              <span>
-                {teks(bahasa, "Keluar", "Out")}{" "}
-                <strong style={{ color: WARNA.bahaya }}>
-                  {fRp(totalKeluar)}
-                </strong>
-              </span>
+              {[
+                {
+                  label: teks(bahasa, "Masuk", "In"),
+                  nilai: totalMasuk,
+                  panah: "↓",
+                },
+                {
+                  label: teks(bahasa, "Keluar", "Out"),
+                  nilai: totalKeluar,
+                  panah: "↑",
+                },
+              ].map((chip) => (
+                <span
+                  key={chip.label}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "8px 14px",
+                    borderRadius: 99,
+                    background: "rgba(255,253,248,.14)",
+                    border: "1px solid rgba(255,253,248,.25)",
+                    color: "rgba(255,253,248,.85)",
+                  }}
+                >
+                  <span aria-hidden style={{ fontWeight: 800 }}>
+                    {chip.panah}
+                  </span>
+                  {chip.label}
+                  <strong style={{ color: "#FFFDF8" }}>
+                    {fRp(chip.nilai)}
+                  </strong>
+                </span>
+              ))}
             </p>
           </div>
 
@@ -670,10 +709,16 @@ export default function TransparansiTab() {
             style={{
               minWidth: 0,
               paddingLeft: "clamp(0px,3vw,28px)",
-              borderLeft: `1px solid ${WARNA.garis}`,
+              borderLeft: "1px solid rgba(255,253,248,.22)",
             }}
           >
-            <h3 style={{ ...judulBagian, marginBottom: 12 }}>
+            <h3
+              style={{
+                ...judulBagian,
+                marginBottom: 12,
+                color: "rgba(255,253,248,.75)",
+              }}
+            >
               {teks(bahasa, "Sumber dana masuk", "Sources of funds in")}
             </h3>
             <dl style={{ margin: 0 }}>
@@ -685,17 +730,47 @@ export default function TransparansiTab() {
                     justifyContent: "space-between",
                     alignItems: "baseline",
                     gap: 16,
-                    padding: "7px 0",
-                    borderTop: `1px solid ${WARNA.garis}`,
+                    padding: "8px 0",
+                    borderTop: "1px solid rgba(255,253,248,.18)",
                     fontSize: 13.5,
                   }}
                 >
-                  <dt style={{ color: WARNA.teksLembut }}>{sumber.label}</dt>
+                  <dt style={{ color: "rgba(255,253,248,.85)" }}>
+                    {sumber.label}
+                    <span
+                      aria-hidden
+                      style={{
+                        display: "block",
+                        marginTop: 5,
+                        height: 4,
+                        width: 96,
+                        maxWidth: "100%",
+                        borderRadius: 99,
+                        background: "rgba(255,253,248,.22)",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "block",
+                          height: "100%",
+                          width: `${
+                            totalMasuk > 0
+                              ? Math.min(100, (sumber.nilai / totalMasuk) * 100)
+                              : 0
+                          }%`,
+                          borderRadius: 99,
+                          background: "#FFFDF8",
+                          transition: "width 1s cubic-bezier(.22,1,.36,1)",
+                        }}
+                      />
+                    </span>
+                  </dt>
                   <dd
                     style={{
                       margin: 0,
                       fontWeight: 700,
-                      color: WARNA.utama,
+                      color: "#FFFDF8",
                       whiteSpace: "nowrap",
                     }}
                   >
@@ -713,7 +788,7 @@ export default function TransparansiTab() {
             padding: "clamp(20px,4vw,28px)",
             background: WARNA.permukaan,
             border: `1px solid ${WARNA.garis}`,
-            borderRadius: 20,
+            borderRadius: 24,
             marginBottom: 18,
           }}
         >
@@ -759,7 +834,7 @@ export default function TransparansiTab() {
             aria-valuemax={100}
             aria-valuenow={Math.round(persenTarget)}
             style={{
-              height: 6,
+              height: 10,
               overflow: "hidden",
               borderRadius: 99,
               background: "rgba(31,107,67,.12)",
@@ -767,10 +842,11 @@ export default function TransparansiTab() {
           >
             <div
               style={{
-                width: `${persenTarget}%`,
+                width: `${Math.max(persenTarget, 1.5)}%`,
                 height: "100%",
                 borderRadius: 99,
-                background: WARNA.aksi,
+                background:
+                  "linear-gradient(90deg,var(--warna-utama-sedang),var(--warna-aksi))",
                 transition: "width 1s cubic-bezier(.22,1,.36,1)",
               }}
             />
@@ -784,7 +860,7 @@ export default function TransparansiTab() {
               padding: "clamp(20px,4vw,28px)",
               background: WARNA.permukaan,
               border: `1px solid ${WARNA.garis}`,
-              borderRadius: 20,
+              borderRadius: 24,
               marginBottom: 18,
             }}
           >
@@ -804,7 +880,7 @@ export default function TransparansiTab() {
             padding: "clamp(20px,4vw,28px)",
             background: WARNA.permukaan,
             border: `1px solid ${WARNA.garis}`,
-            borderRadius: 20,
+            borderRadius: 24,
             marginBottom: 18,
           }}
         >
@@ -1007,7 +1083,7 @@ export default function TransparansiTab() {
               overflow: "hidden",
               background: WARNA.permukaan,
               border: `1px solid ${WARNA.garis}`,
-              borderRadius: 20,
+              borderRadius: 24,
             }}
           >
             {kelompokBulan.map((grup) => (
@@ -1177,100 +1253,157 @@ export default function TransparansiTab() {
 
         <section
           aria-labelledby="dukung-transparansi"
-          style={{ marginTop: "clamp(38px,6vw,56px)" }}
+          className="latar-hijau-kiva"
+          style={{
+            marginTop: "clamp(38px,6vw,56px)",
+            padding: "clamp(26px,4.5vw,40px)",
+            borderRadius: 28,
+            boxShadow: "0 18px 44px rgba(18,112,62,.28)",
+            color: "#FFFDF8",
+          }}
         >
           <h2
             id="dukung-transparansi"
             className="fnt"
             style={{
-              margin: "0 0 18px",
-              paddingBottom: 12,
-              borderBottom: `1px solid ${WARNA.garis}`,
-              fontSize: "clamp(26px,4vw,34px)",
-              fontWeight: 300,
-              color: WARNA.utama,
+              margin: "0 0 6px",
+              fontSize: "clamp(26px,4vw,36px)",
+              fontWeight: 400,
+              letterSpacing: "-.02em",
+              color: "#FFFDF8",
             }}
           >
             {teks(bahasa, "Dukung Ciburial", "Support Ciburial")}
           </h2>
+          <p
+            style={{
+              margin: "0 0 20px",
+              fontSize: 13.5,
+              lineHeight: 1.6,
+              color: "rgba(255,253,248,.82)",
+            }}
+          >
+            {teks(
+              bahasa,
+              "Pilih cara yang paling mudah. Setiap dukungan tercatat di buku kas di atas.",
+              "Pick whichever way is easiest. Every contribution is recorded in the cash book above.",
+            )}
+          </p>
           <div
             className="transparansi-dukung"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-              gap: 14,
+              gap: 12,
             }}
           >
             {metodeDukung.map((metode) => (
               <article
                 key={metode.id}
                 style={{
-                  display: "flex",
-                  gap: 14,
-                  alignItems: "flex-start",
                   minWidth: 0,
-                  padding: 18,
-                  background: WARNA.permukaan,
-                  border: `1px solid ${WARNA.garis}`,
-                  borderRadius: 16,
+                  padding: "clamp(14px,3vw,20px)",
+                  background: "rgba(255,253,248,.10)",
+                  border: "1px solid rgba(255,253,248,.22)",
+                  borderRadius: 20,
                 }}
               >
-                <span aria-hidden style={{ flexShrink: 0, lineHeight: 0 }}>
+                <span
+                  aria-hidden
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 42,
+                    height: 42,
+                    marginBottom: 12,
+                    borderRadius: 14,
+                    background: "#FFFDF8",
+                    color: "var(--warna-utama-sedang)",
+                    lineHeight: 0,
+                  }}
+                >
                   {metode.icon}
                 </span>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <h3
+                <h3
+                  style={{
+                    margin: "0 0 5px",
+                    fontSize: 14.5,
+                    fontWeight: 750,
+                    color: "#FFFDF8",
+                  }}
+                >
+                  {metode.title}
+                </h3>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 12,
+                    lineHeight: 1.6,
+                    color: "rgba(255,253,248,.82)",
+                    whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
+                    fontFamily: metode.copyText ? "monospace" : undefined,
+                  }}
+                >
+                  {metode.detail}
+                </p>
+                {metode.copyText ? (
+                  <button
+                    type="button"
+                    onClick={() => salin(metode.copyText!, metode.id)}
                     style={{
-                      margin: "0 0 6px",
-                      fontSize: 14.5,
-                      fontWeight: 750,
-                      color: WARNA.utama,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      marginTop: 12,
+                      padding: "7px 13px",
+                      border: "1px solid rgba(255,253,248,.35)",
+                      borderRadius: 99,
+                      background:
+                        tersalin === metode.id
+                          ? "#FFFDF8"
+                          : "rgba(255,253,248,.14)",
+                      color:
+                        tersalin === metode.id
+                          ? "var(--warna-utama-pekat)"
+                          : "#FFFDF8",
+                      fontSize: 11,
+                      fontWeight: 800,
+                      letterSpacing: ".04em",
+                      cursor: "pointer",
+                      transition: "background .2s,color .2s",
                     }}
                   >
-                    {metode.title}
-                  </h3>
-                  <p
+                    {tersalin === metode.id && (
+                      <CheckCircle size={14} strokeWidth={1.7} />
+                    )}
+                    {tersalin === metode.id
+                      ? teks(bahasa, "TERSALIN", "COPIED")
+                      : teks(bahasa, "SALIN", "COPY")}
+                  </button>
+                ) : (
+                  <a
+                    href="/?tab=tentang"
                     style={{
-                      margin: 0,
-                      fontSize: 12.5,
-                      lineHeight: 1.6,
-                      color: WARNA.teksLembut,
-                      whiteSpace: "pre-wrap",
-                      overflowWrap: "anywhere",
-                      fontFamily: metode.copyText ? "monospace" : undefined,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      marginTop: 12,
+                      padding: "7px 13px",
+                      borderRadius: 99,
+                      background: "#FFFDF8",
+                      color: "var(--warna-utama-pekat)",
+                      fontSize: 11,
+                      fontWeight: 800,
+                      letterSpacing: ".04em",
+                      textDecoration: "none",
                     }}
                   >
-                    {metode.detail}
-                  </p>
-                  {metode.copyText && (
-                    <button
-                      type="button"
-                      onClick={() => salin(metode.copyText!, metode.id)}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        marginTop: 10,
-                        padding: "6px 10px",
-                        border: `1px solid ${WARNA.garis}`,
-                        borderRadius: 99,
-                        background: WARNA.lembut,
-                        color: WARNA.pekat,
-                        fontSize: 11,
-                        fontWeight: 800,
-                        letterSpacing: ".04em",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {tersalin === metode.id && (
-                        <CheckCircle size={14} strokeWidth={1.7} />
-                      )}
-                      {tersalin === metode.id
-                        ? teks(bahasa, "TERSALIN", "COPIED")
-                        : teks(bahasa, "SALIN", "COPY")}
-                    </button>
-                  )}
-                </div>
+                    {teks(bahasa, "DUKUNG", "SUPPORT")}
+                    <span aria-hidden>→</span>
+                  </a>
+                )}
               </article>
             ))}
           </div>
@@ -1284,9 +1417,8 @@ export default function TransparansiTab() {
             padding-left: 0 !important;
             padding-top: 20px;
             border-left: none !important;
-            border-top: 1px solid var(--warna-garis);
+            border-top: 1px solid rgba(255,253,248,.22);
           }
-          .transparansi-dukung { grid-template-columns: minmax(0,1fr) !important; }
         }
         @media (max-width: 560px) {
           .transparansi-baris {
