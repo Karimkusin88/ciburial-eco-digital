@@ -71,7 +71,7 @@ export function PenerjemahBahasa() {
 export function TombolBahasa() {
   const [bahasa, ganti] = useBahasa();
   const gaya = (aktif: boolean): React.CSSProperties => ({
-    padding: "4px 7px", fontSize: 10, fontWeight: 700, letterSpacing: ".04em",
+    padding: "2px 5px", fontSize: 9, fontWeight: 700, letterSpacing: ".04em",
     border: "none", borderRadius: 99, cursor: "pointer", lineHeight: 1,
     background: aktif ? "var(--warna-utama-pekat)" : "transparent",
     color: aktif ? "#FAF7F1" : "var(--warna-teks-lembut)",
@@ -82,9 +82,9 @@ export function TombolBahasa() {
       role="group"
       aria-label={t(bahasa, "Pilih bahasa", "Choose language")}
       style={{
-        display: "flex", alignItems: "center", gap: 2, flexShrink: 0,
+        display: "flex", alignItems: "center", gap: 1, flexShrink: 0,
         border: "1px solid var(--warna-garis)", borderRadius: 99,
-        padding: 2, background: "var(--cw)",
+        padding: 1, background: "var(--cw)",
       }}
     >
       <button type="button" onClick={() => ganti("id")} aria-pressed={bahasa === "id"} style={gaya(bahasa === "id")}>ID</button>
