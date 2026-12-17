@@ -2,8 +2,10 @@
 import type { AdminRole, TugasAdmin } from "@/lib/admin-portal";
 import { BadgeMerah, useAdminBadge } from "../../AdminBadge";
 import { TombolPasangAdmin } from "../../AdminPwa";
+import { hrefDalamPortal } from "@/lib/admin-pwa";
 
 export default function PortalClient({
+  portal,
   namaPwa,
   label,
   tugas,
@@ -26,17 +28,23 @@ export default function PortalClient({
         {namaPwa}
       </h1>
       <p style={{ margin: "0 0 18px", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
-        Satu login, satu sistem. Pasang portal ini di HP agar langsung membuka
-        tugas {label} tanpa melewati menu lain.
+        Satu login, satu sistem. Pasang portal ini di HP sebagai aplikasi
+        tersendiri agar langsung membuka tugas {label} tanpa melewati menu lain.
+        Kelima portal bisa dipasang terpisah, masing-masing ikonnya sendiri.
       </p>
       <div style={{ marginBottom: 24 }}>
         <TombolPasangAdmin nama={namaPwa} />
+        <p style={{ margin: "12px 0 0", maxWidth: 560, fontSize: 13, lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
+          Pernah memasang aplikasi admin lama? Hapus dulu ikon lama itu dari
+          layar utama, lalu pasang portal ini dari halaman ini. Tanpa itu
+          Chrome bisa mengira aplikasi ini sudah terpasang.
+        </p>
       </div>
       <nav aria-label={`Tugas ${label}`} className="pintu-modul">
         {tugas.map((t) => (
           <a
             key={t.href}
-            href={t.href}
+            href={hrefDalamPortal(t.href, portal)}
             style={{
               display: "flex", flexDirection: "column", gap: 2, padding: "14px 16px",
               minHeight: 64, borderRadius: 14, background: "var(--warna-permukaan)",
@@ -50,7 +58,7 @@ export default function PortalClient({
           </a>
         ))}
       </nav>
-      <a href="/admin" style={{ color: "var(--warna-aksi)", fontWeight: 800 }}>
+      <a href={hrefDalamPortal("/admin", portal)} style={{ color: "var(--warna-aksi)", fontWeight: 800 }}>
         Kembali ke Hari Ini
       </a>
     </main>

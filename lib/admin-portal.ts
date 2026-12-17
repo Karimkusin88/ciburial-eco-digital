@@ -176,6 +176,7 @@ export function bolehHalamanAdmin(
     const butuh = TAB_PERAN[tab];
     return butuh ? punyaPeran(peran, butuh) : false;
   }
+  if (pathname === "/admin/apps") return true; // halaman Pasang Admin, semua peran
   const portalCocok = /^\/admin\/portal\/(utama|bendahara|layanan|marketplace|konten)$/.exec(pathname);
   if (portalCocok) return punyaPeran(peran, [portalCocok[1] as AdminRole]);
   for (const [rute, butuh] of RUTE_PERAN) {

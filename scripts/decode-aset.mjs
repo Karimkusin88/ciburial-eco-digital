@@ -14,6 +14,16 @@ const PETA = {
   "sponsor-iys-works.png.b64": "public/sponsor-iys-works.png",
   "og-ciburial.jpg.b64": "public/og-ciburial.jpg",
   "logo-paypal.png.b64": "public/logo-paypal.png",
+  "icon-admin-utama-192.png.b64": "public/icon-admin-utama-192.png",
+  "icon-admin-utama-512.png.b64": "public/icon-admin-utama-512.png",
+  "icon-admin-bendahara-192.png.b64": "public/icon-admin-bendahara-192.png",
+  "icon-admin-bendahara-512.png.b64": "public/icon-admin-bendahara-512.png",
+  "icon-admin-layanan-192.png.b64": "public/icon-admin-layanan-192.png",
+  "icon-admin-layanan-512.png.b64": "public/icon-admin-layanan-512.png",
+  "icon-admin-marketplace-192.png.b64": "public/icon-admin-marketplace-192.png",
+  "icon-admin-marketplace-512.png.b64": "public/icon-admin-marketplace-512.png",
+  "icon-admin-konten-192.png.b64": "public/icon-admin-konten-192.png",
+  "icon-admin-konten-512.png.b64": "public/icon-admin-konten-512.png",
 };
 
 for (const [sumber, tujuan] of Object.entries(PETA)) {

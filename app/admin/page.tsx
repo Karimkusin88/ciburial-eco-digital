@@ -14,6 +14,8 @@ import { formatRupiah, formatBertanda, poinBertanda, hitungGender, deretEnamBula
 import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
 import { LABEL_PERAN, NAMA_PWA_PORTAL, portalUntukPeran, tugasUntukPeran, TAB_PERAN, punyaPeran } from "@/lib/admin-portal";
 import { useAdminRole } from "./AdminRoleContext";
+import { hrefDalamPortal, portalDariPath, scopePortal } from "@/lib/admin-pwa";
+import { usePathname } from "next/navigation";
 import { BadgeMerah, useAdminBadge } from "./AdminBadge";
 import "./admin-styles-heroic.css";
 
@@ -93,6 +95,8 @@ export default function AdminPage() {
   const utama = peran.includes("utama");
   const bolehTab = (tab: AdminTab) => tab === "dashboard" || punyaPeran(peran, TAB_PERAN[tab] ?? []);
   const tugasSaya = tugasUntukPeran(peran);
+  const appPortal = portalDariPath(usePathname() ?? "");
+  const dalam = (href: string) => (appPortal ? hrefDalamPortal(href, appPortal) : href);
   const badge = useAdminBadge();
   const [activeTab,  setActiveTab]  = useState<AdminTab>("dashboard");
   // Tab mengikuti URL ?tab= agar tombol Back dan refresh tidak mengacak posisi.
@@ -108,7 +112,7 @@ export default function AdminPage() {
   }, []);
   const pilihTab = (key: AdminTab) => {
     setActiveTab(key);
-    window.history.pushState(null, "", key === "dashboard" ? "/admin" : `/admin?tab=${key}`);
+    window.history.pushState(null, "", dalam(key === "dashboard" ? "/admin" : `/admin?tab=${key}`));
   };
   // Dashboard state
   const [dashData,   setDashData]   = useState<any>({});
@@ -585,13 +589,13 @@ export default function AdminPage() {
               <div key={portal} style={{ marginBottom: 18 }}>
                 <h2 style={{ margin: "0 0 10px", fontSize: 13, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                   {LABEL_PERAN[portal]}
-                  <a href={`/admin/portal/${portal}`} style={{ fontSize: 12, letterSpacing: 0, textTransform: "none", color: "var(--warna-aksi)", fontWeight: 800 }}>
+                  <a href={scopePortal(portal)} style={{ fontSize: 12, letterSpacing: 0, textTransform: "none", color: "var(--warna-aksi)", fontWeight: 800 }}>
                     Pasang {NAMA_PWA_PORTAL[portal]} di HP
                   </a>
                 </h2>
                 <nav aria-label={LABEL_PERAN[portal]} className="pintu-modul">
                   {isi.map((m) => (
-                    <a key={m.href} href={m.href} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "14px 16px", minHeight: 64, borderRadius: 14, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", textDecoration: "none" }}>
+                    <a key={m.href} href={dalam(m.href)} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "14px 16px", minHeight: 64, borderRadius: 14, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", textDecoration: "none" }}>
                       <span style={{ fontSize: 15, fontWeight: 800, color: "var(--warna-utama)" }}>{m.label}<BadgeMerah jumlah={badge[m.href] ?? 0} /></span>
                       <span style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>{m.desc}</span>
                     </a>

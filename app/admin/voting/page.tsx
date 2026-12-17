@@ -78,7 +78,13 @@ export default function AdminVotingPage() {
   async function fetchAll() {
     try {
       const res = await fetch("/api/voting/admin");
-      if (res.status === 401) { window.location.href = "/admin/login?next=/admin/voting"; return; }
+      if (res.status === 401) {
+        const app = /^\/admin\/apps\/(utama|bendahara|layanan|marketplace|konten)\//.exec(window.location.pathname);
+        window.location.href = app
+          ? `/admin/apps/${app[1]}/login?next=/admin/apps/${app[1]}/voting`
+          : "/admin/login?next=/admin/voting";
+        return;
+      }
       const j = await res.json().catch(() => null);
       if (!res.ok || !j?.ok) return showToast(j?.error || "Gagal memuat agenda.", "error");
       setList(j.agendas ?? []);

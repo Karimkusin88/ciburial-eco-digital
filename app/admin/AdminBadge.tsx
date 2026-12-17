@@ -34,8 +34,8 @@ export function AdminBadgeProvider({ children }: { children: ReactNode }) {
   // Tandai sudah dilihat untuk menu tanpa status baca.
   useEffect(() => {
     const menu =
-      pathname === "/admin/zakat" ? "zakat"
-      : pathname === "/admin" && tab === "transaksi" ? "transaksi"
+      pathname === "/admin/zakat" || pathname.endsWith("/apps/bendahara/zakat") ? "zakat"
+      : (pathname === "/admin" || /\/admin\/apps\/[^/]+\/panel$/.test(pathname)) && tab === "transaksi" ? "transaksi"
       : null;
     if (!menu) { ditandai.current = ""; return; }
     if (ditandai.current === menu) return;

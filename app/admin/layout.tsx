@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminSessionFromCookies, safeAdminNext } from "@/lib/admin-auth";
-import { bolehHalamanAdmin, LABEL_PERAN } from "@/lib/admin-portal";
+import { bolehHalamanAdmin, LABEL_PERAN, NAMA_PWA_PORTAL, peranSah, type AdminRole } from "@/lib/admin-portal";
+import { hrefDalamPortal, manifestPortalUrl } from "@/lib/admin-pwa";
 import AdminNav from "./AdminNav";
 import { AdminRoleProvider } from "./AdminRoleContext";
 import { AdminBadgeProvider } from "./AdminBadge";
@@ -15,32 +16,46 @@ import { metadataHalaman } from "@/lib/seo";
 import "./admin-shared.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  ...metadataHalaman({
-    path: "/admin",
-    title: "Admin Ciburial",
-    description: "Panel pengelola Ciburial Eco Digital Garut.",
-    index: false,
-  }),
-  manifest: "/admin/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default" as const, title: "Admin Ciburial" },
-};
+// Manifest mengikuti aplikasi portal yang sedang dibuka
+// (/admin/apps/<portal>/). Halaman admin umum tanpa aplikasi tidak
+// menawarkan pemasangan apa pun — pemasangan selalu per portal dari
+// halaman Pasang Admin, agar tidak lahir lagi aplikasi scope /admin.
+export async function generateMetadata() {
+  const h = await headers();
+  const app = h.get("x-admin-app");
+  const portal: AdminRole | null = peranSah(app) ? app : null;
+  const nama = portal ? NAMA_PWA_PORTAL[portal] : "Admin Ciburial";
+  return {
+    ...metadataHalaman({
+      path: "/admin",
+      title: nama,
+      description: "Panel pengelola Ciburial Eco Digital Garut.",
+      index: false,
+    }),
+    ...(portal ? { manifest: manifestPortalUrl(portal) } : {}),
+    appleWebApp: { capable: true, statusBarStyle: "default" as const, title: nama },
+  };
+}
 export const viewport = { themeColor: "#123524", colorScheme: "light" as const };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const h = await headers();
   const pathname = h.get("x-pathname") ?? "";
+  const appRaw = h.get("x-admin-app");
+  const appPortal: AdminRole | null = peranSah(appRaw) ? appRaw : null;
+  const alias = h.get("x-admin-alias") ?? pathname;
   if (pathname.startsWith("/admin/login") || pathname.startsWith("/admin/atur-password"))
-    return (<><RegistrasiAdminPwa />{children}</>);
+    return (<><RegistrasiAdminPwa portal={appPortal} />{children}</>);
   const sesi = await adminSessionFromCookies();
   if (!sesi) {
-    const semula = safeAdminNext(pathname + (h.get("x-search") ?? ""));
-    redirect(`/admin/login?next=${encodeURIComponent(semula)}`);
+    const semula = safeAdminNext(alias + (h.get("x-search") ?? ""));
+    const loginPath = appPortal ? `/admin/apps/${appPortal}/login` : "/admin/login";
+    redirect(`${loginPath}?next=${encodeURIComponent(semula)}`);
   }
   const boleh = bolehHalamanAdmin(sesi.peran, pathname, h.get("x-search") ?? "");
   return (
     <div className="admin-shell">
-      <RegistrasiAdminPwa />
+      <RegistrasiAdminPwa portal={appPortal} />
       <AdminRoleProvider email={sesi.email} peran={sesi.peran}>
        <AdminBadgeProvider>
         <AdminNav email={sesi.email} peran={sesi.peran} />
@@ -55,7 +70,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 Menu yang tersedia hanya tugas portal tersebut. Bila memang perlu akses
                 halaman ini, minta Admin Utama menambahkannya.
               </p>
-              <a href="/admin" style={{
+              <a href={appPortal ? hrefDalamPortal("/admin", appPortal) : "/admin"} style={{
                 display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 18,
                 padding: "0 18px", borderRadius: 999, background: "var(--warna-utama-pekat)",
                 color: "#FAF7F1", fontWeight: 800, textDecoration: "none",

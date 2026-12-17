@@ -15,6 +15,8 @@ import { Home, LayoutGrid, Leaf, X } from "@/components/ui/IkonTangan";
 import { BadgeMerah, useAdminBadge } from "./AdminBadge";
 import { totalBadge } from "@/lib/admin-badge";
 import { TombolPasangAdmin } from "./AdminPwa";
+import { hrefDalamPortal, portalDariPath } from "@/lib/admin-pwa";
+import { NAMA_PWA_PORTAL } from "@/lib/admin-portal";
 
 export default function AdminNav({ email, peran }: { email: string; peran: AdminRole[] }) {
   const pathname = usePathname() ?? "/admin";
@@ -23,14 +25,18 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
   const [menuBuka, setMenuBuka] = useState(false);
   const badge = useAdminBadge();
 
+  const appPortal = portalDariPath(pathname);
+  const dalam = (href: string) => (appPortal ? hrefDalamPortal(href, appPortal) : href);
   const tugas = tugasUntukPeran(peran);
   const portal = portalUntukPeran(peran);
   const labelPeran = peran.map((p) => LABEL_PERAN[p]).join(" · ");
 
   const aktif = (href: string) => {
-    const [path, query] = href.split("?");
-    if (path === "/admin") {
-      if (pathname !== "/admin") return false;
+    const tujuan = dalam(href);
+    const [path, query] = tujuan.split("?");
+    const panel = appPortal ? `/admin/apps/${appPortal}/panel` : "/admin";
+    if (path === panel) {
+      if (pathname !== panel) return false;
       const tabTujuan = new URLSearchParams(query ?? "").get("tab");
       return (tab ?? "dashboard") === (tabTujuan ?? "dashboard");
     }
@@ -51,7 +57,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
 
   async function keluar() {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
-    window.location.href = "/admin/login";
+    window.location.href = appPortal ? `/admin/apps/${appPortal}/login` : "/admin/login";
   }
 
   return (
@@ -65,7 +71,11 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
           </span>
         </div>
         <div className="admin-nav-actions">
-          <TombolPasangAdmin />
+          {appPortal ? (
+            <TombolPasangAdmin nama={NAMA_PWA_PORTAL[appPortal]} />
+          ) : (
+            <a className="admin-nav-btn" href="/admin/apps">Pasang Admin</a>
+          )}
           <a className="admin-nav-btn" href="/" target="_blank" rel="noreferrer">Lihat Situs</a>
           <button type="button" className="admin-nav-btn admin-nav-btn-keluar" onClick={keluar}>
             Keluar
@@ -75,7 +85,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
 
       {/* Desktop: kelompok per portal */}
       <nav className="admin-nav-menu" aria-label="Menu admin">
-        <Link href="/admin" className={`admin-nav-item${aktif("/admin") ? " aktif" : ""}`}
+        <Link href={dalam("/admin")} className={`admin-nav-item${aktif("/admin") ? " aktif" : ""}`}
           aria-current={aktif("/admin") ? "page" : undefined}>
           <span aria-hidden style={{ display: "inline-flex" }}><Home size={17} /></span> Hari Ini
           <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
@@ -87,7 +97,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
             <span key={p} className="admin-nav-grup">
               <span className="admin-nav-grup-label">{LABEL_PERAN[p]}<BadgeMerah jumlah={totalBadge(badge, isi.map((t) => t.href))} /></span>
               {isi.map((t) => (
-                <Link key={t.href} href={t.href}
+                <Link key={t.href} href={dalam(t.href)}
                   className={`admin-nav-item${aktif(t.href) ? " aktif" : ""}`}
                   aria-current={aktif(t.href) ? "page" : undefined}>
                   {t.label}<BadgeMerah jumlah={badge[t.href] ?? 0} />
@@ -100,13 +110,13 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
 
       {/* HP: bar bawah sederhana */}
       <nav className="admin-nav-bawah" aria-label="Menu admin HP">
-        <Link href="/admin" className={`admin-nav-bawah-item${aktif("/admin") ? " aktif" : ""}`}
+        <Link href={dalam("/admin")} className={`admin-nav-bawah-item${aktif("/admin") ? " aktif" : ""}`}
           aria-current={aktif("/admin") ? "page" : undefined}>
           <Home size={19} aria-hidden /> Hari Ini
           <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
         </Link>
         {sering.map((t) => (
-          <Link key={t.href} href={t.href}
+          <Link key={t.href} href={dalam(t.href)}
             className={`admin-nav-bawah-item${aktif(t.href) ? " aktif" : ""}`}
             aria-current={aktif(t.href) ? "page" : undefined}>
             {t.label}<BadgeMerah jumlah={badge[t.href] ?? 0} />
@@ -137,7 +147,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
                 <div key={p} className="admin-menu-grup">
                   <span>{LABEL_PERAN[p]}</span>
                   {isi.map((t) => (
-                    <Link key={t.href} href={t.href} className="admin-menu-tautan">
+                    <Link key={t.href} href={dalam(t.href)} className="admin-menu-tautan">
                       <strong>{t.label}</strong>
                       <small>{t.desc}</small>
                       <BadgeMerah jumlah={badge[t.href] ?? 0} />

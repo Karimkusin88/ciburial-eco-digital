@@ -6,18 +6,22 @@ import { useState } from "react";
 // safeAdminNext di lib/admin-auth.ts (file itu khusus server, jadi
 // logika kecil ini diduplikasi di sisi client).
 function tujuanAman(): string {
+  // Di dalam aplikasi portal, tujuan bawaan adalah scope portal itu.
+  const app = /^\/admin\/apps\/(utama|bendahara|layanan|marketplace|konten)\//.exec(window.location.pathname);
+  const bawaan = app ? `/admin/apps/${app[1]}` : "/admin";
   try {
     const v = (new URLSearchParams(window.location.search).get("next") ?? "").trim();
-    if (!v || v.length > 512 || /[\s\\]/.test(v)) return "/admin";
-    if (!v.startsWith("/admin")) return "/admin";
+    if (!v || v.length > 512 || /[\s\\]/.test(v)) return bawaan;
+    if (!v.startsWith("/admin")) return bawaan;
     const rest = v.slice("/admin".length);
     if (rest !== "" && !rest.startsWith("/") && !rest.startsWith("?") && !rest.startsWith("#"))
-      return "/admin";
-    if (rest.startsWith("//")) return "/admin";
+      return bawaan;
+    if (rest.startsWith("//")) return bawaan;
     const pathOnly = v.split(/[?#]/)[0];
-    if (pathOnly === "/admin/login" || pathOnly === "/admin/atur-password") return "/admin";
+    if (pathOnly === "/admin/login" || pathOnly === "/admin/atur-password") return bawaan;
+    if (/^\/admin\/apps\/[^/]+\/(login|atur-password)$/.test(pathOnly)) return bawaan;
     return v;
-  } catch { return "/admin"; }
+  } catch { return bawaan; }
 }
 
 export default function AdminLoginPage() {

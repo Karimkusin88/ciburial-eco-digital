@@ -107,11 +107,39 @@ async function refreshSession(refreshToken: string): Promise<TokensBaru | null> 
   } catch { return null; }
 }
 
+/* ── Aplikasi PWA per portal ───────────────────────────────────────
+   Tiap portal adalah aplikasi terpasang terpisah dengan scope sibling
+   /admin/apps/<portal>/ (scope sama /admin terbukti hanya jadi satu
+   aplikasi di HP). URL di dalam scope di-rewrite ke halaman admin
+   existing; alamat browser tetap di scope portal itu. */
+/** Petakan URL aplikasi portal -> halaman admin existing di baliknya. */
+function petakanApp(pathname: string): { portal: string; bawah: string } | null {
+  const m = /^\/admin\/apps\/(utama|bendahara|layanan|marketplace|konten)(\/.*)?$/.exec(pathname);
+  if (!m) return null;
+  const portal = m[1];
+  const sisa = m[2] ?? "/";
+  if (sisa === "" || sisa === "/") return { portal, bawah: portal === "utama" ? "/admin" : `/admin/portal/${portal}` };
+  if (sisa === "/panel") return { portal, bawah: "/admin" };
+  // Manifest/worker portal adalah route aslinya sendiri, bukan rewrite.
+  if (sisa === "/manifest.webmanifest" || sisa === "/sw.js") return { portal, bawah: pathname };
+  // Cegah sarang aplikasi di dalam aplikasi.
+  if (sisa.startsWith("/apps/") || sisa.startsWith("/portal/"))
+    return { portal, bawah: portal === "utama" ? "/admin" : `/admin/portal/${portal}` };
+  return { portal, bawah: `/admin${sisa}` };
+}
+
 /** Header permintaan dengan cookie sesi diganti token baru (untuk layout). */
-function headersDenganToken(req: NextRequest, pathname: string, search: string, t: TokensBaru) {
+function headersDenganToken(
+  req: NextRequest, pathname: string, search: string, t: TokensBaru,
+  appPortal: string | null, alias: string
+) {
   const headers = new Headers(req.headers);
   headers.set("x-pathname", pathname);
   headers.set("x-search", search);
+  if (appPortal) {
+    headers.set("x-admin-app", appPortal);
+    headers.set("x-admin-alias", alias);
+  }
   const lama = (req.headers.get("cookie") ?? "")
     .split(";").map((s) => s.trim()).filter(Boolean)
     .filter((s) => !s.startsWith(`${ACCESS_COOKIE}=`) && !s.startsWith(`${REFRESH_COOKIE}=`));
@@ -136,10 +164,29 @@ export async function middleware(req: NextRequest) {
     }
     return NextResponse.next();
   }
+  // Alamat portal lama diarahkan ke aplikasi portalnya.
+  const portalLama = /^\/admin\/portal\/(utama|bendahara|layanan|marketplace|konten)\/?$/.exec(pathname);
+  if (portalLama)
+    return NextResponse.redirect(new URL(`/admin/apps/${portalLama[1]}${search}`, req.url));
+
+  const app = petakanApp(pathname);
+  const appPortal = app?.portal ?? null;
+  const bawah = app?.bawah ?? pathname;
+
   const headers = new Headers(req.headers);
-  headers.set("x-pathname", pathname);
+  headers.set("x-pathname", bawah);
   headers.set("x-search", search);
-  const lewat = () => NextResponse.next({ request: { headers } });
+  if (appPortal) {
+    headers.set("x-admin-app", appPortal);
+    headers.set("x-admin-alias", pathname);
+  }
+  const lewat = () => {
+    if (app && bawah !== pathname) {
+      const tujuan = new URL(`${bawah}${search}`, req.url);
+      return NextResponse.rewrite(tujuan, { request: { headers } });
+    }
+    return NextResponse.next({ request: { headers } });
+  };
 
   const access = req.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = req.cookies.get(REFRESH_COOKIE)?.value;
@@ -149,20 +196,23 @@ export async function middleware(req: NextRequest) {
   const perluRefresh = !access || expMs === null || expMs <= sekarang + SKEW_MS;
 
   const keLogin = (bersihkan: boolean) => {
-    const tujuan = new URL("/admin/login", req.url);
+    // Login tetap di dalam scope aplikasi portal ini.
+    const loginPath = appPortal ? `/admin/apps/${appPortal}/login` : "/admin/login";
+    const tujuan = new URL(loginPath, req.url);
     tujuan.searchParams.set("next", safeAdminNext(pathname + search));
     const res = NextResponse.redirect(tujuan);
     if (bersihkan) clearCookies(res);
     return res;
   };
 
-  // Manifest PWA admin harus bisa dibaca browser tanpa sesi.
+  // Manifest + service worker PWA harus bisa dibaca browser tanpa sesi.
   if (pathname === "/admin/manifest.webmanifest") return lewat();
+  if (/^\/admin\/apps\/[^/]+\/(manifest\.webmanifest|sw\.js)$/.test(pathname)) return lewat();
 
   // Halaman atur-password (tautan undangan) tidak diganggu sesi.
-  if (pathname.startsWith("/admin/atur-password")) return lewat();
+  if (bawah.startsWith("/admin/atur-password")) return lewat();
 
-  if (pathname.startsWith("/admin/login")) {
+  if (bawah.startsWith("/admin/login")) {
     // Sesi kedaluwarsa tapi refresh masih ada -> perbarui diam-diam lalu
     // kembali ke halaman semula. Access masih berlaku -> tampilkan form
     // seperti biasa (juga pemutus loop bila layout menolak token baru).
@@ -188,9 +238,10 @@ export async function middleware(req: NextRequest) {
   if (perluRefresh && refresh) {
     const baru = await refreshSession(refresh);
     if (baru) {
-      const res = NextResponse.next({
-        request: { headers: headersDenganToken(req, pathname, search, baru) },
-      });
+      const hdrs = headersDenganToken(req, bawah, search, baru, appPortal, pathname);
+      const res = app && bawah !== pathname
+        ? NextResponse.rewrite(new URL(`${bawah}${search}`, req.url), { request: { headers: hdrs } })
+        : NextResponse.next({ request: { headers: hdrs } });
       setCookies(res, baru);
       return res;
     }

@@ -10,6 +10,9 @@ import {
   tugasUntukPeran,
 } from "../lib/admin-portal.ts";
 import { formatBadge, totalBadge } from "../lib/admin-badge.ts";
+import {
+  hrefDalamPortal, manifestPortal, portalDariPath, scopePortal,
+} from "../lib/admin-pwa.ts";
 
 // Parsing konfigurasi operator
 const peta = parseAdminRoles(
@@ -84,5 +87,35 @@ assert.equal(formatBadge(99), "99");
 assert.equal(formatBadge(100), "99+");
 assert.equal(totalBadge({ a: 2, b: 3 }, ["a"]), 2);
 assert.equal(totalBadge({ a: 2, b: 3 }), 5);
+
+// PWA lima portal: scope sibling, tidak ada yang menelan yang lain
+const scopes = ["utama","bendahara","layanan","marketplace","konten"].map(scopePortal);
+assert.deepEqual(scopes, [
+  "/admin/apps/utama", "/admin/apps/bendahara", "/admin/apps/layanan",
+  "/admin/apps/marketplace", "/admin/apps/konten",
+]);
+for (const a of scopes) for (const b of scopes)
+  if (a !== b) assert.equal(a.startsWith(b), false, `${a} menelan ${b}`);
+for (const portal of ["utama","bendahara","layanan","marketplace","konten"]) {
+  const m = manifestPortal(portal);
+  assert.equal(m.scope, `/admin/apps/${portal}`);
+  assert.equal(m.id, m.scope);
+  assert.equal(m.start_url, m.scope);
+  for (const sc of m.shortcuts)
+    assert.equal(sc.url.startsWith(`${m.scope}/`), true, `${portal} shortcut ${sc.url}`);
+}
+assert.equal(portalDariPath("/admin/apps/bendahara/zakat"), "bendahara");
+assert.equal(portalDariPath("/admin/zakat"), null);
+assert.equal(hrefDalamPortal("/admin", "bendahara"), "/admin/apps/bendahara/panel");
+assert.equal(hrefDalamPortal("/admin?tab=transaksi", "bendahara"), "/admin/apps/bendahara/panel?tab=transaksi");
+assert.equal(hrefDalamPortal("/admin/zakat", "bendahara"), "/admin/apps/bendahara/zakat");
+assert.equal(hrefDalamPortal("/admin/orders", "marketplace"), "/admin/apps/marketplace/orders");
+assert.equal(hrefDalamPortal("/admin/portal/konten", "utama"), "/admin/apps/konten");
+assert.equal(
+  hrefDalamPortal("/admin/login?next=/admin/voting", "layanan"),
+  "/admin/apps/layanan/login?next=%2Fadmin%2Fapps%2Flayanan%2Fvoting"
+);
+assert.equal(hrefDalamPortal("/", "utama"), "/");
+assert.equal(bolehHalamanAdmin(["bendahara"], "/admin/apps"), true);
 
 console.log("test-admin-roles: semua lulus");
