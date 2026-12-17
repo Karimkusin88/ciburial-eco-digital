@@ -115,9 +115,10 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
           style={{
             flex: "0 0 auto",
             width: 44, height: 44, borderRadius: "50%",
-            background: "#FAF7F1",
-            border: "1px solid rgba(14,77,46,0.35)",
-            boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+            background: "rgba(250,247,241,0.72)",
+            backdropFilter: "blur(6px)",
+            border: "1px solid rgba(250,247,241,0.35)",
+            boxShadow: "0 3px 12px rgba(0,0,0,0.35)",
             color: "var(--warna-utama-pekat)", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
@@ -173,9 +174,10 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
               style={{
                 position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)",
                 width: 46, height: 46, borderRadius: "50%", zIndex: 2,
-                background: "#FAF7F1",
-                border: "1px solid rgba(14,77,46,0.35)",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+                background: "rgba(250,247,241,0.72)",
+                backdropFilter: "blur(6px)",
+                border: "1px solid rgba(250,247,241,0.35)",
+                boxShadow: "0 3px 12px rgba(0,0,0,0.35)",
                 color: "var(--warna-utama-pekat)", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
@@ -188,9 +190,10 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
               style={{
                 position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
                 width: 46, height: 46, borderRadius: "50%", zIndex: 2,
-                background: "#FAF7F1",
-                border: "1px solid rgba(14,77,46,0.35)",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+                background: "rgba(250,247,241,0.72)",
+                backdropFilter: "blur(6px)",
+                border: "1px solid rgba(250,247,241,0.35)",
+                boxShadow: "0 3px 12px rgba(0,0,0,0.35)",
                 color: "var(--warna-utama-pekat)", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
