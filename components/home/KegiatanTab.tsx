@@ -114,14 +114,15 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
           aria-label={teks(bahasa, "Tutup", "Close")}
           style={{
             flex: "0 0 auto",
-            width: 40, height: 40, borderRadius: "50%",
-            background: "rgba(255,255,255,0.12)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            color: "#FAF7F1", cursor: "pointer",
+            width: 44, height: 44, borderRadius: "50%",
+            background: "#FAF7F1",
+            border: "1px solid rgba(14,77,46,0.35)",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+            color: "var(--warna-utama-pekat)", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
-          <X size={18} strokeWidth={2} />
+          <X size={21} strokeWidth={2.5} />
         </button>
       </div>
 
@@ -171,28 +172,30 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
               aria-label={teks(bahasa, "Foto sebelumnya", "Previous photo")}
               style={{
                 position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)",
-                width: 42, height: 42, borderRadius: "50%",
-                background: "rgba(255,255,255,0.12)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                color: "#FAF7F1", cursor: "pointer",
+                width: 46, height: 46, borderRadius: "50%", zIndex: 2,
+                background: "#FAF7F1",
+                border: "1px solid rgba(14,77,46,0.35)",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+                color: "var(--warna-utama-pekat)", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <ChevronLeft size={21} strokeWidth={2} />
+              <ChevronLeft size={25} strokeWidth={2.5} />
             </button>
             <button
               onClick={next}
               aria-label={teks(bahasa, "Foto berikutnya", "Next photo")}
               style={{
                 position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
-                width: 42, height: 42, borderRadius: "50%",
-                background: "rgba(255,255,255,0.12)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                color: "#FAF7F1", cursor: "pointer",
+                width: 46, height: 46, borderRadius: "50%", zIndex: 2,
+                background: "#FAF7F1",
+                border: "1px solid rgba(14,77,46,0.35)",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.45)",
+                color: "var(--warna-utama-pekat)", cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <ChevronRight size={21} strokeWidth={2} />
+              <ChevronRight size={25} strokeWidth={2.5} />
             </button>
           </>
         )}
