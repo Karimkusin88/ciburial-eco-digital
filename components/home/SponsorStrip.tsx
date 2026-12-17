@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /* Panel sponsor di atas footer (arahan Ubay 17 Des 2026):
-   model panel mitra Kiva, tetapi memakai hijau Ciburial.
-   Tulisan Didukung oleh dan logo sponsor putih di tengah;
-   nama perusahaan kecil di bawah logo. Sponsor pertama
+   model panel mitra Kiva, putih senada footer. Tulisan
+   Didukung oleh di tengah, logo sponsor warna aslinya
+   (tidak diputihkan), nama perusahaan kecil di bawah logo.
+   Sponsor pertama
    IYS Works tampil bawaan; sponsor berikutnya ditambah admin
    lewat /admin/sponsor (tabel `sponsor`), dimuat malas dari
    /api/sponsor. */
@@ -50,9 +51,10 @@ export default function SponsorStrip() {
     return (
         <section
             aria-label={judul}
-            className="latar-hijau-kiva"
             style={{
-                color: "#FFFDF8",
+                background: "var(--warna-permukaan)",
+                borderTop: "1px solid var(--warna-garis)",
+                color: "var(--warna-utama)",
                 fontFamily: "var(--font-dm-sans,'DM Sans'),sans-serif",
             }}
         >
@@ -69,7 +71,7 @@ export default function SponsorStrip() {
                         fontWeight: 560,
                         lineHeight: 1.15,
                         letterSpacing: "-.02em",
-                        color: "#FFFDF8",
+                        color: "var(--warna-utama)",
                     }}
                 >
                     {judul}
@@ -81,8 +83,8 @@ export default function SponsorStrip() {
                     {sponsor.map((s) => {
                         const isi = (
                             <>
-                                {/* Logo dibuat putih satu warna agar menyatu
-                                    dengan panel hijau, seperti panel mitra Kiva. */}
+                                {/* Logo warna aslinya di atas panel putih,
+                                    tidak diputihkan (arahan Ubay). */}
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={s.logo_url}
@@ -92,18 +94,17 @@ export default function SponsorStrip() {
                                     loading="lazy"
                                     decoding="async"
                                     style={{
-                                        height: "clamp(64px,17vw,86px)",
+                                        height: "clamp(40px,11vw,54px)",
                                         width: "auto",
-                                        maxWidth: "min(72vw,220px)",
+                                        maxWidth: "min(56vw,150px)",
                                         display: "block",
                                         objectFit: "contain",
-                                        filter: "brightness(0) invert(1)",
                                     }}
                                 />
                                 {s.perusahaan && (
                                     <span style={{
                                         fontSize: 11, fontWeight: 600, letterSpacing: ".035em",
-                                        color: "rgba(255,253,248,.88)", lineHeight: 1.35,
+                                        color: "var(--warna-teks-lembut)", lineHeight: 1.35,
                                         textAlign: "center",
                                     }}>
                                         {s.perusahaan}
