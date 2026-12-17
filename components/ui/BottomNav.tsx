@@ -1,17 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { Home, ShoppingBag, LayoutGrid, Image as ImageIcon, Info } from "@/components/ui/IkonTangan";
+import { Home, ShoppingBag, LayoutGrid, Wallet } from "@/components/ui/IkonTangan";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /**
- * Navigasi bawah (HP saja). Label jujur sesuai isi tujuan:
- * - "Galeri" → tab galeri foto kegiatan warga
- * - "Tentang"  → /tentang, halaman profil kampung (bukan akun warga)
- * - "Layanan"  → tombol tengah membuka palet layanan warga
- *   (voting, posyandu, ronda, zakat, aduan, tukar poin, belajar,
- *   Ciburial AI) supaya layanan utama mudah dijangkau satu ketuk.
- * Warna lewat token --warna-* (lihat DESAIN-CIBURIAL.md).
+ * Navigasi bawah (HP saja), fokus empat pintu:
+ * Beranda, Layanan, Marketplace, Transparansi, Menu.
+ * Menu membuka palet tambahan (Galeri, Proposal, Tentang,
+ * Info, AI, pencarian). Warna lewat token --warna-*.
  */
 interface Item {
   key: string;
@@ -32,23 +29,30 @@ export default function BottomNav() {
 
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/seller")) return null;
 
+  const ikonMenu = (
+    <span aria-hidden="true" style={{ display: "inline-flex", flexDirection: "column", gap: 4, alignItems: "center" }}>
+      <span style={{ width: 19, height: 2, borderRadius: 2, background: "currentColor" }} />
+      <span style={{ width: 13, height: 2, borderRadius: 2, background: "currentColor" }} />
+      <span style={{ width: 19, height: 2, borderRadius: 2, background: "currentColor" }} />
+    </span>
+  );
   const items: Item[] = [
     { key: "home", label: teks(bahasa, "Beranda", "Home"), href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
-    { key: "market", label: teks(bahasa, "Produk", "Products"), href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
-    { key: "layanan", label: teks(bahasa, "Layanan", "Services"), icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
-    { key: "kegiatan", label: teks(bahasa, "Galeri", "Gallery"), href: "/?tab=kegiatan", icon: <ImageIcon size={20} strokeWidth={1.7} />, matchTab: "kegiatan" },
-    { key: "tentang", label: teks(bahasa, "Tentang", "About"), href: "/tentang", icon: <Info size={20} strokeWidth={1.7} /> },
+    { key: "layanan", label: teks(bahasa, "Layanan", "Services"), href: "/layanan", icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
+    { key: "market", label: "Marketplace", href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
+    { key: "transparansi", label: teks(bahasa, "Transparansi", "Transparency"), href: "/?tab=transparansi", icon: <Wallet size={20} strokeWidth={1.7} />, matchTab: "transparansi" },
+    { key: "menu", label: teks(bahasa, "Menu", "Menu"), icon: ikonMenu },
   ];
 
   const isActive = (it: Item) => {
     if (it.matchTab) return pathname === "/" && activeTab === it.matchTab;
     if (it.key === "home") return pathname === "/" && !activeTab;
-    if (it.key === "tentang") return pathname === "/tentang";
+    if (it.key === "layanan") return pathname === "/layanan";
     return false;
   };
 
   const onClick = (e: React.MouseEvent, it: Item) => {
-    if (it.key === "layanan") {
+    if (it.key === "menu") {
       e.preventDefault();
       window.dispatchEvent(new Event("ciburial:open-palette"));
       return;
@@ -62,8 +66,8 @@ export default function BottomNav() {
   };
 
   const itemStyle = (active: boolean, special?: boolean): React.CSSProperties => ({
-    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
-    minHeight: 52, padding: special ? "2px 0" : "6px 0",
+    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: special ? 1 : 3,
+    minHeight: 52, padding: special ? "0" : "6px 0",
     textDecoration: "none", background: "none", border: "none", cursor: "pointer",
     fontFamily: "inherit", width: "100%",
     color: active ? "var(--warna-aksi)" : "var(--warna-teks-samar)",
@@ -89,7 +93,7 @@ export default function BottomNav() {
         }}
       >
         <ul style={{
-          margin: 0, padding: "6px 4px 8px",
+          margin: 0, padding: "5px 4px 7px",
           display: "grid", gridTemplateColumns: "repeat(5, 1fr)",
           listStyle: "none",
         }}>
@@ -99,12 +103,12 @@ export default function BottomNav() {
               <>
                 <span
                   style={it.special ? {
-                    width: 44, height: 44, borderRadius: "50%",
+                    width: 40, height: 40, borderRadius: "50%",
                     background: "var(--warna-utama-pekat)",
                     color: "#FAF7F1",
                     display: "inline-flex", alignItems: "center", justifyContent: "center",
                     boxShadow: "var(--bayangan-kartu)",
-                    transform: "translateY(-6px)",
+                    transform: "translateY(-3px)",
                     border: "3px solid var(--warna-latar)",
                   } : {
                     display: "inline-flex", alignItems: "center", justifyContent: "center",
@@ -112,7 +116,7 @@ export default function BottomNav() {
                 >
                   {it.icon}
                 </span>
-                <span style={{ fontSize: 10, letterSpacing: ".04em" }}>
+                <span style={{ fontSize: 9.5, letterSpacing: ".015em", whiteSpace: "nowrap" }}>
                   {it.label}
                 </span>
                 {active && !it.special && (
@@ -139,7 +143,7 @@ export default function BottomNav() {
                   <button
                     type="button"
                     onClick={(e) => onClick(e, it)}
-                    aria-label="Buka daftar layanan warga"
+                    aria-label={teks(bahasa, "Buka menu tambahan", "Open more menu")}
                     style={itemStyle(active, it.special)}
                   >
                     {isi}

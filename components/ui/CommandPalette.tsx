@@ -4,8 +4,9 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   Search, CalendarDays, Newspaper, Info, Bot, Vote, Stethoscope, ShieldCheck, HandHeart,
   Megaphone, HandCoins, BookOpen, Recycle, Home, ShoppingBag, Wallet, FileText, Image as ImageIcon,
-  Package, Sparkles, History,
+  Package, Sparkles, History, LayoutGrid,
 } from "@/components/ui/IkonTangan";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 interface CommandItem {
   id: string;
@@ -17,14 +18,15 @@ interface CommandItem {
   keywords?: string;
 }
 
-export default function CommandPalette() {
-  const [open, setOpen] = useState(false);
+export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: boolean }) {
+  const [open, setOpen] = useState(awalTerbuka);
   const [q, setQ] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const [bahasa] = useBahasa();
   // Palet layanan publik: mati total di panel admin
   // (Ctrl+K dan event pembuka tidak bereaksi di sana).
   const diAdmin = pathname?.startsWith("/admin") ?? false;
@@ -65,36 +67,34 @@ export default function CommandPalette() {
   }, [router]);
 
   const items: CommandItem[] = useMemo(() => [
-    // Halaman utama
-    { id: "home", group: "Halaman", title: "Beranda", subtitle: "Landing & visi desa", icon: <Home size={16} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama" },
-    { id: "kegiatan", group: "Halaman", title: "Galeri", subtitle: "Foto kegiatan warga", icon: <ImageIcon size={16} strokeWidth={1.7} />, action: () => go("/?tab=kegiatan") },
-    { id: "proposal", group: "Halaman", title: "Proposal", subtitle: "Dokumen resmi & RAB", icon: <FileText size={16} strokeWidth={1.7} />, action: () => go("/?tab=proposal") },
-    { id: "transparansi", group: "Halaman", title: "Transparansi Dana", subtitle: "Keuangan real-time", icon: <Wallet size={16} strokeWidth={1.7} />, action: () => go("/?tab=transparansi") },
-    { id: "marketplace", group: "Halaman", title: "Marketplace", subtitle: "Produk warga", icon: <ShoppingBag size={16} strokeWidth={1.7} />, action: () => go("/?tab=marketplace") },
+    // Empat pintu utama
+    { id: "home", group: teks(bahasa, "Pintu utama", "Main doors"), title: teks(bahasa, "Beranda", "Home"), subtitle: teks(bahasa, "Kampung Ciburial Eco Digital", "Kampung Ciburial Eco Digital"), icon: <Home size={16} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama ciburial" },
+    { id: "layanan", group: teks(bahasa, "Pintu utama", "Main doors"), title: teks(bahasa, "Layanan", "Services"), subtitle: teks(bahasa, "Semua layanan warga", "All resident services"), icon: <LayoutGrid size={16} strokeWidth={1.7} />, action: () => go("/layanan"), keywords: "layanan warga services smart hub" },
+    { id: "marketplace", group: teks(bahasa, "Pintu utama", "Main doors"), title: "Marketplace", subtitle: teks(bahasa, "Produk warga", "Resident products"), icon: <ShoppingBag size={16} strokeWidth={1.7} />, action: () => go("/?tab=marketplace") },
+    { id: "transparansi", group: teks(bahasa, "Pintu utama", "Main doors"), title: teks(bahasa, "Transparansi", "Transparency"), subtitle: teks(bahasa, "Dana dan laporan terbuka", "Open funds and reports"), icon: <Wallet size={16} strokeWidth={1.7} />, action: () => go("/?tab=transparansi") },
 
-    // Layanan Smart Hub
-    { id: "voting", group: "Smart Hub", title: "E-Voting", subtitle: "Musyawarah digital", icon: <Vote size={16} strokeWidth={1.7} />, action: () => go("/voting") },
-    { id: "posyandu", group: "Smart Hub", title: "Posyandu", subtitle: "Tracking gizi balita", icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
-    { id: "ronda", group: "Smart Hub", title: "Ronda", subtitle: "Keamanan NFC", icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
-    { id: "zakat", group: "Smart Hub", title: "Zakat", subtitle: "Kewajiban & hak", icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
-    { id: "pengaduan", group: "Smart Hub", title: "Layanan Aduan", subtitle: "Lapor fasilitas publik", icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
-    { id: "tukar-poin", group: "Smart Hub", title: "Tukar Poin", subtitle: "Poin Warga", icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
-    { id: "bank-sampah", group: "Smart Hub", title: "Bank Sampah", subtitle: "Setor sampah jadi poin", icon: <Recycle size={16} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
-    { id: "learning", group: "Smart Hub", title: "Ruang Belajar", subtitle: "Buku, video, dan dokumen warga", icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
+    // Layanan warga
+    { id: "voting", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: "E-Voting", subtitle: teks(bahasa, "Musyawarah digital", "Digital deliberation"), icon: <Vote size={16} strokeWidth={1.7} />, action: () => go("/voting") },
+    { id: "posyandu", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: "Posyandu", subtitle: teks(bahasa, "Gizi dan kesehatan balita", "Toddler nutrition and health"), icon: <Stethoscope size={16} strokeWidth={1.7} />, action: () => go("/posyandu") },
+    { id: "ronda", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Ronda", "Night Patrol"), subtitle: teks(bahasa, "Jadwal dan kehadiran regu", "Roster and attendance"), icon: <ShieldCheck size={16} strokeWidth={1.7} />, action: () => go("/ronda") },
+    { id: "zakat", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: "Zakat", subtitle: teks(bahasa, "Kewajiban dan hak", "Obligation and rights"), icon: <HandHeart size={16} strokeWidth={1.7} />, action: () => go("/zakat") },
+    { id: "pengaduan", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Pengaduan", "Resident Reports"), subtitle: teks(bahasa, "Lapor masalah kampung", "Report a village issue"), icon: <Megaphone size={16} strokeWidth={1.7} />, action: () => go("/pengaduan") },
+    { id: "tukar-poin", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Tukar Poin", "Point Exchange"), subtitle: teks(bahasa, "Poin Warga", "Resident points"), icon: <HandCoins size={16} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
+    { id: "bank-sampah", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Bank Sampah", "Waste Bank"), subtitle: teks(bahasa, "Setoran dan poin warga", "Deposits and resident points"), icon: <Recycle size={16} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
+    { id: "learning", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Ruang Belajar", "Learning Space"), subtitle: teks(bahasa, "Buku, video, dan dokumen warga", "Books, videos, and resident documents"), icon: <BookOpen size={16} strokeWidth={1.7} />, action: () => go("/learning-hub") },
+    { id: "kalender", group: teks(bahasa, "Layanan Warga", "Resident Services"), title: teks(bahasa, "Kalender", "Calendar"), subtitle: teks(bahasa, "Agenda dan jadwal kampung", "Village agenda and schedule"), icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/kalender") },
 
-    // Info warga
-    { id: "kalender", group: "Info Warga", title: "Kalender Kegiatan", subtitle: "Agenda kampung", icon: <CalendarDays size={16} strokeWidth={1.7} />, action: () => go("/kalender") },
-    { id: "info-harian", group: "Info Warga", title: "Berita", subtitle: "Berita terkini", icon: <Newspaper size={16} strokeWidth={1.7} />, action: () => go("/info-harian") },
-    { id: "tentang", group: "Info Warga", title: "Tentang Ciburial", subtitle: "Profil desa", icon: <Info size={16} strokeWidth={1.7} />, action: () => go("/tentang") },
+    // Menu tambahan
+    { id: "kegiatan", group: teks(bahasa, "Menu tambahan", "More"), title: teks(bahasa, "Galeri", "Gallery"), subtitle: teks(bahasa, "Foto kegiatan warga", "Resident activity photos"), icon: <ImageIcon size={16} strokeWidth={1.7} />, action: () => go("/?tab=kegiatan") },
+    { id: "proposal", group: teks(bahasa, "Menu tambahan", "More"), title: "Proposal", subtitle: teks(bahasa, "Program dan RAB", "Programs and budget"), icon: <FileText size={16} strokeWidth={1.7} />, action: () => go("/?tab=proposal") },
+    { id: "tentang", group: teks(bahasa, "Menu tambahan", "More"), title: teks(bahasa, "Tentang", "About"), subtitle: teks(bahasa, "Profil Kampung Ciburial", "Kampung Ciburial profile"), icon: <Info size={16} strokeWidth={1.7} />, action: () => go("/tentang") },
+    { id: "info-harian", group: teks(bahasa, "Menu tambahan", "More"), title: "Info", subtitle: teks(bahasa, "Berita terkini", "Latest news"), icon: <Newspaper size={16} strokeWidth={1.7} />, action: () => go("/info-harian"), keywords: "berita news rss info harian" },
+    { id: "ai", group: teks(bahasa, "Menu tambahan", "More"), title: "Ciburial AI", subtitle: teks(bahasa, "Asisten Ciburial", "Ciburial assistant"), icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant ai" },
 
     // Pesanan
-    { id: "cek-pesanan", group: "Pesanan", title: "Cek Pesanan", subtitle: "Status pesanan marketplace", icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
-    { id: "riwayat-pembelian", group: "Pesanan", title: "Riwayat Pembelian", subtitle: "Semua pesananmu, masuk pakai nomor WA + OTP", icon: <History size={16} strokeWidth={1.7} />, action: () => go("/riwayat-pembelian"), keywords: "riwayat pembelian pesanan saya history" },
-
-    // AI
-    { id: "ai", group: "AI", title: "Ciburial AI", subtitle: "Asisten cerdas desa", icon: <Bot size={16} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant" },
-
-  ], [go]);
+    { id: "cek-pesanan", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Cek Pesanan", "Check Order"), subtitle: teks(bahasa, "Status pesanan marketplace", "Marketplace order status"), icon: <Package size={16} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
+    { id: "riwayat-pembelian", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Riwayat Pembelian", "Purchase History"), subtitle: teks(bahasa, "Semua pesananmu, masuk pakai nomor WA + OTP", "All your orders, sign in with WhatsApp number + OTP"), icon: <History size={16} strokeWidth={1.7} />, action: () => go("/riwayat-pembelian"), keywords: "riwayat pembelian pesanan saya history" },
+  ], [go, bahasa]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -178,7 +178,7 @@ export default function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Cari halaman, layanan, atau aksi..."
+            placeholder={teks(bahasa, "Cari halaman, layanan, atau aksi...", "Search pages, services, or actions...")}
             style={{
               flex: 1, border: "none", outline: "none",
               background: "transparent", color: "var(--warna-teks)",
@@ -200,7 +200,7 @@ export default function CommandPalette() {
             <div style={{ padding: "36px 20px", textAlign: "center" }}>
               <Sparkles size={22} strokeWidth={1.5} color="var(--warna-teks-samar)" />
               <div style={{ marginTop: 10, fontSize: 13, color: "var(--warna-teks-samar)", fontWeight: 500 }}>
-                Tidak ada hasil untuk <strong style={{ color: "var(--warna-teks)" }}>"{q}"</strong>
+                {teks(bahasa, "Tidak ada hasil untuk", "No results for")} <strong style={{ color: "var(--warna-teks)" }}>"{q}"</strong>
               </div>
             </div>
           ) : grouped.map(([group, list]) => (

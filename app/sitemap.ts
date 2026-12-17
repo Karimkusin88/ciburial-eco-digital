@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 const BASE = "https://www.ciburial.my.id";
-const TERAKHIR = new Date("2026-12-17T00:00:00+07:00");
+const TERAKHIR = new Date("2026-12-18T00:00:00+07:00");
 
 function entri(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]): MetadataRoute.Sitemap[number] {
   const url = `${BASE}${path}`;
@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entri("/?tab=kegiatan", 0.9, "weekly"),
     entri("/?tab=proposal", 0.85, "weekly"),
     entri("/tentang", 0.9, "weekly"),
+    entri("/layanan", 0.9, "weekly"),
     entri("/bank-sampah", 0.8, "weekly"),
     entri("/learning-hub", 0.8, "weekly"),
     entri("/posyandu", 0.75, "weekly"),

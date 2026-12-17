@@ -11,11 +11,7 @@ export default function CommandPaletteWrapper() {
   const [muat, setMuat] = useState(false);
 
   useEffect(() => {
-    if (muat) {
-      // Palet baru terpasang dengan keadaan tertutup; picu buka sekali.
-      const t = setTimeout(() => window.dispatchEvent(new Event("ciburial:open-palette")), 60);
-      return () => clearTimeout(t);
-    }
+    if (muat) return;
     const buka = () => setMuat(true);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setMuat(true); }
@@ -29,5 +25,5 @@ export default function CommandPaletteWrapper() {
   }, [muat]);
 
   if (!muat) return null;
-  return <CommandPalette />;
+  return <CommandPalette awalTerbuka />;
 }

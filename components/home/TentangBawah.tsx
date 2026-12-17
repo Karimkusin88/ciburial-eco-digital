@@ -8,6 +8,7 @@ import IkonArt from "./IkonArt";
 import Reveal from "@/components/ui/Reveal";
 import { playSound } from "@/lib/sound";
 import { SEABANK_REKENING } from "@/lib/konstanta";
+import { useBahasa, t as teks } from "@/lib/bahasa";
 
 // Di bawah lipatan: chunk terpisah, tidak ikut JS awal beranda.
 const CommunityDashboard = dynamic(() => import("@/components/home/CommunityDashboard"));
@@ -15,7 +16,7 @@ const SponsorStrip = dynamic(() => import("@/components/home/SponsorStrip"));
 const FormDonasiMidtrans = dynamic(() => import("./FormDonasiMidtrans"));
 const FormDonasiPayPal = dynamic(() => import("./FormDonasiPayPal"));
 
-/* Bagian beranda di bawah hero (strip data, Smart Hub, donasi,
+/* Bagian beranda di bawah hero (strip data, fokus empat pintu, donasi,
    lokasi, popover, modal story). Dimuat sebagai chunk terpisah
    supaya JS awal mobile hanya memuat hero + diagram. */
 export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, onTutupStory }: {
@@ -28,187 +29,162 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
     const [selectedDonationMethod, setSelectedDonationMethod] = useState<string | null>(null);
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
     const setShowStory = (_v: boolean) => onTutupStory();
+    const [bahasa] = useBahasa();
     return (
         <>
             {/* DENYUT NADI — Live Community Dashboard */}
             <CommunityDashboard />
 
-            {/* CIBURIAL SMART HUB — DIGITAL SERVICES */}
-            <section className="sec latar-terrazzo" style={{ padding: "clamp(36px,6vw,80px) clamp(12px,3vw,28px)" }}>
-                <div style={{ maxWidth: 1320, margin: "0 auto" }}>
+            {/* FOKUS EMPAT PINTU — dampak, layanan utama, marketplace.
+                Delapan layanan tidak lagi dipamerkan sekaligus di
+                beranda; daftar lengkapnya hidup di /layanan. */}
+            <section className="sec latar-terrazzo" style={{ padding: "clamp(38px,6vw,76px) clamp(14px,3vw,28px) clamp(30px,5vw,58px)", overflowX: "clip" }}>
+                <div style={{ maxWidth: 1100, margin: "0 auto" }}>
                     <Reveal>
-                        <div style={{ textAlign: "center", marginBottom: 32 }}>
-                            <span className="badge-heroic" style={{ padding: "5px 12px", fontSize: 9, borderRadius: 99, background: "rgba(23,138,76,0.1)", color: "#178A4C", border: "1px solid rgba(23,138,76,0.2)", fontWeight: 800, letterSpacing: "0.08em" }}>DIGITAL TRANSFORMATION</span>
-                            <h2 className="fnt" style={{ fontSize: "clamp(26px,4.5vw,40px)", fontWeight: 560, color: "#173D29", marginTop: 12, marginBottom: 8, letterSpacing: "-.02em" }}>Ciburial Smart Hub</h2>
-                            <p style={{ color: "#5C4A38", fontSize: "clamp(12px,2.5vw,14px)", maxWidth: 500, margin: "0 auto", fontWeight: 500, lineHeight: 1.6 }}>Pusat kendali dan layanan warga berbasis digital.</p>
-                        </div>
+                        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+                            {teks(bahasa, "Dampak nyata", "Real impact")}
+                        </p>
+                        <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "clamp(32px,5vw,48px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+                            {teks(bahasa, "Yang sudah bekerja", "What is already working")}
+                        </h2>
                     </Reveal>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))", gap: "clamp(8px, 2vw, 18px)", maxWidth: 1200 }} className="grid-2x3-hub">
-                        {[
-                            {
-                                title: "E-Voting",
-                                desc: "Musyawarah digital & aman",
-                                icon: <IkonArt jenis="suara" ukuran={36} />,
-                                link: "/voting",
-                                color: "#178A4C",
-                                tag: "MUSYAWARAH",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Posyandu",
-                                desc: "Tracking gizi & kesehatan balita",
-                                icon: <IkonArt jenis="sehat" ukuran={36} />,
-                                link: "/posyandu",
-                                color: "#C4533A",
-                                tag: "KESEHATAN",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Ronda",
-                                desc: "Jadwal regu, kehadiran & laporan patroli",
-                                icon: <IkonArt jenis="ronda" ukuran={36} />,
-                                link: "/ronda",
-                                color: "#0E4D2E",
-                                tag: "KEAMANAN",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Zakat",
-                                desc: "Cek kewajiban & hak Zakat",
-                                icon: <IkonArt jenis="zakat" ukuran={36} />,
-                                link: "/zakat",
-                                color: "#A9761F",
-                                tag: "DKM / SOSIAL",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Layanan Aduan",
-                                desc: "Lapor masalah fasilitas publik",
-                                icon: <IkonArt jenis="aduan" ukuran={36} />,
-                                link: "/pengaduan",
-                                color: "#3E6B5E",
-                                tag: "RESPONS CEPAT",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Tukar Poin",
-                                desc: "Mini ATM & Poin Warga untuk semua layanan",
-                                icon: <IkonArt jenis="tukar" ukuran={36} />,
-                                link: "/tukar-poin",
-                                color: "#A9761F",
-                                tag: "ECO-REWARD",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Bank Sampah",
-                                desc: "Setor sampah terpilah, jadi poin warga",
-                                icon: <IkonArt jenis="daur" ukuran={36} />,
-                                link: "/bank-sampah",
-                                color: "#2E7D4F",
-                                tag: "LINGKUNGAN",
-                                comingSoon: false
-                            },
-                            {
-                                title: "Ruang Belajar",
-                                desc: "Buku, video, dan dokumen warga",
-                                icon: <IkonArt jenis="buku" ukuran={36} />,
-                                link: "/learning-hub",
-                                color: "#3E6B5E",
-                                tag: "PENDIDIKAN",
-                                comingSoon: false
-                            }
-                        ].map((item, i) => (
-                            <Reveal key={i} delay={i * 50} direction="up">
-                                <a 
-                                    href={item.link} 
+                    <div className="fokus-dampak" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
+                        <a
+                            href="/?tab=kegiatan"
+                            onClick={(e) => { e.preventDefault(); onNavigate("kegiatan"); }}
+                            aria-label={teks(bahasa, "Lihat Galeri Kampung Ciburial", "View the Kampung Ciburial Gallery")}
+                            style={{
+                                position: "relative",
+                                display: "block",
+                                minHeight: 220,
+                                overflow: "hidden",
+                                borderRadius: 24,
+                                border: "1px solid var(--warna-garis)",
+                                backgroundImage: "url('/sawah.jpeg')",
+                                backgroundSize: "cover",
+                                backgroundPosition: "center",
+                                boxShadow: "var(--bayangan-kartu)",
+                            }}
+                        >
+                            <span style={{ position: "absolute", left: 16, bottom: 16, padding: "7px 12px", borderRadius: 99, background: "var(--warna-latar)", color: "var(--warna-utama-pekat)", fontSize: 13, fontWeight: 800 }}>
+                                {teks(bahasa, "Kampung Ciburial", "Kampung Ciburial")}
+                            </span>
+                        </a>
+                        <div style={{ display: "grid", gap: 14 }}>
+                            {[
+                                { angka: teks(bahasa, "7 titik", "7 points"), label: teks(bahasa, "PJU sudah menyala", "street lights already on") },
+                                { angka: "171 kg", label: teks(bahasa, "sampah tercatat", "waste recorded") },
+                            ].map((fakta) => (
+                                <div key={fakta.label} style={{ padding: "20px 22px", borderRadius: 20, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", boxShadow: "var(--bayangan-kartu)" }}>
+                                    <strong className="fnt" style={{ display: "block", fontSize: 32, lineHeight: 1, fontWeight: 600, color: "var(--warna-utama-pekat)" }}>{fakta.angka}</strong>
+                                    <span style={{ display: "block", marginTop: 7, fontSize: 14, color: "var(--warna-teks-lembut)" }}>{fakta.label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div style={{ marginTop: "clamp(42px,7vw,68px)" }}>
+                        <Reveal>
+                            <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+                                {teks(bahasa, "Layanan Warga", "Resident Services")}
+                            </p>
+                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "clamp(32px,5vw,48px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+                                {teks(bahasa, "Yang paling sering dipakai", "Most used services")}
+                            </h2>
+                        </Reveal>
+                        <div className="fokus-layanan" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 }}>
+                            {[
+                                { title: "Posyandu", titleEn: "Posyandu", desc: "Gizi dan kesehatan balita", descEn: "Toddler nutrition and health", icon: "sehat", link: "/posyandu" },
+                                { title: "Ronda", titleEn: "Night Patrol", desc: "Jadwal dan kehadiran regu", descEn: "Roster and attendance", icon: "ronda", link: "/ronda" },
+                                { title: "Bank Sampah", titleEn: "Waste Bank", desc: "Setoran dan poin warga", descEn: "Deposits and resident points", icon: "daur", link: "/bank-sampah" },
+                                { title: "Ruang Belajar", titleEn: "Learning Space", desc: "Buku, video, dokumen", descEn: "Books, videos, documents", icon: "buku", link: "/learning-hub" },
+                            ].map((item, i) => (
+                                <a
+                                    key={item.link}
+                                    href={item.link}
                                     onClick={() => playSound("tap")}
-                                    style={{ textDecoration: "none", color: "inherit", pointerEvents: item.comingSoon ? "none" : "auto", display: "block", height: "100%" }} 
-                                    className="hub-card-link"
+                                    className="fokus-kartu"
+                                    style={{
+                                        minWidth: 0,
+                                        padding: "18px",
+                                        borderRadius: 20,
+                                        background: "var(--warna-permukaan)",
+                                        border: "1px solid var(--warna-garis)",
+                                        boxShadow: "var(--bayangan-kartu)",
+                                        color: "inherit",
+                                        textDecoration: "none",
+                                        transition: "transform .25s, box-shadow .25s",
+                                    }}
                                 >
-                                    <div className="card-heroic" style={{
-                                        height: "100%",
-                                        padding: "clamp(10px, 2.5vw, 24px) clamp(8px, 2.5vw, 20px)",
-                                        background: item.comingSoon ? "linear-gradient(135deg,rgba(250,248,243,.5),rgba(232,245,238,.3))" : "white",
-                                        border: `1.5px solid ${item.comingSoon ? "rgba(155,125,76,.2)" : "rgba(0,0,0,0.04)"}`,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: "clamp(6px, 1.5vw, 12px)",
-                                        transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-                                        position: "relative",
-                                        overflow: "hidden",
-                                        opacity: item.comingSoon ? 0.7 : 1,
-                                        borderRadius: "clamp(10px, 2vw, 14px)"
-                                    }}>
-                                        {/* Decorative Gradient Background on Hover */}
-                                        <div className="hover-gradient" style={{
-                                            position: "absolute",
-                                            top: 0, left: 0, width: "100%", height: "3px",
-                                            background: `linear-gradient(90deg, transparent, ${item.color}, transparent)`,
-                                            opacity: 0.6
-                                        }} />
-
-                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
-                                            <div style={{
-                                                width: "clamp(44px, 10vw, 58px)", height: "clamp(44px, 10vw, 58px)", borderRadius: ["62% 38% 58% 42% / 44% 62% 38% 56%", "40% 60% 45% 55% / 60% 42% 58% 40%", "55% 45% 64% 36% / 42% 58% 42% 58%", "47% 53% 43% 57% / 55% 46% 54% 45%"][i % 4], transform: `rotate(${[-2, 1.6, -1.2, 2.2][i % 4]}deg)`,
-                                                background: "#F7EEDD",
-                                                display: "flex", alignItems: "center", justifyContent: "center",
-                                                boxShadow: `0 6px 16px ${item.color}15`,
-                                                color: item.color,
-                                                flexShrink: 0
-                                            }}>
-                                                <span style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                                    {item.icon}
-                                                </span>
-                                            </div>
-                                            {item.comingSoon ? (
-                                                <span style={{ fontSize: "clamp(6px, 1.5vw, 7px)", fontWeight: 900, letterSpacing: "0.08em", color: item.color, background: `${item.color}15`, padding: "clamp(2px, 0.5vw, 4px) clamp(4px, 1vw, 8px)", borderRadius: 5, border: `1.5px solid ${item.color}40`, textTransform: "uppercase", flexShrink: 0 }}>Soon</span>
-                                            ) : (
-                                                <span style={{ fontSize: "clamp(6px, 1.5vw, 7px)", fontWeight: 900, letterSpacing: "0.08em", color: item.color, background: `${item.color}08`, padding: "clamp(2px, 0.5vw, 3px) clamp(4px, 1vw, 8px)", borderRadius: 5, border: `1px solid ${item.color}20`, flexShrink: 0, whiteSpace: "nowrap" }}>{item.tag}</span>
-                                            )}
-                                        </div>
-
-                                        <div style={{ minHeight: 0 }}>
-                                            <h3 style={{ fontSize: "clamp(12px, 3vw, 14px)", fontWeight: 700, color: "#1C3A2B", marginBottom: 2, lineHeight: 1.2 }}>{item.title}</h3>
-                                            <p style={{ fontSize: "clamp(10px, 2.5vw, 11px)", color: "#5C4A38", lineHeight: 1.4, fontWeight: 500 }}>{item.desc}</p>
-                                        </div>
-
-                                        {!item.comingSoon && (
-                                            <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 4, color: item.color, fontSize: "clamp(8px, 2vw, 10px)", fontWeight: 700, letterSpacing: "0.04em" }}>
-                                                BUKA <span style={{ transition: "transform 0.3s" }} className="arrow">→</span>
-                                            </div>
-                                        )}
-                                    </div>
+                                    <span aria-hidden="true" style={{ width: 48, height: 48, display: "grid", placeItems: "center", marginBottom: 13, borderRadius: i % 2 ? "42% 58% 46% 54%" : "56% 44% 58% 42%", background: "var(--warna-permukaan-lembut)" }}>
+                                        <IkonArt jenis={item.icon} ukuran={34} />
+                                    </span>
+                                    <strong style={{ display: "block", fontSize: 16, lineHeight: 1.25, color: "var(--warna-utama)" }}>{teks(bahasa, item.title, item.titleEn)}</strong>
+                                    <span style={{ display: "block", marginTop: 5, fontSize: 13, lineHeight: 1.45, color: "var(--warna-teks-lembut)" }}>{teks(bahasa, item.desc, item.descEn)}</span>
                                 </a>
-                            </Reveal>
-                        ))}
+                            ))}
+                        </div>
+                        <a
+                            href="/layanan"
+                            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginTop: 18, padding: "4px 2px", color: "var(--warna-utama-pekat)", fontWeight: 800, textDecoration: "none" }}
+                        >
+                            <span>{teks(bahasa, "Lihat semua layanan", "See all services")}</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div style={{ marginTop: "clamp(42px,7vw,68px)" }}>
+                        <Reveal>
+                            <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>Marketplace</p>
+                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "clamp(32px,5vw,48px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+                                {teks(bahasa, "Hasil warga Ciburial", "Made by Ciburial residents")}
+                            </h2>
+                        </Reveal>
+                        <div className="fokus-marketplace" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 }}>
+                            {[
+                                { label: "Hasil Bumi", labelEn: "Farm produce", latar: "#E8F2E6" },
+                                { label: "Makanan & Minuman", labelEn: "Food & Drink", latar: "#F7EEDD" },
+                                { label: "Kerajinan", labelEn: "Crafts", latar: "#F3E4DC" },
+                                { label: "Tanaman Hias", labelEn: "Ornamental Plants", latar: "#E4EEE8" },
+                            ].map((kategori) => (
+                                <button
+                                    key={kategori.label}
+                                    type="button"
+                                    onClick={() => onNavigate("marketplace")}
+                                    className="fokus-kartu"
+                                    style={{
+                                        minHeight: 96,
+                                        padding: "18px",
+                                        borderRadius: 20,
+                                        border: "1px solid var(--warna-garis)",
+                                        background: kategori.latar,
+                                        color: "var(--warna-utama)",
+                                        fontFamily: "inherit",
+                                        fontSize: 15,
+                                        fontWeight: 800,
+                                        lineHeight: 1.3,
+                                        textAlign: "left",
+                                        cursor: "pointer",
+                                        transition: "transform .25s, box-shadow .25s",
+                                    }}
+                                >
+                                    {teks(bahasa, kategori.label, kategori.labelEn)}
+                                    <span aria-hidden="true" style={{ display: "block", marginTop: 18, color: "var(--warna-aksi)" }}>→</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
                 <style>{`
- @media (max-width: 768px) {
- .grid-2x3-hub {
- grid-template-columns: repeat(2, 1fr) !important;
- gap: 8px !important;
- }
- .grid-2x3-hub .card-heroic {
- padding: 12px 10px !important;
- }
- }
- @media (max-width: 400px) {
- .grid-2x3-hub {
- grid-template-columns: repeat(2, 1fr) !important;
- gap: 6px !important;
- }
- }
- .hub-card-link:hover .card-heroic {
- transform: translateY(-8px);
- box-shadow: 0 20px 40px rgba(0,0,0,0.08);
- border-color: rgba(23,138,76,0.2);
- }
- .hub-card-link:hover .arrow {
- transform: translateX(4px);
- }
- `}</style>
+                    @media (min-width: 768px) {
+                        .fokus-dampak { grid-template-columns: 1.25fr 1fr !important; }
+                        .fokus-layanan { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
+                        .fokus-marketplace { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
+                    }
+                    .fokus-kartu:hover { transform: translateY(-3px); box-shadow: var(--bayangan-angkat); }
+                    .fokus-kartu:focus-visible { outline: 3px solid var(--warna-aksi-terang); outline-offset: 3px; }
+                `}</style>
             </section>
 
 
@@ -219,7 +195,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
 
             {/* DONASI SPLIT */}
-            <section className="sec donasi-section" style={{ padding: "0 clamp(12px,3vw,32px) clamp(48px,8vw,104px)" }}>
+            <section id="dukung-ciburial" className="sec donasi-section" style={{ padding: "0 clamp(12px,3vw,32px) clamp(48px,8vw,104px)", scrollMarginTop: 68 }}>
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <Reveal>
                         <div style={{ borderRadius: 28, overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))" }}>

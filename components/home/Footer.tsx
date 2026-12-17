@@ -1,6 +1,6 @@
 "use client";
-import { TabType, TABS } from "./types";
-import { CalendarDays, Newspaper, Info, Bot, Heart } from "@/components/ui/IkonTangan";
+import { TabType } from "./types";
+import { Newspaper, Info, Bot } from "@/components/ui/IkonTangan";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 interface FooterProps {
@@ -40,53 +40,78 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div>
           <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-utama-sedang)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Navigasi", "Navigation")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {TABS.map(t => (
+            {[
+              { href: "/tentang", id: "Ciburial", en: "Ciburial" },
+              { href: "/layanan", id: "Layanan", en: "Services" },
+            ].map((item) => (
+              <a key={item.href} href={item.href}
+                style={{ fontSize: BODY_SIZE, fontWeight: 600, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
+                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
+              >
+                {teks(bahasa, item.id, item.en)}
+              </a>
+            ))}
+            {[
+              { tab: "marketplace" as TabType, id: "Marketplace", en: "Marketplace" },
+              { tab: "transparansi" as TabType, id: "Transparansi", en: "Transparency" },
+            ].map((item) => (
               <a
-                key={t.key}
-                href={t.key === "tentang" ? "/" : `/?tab=${t.key}`}
-                onClick={e => { e.preventDefault(); onNavigate(t.key); }}
+                key={item.tab}
+                href={`/?tab=${item.tab}`}
+                onClick={e => { e.preventDefault(); onNavigate(item.tab); }}
+                className="footer-nav-btn"
+                style={{ fontSize: BODY_SIZE, fontWeight: 600, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
+                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
+              >
+                {teks(bahasa, item.id, item.en)}
+              </a>
+            ))}
+            <a
+              href="#dukung-ciburial"
+              onClick={e => {
+                e.preventDefault();
+                onNavigate("tentang");
+                window.setTimeout(() => document.getElementById("dukung-ciburial")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+              }}
+              style={{ fontSize: BODY_SIZE, fontWeight: 700, color: "var(--warna-utama-sedang)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+              onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi)")}
+              onMouseLeave={e => (e.currentTarget.style.color = "var(--warna-utama-sedang)")}
+            >
+              {teks(bahasa, "Dukung Ciburial", "Support Ciburial")}
+            </a>
+
+            <div style={{ marginTop: 10, marginBottom: 2, fontSize: 8, fontWeight: 800, letterSpacing: ".13em", textTransform: "uppercase", color: "var(--warna-teks-samar)" }}>
+              {teks(bahasa, "Menu tambahan", "More")}
+            </div>
+            {[
+              { tab: "kegiatan" as TabType, id: "Galeri", en: "Gallery" },
+              { tab: "proposal" as TabType, id: "Proposal", en: "Proposal" },
+            ].map((item) => (
+              <a
+                key={item.tab}
+                href={`/?tab=${item.tab}`}
+                onClick={e => { e.preventDefault(); onNavigate(item.tab); }}
                 className="footer-nav-btn"
                 style={{ fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
                 onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
                 onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
               >
-                {teks(bahasa, t.label, ({ kegiatan: "Gallery", proposal: "Proposal", transparansi: "Fund Transparency", marketplace: "Marketplace" } as Record<string,string>)[t.key] ?? t.label)}
+                {teks(bahasa, item.id, item.en)}
               </a>
             ))}
-            {[
-              ["/bank-sampah", "Bank Sampah", "Waste Bank"],
-              ["/learning-hub", "Ruang Belajar", "Learning Space"],
-              ["/posyandu", "Posyandu", "Posyandu"],
-              ["/ronda", "Ronda", "Night Patrol"],
-              ["/zakat", "Zakat", "Zakat"],
-              ["/voting", "E-Voting", "E-Voting"],
-              ["/pengaduan", "Pengaduan", "Resident Reports"],
-            ].map(([href, id, en]) => (
-              <a key={href} href={href}
-                style={{ fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-              >
-                {teks(bahasa, id, en)}
-              </a>
-            ))}
-            <a href="/kalender" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-              onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-              onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-            >
-              <CalendarDays size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Kalender", "Calendar")}
-            </a>
-            <a href="/info-harian" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-              onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-              onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-            >
-              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Berita", "News")}
-            </a>
             <a href="/tentang" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
               onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
             >
               <Info size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Tentang", "About")}
+            </a>
+            <a href="/info-harian" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+              onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
+              onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
+            >
+              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Info", "Info")}
             </a>
             <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: "var(--warna-utama-sedang)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi)")}
