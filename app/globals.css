@@ -436,6 +436,12 @@ vercel-toolbar,
   main{
     padding-bottom: 80px !important;
   }
+  /* Footer pas di ujung bawah: latarnya mengisi celah aman nav
+     bawah, bukan berhenti di atasnya (koreksi Ubay 17 Des 2026). */
+  main > footer{
+    margin-bottom: -80px;
+    padding-bottom: 80px;
+  }
 }
 
 /* ─── GALERI GRID MOBILE ─── */

@@ -66,8 +66,8 @@ export default function SponsorStrip() {
                 <h2
                     className="fnt"
                     style={{
-                        margin: "0 0 clamp(22px,5vw,34px)",
-                        fontSize: "clamp(25px,6vw,36px)",
+                        margin: "0 0 clamp(14px,4vw,20px)",
+                        fontSize: "clamp(17px,4.5vw,21px)",
                         fontWeight: 560,
                         lineHeight: 1.15,
                         letterSpacing: "-.02em",
@@ -76,9 +76,11 @@ export default function SponsorStrip() {
                 >
                     {judul}
                 </h2>
+                {/* Sel sama lebar + baris terakhir di tengah: simetris
+                    otomatis untuk sponsor berapa pun (arahan Ubay). */}
                 <div style={{
                     display: "flex", alignItems: "flex-start", justifyContent: "center",
-                    gap: "clamp(28px,7vw,72px)", flexWrap: "wrap",
+                    gap: "clamp(20px,6vw,56px)", flexWrap: "wrap",
                 }}>
                     {sponsor.map((s) => {
                         const isi = (
@@ -114,7 +116,8 @@ export default function SponsorStrip() {
                         );
                         const gaya: React.CSSProperties = {
                             display: "flex", flexDirection: "column", alignItems: "center", gap: 9,
-                            textDecoration: "none", minHeight: 44, justifyContent: "center",
+                            textDecoration: "none", minHeight: 44, justifyContent: "flex-start",
+                            width: 160, maxWidth: "42vw", flex: "0 1 160px",
                         };
                         return s.tautan ? (
                             <a key={s.id ?? s.nama} href={s.tautan} target="_blank" rel="noreferrer"
