@@ -283,7 +283,7 @@ export default function AdminPosyanduPage(){
     if(!anak&&!formLayanan.kk_id)return showToast("Pilih anak atau ibunya dulu, agar layanan tidak yatim.",false);
     const payload={tanggal:formLayanan.tanggal,jenis:formLayanan.jenis,anak_id:formLayanan.anak_id||null,kk_id:anak?.kk_id||formLayanan.kk_id||null,catatan:formLayanan.catatan||null};
     const {data,error}=await supabase.from("layanan_posyandu").insert(payload).select("id").single();
-    if(error)return showToast(`Gagal menyimpan layanan: ${error.message}. Bila tabel belum ada, jalankan supabase/posyandu-wa.sql.`,false);
+    if(error)return showToast(`Gagal menyimpan layanan: ${error.message}. Hubungi Admin Utama bila ini berulang.`,false);
     const catatanWa=await kirimLaporanWa({anak_id:payload.anak_id||undefined,kk_id:payload.kk_id||undefined,kunci:`layanan:${data.id}`,tanggal:formLayanan.tanggal});
     showToast(`Layanan ${labelLayananPosyandu(formLayanan.jenis)} tercatat.${catatanWa}`);
     setFormLayanan({...formLayanan,catatan:""});fetchAll();
@@ -292,7 +292,7 @@ export default function AdminPosyanduPage(){
     if(!formRujukan.anak_id||!formRujukan.alasan.trim())return showToast("Pilih anak dan isi alasan rujukan.",false);
     if(formRujukan.tanggal>hariIniWib())return showToast("Tanggal rujukan tidak boleh di masa depan.",false);
     const {data,error}=await supabase.from("rujukan_posyandu").insert({...formRujukan,alasan:formRujukan.alasan.trim(),status:"dirujuk"}).select("id").single();
-    if(error)return showToast(`Gagal menyimpan rujukan: ${error.message}. Bila tabel belum ada, jalankan supabase/posyandu-wa.sql.`,false);
+    if(error)return showToast(`Gagal menyimpan rujukan: ${error.message}. Hubungi Admin Utama bila ini berulang.`,false);
     const catatanWa=await kirimLaporanWa({anak_id:formRujukan.anak_id,kunci:`rujukan:${data.id}`,tanggal:formRujukan.tanggal});
     showToast(`Rujukan tercatat. Pantau tindak lanjutnya di tab Layanan.${catatanWa}`);
     setFormRujukan({...formRujukan,alasan:"",catatan:""});fetchAll();
@@ -337,7 +337,7 @@ export default function AdminPosyanduPage(){
       else{
         const total=(data.ringkasan||[]).reduce((a:number,r:any)=>a+(r.terkirim||0),0);
         const logBelum=(data.ringkasan||[]).some((r:any)=>r.logBelumAda);
-        showToast(`Pengingat selesai: ${total} WA terkirim.${logBelum?" Tabel log belum ada, jalankan supabase/posyandu-wa.sql.":""}`,!logBelum);
+        showToast(`Pengingat selesai: ${total} WA terkirim.${logBelum?" Catatan pengingat belum siap; hubungi Admin Utama.":""}`,!logBelum);
       }
     }catch{showToast("Koneksi ke server gagal.",false);}
     setLoading(false);
@@ -823,7 +823,7 @@ export default function AdminPosyanduPage(){
           <div style={{display:"flex",flexDirection:"column",gap:24}}>
             {sqlPosyanduBelumAda&&(
               <div style={{background:"#F7EEDD",border:"2px solid #E8D9B0",borderRadius:20,padding:"16px 20px",color:"#66543F",fontWeight:700,fontSize:14,lineHeight:1.6}}>
-                Tabel layanan/rujukan/log WA belum dibuat di Supabase. Jalankan <code>supabase/posyandu-wa.sql</code> sekali di SQL Editor, lalu muat ulang halaman ini.
+                Penyimpanan layanan/rujukan/catatan WA belum siap. Hubungi Admin Utama, lalu muat ulang halaman ini.
               </div>
             )}
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24,alignItems:"start"}}>

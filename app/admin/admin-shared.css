@@ -127,3 +127,83 @@
   box-shadow: var(--bayangan-angkat);
   transform: translateY(-2px);
 }
+
+/* ── Lima portal: kelompok desktop + bar bawah HP ── */
+.admin-nav-grup { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.admin-nav-grup-label {
+  font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--warna-teks-samar); padding-left: 10px;
+}
+.admin-nav-bawah { display: none; }
+.admin-menu-latar {
+  position: fixed; inset: 0; z-index: 300; background: rgba(18, 38, 27, .48);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.admin-menu-lembar {
+  width: min(560px, 100%); max-height: 82dvh; overflow-y: auto;
+  background: var(--warna-latar); border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--bayangan-angkat);
+}
+.admin-menu-kepala {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  color: var(--warna-utama); font-size: 18px; margin-bottom: 8px;
+}
+.admin-menu-tutup {
+  min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--warna-garis); border-radius: 999px; background: var(--warna-permukaan);
+  color: var(--warna-utama); cursor: pointer;
+}
+.admin-menu-grup { margin-top: 16px; display: grid; gap: 8px; }
+.admin-menu-grup > span {
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--warna-teks-samar);
+}
+.admin-menu-tautan {
+  display: flex; flex-direction: column; gap: 2px; min-height: 52px; justify-content: center;
+  padding: 10px 14px; border: 1px solid var(--warna-garis); border-radius: 14px;
+  background: var(--warna-permukaan); color: var(--warna-teks); text-decoration: none;
+}
+.admin-menu-tautan small { color: var(--warna-teks-lembut); }
+
+@media (max-width: 640px) {
+  /* Menu desktop disembunyikan; HP memakai bar bawah 5 tombol. */
+  .admin-nav-menu { display: none; }
+  .admin-nav-bawah {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--warna-utama-pekat);
+    border-top: 1px solid rgba(250, 247, 241, 0.18);
+  }
+  .admin-nav-bawah-item {
+    min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 4px 2px; border: none; border-radius: 12px; background: transparent;
+    color: #DCE9DF; font: inherit; font-size: 11px; font-weight: 700; line-height: 1.15;
+    text-align: center; text-decoration: none; cursor: pointer;
+  }
+  .admin-nav-bawah-item.aktif { background: #FAF7F1; color: var(--warna-utama-pekat); }
+  .admin-shell { padding-bottom: 76px; }
+}
+
+/* Badge pemberitahuan merah seperti Facebook */
+.admin-badge-merah {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: #D92D20; color: #fff;
+  font-size: 11px; font-weight: 800; line-height: 1; vertical-align: middle;
+  box-shadow: 0 1px 4px rgba(217, 45, 32, .45); flex-shrink: 0;
+}
+.admin-nav-bawah-item { position: relative; }
+.admin-nav-bawah-item .admin-badge-merah {
+  position: absolute; top: 2px; right: calc(50% - 26px); margin-left: 0;
+}
+.admin-menu-tautan { position: relative; }
+.admin-menu-tautan .admin-badge-merah {
+  position: absolute; top: 12px; right: 12px; margin-left: 0;
+}
+.admin-nav-brand > span:last-child { min-width: 0; overflow: hidden; }
+@media (max-width: 640px) {
+  .admin-nav-btn { padding: 0 10px; font-size: 12px; }
+  .admin-nav-brand small { max-width: 34vw; }
+}

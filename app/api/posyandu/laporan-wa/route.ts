@@ -7,12 +7,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { parseUuid, readJson } from "@/lib/api-guard";
-import { adminFromRequest } from "@/lib/admin-auth";
+import { adminSessionFromRequest, sesiBoleh } from "@/lib/admin-auth";
 import { kirimLaporanPosyanduWa } from "@/lib/posyandu-laporan-wa-server";
 
 export async function POST(req: NextRequest) {
-  const email = await adminFromRequest(req);
-  if (!email) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  const sesi = await adminSessionFromRequest(req);
+  if (!sesi) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  if (!sesiBoleh(sesi, ["layanan"]))
+    return NextResponse.json({ ok: false, error: "Laporan Posyandu adalah tugas Layanan Warga." }, { status: 403 });
+  const email = sesi.email;
   if (!isServiceRoleReady()) {
     return NextResponse.json({ ok: false, error: "Layanan sedang tidak tersedia." }, { status: 503 });
   }

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { adminEmails, setAdminCookies } from "@/lib/admin-auth";
+import { peranAdmin, setAdminCookies } from "@/lib/admin-auth";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 
 // Login admin: email+password diverifikasi Supabase Auth di server,
-// email wajib terdaftar di ADMIN_EMAILS. Error selalu generik.
+// email wajib punya peran (ADMIN_EMAILS/Admin Utama atau ADMIN_ROLES).
+// Error selalu generik.
 // Sesi disimpan sebagai dua cookie httpOnly: access_token (umur pendek)
 // + refresh_token (30 hari) untuk refresh diam-diam.
 export async function POST(req: NextRequest) {
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
   const gagal = () => NextResponse.json(
     { ok: false, error: "Email atau password salah." }, { status: 401 });
   if (!email || !password) return gagal();
-  if (!adminEmails().includes(email)) return gagal();
+  if (!peranAdmin(email).length) return gagal();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

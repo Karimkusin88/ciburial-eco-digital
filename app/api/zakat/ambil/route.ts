@@ -4,7 +4,7 @@
 // siapa amilnya, dan keluarga menerima tanda terima WA pribadi.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, sesiBoleh } from "@/lib/admin-auth";
 import { badRequest, notFound, parseNfcId, rateLimited, readJson, serverError, tooMany } from "@/lib/api-guard";
 import {
   catatAuditZakat, fmtKg, fmtRp, kwitansiWaZakat, ringkasanZakat,
@@ -25,6 +25,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { ok: false, error: "Penyerahan zakat wajib oleh amil yang login admin di perangkat ini. Login dulu di /admin, lalu ulangi." },
       { status: 401 }
+    );
+  }
+  if (!sesiBoleh(sesiAdmin, ["bendahara"])) {
+    return NextResponse.json(
+      { ok: false, error: "Penyerahan zakat wajib oleh Bendahara atau Admin Utama yang login di perangkat ini." },
+      { status: 403 }
     );
   }
   const body = await readJson(req);

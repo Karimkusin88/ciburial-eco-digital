@@ -16,7 +16,9 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, readJson, serverError, parseUuid } from "@/lib/api-guard";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 import { ubahSaldoAnggota, sinkronSaldoKk, cariKepalaKk } from "@/lib/warga-server";
 import { kirimPengingatWa, nomorWaAnggota, nomorWaKk } from "@/lib/wa-warga-server";
 
@@ -304,6 +306,9 @@ export async function POST(req: NextRequest) {
     req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
   );
   if (!sesi) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  if (!sesiBoleh(sesi, ["layanan"]))
+    return NextResponse.json({ ok: false, error: "Poin adalah tugas Layanan Warga." }, { status: 403 });
+  catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "poin:mutasi" });
   const res = await tanganiPoin(req, sesi.email);
   if (sesi.tokensBaru) setAdminCookies(res, sesi.tokensBaru);
   return res;

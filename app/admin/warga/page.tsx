@@ -99,7 +99,7 @@ export default function AdminWargaPage(){
       const data=await res.json().catch(()=>null);
       if(res.ok&&data?.ok)return null;
       if(data?.kode==="kartu_sudah_dipakai")return "Kartu ini sudah terdaftar di baris lain. Pakai kartu lain, atau lepas dulu dari pemilik sebelumnya.";
-      if(data?.kode==="hash_belum_ada")return "Kolom hash NFC belum ada di database (supabase/hash-nfc.sql belum dijalankan). Kartu tidak disimpan dalam bentuk polos.";
+      if(data?.kode==="hash_belum_ada")return "Penyimpanan kartu belum siap. Hubungi Admin Utama; kartu tidak disimpan dalam bentuk polos.";
       return data?.error||"Kartu gagal disimpan. Coba lagi.";
     }catch{return "Gagal menghubungi server untuk menyimpan kartu. Coba lagi.";}
   }

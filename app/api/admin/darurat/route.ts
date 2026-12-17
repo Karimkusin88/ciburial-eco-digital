@@ -8,7 +8,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 import { readJson } from "@/lib/api-guard";
 import { semuaPenerimaWa, siaranDaruratWa, waSiap } from "@/lib/wa-warga-server";
 
@@ -28,6 +30,8 @@ async function konteks(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { sesi, balas } = await konteks(req);
   if (!sesi) return balas({ ok: false, error: "Sesi admin tidak valid." }, 401);
+  if (!sesiBoleh(sesi, ["utama"]))
+    return balas({ ok: false, error: "Darurat khusus Admin Utama." }, 403);
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan tidak tersedia." }, 503);
   const db = getSupabaseAdmin();
   const penerima = await semuaPenerimaWa(db);
@@ -48,6 +52,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { sesi, balas } = await konteks(req);
   if (!sesi) return balas({ ok: false, error: "Sesi admin tidak valid." }, 401);
+  if (!sesiBoleh(sesi, ["utama"]))
+    return balas({ ok: false, error: "Darurat khusus Admin Utama." }, 403);
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan tidak tersedia." }, 503);
   if (!waSiap()) {
     return balas({ ok: false, error: "Fonnte belum terpasang (FONNTE_API_KEY kosong), siaran tidak bisa dikirim." }, 503);
@@ -76,12 +82,13 @@ export async function POST(req: NextRequest) {
     `Disiarkan admin Ciburial, ${waktu} WIB.`,
   ].join("\n");
 
+  catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "darurat:kirim", target: lokasi || "Ciburial" });
   const hasil = await siaranDaruratWa(getSupabaseAdmin(), {
     kejadian, lokasi, pesan, dikirimOleh: sesi.email,
   });
   return balas({
     ok: true,
     ...hasil,
-    msg: `Siaran darurat terkirim ke ${hasil.terkirim} dari ${hasil.tujuan} nomor warga${hasil.gagal ? `, ${hasil.gagal} gagal` : ""}.${hasil.logTersimpan ? "" : " Catatan log belum tersimpan: jalankan supabase/posyandu-wa.sql di Supabase."}`,
+    msg: `Siaran darurat terkirim ke ${hasil.terkirim} dari ${hasil.tujuan} nomor warga${hasil.gagal ? `, ${hasil.gagal} gagal` : ""}.${hasil.logTersimpan ? "" : " Catatan log belum tersimpan; hubungi Admin Utama."}`,
   });
 }

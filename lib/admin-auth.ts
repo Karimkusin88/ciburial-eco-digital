@@ -1,7 +1,8 @@
 // lib/admin-auth.ts — HANYA server. Sesi admin = access_token Supabase Auth
 // di cookie httpOnly; setiap permintaan diverifikasi ke Supabase Auth
-// (auth.getUser) + email harus ada di env ADMIN_EMAILS (pisah koma).
-// ADMIN_EMAILS kosong = tidak ada yang boleh masuk.
+// (auth.getUser) + email harus punya peran: ADMIN_EMAILS (selalu Admin
+// Utama) atau ADMIN_ROLES (operator per portal, lihat lib/admin-portal.ts).
+// Keduanya kosong = tidak ada yang boleh masuk.
 //
 // Refresh diam-diam: refresh_token disimpan di cookie httpOnly terpisah.
 // Saat access token kedaluwarsa, pemanggil yang bisa menulis cookie balasan
@@ -14,6 +15,9 @@ import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
+import { parseAdminRoles, peranUntukEmail, punyaPeran, type AdminRole } from "@/lib/admin-portal";
+
+export type { AdminRole };
 
 if (typeof window !== "undefined") throw new Error("admin-auth hanya server.");
 
@@ -26,6 +30,21 @@ export const ADMIN_REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Semua email yang boleh masuk admin (utama + operator ber-peran). */
+export function emailAdminDiizinkan(): string[] {
+  return [...new Set([...adminEmails(), ...parseAdminRoles(process.env.ADMIN_ROLES).keys()])];
+}
+
+/** Peran efektif email menurut konfigurasi server saat ini. */
+export function peranAdmin(email: string | undefined | null): AdminRole[] {
+  return peranUntukEmail(email, adminEmails(), process.env.ADMIN_ROLES);
+}
+
+export interface SesiAdmin {
+  email: string;
+  peran: AdminRole[];
 }
 
 export interface AdminTokens {
@@ -77,37 +96,45 @@ export function safeAdminNext(next: unknown): string {
 }
 
 export async function verifyAdminToken(token: string | undefined | null): Promise<string | null> {
+  const sesi = await verifyAdminSession(token);
+  return sesi?.email ?? null;
+}
+
+export async function verifyAdminSession(
+  token: string | undefined | null
+): Promise<SesiAdmin | null> {
   if (!token || !isServiceRoleReady()) return null;
-  const allowed = adminEmails();
-  if (allowed.length === 0) return null;
+  if (emailAdminDiizinkan().length === 0) return null;
   try {
     const { data, error } = await getSupabaseAdmin().auth.getUser(token);
     const email = data?.user?.email?.toLowerCase();
-    if (error || !email || !allowed.includes(email)) return null;
-    return email;
+    if (error || !email) return null;
+    const peran = peranAdmin(email);
+    if (!peran.length) return null;
+    return { email, peran };
   } catch { return null; }
 }
 
 // Permintaan bersamaan (halaman admin menembak banyak query sekaligus)
 // berbagi satu penukaran refresh_token yang sama di instance ini, agar
 // rotasi token Supabase tidak dianggap penyalahgunaan token lama.
-const refreshBerjalan = new Map<string, Promise<{ email: string; tokens: AdminTokens } | null>>();
+const refreshBerjalan = new Map<string, Promise<{ email: string; peran: AdminRole[]; tokens: AdminTokens } | null>>();
 
 /**
  * Tukar refresh_token jadi sesi baru via Supabase Auth.
- * Email hasil wajib ada di ADMIN_EMAILS. Gagal -> null (pemanggil
+ * Email hasil wajib punya peran admin. Gagal -> null (pemanggil
  * mengarahkan ke login seperti sebelumnya).
  */
 export function refreshAdminSession(
   refreshToken: string | undefined | null
-): Promise<{ email: string; tokens: AdminTokens } | null> {
+): Promise<{ email: string; peran: AdminRole[]; tokens: AdminTokens } | null> {
   if (!refreshToken) return Promise.resolve(null);
   const berjalan = refreshBerjalan.get(refreshToken);
   if (berjalan) return berjalan;
   const janji = (async () => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const allowed = adminEmails();
+    const allowed = emailAdminDiizinkan();
     if (!url || !anon || allowed.length === 0) return null;
     try {
       const client = createClient(url, anon, {
@@ -116,8 +143,11 @@ export function refreshAdminSession(
       const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
       const email = data?.user?.email?.toLowerCase() ?? data?.session?.user?.email?.toLowerCase();
       if (error || !data.session || !email || !allowed.includes(email)) return null;
+      const peran = peranAdmin(email);
+      if (!peran.length) return null;
       return {
         email,
+        peran,
         tokens: {
           accessToken: data.session.access_token,
           refreshToken: data.session.refresh_token,
@@ -144,12 +174,31 @@ export function refreshAdminSession(
 export async function resolveAdminSession(
   accessToken: string | undefined | null,
   refreshToken: string | undefined | null
-): Promise<{ email: string; tokensBaru: AdminTokens | null } | null> {
-  const email = await verifyAdminToken(accessToken);
-  if (email) return { email, tokensBaru: null };
+): Promise<{ email: string; peran: AdminRole[]; tokensBaru: AdminTokens | null } | null> {
+  const sesi = await verifyAdminSession(accessToken);
+  if (sesi) return { ...sesi, tokensBaru: null };
   const segar = await refreshAdminSession(refreshToken);
   if (!segar) return null;
-  return { email: segar.email, tokensBaru: segar.tokens };
+  return { email: segar.email, peran: segar.peran, tokensBaru: segar.tokens };
+}
+
+/** Sesi + peran dari cookie permintaan; null bila tidak berwenang. */
+export async function adminSessionFromRequest(req: NextRequest): Promise<SesiAdmin | null> {
+  return verifyAdminSession(req.cookies.get(ADMIN_COOKIE)?.value);
+}
+
+/** Sesi + peran dari cookie halaman (layout server). */
+export async function adminSessionFromCookies(): Promise<SesiAdmin | null> {
+  const store = await cookies();
+  return verifyAdminSession(store.get(ADMIN_COOKIE)?.value);
+}
+
+/** true bila sesi punya salah satu peran yang dibutuhkan (utama selalu boleh). */
+export function sesiBoleh(
+  sesi: { peran: readonly AdminRole[] } | null | undefined,
+  dibutuhkan: readonly AdminRole[]
+): boolean {
+  return Boolean(sesi && punyaPeran(sesi.peran, dibutuhkan));
 }
 
 export async function adminFromRequest(req: NextRequest): Promise<string | null> {

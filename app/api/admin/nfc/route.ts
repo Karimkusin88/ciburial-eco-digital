@@ -20,7 +20,9 @@ import { parseNfcId, parseUuid, readJson } from "@/lib/api-guard";
 import { hashNfcId, varianNfcLama } from "@/lib/nfc-hash";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 
 type Target = "keluarga" | "anggota" | "toko";
 const TABEL: Record<Target, { tabel: string; kolomHash: string; kolomPolos: string; label: string }> = {
@@ -66,6 +68,8 @@ export async function POST(req: NextRequest) {
   const id = parseUuid(body?.id);
   const nfcId = parseNfcId(body?.nfc_id);
   if (!target || !id) return balas({ ok: false, error: "Target kartu tidak valid." }, 400);
+  if (!sesiBoleh(sesi, target === "toko" ? ["marketplace"] : ["layanan"]))
+    return balas({ ok: false, error: "Kartu ini di luar portal Anda." }, 403);
   if (!nfcId) return balas({ ok: false, error: "ID kartu NFC tidak valid." }, 400);
 
   const db = getSupabaseAdmin();
@@ -114,6 +118,7 @@ export async function POST(req: NextRequest) {
       return balas({ ok: false, error: "Gagal menyimpan kartu. Coba lagi." }, 503);
     }
     if (!terupdate) return balas({ ok: false, error: "Baris tujuan tidak ditemukan." }, 404);
+    catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "nfc:pasang", target });
     return balas({ ok: true, msg: `Kartu ${cfg.label} tersimpan (hash saja, UID polos dikosongkan).` });
   } catch {
     return balas({ ok: false, error: "Gagal menyimpan kartu. Coba lagi." }, 503);
@@ -130,6 +135,8 @@ export async function DELETE(req: NextRequest) {
   const target = parseTarget(body?.target);
   const id = parseUuid(body?.id);
   if (!target || !id) return balas({ ok: false, error: "Target kartu tidak valid." }, 400);
+  if (!sesiBoleh(sesi, target === "toko" ? ["marketplace"] : ["layanan"]))
+    return balas({ ok: false, error: "Kartu ini di luar portal Anda." }, 403);
 
   const cfg = TABEL[target];
   try {
@@ -145,6 +152,7 @@ export async function DELETE(req: NextRequest) {
     }
     if (hasil.error) return balas({ ok: false, error: "Gagal melepas kartu. Coba lagi." }, 503);
     if (!hasil.data) return balas({ ok: false, error: "Baris tujuan tidak ditemukan." }, 404);
+    catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "nfc:lepas", target });
     return balas({ ok: true, msg: `Kartu ${cfg.label} dilepas.` });
   } catch {
     return balas({ ok: false, error: "Gagal melepas kartu. Coba lagi." }, 503);

@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 // ada. Verifikasi token penuh tetap di layout/API (server); di sini exp
 // JWT hanya dibaca (tanpa verifikasi tanda tangan) untuk memutuskan perlu
 // refresh atau tidak — token hasil refresh tetap dicek emailnya terhadap
-// ADMIN_EMAILS, dan layout memverifikasi access token baru ke Supabase.
+// ADMIN_EMAILS + ADMIN_ROLES, dan layout memverifikasi access token baru.
 //
 // Nama cookie harus sama dengan lib/admin-auth.ts (middleware edge tidak
 // mengimpor file itu karena memakai next/headers).
@@ -70,8 +70,21 @@ function safeAdminNext(next: string | null): string {
 async function refreshSession(refreshToken: string): Promise<TokensBaru | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const allowed = (process.env.ADMIN_EMAILS ?? "")
+  const dariUtama = (process.env.ADMIN_EMAILS ?? "")
     .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  // Operator ADMIN_ROLES: email:peran+peran;entri-lain. Di sini cukup
+  // daftar emailnya; peran pastinya diperiksa layout/API server.
+  const dariPeran = (process.env.ADMIN_ROLES ?? "")
+    .split(/[;\n]/)
+    .map((entri) => {
+      const titik = entri.lastIndexOf(":");
+      const email = titik > 0 ? entri.slice(0, titik).trim().toLowerCase() : "";
+      const peran = titik > 0 ? entri.slice(titik + 1).toLowerCase() : "";
+      return /^[^\s@:]+@[^\s@]+\.[^\s@:]+$/.test(email) &&
+        /(utama|bendahara|layanan|marketplace|konten)/.test(peran) ? email : "";
+    })
+    .filter(Boolean);
+  const allowed = [...new Set([...dariUtama, ...dariPeran])];
   if (!url || !anon || allowed.length === 0) return null;
   try {
     const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
@@ -142,6 +155,9 @@ export async function middleware(req: NextRequest) {
     if (bersihkan) clearCookies(res);
     return res;
   };
+
+  // Manifest PWA admin harus bisa dibaca browser tanpa sesi.
+  if (pathname === "/admin/manifest.webmanifest") return lewat();
 
   // Halaman atur-password (tautan undangan) tidak diganggu sesi.
   if (pathname.startsWith("/admin/atur-password")) return lewat();

@@ -12,6 +12,9 @@ import {
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { formatRupiah, formatBertanda, poinBertanda, hitungGender, deretEnamBulan, unduhCsv } from "@/lib/angka";
 import { KATEGORI_PRODUK, normalisasiKategoriProduk, labelKategoriProduk } from "@/lib/kategori-produk";
+import { LABEL_PERAN, NAMA_PWA_PORTAL, portalUntukPeran, tugasUntukPeran, TAB_PERAN, punyaPeran } from "@/lib/admin-portal";
+import { useAdminRole } from "./AdminRoleContext";
+import { BadgeMerah, useAdminBadge } from "./AdminBadge";
 import "./admin-styles-heroic.css";
 
 // Data lewat /api/admin/data (server, sesi admin)
@@ -86,6 +89,11 @@ Sistem Ciburial Eco Digital`);
 
 export default function AdminPage() {
   const [auth] = useState(true); // sesi diverifikasi layout server
+  const { email: emailAdmin, peran } = useAdminRole();
+  const utama = peran.includes("utama");
+  const bolehTab = (tab: AdminTab) => tab === "dashboard" || punyaPeran(peran, TAB_PERAN[tab] ?? []);
+  const tugasSaya = tugasUntukPeran(peran);
+  const badge = useAdminBadge();
   const [activeTab,  setActiveTab]  = useState<AdminTab>("dashboard");
   // Tab mengikuti URL ?tab= agar tombol Back dan refresh tidak mengacak posisi.
   useEffect(() => {
@@ -152,18 +160,29 @@ export default function AdminPage() {
   /* ─── fetch all ─── */
   const fetchAll = useCallback(async () => {
     if (!isSupabaseReady()) return;
+    // Hanya data portal sendiri yang diminta; server juga menolak sisanya.
+    const kosong = { data: null };
     const [k, p, t] = await Promise.all([
-      supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }).limit(1000),
-      supabase.from("produk").select("*").order("created_at", { ascending: false }).limit(1000),
-      supabase.from("transaksi").select("*").order("tanggal", { ascending: false }).limit(1000),
+      bolehTab("kegiatan")
+        ? supabase.from("kegiatan").select("*").order("tanggal", { ascending: false }).limit(1000)
+        : Promise.resolve(kosong),
+      bolehTab("produk")
+        ? supabase.from("produk").select("*").order("created_at", { ascending: false }).limit(1000)
+        : Promise.resolve(kosong),
+      bolehTab("transaksi")
+        ? supabase.from("transaksi").select("*").order("tanggal", { ascending: false }).limit(1000)
+        : Promise.resolve(kosong),
     ]);
-    let tm: any = { data: null };
-    let ik: any = { data: null };
-    let pg: any = { data: null };
-    try { 
-      tm = await supabase.from("testimoni").select("*").order("created_at", { ascending: false }).limit(1000); 
-      ik = await supabase.from("iklan").select("*").order("created_at", { ascending: false }).limit(1000); 
-      pg = await supabase.from("pengurus_desa").select("*").order("kategori").order("urutan", { ascending: true }).limit(1000);
+    let tm: any = kosong;
+    let ik: any = kosong;
+    let pg: any = kosong;
+    try {
+      if (bolehTab("testimoni"))
+        tm = await supabase.from("testimoni").select("*").order("created_at", { ascending: false }).limit(1000);
+      if (bolehTab("iklan"))
+        ik = await supabase.from("iklan").select("*").order("created_at", { ascending: false }).limit(1000);
+      if (utama)
+        pg = await supabase.from("pengurus_desa").select("*").order("kategori").order("urutan", { ascending: true }).limit(1000);
     } catch (e) {}
 
     if (k.data) setKegiatanList(k.data as Kegiatan[]);
@@ -173,8 +192,8 @@ export default function AdminPage() {
     if (ik.data) setIklanList(ik.data as Iklan[]);
     if (pg.data) setPengurusList(pg.data as Pengurus[]);
 
-    // Fetch dashboard data
-    if (isSupabaseReady()) {
+    // Ringkasan lintas portal hanya untuk Admin Utama.
+    if (utama && isSupabaseReady()) {
       const [kk, ang, anak, imun, rp, pgd, setor] = await Promise.all([
         supabase.from("keluarga").select("id,rt,golongan_zakat").limit(10000),
         supabase.from("anggota_kk").select("id,nama,tgl_lahir,hubungan,saldo_poin,jenis_kelamin").limit(10000),
@@ -232,7 +251,8 @@ export default function AdminPage() {
       setSampahTren(deretEnamBulan(setor.data || [], (x:any)=>x.tanggal, (x:any)=>Number(x.berat_kg)||0)
         .map((b)=>({ b: b.label, kg: b.total })));
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peran.join(",")]);
 
   useEffect(() => { if (auth) fetchAll(); }, [auth, fetchAll]);
 
@@ -545,28 +565,58 @@ export default function AdminPage() {
 
 
 
-        {/* ── PINTU MODUL ── */}
-        <nav aria-label="Modul admin" className="pintu-modul">
-          {[
-            {href:"/admin/warga",l:"Warga",d:"Data KK & anggota"},
-            {href:"/admin/posyandu",l:"Posyandu",d:"Anak & imunisasi"},
-            {href:"/admin/bank-sampah",l:"Bank Sampah",d:"Setoran & poin"},
-            {href:"/admin/ronda",l:"Ronda",d:"Jadwal & absensi"},
-            {href:"/admin/zakat",l:"Zakat",d:"Fitrah & santunan"},
-            {href:"/admin/voting",l:"Pemungutan Suara",d:"Pilihan warga"},
-            {href:"/admin/kalender",l:"Kalender",d:"Agenda kampung"},
-            {href:"/admin/pengaduan",l:"Pengaduan",d:"Laporan warga"},
-            {href:"/admin/orders",l:"Pesanan",d:"Pesanan masuk"},
-            {href:"/admin/toko",l:"Toko",d:"Penjual warga"},
-          ].map(m=>(
-            <a key={m.href} href={m.href} style={{ display:"flex", flexDirection:"column", gap:2, padding:"14px 16px", minHeight:64, borderRadius:14, background:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", textDecoration:"none" }}>
-              <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{m.l}</span>
-              <span style={{ fontSize:12, color:"var(--warna-teks-lembut)" }}>{m.d}</span>
-            </a>
-          ))}
-        </nav>
+        {/* ── HARI INI: pilih portal / tugas saya ── */}
+        <section aria-label="Hari ini" style={{ marginBottom: 28 }}>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+            Hari Ini
+          </p>
+          <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "clamp(28px,5vw,42px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
+            {utama ? "Pilih portal" : `Tugas ${peran.map((x) => LABEL_PERAN[x]).join(" & ")}`}
+          </h1>
+          <p style={{ margin: "0 0 18px", maxWidth: 680, lineHeight: 1.6, color: "var(--warna-teks-lembut)" }}>
+            {utama
+              ? "Semua portal terbuka untuk Admin Utama. Darurat dan Pengurus khusus di sini."
+              : "Yang tampil hanya tugas portal Anda. Data portal lain tidak bisa dibuka dari akun ini."}
+          </p>
+          {portalUntukPeran(peran).map((portal) => {
+            const isi = tugasSaya.filter((t) => t.portal === portal);
+            if (!isi.length) return null;
+            return (
+              <div key={portal} style={{ marginBottom: 18 }}>
+                <h2 style={{ margin: "0 0 10px", fontSize: 13, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  {LABEL_PERAN[portal]}
+                  <a href={`/admin/portal/${portal}`} style={{ fontSize: 12, letterSpacing: 0, textTransform: "none", color: "var(--warna-aksi)", fontWeight: 800 }}>
+                    Pasang {NAMA_PWA_PORTAL[portal]} di HP
+                  </a>
+                </h2>
+                <nav aria-label={LABEL_PERAN[portal]} className="pintu-modul">
+                  {isi.map((m) => (
+                    <a key={m.href} href={m.href} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "14px 16px", minHeight: 64, borderRadius: 14, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", textDecoration: "none" }}>
+                      <span style={{ fontSize: 15, fontWeight: 800, color: "var(--warna-utama)" }}>{m.label}<BadgeMerah jumlah={badge[m.href] ?? 0} /></span>
+                      <span style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>{m.desc}</span>
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            );
+          })}
+          {utama && (
+            <div className="admin-kartu" style={{ marginTop: 6 }}>
+              <strong style={{ color: "var(--warna-utama)" }}>Operator &amp; audit</strong>
+              <p style={{ margin: "8px 0 0", lineHeight: 1.65, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+                Akun di ADMIN_EMAILS selalu Admin Utama. Operator ditambah tanpa mengubah kode:
+                buat akun emailnya di Supabase Auth, lalu isi <code>ADMIN_ROLES</code> di Vercel,
+                contoh <code>nama@contoh.id:bendahara</code> atau <code>nama@contoh.id:layanan+konten</code>,
+                lalu deploy ulang. Jejak mutasi tercatat di log server; zakat, voting, darurat,
+                dan poin punya catatan auditnya masing-masing.
+              </p>
+              <small style={{ color: "var(--warna-teks-samar)" }}>Masuk sebagai {emailAdmin}</small>
+            </div>
+          )}
+        </section>
 
-        {/* ── RINGKASAN ANGKA ── */}
+        {/* ── RINGKASAN ANGKA (Admin Utama) ── */}
+        {utama && (
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:20, marginBottom:40 }}>
           {[
             { label:"Total Kegiatan", value: kegiatanList.length, unit: "Acara", icon:<Calendar size={18} />, desc: "Agenda kampung aktif" },
@@ -584,6 +634,7 @@ export default function AdminPage() {
             </div>
           ))}
         </div>
+        )}
 
         {/* ── TAB NAV HEROIC ── */}
         <div style={{ 
@@ -599,14 +650,14 @@ export default function AdminPage() {
           backdropFilter: "blur(8px)"
         }}>
           {([
-            ["dashboard", <><LayoutDashboard size={16}/> Ringkasan</>],
+            ["dashboard", <><LayoutDashboard size={16}/> Hari Ini</>],
             ["pengurus", <><Users size={16}/> Pengurus</>],
             ["kegiatan", <><Calendar size={16}/> Kegiatan</>],
             ["produk", <><ShoppingCart size={16}/> Produk</>],
             ["transaksi", <><Wallet size={16}/> Transaksi</>],
             ["testimoni", <><MessageSquare size={16}/> Tokoh & Berita</>],
-            ["iklan", <><Video size={16}/> Iklan Promo</>]
-          ] as const).map(([key, label]) => (
+            ["iklan", <><Video size={16}/> Iklan & Sponsor</>]
+          ] as const).filter(([key]) => bolehTab(key)).map(([key, label]) => (
             <button key={key} onClick={() => pilihTab(key)} style={{
               padding:"10px 24px", 
               borderRadius:12, 
@@ -628,7 +679,7 @@ export default function AdminPage() {
         </div>
 
         {/* ═══════════════ TAB: DASHBOARD ═══════════════ */}
-        {activeTab === "dashboard" && (() => {
+        {activeTab === "dashboard" && utama && (() => {
           const imunPct = dashData.imunTotal>0?Math.round((dashData.imunSudah/dashData.imunTotal)*100):0; // penyebut: jadwal jatuh tempo saja
           // Donut chart SVG helper
           function DonutChart({laki,perempuan,belum,jiwa}:{laki:number;perempuan:number;belum:number;jiwa:number}) {
@@ -828,7 +879,7 @@ export default function AdminPage() {
         })()}
 
         {/* ═══════════════ TAB: KEGIATAN ═══════════════ */}
-        {activeTab === "kegiatan" && (
+        {activeTab === "kegiatan" && bolehTab("kegiatan") && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
 
             {/* Form tambah */}
@@ -936,7 +987,7 @@ export default function AdminPage() {
         )}
 
         {/* ═══════════════ TAB: PRODUK ═══════════════ */}
-        {activeTab === "produk" && (
+        {activeTab === "produk" && bolehTab("produk") && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
 
             {/* Form tambah */}
@@ -1029,12 +1080,18 @@ export default function AdminPage() {
         )}
 
         {/* ═══════════════ TAB: TRANSAKSI ═══════════════ */}
-        {activeTab === "transaksi" && (
+        {activeTab === "transaksi" && bolehTab("transaksi") && (
           <div style={{ display:"flex", flexDirection:"column", gap:32 }}>
 
             {/* Form tambah */}
             <div className="card-heroic">
               <div className="badge-heroic" style={{marginBottom:24}}>{editTransaksiId ? "UBAH TRANSAKSI" : "CATAT TRANSAKSI BARU"}</div>
+              {!utama && (
+                <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+                  Transaksi lama tidak diubah atau dihapus. Bila ada yang keliru, catat koreksi
+                  sebagai transaksi baru berlawanan arah dan tulis alasannya di keterangan.
+                </p>
+              )}
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(200px, 1fr))", gap:20 }}>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">TANGGAL *</label>
@@ -1138,9 +1195,10 @@ export default function AdminPage() {
                         </td>
                         <td>
                           <div style={{ display:"flex", gap:8 }}>
-                            <button onClick={() => mulaiUbahTransaksi(t)} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
+                            {utama && <button onClick={() => mulaiUbahTransaksi(t)} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>}
+                            {!utama && <button onClick={() => { setEditTransaksiId(null); setTForm({ tanggal: new Date().toISOString().split("T")[0], keterangan: `Koreksi: ${t.keterangan}`, kategori: t.tipe === "masuk" ? KAT_KELUAR[6] : KAT_MASUK[7], tipe: t.tipe === "masuk" ? "keluar" : "masuk", jumlah: String(t.jumlah) }); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ minHeight:44, padding: "0 12px", borderRadius: 6, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Koreksi</button>}
                             <button onClick={() => openGmailNotif(t)} aria-label="Kirim pemberitahuan Gmail" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(184,148,63,0.1)", border: "none", cursor: "pointer" }}>Kirim</button>
-                            <button onClick={() => deleteTransaksi(t.id)} aria-label="Hapus transaksi" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>Hapus</button>
+                            {utama && <button onClick={() => deleteTransaksi(t.id)} aria-label="Hapus transaksi" style={{ minHeight:44, minWidth:44, padding: "6px", borderRadius: 6, background: "rgba(139,32,32,0.05)", border: "none", cursor: "pointer" }}>Hapus</button>}
                           </div>
                         </td>
                       </tr>
@@ -1153,7 +1211,7 @@ export default function AdminPage() {
         )}
 
         {/* ═══════════════ TAB: TESTIMONI ═══════════════ */}
-        {activeTab === "testimoni" && (
+        {activeTab === "testimoni" && bolehTab("testimoni") && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">
@@ -1227,11 +1285,15 @@ export default function AdminPage() {
         )}
 
         {/* ═══════════════ TAB: IKLAN ═══════════════ */}
-        {activeTab === "iklan" && (
+        {activeTab === "iklan" && bolehTab("iklan") && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">
               <div className="badge-heroic" style={{marginBottom:24}}>{editIklanId ? "UBAH IKLAN / PROMO" : "TAMBAH IKLAN / PROMO"}</div>
+              <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+                Iklan promo diatur di sini. Panel sponsor “Didukung oleh” ada di{" "}
+                <a href="/admin/sponsor" style={{ color: "var(--warna-aksi)", fontWeight: 800 }}>Iklan &amp; Sponsor — Sponsor</a>.
+              </p>
               <div className="form-heroic">
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
                   <button onClick={() => setIkForm({...ikForm, tipe:"foto"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "foto" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "foto" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "foto" ? "var(--warna-utama)" : "transparent" }}> FOTO PROMO</button>
@@ -1305,7 +1367,7 @@ export default function AdminPage() {
         )}
 
         {/* ═══════════════ TAB: PENGURUS ═══════════════ */}
-        {activeTab === "pengurus" && (
+        {activeTab === "pengurus" && bolehTab("pengurus") && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(350px, 1fr))", gap:32, alignItems:"start" }}>
             {/* Form tambah */}
             <div className="card-heroic">

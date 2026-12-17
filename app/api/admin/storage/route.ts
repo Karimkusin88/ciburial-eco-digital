@@ -13,6 +13,8 @@ import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
   type AdminTokens,
 } from "@/lib/admin-auth";
+import { bolehBucketAdmin } from "@/lib/admin-portal";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
 
@@ -85,7 +87,7 @@ function ekstensi(path: string): string {
 type Balas = (body: { error: { message: string } | null; path?: string }, status?: number) => NextResponse;
 
 /** null = tidak berwenang. Balas selalu membawa cookie sesi baru bila ada. */
-async function sesiAdmin(req: NextRequest): Promise<{ balas: Balas } | null> {
+async function sesiAdmin(req: NextRequest): Promise<{ balas: Balas; email: string; peran: import("@/lib/admin-portal").AdminRole[] } | null> {
   const sesi = await resolveAdminSession(
     req.cookies.get(ADMIN_COOKIE)?.value,
     req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
@@ -97,7 +99,7 @@ async function sesiAdmin(req: NextRequest): Promise<{ balas: Balas } | null> {
     if (tokensBaru) setAdminCookies(res, tokensBaru);
     return res;
   };
-  return { balas };
+  return { balas, email: sesi.email, peran: sesi.peran };
 }
 
 export async function POST(req: NextRequest) {
@@ -113,6 +115,8 @@ export async function POST(req: NextRequest) {
   const file = form?.get("file");
   if (!BUCKETS.has(bucket) || !(file instanceof File))
     return balas({ error: { message: "Permintaan tidak valid." } }, 400);
+  if (!bolehBucketAdmin(sesi.peran, bucket))
+    return balas({ error: { message: "Berkas ini di luar portal Anda." } }, 403);
 
   const path = bersihkanPath(pathMentah);
   if (!path)
@@ -140,6 +144,7 @@ export async function POST(req: NextRequest) {
       // divalidasi, bukan dari klaim klien.
       contentType: mimeDiizinkan[0],
     });
+  if (!error) catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "storage:unggah", target: bucket });
   // path hasil pembersihan dikembalikan agar pemanggil bisa memakai
   // nama finalnya (nama yang sudah bersih tidak berubah).
   return balas({ error: error ? { message: error.message } : null, path });
@@ -158,6 +163,9 @@ export async function DELETE(req: NextRequest) {
     ? (b.paths as unknown[]).filter((p): p is string => typeof p === "string" && pathAman(p)) : [];
   if (!BUCKETS.has(bucket) || paths.length === 0 || paths.length > 100)
     return balas({ error: { message: "Permintaan tidak valid." } }, 400);
+  if (!bolehBucketAdmin(sesi.peran, bucket))
+    return balas({ error: { message: "Berkas ini di luar portal Anda." } }, 403);
   const { error } = await getSupabaseAdmin().storage.from(bucket).remove(paths);
+  if (!error) catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: "storage:hapus", target: bucket });
   return balas({ error: error ? { message: error.message } : null });
 }

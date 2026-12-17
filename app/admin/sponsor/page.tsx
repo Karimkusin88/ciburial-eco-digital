@@ -65,18 +65,18 @@ export default function AdminSponsorPage() {
 
     return (
         <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px 64px" }}>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: "#173D29", margin: "0 0 6px" }}>Sponsor</h1>
+            <h1 style={{ fontSize: 28, fontWeight: 800, color: "#173D29", margin: "0 0 6px" }}>Iklan &amp; Sponsor</h1>
             <p style={{ color: "#5C4A38", fontSize: 14, lineHeight: 1.6, margin: "0 0 20px" }}>
-                Panel putih &ldquo;Didukung oleh&rdquo; di atas footer beranda. Logo tampil
+                Sponsor tampil di panel putih &ldquo;Didukung oleh&rdquo; di atas footer beranda.
+                Iklan promo diatur di <a href="/admin?tab=iklan" style={{ color: "#178A4C", fontWeight: 800 }}>tab Iklan</a>. Logo tampil
                 warna aslinya di tengah, nama perusahaan kecil di bawahnya. Sponsor pertama
                 IYS Works sudah tampil; tambahkan sponsor berikutnya di sini.
             </p>
 
             {!tabelSiap && (
                 <div style={{ background: "#FFF4E0", border: "1px solid #E8C87A", borderRadius: 14, padding: "14px 16px", fontSize: 14, color: "#6B4E12", marginBottom: 20, lineHeight: 1.6 }}>
-                    Tabel sponsor belum ada, jadi sponsor baru belum bisa disimpan.
-                    Jalankan <code>supabase/sponsor.sql</code> sekali di Supabase SQL Editor.
-                    IYS Works tetap tampil di beranda sebagai bawaan.
+                    Penyimpanan sponsor belum siap, jadi sponsor baru belum bisa disimpan.
+                    Hubungi Admin Utama. IYS Works tetap tampil di beranda sebagai bawaan.
                 </div>
             )}
 

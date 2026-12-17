@@ -202,16 +202,15 @@ export default function AdminPengaduanPage() {
 
         {kolomModerasiAda === false && (
           <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
-            Kolom <strong>tampil_publik</strong> belum ada di basis data, jadi moderasi belum aktif dan laporan masih tayang seperti sebelumnya.
-            Jalankan sekali <code style={{ background: "rgba(0,0,0,0.06)", padding: "2px 6px", borderRadius: 6 }}>supabase/pengaduan-moderasi.sql</code> di SQL Editor Supabase,
+            Moderasi laporan belum siap, jadi laporan masih tayang seperti sebelumnya.
+            Hubungi Admin Utama untuk menyiapkan penyimpanannya,
             lalu muat ulang halaman ini.
           </div>
         )}
         {kolomTanggapanAda === false && (
           <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
-            Kolom <strong>tanggapan</strong> belum ada di basis data, jadi tanggapan admin belum bisa disimpan/ditampilkan ke warga.
-            Jalankan sekali di SQL Editor Supabase:{" "}
-            <code style={{ background: "rgba(0,0,0,0.06)", padding: "2px 6px", borderRadius: 6 }}>alter table pengaduan add column if not exists tanggapan text;</code>{" "}
+            Tanggapan admin belum bisa disimpan/ditampilkan ke warga.
+            Hubungi Admin Utama untuk menyiapkan penyimpanannya.
             lalu muat ulang halaman ini.
           </div>
         )}

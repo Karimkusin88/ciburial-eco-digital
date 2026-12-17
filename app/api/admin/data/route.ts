@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
 } from "@/lib/admin-auth";
+import { bolehDataAdmin } from "@/lib/admin-portal";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
 import { sinkronPesananPending } from "@/lib/midtrans-sync-server";
@@ -121,6 +123,12 @@ export async function POST(req: NextRequest) {
   const table = typeof b.table === "string" ? b.table : "";
   const op = typeof b.op === "string" ? b.op : "";
   if (!TABLES.has(table) || !OPS.has(op)) return tolak("Permintaan tidak valid.");
+  // Matriks peran: default deny untuk operator non-utama. Bendahara
+  // misalnya hanya select/insert transaksi — update/delete ditolak di
+  // sini walau UI-nya disembunyikan.
+  if (!bolehDataAdmin(sesi.peran, table, op))
+    return balas(
+      { data: null, error: { message: "Tugas ini di luar portal Anda." }, count: null }, 403);
   // Tabel E-Voting hanya boleh dibaca lewat jalur generik; semua mutasi
   // wajib lewat /api/voting/admin agar kunci agenda + log audit berlaku.
   if (["voting", "pilihan_voting"].includes(table) && op !== "select")
@@ -316,6 +324,12 @@ export async function POST(req: NextRequest) {
     }
     return v;
   };
+  if (!error && op !== "select") {
+    catatAuditAdmin({
+      email: sesi.email, peran: sesi.peran,
+      aksi: `data:${op}`, target: table,
+    });
+  }
   return balas({
     data: samarkan(data ?? null),
     error: error ? { message: error.message, code: error.code } : null,

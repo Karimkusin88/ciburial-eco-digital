@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
@@ -54,6 +55,7 @@ function tanggalWib(plus: number): string {
 export async function POST(req: NextRequest) {
   const { sesi, balas } = await sesiAdmin(req);
   if (!sesi) return tolak(balas, "Sesi admin tidak valid.", 401);
+  if (!sesiBoleh(sesi, ["layanan"])) return tolak(balas, "Tugas ini di luar portal Anda.", 403);
   if (!isServiceRoleReady()) return tolak(balas, "Layanan sedang tidak tersedia. Coba lagi nanti.", 503);
 
   const body = await readJson(req);
@@ -131,6 +133,7 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { sesi, balas } = await sesiAdmin(req);
   if (!sesi) return tolak(balas, "Sesi admin tidak valid.", 401);
+  if (!sesiBoleh(sesi, ["layanan"])) return tolak(balas, "Tugas ini di luar portal Anda.", 403);
   if (!isServiceRoleReady()) return tolak(balas, "Layanan sedang tidak tersedia. Coba lagi nanti.", 503);
 
   try {

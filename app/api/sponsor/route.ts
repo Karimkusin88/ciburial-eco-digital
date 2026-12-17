@@ -7,7 +7,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import {
     ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+    sesiBoleh,
 } from "@/lib/admin-auth";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 
 const BAWAAN = [{
     id: "bawaan-iys-works",
@@ -53,6 +55,8 @@ export async function GET(req: NextRequest) {
             req.cookies.get(ADMIN_REFRESH_COOKIE)?.value
         );
         if (!sesi) return NextResponse.json({ ok: false, error: "Sesi admin diperlukan." }, { status: 401 });
+        if (!sesiBoleh(sesi, ["konten"]))
+            return NextResponse.json({ ok: false, error: "Sponsor adalah tugas Konten." }, { status: 403 });
         try {
             const hasil = await ambilSponsor(true);
             const res = NextResponse.json({ ok: true, ...hasil });
@@ -84,6 +88,7 @@ export async function POST(req: NextRequest) {
         return res;
     };
     if (!sesi) return balas({ ok: false, error: "Sesi admin diperlukan." }, 401);
+    if (!sesiBoleh(sesi, ["konten"])) return balas({ ok: false, error: "Sponsor adalah tugas Konten." }, 403);
     if (!isServiceRoleReady()) return balas({ ok: false, error: "Server belum siap." }, 503);
 
     const body = await req.json().catch(() => ({}));
@@ -124,6 +129,7 @@ export async function POST(req: NextRequest) {
         return balas({ ok: false, error: "Aksi tidak dikenal." }, 400);
     }
 
+    if (!error) catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: `sponsor:${aksi}` });
     if (error) {
         if (tabelBelumAda(error)) {
             return balas({

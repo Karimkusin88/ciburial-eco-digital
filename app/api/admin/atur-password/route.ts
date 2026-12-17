@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminEmails } from "@/lib/admin-auth";
+import { peranAdmin } from "@/lib/admin-auth";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 
@@ -11,14 +11,14 @@ import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 //     bila klaim amr (cara masuk) ada, token hasil login biasa
 //     (amr memuat "password"/"oauth") ditolak — yang diterima hanya
 //     sesi dari tautan undangan/pemulihan/OTP email.
-//  3. Token diverifikasi server (auth.getUser), email wajib ada di
-//     ADMIN_EMAILS, password diganti via service role.
+//  3. Token diverifikasi server (auth.getUser), email wajib punya peran admin
+//     (ADMIN_EMAILS/ADMIN_ROLES), password diganti via service role.
 // Batasnya: token undangan dan token login biasa sama-sama JWT
 // "authenticated" dari Supabase; tidak ada klaim resmi "ini token
 // undangan". Lapisan di atas membedakan sejauh yang bisa dibedakan —
 // pemegang access token admin yang masih hidup pada dasarnya sudah
 // masuk sebagai admin, jadi pagar utamanya tetap umur token pendek,
-// daftar ADMIN_EMAILS, dan rate limit di sini. Token tidak disimpan.
+// daftar peran admin, dan rate limit di sini. Token tidak disimpan.
 
 const TYPE_DITERIMA = new Set(["invite", "recovery"]);
 const AMR_LOGIN_BIASA = new Set(["password", "oauth"]);
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
   const { data, error } = await admin.auth.getUser(token);
   const user = data?.user;
   const email = user?.email?.toLowerCase();
-  if (error || !user || !email || !adminEmails().includes(email)) return tokenTidakValid();
+  if (error || !user || !email || !peranAdmin(email).length) return tokenTidakValid();
 
   const { error: updateError } = await admin.auth.admin.updateUserById(user.id, { password });
   if (updateError) return NextResponse.json(

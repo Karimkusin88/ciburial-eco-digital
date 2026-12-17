@@ -3,7 +3,7 @@
 // CRON_SECRET terpasang, jalur cron menolak — tidak terbuka publik.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { adminFromRequest } from "@/lib/admin-auth";
+import { adminSessionFromRequest, sesiBoleh } from "@/lib/admin-auth";
 import { jalankanPengingatWa } from "@/lib/pengingat-wa-server";
 import { waSiap } from "@/lib/wa-warga-server";
 
@@ -27,7 +27,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const email = await adminFromRequest(req);
-  if (!email) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
-  return jalan(email);
+  const sesi = await adminSessionFromRequest(req);
+  if (!sesi) return NextResponse.json({ ok: false, error: "Sesi admin tidak valid." }, { status: 401 });
+  if (!sesiBoleh(sesi, ["layanan"]))
+    return NextResponse.json({ ok: false, error: "Pengingat WA adalah tugas Layanan Warga." }, { status: 403 });
+  return jalan(sesi.email);
 }

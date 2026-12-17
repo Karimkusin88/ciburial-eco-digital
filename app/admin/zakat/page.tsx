@@ -431,7 +431,7 @@ export default function AdminZakatPage() {
                 <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
               ))}
             </div>
-            {!data?.infaqSqlSiap && <div style={KARTU}><b>Tabel infaq belum ada.</b> Jalankan supabase/infaq.sql sekali di Supabase SQL Editor supaya menu ini bisa menyimpan.</div>}
+            {!data?.infaqSqlSiap && <div style={KARTU}><b>Penyimpanan infaq belum siap.</b> Hubungi Admin Utama supaya menu ini bisa menyimpan.</div>}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
               <div style={KARTU}>
                 <h3 style={{ marginTop: 0 }}>{formInfaq.id ? "Ubah catatan infaq" : "Catat infaq"}</h3>

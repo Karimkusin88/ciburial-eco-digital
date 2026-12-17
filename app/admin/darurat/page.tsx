@@ -89,7 +89,7 @@ export default function AdminDaruratPage() {
       else {
         const total = (data.ringkasan ?? []).reduce((a: number, r: any) => a + (r.terkirim || 0), 0);
         const logBelum = (data.ringkasan ?? []).some((r: any) => r.logBelumAda);
-        showToast(`Pengingat hari ini selesai: ${total} WA terkirim.${logBelum ? " Tabel log belum ada, jalankan supabase/posyandu-wa.sql dulu agar pengingat terjadwal bisa terkirim." : ""}`, !logBelum);
+        showToast(`Pengingat hari ini selesai: ${total} WA terkirim.${logBelum ? " Catatan pengingat belum siap; hubungi Admin Utama." : ""}`, !logBelum);
       }
     } catch { showToast("Koneksi ke server gagal. Coba lagi.", false); }
     setMengirim(false);
@@ -117,7 +117,7 @@ export default function AdminDaruratPage() {
         )}
         {!logSiap && (
           <div style={{ background: "#F7EEDD", border: "2px solid #E8D9B0", borderRadius: 16, padding: 16, marginBottom: 20, color: "#66543F", fontWeight: 700, fontSize: 14 }}>
-            Tabel catatan belum dibuat. Jalankan <code>supabase/posyandu-wa.sql</code> di Supabase SQL Editor agar siaran dan pengingat tercatat rapi.
+            Penyimpanan catatan belum siap. Hubungi Admin Utama agar siaran dan pengingat tercatat rapi.
           </div>
         )}
 

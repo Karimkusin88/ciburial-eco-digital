@@ -7,7 +7,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
+import { catatAuditAdmin } from "@/lib/admin-audit";
 import { readJson } from "@/lib/api-guard";
 import { hariWib } from "@/lib/warga-server";
 import {
@@ -41,6 +43,8 @@ const tanggalSah = (v: unknown) =>
 export async function GET(req: NextRequest) {
   const { sesi, balas } = await konteks(req);
   if (!sesi) return balas({ ok: false, error: "Sesi admin tidak valid." }, 401);
+  if (!sesiBoleh(sesi, ["bendahara"]))
+    return balas({ ok: false, error: "Zakat adalah tugas Bendahara." }, 403);
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan tidak tersedia." }, 503);
   const tahun = Math.min(2100, Math.max(2020,
     Number(req.nextUrl.searchParams.get("tahun")) || tahunIniWib()));
@@ -69,12 +73,15 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { sesi, balas } = await konteks(req);
   if (!sesi) return balas({ ok: false, error: "Sesi admin tidak valid." }, 401);
+  if (!sesiBoleh(sesi, ["bendahara"]))
+    return balas({ ok: false, error: "Zakat adalah tugas Bendahara." }, 403);
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan tidak tersedia." }, 503);
   const db = getSupabaseAdmin();
   const body: any = await readJson(req);
   const aksi = teks(body?.aksi, 40);
   const tahun = Math.min(2100, Math.max(2020, Number(body?.tahun) || tahunIniWib()));
   const oleh = sesi.email;
+  catatAuditAdmin({ email: sesi.email, peran: sesi.peran, aksi: `zakat:${aksi || "mutasi"}` });
 
   try {
     if (aksi === "pengaturan") {

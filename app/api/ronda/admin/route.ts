@@ -8,6 +8,7 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { parseUuid, readJson } from "@/lib/api-guard";
 import {
   ADMIN_COOKIE, ADMIN_REFRESH_COOKIE, resolveAdminSession, setAdminCookies,
+  sesiBoleh,
 } from "@/lib/admin-auth";
 import { hariWib } from "@/lib/warga-server";
 import { siaranKeamananWa } from "@/lib/wa-warga-server";
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
     return res;
   };
   if (!sesi) return balas({ ok: false, error: "Sesi admin tidak valid." }, 401);
+  if (!sesiBoleh(sesi, ["layanan"])) return balas({ ok: false, error: "Tugas ini di luar portal Anda." }, 403);
   if (!isServiceRoleReady()) return balas({ ok: false, error: "Layanan sedang tidak tersedia." }, 503);
 
   const body = (await readJson(req)) ?? {};

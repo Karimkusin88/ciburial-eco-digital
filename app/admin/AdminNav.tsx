@@ -1,30 +1,53 @@
 "use client";
-// Menu bersama panel admin. Semua modul satu ketuk, di HP jadi bar bawah
-// yang bisa digeser. Sesi tetap diverifikasi layout server + API.
+// Menu admin lima portal. Desktop: tugas dikelompokkan per portal yang
+// dimiliki operator. HP: bar bawah Hari Ini + tugas tersering + Menu
+// (sisa tugas portal itu saja). Sesi/peran diverifikasi layout + API.
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Home, Users, Baby, Recycle, Shield, Landmark, Vote, CalendarDays, Megaphone, Package, ShoppingCart, BookOpen, Leaf } from "@/components/ui/IkonTangan";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  LABEL_PERAN,
+  portalUntukPeran,
+  tugasUntukPeran,
+  type AdminRole,
+} from "@/lib/admin-portal";
+import { Home, LayoutGrid, Leaf, X } from "@/components/ui/IkonTangan";
+import { BadgeMerah, useAdminBadge } from "./AdminBadge";
+import { totalBadge } from "@/lib/admin-badge";
+import { TombolPasangAdmin } from "./AdminPwa";
 
-const MODUL: { href: string; label: string; icon: React.ReactNode }[] = [
-  { href: "/admin", label: "Utama", icon: <Home size={18} /> },
-  { href: "/admin/warga", label: "Warga", icon: <Users size={18} /> },
-  { href: "/admin/posyandu", label: "Posyandu", icon: <Baby size={18} /> },
-  { href: "/admin/bank-sampah", label: "Bank Sampah", icon: <Recycle size={18} /> },
-  { href: "/admin/ronda", label: "Ronda", icon: <Shield size={18} /> },
-  { href: "/admin/zakat", label: "Zakat", icon: <Landmark size={18} /> },
-  { href: "/admin/voting", label: "Pemungutan Suara", icon: <Vote size={18} /> },
-  { href: "/admin/kalender", label: "Kalender", icon: <CalendarDays size={18} /> },
-  { href: "/admin/pengaduan", label: "Pengaduan", icon: <Megaphone size={18} /> },
-  { href: "/admin/darurat", label: "Darurat", icon: <Megaphone size={18} /> },
-  { href: "/admin/orders", label: "Pesanan", icon: <Package size={18} /> },
-  { href: "/admin/toko", label: "Toko", icon: <ShoppingCart size={18} /> },
-  { href: "/admin/sponsor", label: "Sponsor", icon: <Megaphone size={18} /> },
-];
-
-export default function AdminNav({ email }: { email: string }) {
+export default function AdminNav({ email, peran }: { email: string; peran: AdminRole[] }) {
   const pathname = usePathname() ?? "/admin";
-  const aktif = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  const search = useSearchParams();
+  const tab = search.get("tab");
+  const [menuBuka, setMenuBuka] = useState(false);
+  const badge = useAdminBadge();
+
+  const tugas = tugasUntukPeran(peran);
+  const portal = portalUntukPeran(peran);
+  const labelPeran = peran.map((p) => LABEL_PERAN[p]).join(" · ");
+
+  const aktif = (href: string) => {
+    const [path, query] = href.split("?");
+    if (path === "/admin") {
+      if (pathname !== "/admin") return false;
+      const tabTujuan = new URLSearchParams(query ?? "").get("tab");
+      return (tab ?? "dashboard") === (tabTujuan ?? "dashboard");
+    }
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  // Bar bawah HP: Hari Ini + maksimal 3 tugas tersering + Menu.
+  const sering = tugas.filter((t) => t.sering).slice(0, 3);
+  const sisa = tugas.filter((t) => !sering.includes(t));
+
+  useEffect(() => setMenuBuka(false), [pathname, tab]);
+  useEffect(() => {
+    if (!menuBuka) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuBuka(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuBuka]);
 
   async function keluar() {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
@@ -38,28 +61,94 @@ export default function AdminNav({ email }: { email: string }) {
           <span className="admin-nav-logo" aria-hidden><Leaf size={22} /></span>
           <span>
             <strong>Admin Ciburial</strong>
-            <small>{email}</small>
+            <small>{labelPeran} — {email}</small>
           </span>
         </div>
         <div className="admin-nav-actions">
+          <TombolPasangAdmin />
           <a className="admin-nav-btn" href="/" target="_blank" rel="noreferrer">Lihat Situs</a>
           <button type="button" className="admin-nav-btn admin-nav-btn-keluar" onClick={keluar}>
             Keluar
           </button>
         </div>
       </div>
+
+      {/* Desktop: kelompok per portal */}
       <nav className="admin-nav-menu" aria-label="Menu admin">
-        {MODUL.map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            className={`admin-nav-item${aktif(m.href) ? " aktif" : ""}`}
-            aria-current={aktif(m.href) ? "page" : undefined}
-          >
-            <span aria-hidden style={{ display: "inline-flex" }}>{m.icon}</span> {m.label}
+        <Link href="/admin" className={`admin-nav-item${aktif("/admin") ? " aktif" : ""}`}
+          aria-current={aktif("/admin") ? "page" : undefined}>
+          <span aria-hidden style={{ display: "inline-flex" }}><Home size={17} /></span> Hari Ini
+          <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
+        </Link>
+        {portal.map((p) => {
+          const isi = tugas.filter((t) => t.portal === p);
+          if (!isi.length) return null;
+          return (
+            <span key={p} className="admin-nav-grup">
+              <span className="admin-nav-grup-label">{LABEL_PERAN[p]}<BadgeMerah jumlah={totalBadge(badge, isi.map((t) => t.href))} /></span>
+              {isi.map((t) => (
+                <Link key={t.href} href={t.href}
+                  className={`admin-nav-item${aktif(t.href) ? " aktif" : ""}`}
+                  aria-current={aktif(t.href) ? "page" : undefined}>
+                  {t.label}<BadgeMerah jumlah={badge[t.href] ?? 0} />
+                </Link>
+              ))}
+            </span>
+          );
+        })}
+      </nav>
+
+      {/* HP: bar bawah sederhana */}
+      <nav className="admin-nav-bawah" aria-label="Menu admin HP">
+        <Link href="/admin" className={`admin-nav-bawah-item${aktif("/admin") ? " aktif" : ""}`}
+          aria-current={aktif("/admin") ? "page" : undefined}>
+          <Home size={19} aria-hidden /> Hari Ini
+          <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
+        </Link>
+        {sering.map((t) => (
+          <Link key={t.href} href={t.href}
+            className={`admin-nav-bawah-item${aktif(t.href) ? " aktif" : ""}`}
+            aria-current={aktif(t.href) ? "page" : undefined}>
+            {t.label}<BadgeMerah jumlah={badge[t.href] ?? 0} />
           </Link>
         ))}
+        <button type="button" className="admin-nav-bawah-item" aria-expanded={menuBuka}
+          onClick={() => setMenuBuka((v) => !v)}>
+          <LayoutGrid size={19} aria-hidden /> Menu
+          <BadgeMerah jumlah={totalBadge(badge, sisa.map((t) => t.href))} />
+        </button>
       </nav>
+
+      {menuBuka && (
+        <div className="admin-menu-latar" role="presentation" onClick={() => setMenuBuka(false)}>
+          <div className="admin-menu-lembar" role="dialog" aria-modal="true" aria-label="Semua tugas saya"
+            onClick={(e) => e.stopPropagation()}>
+            <div className="admin-menu-kepala">
+              <strong>Tugas saya</strong>
+              <button type="button" className="admin-menu-tutup" aria-label="Tutup menu"
+                onClick={() => setMenuBuka(false)}>
+                <X size={20} aria-hidden />
+              </button>
+            </div>
+            {portal.map((p) => {
+              const isi = (sisa.length ? sisa : tugas).filter((t) => t.portal === p);
+              if (!isi.length) return null;
+              return (
+                <div key={p} className="admin-menu-grup">
+                  <span>{LABEL_PERAN[p]}</span>
+                  {isi.map((t) => (
+                    <Link key={t.href} href={t.href} className="admin-menu-tautan">
+                      <strong>{t.label}</strong>
+                      <small>{t.desc}</small>
+                      <BadgeMerah jumlah={badge[t.href] ?? 0} />
+                    </Link>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </>
   );
 }

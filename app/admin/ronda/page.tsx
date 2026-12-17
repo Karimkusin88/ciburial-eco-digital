@@ -426,7 +426,7 @@ export default function AdminRondaPage() {
 
         {sqlBelumAda && (
           <div style={{ background: "var(--warna-peringatan-latar)", border: "1px solid var(--warna-garis)", borderRadius: 16, padding: "14px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.6 }}>
-            <strong>Tabel Ronda lengkap belum dibuat.</strong> Jalankan <code>supabase/ronda-lengkap.sql</code> sekali di Supabase SQL Editor agar regu, petugas terjadwal, laporan, dan siaran keamanan aktif. Sampai itu, tap e-KTP masih diterima tanpa daftar petugas.
+            <strong>Penyimpanan Ronda lengkap belum siap.</strong> Hubungi Admin Utama agar regu, petugas terjadwal, laporan, dan siaran keamanan aktif. Sampai itu, tap e-KTP masih diterima tanpa daftar petugas.
           </div>
         )}
 
