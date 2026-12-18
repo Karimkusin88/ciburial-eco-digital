@@ -7,7 +7,9 @@ const TERAKHIR = new Date("2026-12-18T00:00:00+07:00");
 
 function entri(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]): MetadataRoute.Sitemap[number] {
   const url = `${BASE}${path}`;
-  const en = `${url}${path.includes("?") ? "&" : "?"}lang=en`;
+  // Next menulis href alternates apa adanya ke XML, jadi pemisah query
+  // kedua harus sudah ter-escape agar sitemap tetap XML yang valid.
+  const en = `${url}${path.includes("?") ? "&amp;" : "?"}lang=en`;
   return {
     url,
     lastModified: TERAKHIR,
