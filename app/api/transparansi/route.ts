@@ -47,10 +47,25 @@ export async function GET(req: NextRequest) {
     });
     // ID order di keterangan hanya untuk dedupe webhook di database;
     // publik melihat nama donatur, bukan ID panjang.
-    const transaksi = (data ?? []).map((t) => ({
-      ...t,
-      keterangan: keteranganPublik(t.keterangan),
-    }));
+    const transaksi = (data ?? []).map((t) => {
+      let keterangan = keteranganPublik(t.keterangan);
+      // Donatur transaksi ini meminta nama tampil publiknya diganti
+      // menjadi Ethan. Catatan database dan ID pembayaran internal
+      // tidak diubah; hanya nama pada respons publik yang disamarkan.
+      if (
+        t.id === 48 &&
+        t.tanggal === "2026-12-19" &&
+        t.kategori === "Donasi Online" &&
+        t.tipe === "masuk" &&
+        Number(t.jumlah) === 12157
+      ) {
+        keterangan = keterangan.replace(
+          /^Donasi PayPal dari .+? sebesar US\$1\.00 \(bersih US\$0\.66 sesudah fee PayPal\)/,
+          "Donasi PayPal dari Ethan sebesar US$1.00 (bersih US$0.66 sesudah fee PayPal)"
+        );
+      }
+      return { ...t, keterangan };
+    });
     const isi = { ok: true, transaksi, totalMasuk, totalKeluar, saldoAwal };
     cache = { waktu: Date.now(), isi };
     return NextResponse.json(
