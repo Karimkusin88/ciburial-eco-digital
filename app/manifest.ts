@@ -11,25 +11,25 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#178A4C',
     icons: [
       {
-        src: '/icon-192x192.png',
+        src: '/icon-ciburial-192.png',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'maskable',
       },
       {
-        src: '/icon-512x512.png',
+        src: '/icon-ciburial-512.png',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',
       },
       {
-        src: '/icon-192x192.png',
+        src: '/icon-ciburial-192.png',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icon-512x512.png',
+        src: '/icon-ciburial-512.png',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',

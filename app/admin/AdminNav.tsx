@@ -11,7 +11,7 @@ import {
   tugasUntukPeran,
   type AdminRole,
 } from "@/lib/admin-portal";
-import { Home, LayoutGrid, Leaf, X } from "@/components/ui/IkonTangan";
+import { Home, LayoutGrid, X } from "@/components/ui/IkonTangan";
 import { BadgeMerah, useAdminBadge } from "./AdminBadge";
 import { totalBadge } from "@/lib/admin-badge";
 import { TombolPasangAdmin } from "./AdminPwa";
@@ -64,7 +64,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
     <>
       <div className="admin-nav-top">
         <div className="admin-nav-brand">
-          <span className="admin-nav-logo" aria-hidden><Leaf size={22} /></span>
+          <span className="admin-nav-logo" aria-hidden>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo-ciburial-putih.svg" alt="" width={24} height={24} style={{ display: "block" }} /></span>
           <span>
             <strong>Admin Ciburial</strong>
             <small>{labelPeran} — {email}</small>

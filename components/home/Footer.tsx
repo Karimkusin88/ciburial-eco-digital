@@ -22,8 +22,14 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "clamp(20px, 5vw, 40px) clamp(12px, 3vw, 24px) clamp(16px, 4vw, 32px)", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 140px),1fr))", gap: "clamp(12px, 3vw, 24px)" }}>
         {/* Brand */}
         <div>
-          <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
-          <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Eco Digital</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-ciburial.svg" alt="" width={30} height={30} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
+            <div>
+              <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
+              <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Eco Digital</div>
+            </div>
+          </div>
         </div>
 
         {/* Lokasi */}

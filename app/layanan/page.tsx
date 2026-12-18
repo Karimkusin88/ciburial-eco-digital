@@ -61,7 +61,9 @@ export default function LayananPage() {
         }}
       >
         <div style={{ maxWidth: 1100, margin: "0 auto", height: 52, padding: "0 clamp(14px,4vw,28px)", display: "flex", alignItems: "center", gap: 18 }}>
-          <Link href="/" className="fnt" style={{ marginRight: "auto", color: "var(--warna-utama-pekat)", fontSize: 20, fontWeight: 600, letterSpacing: "-.02em", textDecoration: "none" }}>
+          <Link href="/" className="fnt" style={{ marginRight: "auto", color: "var(--warna-utama-pekat)", fontSize: 20, fontWeight: 600, letterSpacing: "-.02em", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-ciburial.svg" alt="" width={26} height={26} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
             Ciburial
           </Link>
           <nav className="layanan-nav-desktop" aria-label={teks(bahasa, "Navigasi utama", "Main navigation")} style={{ display: "none", alignItems: "center", gap: 4 }}>

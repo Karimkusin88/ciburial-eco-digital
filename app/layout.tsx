@@ -117,7 +117,7 @@ const DATA_TERSTRUKTUR = {
       name: 'Ciburial Eco Digital',
       alternateName: 'Kampung Ciburial Eco Digital',
       url: SITUS,
-      logo: `${SITUS}/icon-512x512.png`,
+      logo: `${SITUS}/icon-ciburial-512.png`,
       image: `${SITUS}${GAMBAR_OG}`,
       description: DESKRIPSI_UTAMA,
       email: 'support.ciburial@gmail.com',

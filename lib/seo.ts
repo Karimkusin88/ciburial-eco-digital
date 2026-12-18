@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { SITUS } from "./domain";
 
 export { SITUS };
-export const GAMBAR_OG = "/og-ciburial.jpg";
+export const GAMBAR_OG = "/og-ciburial-logo.jpg";
 export const JUDUL_UTAMA = "Kampung Ciburial Garut — Ciburial Eco Digital, Transparan. Terukur. Berdampak.";
 export const DESKRIPSI_UTAMA =
-  "Ciburial Eco Digital adalah situs Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut: gotong royong, layanan warga, marketplace, dan dana dukungan yang tercatat terbuka di Transparansi.";
+  "Ciburial Eco Digital adalah situs Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut untuk layanan warga, marketplace, dan transparansi dana gotong royong.";
 
 function tautanBahasa(path: string, lang?: "en") {
   if (!lang) return path;
