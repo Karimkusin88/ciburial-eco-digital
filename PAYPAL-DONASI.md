@@ -19,7 +19,7 @@ menampilkan handle manual `@ciburialecodigital` sebagai cadangan.
 4. Di halaman aplikasi itu terlihat **Client ID** dan **Secret**
    (klik Show). Dua nilai ini yang dipakai situs.
 5. Masih di aplikasi yang sama, bagian **Webhooks** → **Add Webhook**:
-   - URL: `https://www.ciburial.my.id/api/paypal/webhook`
+   - URL: `https://www.ciburial.my.id/api/paypal/webhook (setelah migrasi domain aktif: https://www.ciburial.org/api/paypal/webhook)`
    - Event yang dicentang:
      - `PAYMENT.CAPTURE.COMPLETED`
      - `PAYMENT.CAPTURE.REFUNDED`

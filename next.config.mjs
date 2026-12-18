@@ -36,7 +36,25 @@ const csp = [
   "form-action 'self' https://*.midtrans.com https://*.paypal.com",
 ].join('; ');
 
+// Redirect permanen domain lama -> www.ciburial.org, hanya aktif
+// setelah saklar migrasi menyala (DNS domain baru sudah hidup).
+// /api/* dikecualikan agar webhook Midtrans/PayPal di alamat lama
+// tidak pernah terputus oleh redirect.
+const migrasiOrgAktif =
+  process.env.NEXT_PUBLIC_SITUS_URL === 'https://www.ciburial.org';
+const redirectDomainLama = migrasiOrgAktif
+  ? ['www.ciburial.my.id', 'ciburial.my.id'].map((host) => ({
+      source: '/:path((?!api/).*)',
+      has: [{ type: 'host', value: host }],
+      destination: 'https://www.ciburial.org/:path',
+      permanent: true,
+    }))
+  : [];
+
 const nextConfig = {
+  async redirects() {
+    return redirectDomainLama;
+  },
   // Matikan Vercel dev indicators
   devIndicators: false,
   async headers() {

@@ -1,6 +1,7 @@
 // Berita — mengambil RSS publik media Indonesia terpercaya dari sisi
 // server. Yang ditampilkan hanya judul, ringkasan pendek, sumber, dan
 // tautan ke berita aslinya; isi penuh tetap di situs sumbernya.
+import { SITUS } from "./domain";
 export interface Berita {
   judul: string;
   ringkasan: string;
@@ -75,7 +76,7 @@ function parseRss(xml: string, sumber: string): Berita[] {
 // Ambil satu feed RSS (dipakai juga selipan info layanan).
 export async function ambilRss(url: string, sumber: string): Promise<Berita[]> {
   const r = await fetch(url, {
-    headers: { "user-agent": "CiburialEcoDigital/1.0 (+https://www.ciburial.my.id)" },
+    headers: { "user-agent": `CiburialEcoDigital/1.0 (+${SITUS})` },
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 1800 },
   });
@@ -87,7 +88,7 @@ export async function ambilBerita(): Promise<Berita[]> {
   const hasil = await Promise.allSettled(
     SUMBER.map(async (s) => {
       const r = await fetch(s.url, {
-        headers: { "user-agent": "CiburialEcoDigital/1.0 (+https://www.ciburial.my.id)" },
+        headers: { "user-agent": `CiburialEcoDigital/1.0 (+${SITUS})` },
         signal: AbortSignal.timeout(8000),
         next: { revalidate: 1800 },
       });

@@ -6,6 +6,7 @@ import { SEABANK_REKENING } from "@/lib/konstanta";
 import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import FormDonasiPayPal from "./FormDonasiPayPal";
 import { useBahasa } from "@/lib/bahasa";
+import { DOMAIN_TAMPIL } from "@/lib/domain";
 import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
@@ -280,7 +281,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
 
         {/* Info strip */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 44 }}>
-          {[{ icon: <Search size={24} strokeWidth={1.5} />, l: "www.ciburial.my.id" }, { icon: <FileText size={16} strokeWidth={1.5} />, l: "ciburial.smarthub@gmail.com" }, { icon: <MapPin size={16} strokeWidth={1.5} />, l: "Garut, Jawa Barat 44165" }].map((item, i) => (
+          {[{ icon: <Search size={24} strokeWidth={1.5} />, l: DOMAIN_TAMPIL }, { icon: <FileText size={16} strokeWidth={1.5} />, l: "ciburial.smarthub@gmail.com" }, { icon: <MapPin size={16} strokeWidth={1.5} />, l: "Garut, Jawa Barat 44165" }].map((item, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "clamp(6px, 2vw, 9px) clamp(12px, 3vw, 18px)", background: "var(--cw)", border: "1px solid var(--bo)", borderRadius: 99 }}>
               <span>{item.icon}</span><span style={{ fontSize: 12, fontWeight: 600, color: "var(--ts)" }}>{item.l}</span>
             </div>

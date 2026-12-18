@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { SITUS } from "@/lib/domain";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/api/"],
       },
     ],
-    sitemap: "https://www.ciburial.my.id/sitemap.xml",
-    host: "https://www.ciburial.my.id",
+    sitemap: `${SITUS}/sitemap.xml`,
+    host: SITUS,
   };
 }

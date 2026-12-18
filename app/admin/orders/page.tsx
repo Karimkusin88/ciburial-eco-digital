@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { labelStatusPesanan } from "@/lib/status-pesanan";
+import { SITUS } from "@/lib/domain";
 
 // Kelola pesanan marketplace (khusus admin terautentikasi; data lewat
 // /api/admin/data). Kolom mengikuti orders_marketplace dari checkout:
@@ -197,7 +198,7 @@ export default function AdminOrdersPage() {
       `Total bayar: ${fRp(order.total_bayar)}`,
       ...(order.no_resi ? [`Nomor resi: ${order.no_resi}`] : []),
       "",
-      "Cek status pesananmu di https://www.ciburial.my.id/cek-pesanan",
+      `Cek status pesananmu di ${SITUS}/cek-pesanan`,
       `Masukkan nomor pesanan ${teks(order.order_id)} dan nomor WhatsApp yang kamu pakai saat memesan.`,
       "",
       "Terima kasih sudah belanja produk warga Ciburial.",

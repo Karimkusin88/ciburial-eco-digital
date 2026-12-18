@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { SITUS } from "./domain";
 
-export const SITUS = "https://www.ciburial.my.id";
+export { SITUS };
 export const GAMBAR_OG = "/og-ciburial.jpg";
 export const JUDUL_UTAMA = "Kampung Ciburial Garut — Ciburial Eco Digital, Transparan. Terukur. Berdampak.";
 export const DESKRIPSI_UTAMA =

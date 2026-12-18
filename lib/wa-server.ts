@@ -3,6 +3,7 @@
 // kegagalan kirim tidak boleh menggagalkan transaksi/status pesanan.
 
 if (typeof window !== "undefined") throw new Error("wa-server hanya server.");
+import { SITUS } from "./domain";
 
 /** true bila jalur Fonnte terpasang (FONNTE_API_KEY ada). */
 export function waSiap(): boolean {
@@ -92,7 +93,7 @@ export async function notifStatusPesanan(pesanan: {
   }
   baris.push(
     "",
-    "Lihat riwayat pembelianmu di https://www.ciburial.my.id/riwayat-pembelian (masuk pakai nomor WhatsApp ini, kode OTP dikirim ke sini)."
+    `Lihat riwayat pembelianmu di ${SITUS}/riwayat-pembelian (masuk pakai nomor WhatsApp ini, kode OTP dikirim ke sini).`
   );
   return kirimWa(pesanan.no_wa, baris.join("\n"));
 }

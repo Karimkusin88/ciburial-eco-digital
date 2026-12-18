@@ -1,6 +1,8 @@
 import { MetadataRoute } from "next";
 
-const BASE = "https://www.ciburial.my.id";
+import { SITUS } from "@/lib/domain";
+
+const BASE = SITUS;
 const TERAKHIR = new Date("2026-12-18T00:00:00+07:00");
 
 function entri(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]): MetadataRoute.Sitemap[number] {

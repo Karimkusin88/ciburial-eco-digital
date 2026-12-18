@@ -9,6 +9,7 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { hariWib } from "@/lib/warga-server";
 import { SEABANK_REKENING } from "@/lib/konstanta";
 import { rateLimitedPersisten } from "@/lib/api-guard";
+import { DOMAIN_TAMPIL } from "@/lib/domain";
 
 /* ═══════════════════════════════════════════════════════════════════════
    RATE LIMIT
@@ -40,7 +41,7 @@ const MAX_ITERATIONS = 5;
 /* ═══════════════════════════════════════════════════════════════════════
    SYSTEM PROMPT — Lengkap, konteks web utama, langsung ke inti
    ═══════════════════════════════════════════════════════════════════════ */
-const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco Digital (www.ciburial.my.id), Kp. Ciburial RW 08, Desa Hanjuang, Kec. Bungbulang, Kab. Garut. Tagline situs: "Transparan. Terukur. Berdampak." Alur situs: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya (PJU, drainase, pengolahan sampah), Laporan terbuka.
+const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco Digital (${DOMAIN_TAMPIL}), Kp. Ciburial RW 08, Desa Hanjuang, Kec. Bungbulang, Kab. Garut. Tagline situs: "Transparan. Terukur. Berdampak." Alur situs: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya (PJU, drainase, pengolahan sampah), Laporan terbuka.
 
 ═══ FAKTA ORANG — JANGAN DIKARANG ═══
 - Ubay Rahmat H. adalah PEMBANGUN website ini. Ubay BUKAN ketua RW, BUKAN ketua DKM, BUKAN ketua Irmas, BUKAN ketua pelaksana, dan bukan pengurus kampung. Jangan pernah menyebut Ubay sebagai ketua dalam bentuk apa pun.
