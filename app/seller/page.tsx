@@ -151,6 +151,9 @@ export default function SellerLoginPage() {
         <p className="text-[var(--warna-teks-lembut)] mb-8 text-[15px]">
           Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
         </p>
+        <p className="text-[var(--warna-teks-lembut)] -mt-4 mb-8 text-[13px]">
+          Belum terdaftar atau butuh bantuan marketplace? Email <a href="mailto:marketplace@ciburial.org" className="font-bold text-[var(--warna-utama)]">marketplace@ciburial.org</a>
+        </p>
 
         {error && (
           <div className="w-full bg-[var(--warna-bahaya-latar)] border border-[var(--warna-garis)] text-[var(--warna-bahaya)] p-4 rounded-xl mb-6 text-sm flex items-start gap-3 text-left">

@@ -120,7 +120,7 @@ const DATA_TERSTRUKTUR = {
       logo: `${SITUS}/icon-ciburial-512.png`,
       image: `${SITUS}${GAMBAR_OG}`,
       description: DESKRIPSI_UTAMA,
-      email: 'support.ciburial@gmail.com',
+      email: 'halo@ciburial.org',
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Kp. Ciburial RW 08, Desa Hanjuang',

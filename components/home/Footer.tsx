@@ -132,7 +132,7 @@ export default function Footer({ onNavigate }: FooterProps) {
         <div>
           <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-utama-sedang)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Kontak", "Contact")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {["ciburial.smarthub@gmail.com", "support.ciburial@gmail.com"].map(e => (
+            {["halo@ciburial.org", "info@ciburial.org"].map(e => (
               <a
                 key={e}
                 href={`mailto:${e}`}
