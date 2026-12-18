@@ -82,11 +82,11 @@ Kategori   : ${t.kategori}
 Jumlah     : ${formatRp(t.jumlah)}
 
 Cek transparansi lengkap:
-https://ciburial-eco-digital.vercel.app/
+https://www.ciburial.org/?tab=transparansi
 
 Hormat,
 Sistem Ciburial Eco Digital`);
-  window.open(`https://mail.google.com/mail/?view=cm&to=ciburial.smarthub@gmail.com&su=${sub}&body=${body}`, "_blank");
+  window.open(`https://mail.google.com/mail/?view=cm&to=bendahara@ciburial.org&su=${sub}&body=${body}`, "_blank");
 }
 
 export default function AdminPage() {

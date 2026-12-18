@@ -1277,10 +1277,10 @@ export default function TransparansiTab() {
               "Questions about finances:",
             )}{" "}
             <a
-              href="mailto:ciburial.smarthub@gmail.com"
+              href="mailto:bendahara@ciburial.org"
               style={{ color: WARNA.pekat, fontWeight: 700 }}
             >
-              ciburial.smarthub@gmail.com
+              bendahara@ciburial.org
             </a>
           </p>
         </section>

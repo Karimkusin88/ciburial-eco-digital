@@ -339,7 +339,7 @@ export default function VotingPage() {
                 {[
                   { icon: <Landmark size={14}/>, text: "Ketua RT masing-masing (RT 01, 02, 03)" },
                   { icon: <MapPin size={14}/>, text: "Pos Digital Warga RW 08" },
-                  { icon: <Mail size={14}/>, text: "Daftar via Email: ciburial.smarthub@gmail.com" },
+                  { icon: <Mail size={14}/>, text: "Daftar via Email: info@ciburial.org" },
                 ].map((x, i) => (
                   <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8, padding: "8px 12px", background: "rgba(45,90,64,0.05)", borderRadius: 10 }}>
                     <span style={{ color: C.green }}>{x.icon}</span>

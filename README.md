@@ -93,8 +93,8 @@ Kp. Ciburial, Desa Hanjuang, Kec. Bungbulang, Kab. Garut, Jawa Barat 44165
 
 ## 📧 Kontak
 
-- Email: ciburial.smarthub@gmail.com
-- Website: [ciburial-eco-digital.vercel.app](https://ciburial-eco-digital.vercel.app)
+- Email: halo@ciburial.org
+- Website: [www.ciburial.org](https://www.ciburial.org)
 
 ## 📝 License
 

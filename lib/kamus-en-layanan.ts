@@ -655,7 +655,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "Ciburial NFC e-KTPs are issued to all registered RW 08 residents. Pick yours up at:",
   "Ketua RT masing-masing (RT 01, 02, 03)": "Your respective RT head (RT 01, 02, 03)",
   "Pos Digital Warga RW 08": "RW 08 Residents' Digital Post",
-  "Daftar via Email: ciburial.smarthub@gmail.com": "Register via Email: ciburial.smarthub@gmail.com",
+  "Daftar via Email: info@ciburial.org": "Register via Email: info@ciburial.org",
   "Bagaimana Suara Dicatat": "How Votes Are Recorded",
   "Satu orang hanya bisa memilih satu kali per agenda":
     "Each person can vote only once per agenda",
