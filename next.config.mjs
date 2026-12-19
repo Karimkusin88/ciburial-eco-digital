@@ -44,7 +44,7 @@ const migrasiOrgAktif =
   process.env.NEXT_PUBLIC_SITUS_URL === 'https://www.ciburial.org';
 const redirectDomainLama = migrasiOrgAktif
   ? ['www.ciburial.my.id', 'ciburial.my.id'].map((host) => ({
-      source: '/:path((?!api/(midtrans|paypal)/webhook$).*)',
+      source: '/:path((?!api/(?:midtrans|paypal)/webhook$).*)',
       has: [{ type: 'host', value: host }],
       destination: 'https://www.ciburial.org/:path',
       permanent: true,
