@@ -29,11 +29,11 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             <div style={{ fontSize: 11, color: "var(--tm)" }}>Lampiran: 1 (Satu) Berkas Proposal</div>
           </div>
           <p style={{ marginBottom: 14 }}>Kepada Yth, <strong>[Instansi / Perusahaan / Donatur]</strong> di Tempat. Dengan hormat,</p>
-          <p style={{ marginBottom: 14 }}>Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program <strong>"Ciburial Eco Digital"</strong>.</p>
-          <p style={{ marginBottom: 28 }}>Ciburial Eco Digital adalah program warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut, yang diurus bersama IRMAS Al Husain. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.</p>
+          <p style={{ marginBottom: 14 }}>Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Karang Taruna Ciburial bermaksud menyampaikan proposal program <strong>"Ciburial Eco Digital"</strong>.</p>
+          <p style={{ marginBottom: 28 }}>Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 180px),1fr))", gap: "clamp(8px, 2vw, 12px)" }}>
             {[
-              { role: "Ketua Irmas Al Husain Ciburial", name: "— Soon —", label: "Tanda Tangan & Stempel" },
+              { role: "Ketua Karang Taruna Ciburial", name: "— Soon —", label: "Tanda Tangan & Stempel" },
               { role: "Ketua DKM Ciburial", name: "Bpk. Pupu Apipudin", label: "Mengetahui / Menyetujui" },
               { role: "Ketua RW Kp. Ciburial", name: "Bpk. Enang", label: "Mengetahui / Menyetujui" },
             ].map((s, i) => (
@@ -54,7 +54,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
           <p style={{ marginBottom: 16 }}>Kampung Ciburial ada di RW 08 Desa Hanjuang, Bungbulang, Garut. Warga bertani dan beternak, tapi hasil kebun belum terjual langsung dan jalan kampung belum terang semua — itu sebabnya tahap pertama program ini adalah PJU.</p>
-          <p style={{ marginBottom: 16 }}>IRMAS Al Husain dan pemuda kampung membuat Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.</p>
+          <p style={{ marginBottom: 16 }}>Karang Taruna Ciburial bersama warga RW 08 menjalankan Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.</p>
           <p>Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.</p>
         </div>
       )
@@ -130,7 +130,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
               ]
             },
             {
-              group: "C. Tim Eksekutif Lapangan (Irmas Al Husain Ciburial)", items: [
+              group: "C. Tim Pelaksana Program (Karang Taruna Ciburial)", items: [
                 "Ketua Pelaksana : [Hasil Voting]",
                 "Sekretaris & Administrasi: [Hasil Voting]",
                 "Bendahara Program: [Hasil Voting]",
@@ -250,7 +250,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           </div>
           <div style={{ marginTop: 22, textAlign: "right" }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: "var(--tp)" }}>Hormat Kami,</div>
-            <div className="fnt" style={{ fontSize: 22, fontWeight: 600, color: "var(--fo)", fontStyle: "italic" }}>Irmas Al Husain Ciburial</div>
+            <div className="fnt" style={{ fontSize: 22, fontWeight: 600, color: "var(--fo)", fontStyle: "italic" }}>Karang Taruna Ciburial</div>
           </div>
         </div>
       )

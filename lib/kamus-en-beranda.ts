@@ -86,7 +86,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kenapa website ini dibuat": "Why this website was made",
   "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
     "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
-  "Yang mengurus tetap warga sendiri.": "Residents themselves run it.",
+  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga RW 08.": "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial together with RW 08 residents.",
   "Builder": "Builder",
 
   /* ── components/home/TransparansiTab.tsx ── */
@@ -167,11 +167,11 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kepada Yth,": "To the Honorable,",
   "[Instansi / Perusahaan / Donatur]": "[Agency / Company / Donor]",
   "di Tempat. Dengan hormat,": "in Place. With respect,",
-  "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program":
-    "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Irmas Al Husain Ciburial would like to present the program proposal",
-  "Ciburial Eco Digital adalah program warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut, yang diurus bersama IRMAS Al Husain. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.":
-    "Ciburial Eco Digital is a program of the residents of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut, run together with IRMAS Al Husain. The first stage we are working on is installing 20 street lights (PJU); the details are in Chapter VI. The work is done by kampung youth themselves; the support we ask for is for buying the materials. Every contribution that comes in is recorded openly on the Transparency page of our website.",
-  "Ketua Irmas Al Husain Ciburial": "Chair of Irmas Al Husain Ciburial",
+  "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Karang Taruna Ciburial bermaksud menyampaikan proposal program":
+    "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Karang Taruna Ciburial would like to present the program proposal",
+  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.":
+    "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial together with the residents of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. The first stage we are working on is installing 20 street lights (PJU); the details are in Chapter VI. The work is done by kampung youth themselves; the support we ask for is for buying the materials. Every contribution that comes in is recorded openly on the Transparency page of our website.",
+  "Ketua Karang Taruna Ciburial": "Chair of Karang Taruna Ciburial",
   "Tanda Tangan & Stempel": "Signature & Stamp",
   "Ketua DKM Ciburial": "Chair of the Ciburial Mosque Board (DKM)",
   "Mengetahui / Menyetujui": "Acknowledged / Approved",
@@ -179,8 +179,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Bab I — Latar Belakang": "Chapter I — Background",
   "Kampung Ciburial ada di RW 08 Desa Hanjuang, Bungbulang, Garut. Warga bertani dan beternak, tapi hasil kebun belum terjual langsung dan jalan kampung belum terang semua — itu sebabnya tahap pertama program ini adalah PJU.":
     "Kampung Ciburial is in RW 08, Hanjuang Village, Bungbulang, Garut. Residents farm and raise livestock, but garden produce is not yet sold directly and not all kampung roads are lit — that is why the first stage of this program is street lighting (PJU).",
-  "IRMAS Al Husain dan pemuda kampung membuat Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.":
-    "IRMAS Al Husain and kampung youth built Ciburial Eco Digital to handle these one by one: residents' goods are sold in the Marketplace, waste is weighed at the waste bank, children learn in the Learning Space, and program money is recorded openly in Transparency.",
+  "Karang Taruna Ciburial bersama warga RW 08 menjalankan Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.":
+    "Karang Taruna Ciburial, together with RW 08 residents, runs Ciburial Eco Digital to handle these one by one: residents' goods are sold in the Marketplace, waste is weighed at the waste bank, children learn in the Learning Space, and program money is recorded openly in Transparency.",
   "Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.":
     "The goal is simple: residents can get ahead without having to leave the kampung and the values they hold together.",
   "Bab II — Tujuan Program": "Chapter II — Program Objectives",
@@ -223,7 +223,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "A. Dewan Pelindung & Penasihat": "A. Board of Patrons & Advisors",
   "Tokoh Agama: [Hasil Voting]": "Religious Figure: [Voting Result]",
   "B. Pengawas Dana": "B. Fund Oversight",
-  "C. Tim Eksekutif Lapangan (Irmas Al Husain Ciburial)": "C. Field Executive Team (Irmas Al Husain Ciburial)",
+  "C. Tim Pelaksana Program (Karang Taruna Ciburial)": "C. Program Implementation Team (Karang Taruna Ciburial)",
   "Ketua Pelaksana : [Hasil Voting]": "Executive Chair: [Voting Result]",
   "Sekretaris & Administrasi: [Hasil Voting]": "Secretary & Administration: [Voting Result]",
   "Bendahara Program: [Hasil Voting]": "Program Treasurer: [Voting Result]",

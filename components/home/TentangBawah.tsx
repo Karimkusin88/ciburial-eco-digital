@@ -373,7 +373,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                             <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5C4A38", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <p style={{ margin: 0 }}>Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.</p>
-                                <p style={{ margin: 0 }}>Yang mengurus tetap warga sendiri.</p>
+                                <p style={{ margin: 0 }}>Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga RW 08.</p>
                             </div>
 
                             <div style={{ marginTop: "clamp(16px, 5vw, 32px)", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", borderTop: "1px solid rgba(23,138,76,.1)", paddingTop: "clamp(14px, 4vw, 24px)" }}>

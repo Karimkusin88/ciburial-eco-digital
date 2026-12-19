@@ -114,12 +114,12 @@ const DATA_TERSTRUKTUR = {
     {
       '@type': 'Organization',
       '@id': `${SITUS}/#organisasi`,
-      name: 'Ciburial Eco Digital',
-      alternateName: 'Kampung Ciburial Eco Digital',
+      name: 'Karang Taruna Ciburial',
+      alternateName: 'Ciburial Eco Digital',
       url: SITUS,
       logo: `${SITUS}/icon-ciburial-512.png`,
       image: `${SITUS}${GAMBAR_OG}`,
-      description: DESKRIPSI_UTAMA,
+      description: 'Karang Taruna Ciburial menjalankan Ciburial Eco Digital, program digital bersama warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.',
       email: 'halo@ciburial.org',
       address: {
         '@type': 'PostalAddress',
