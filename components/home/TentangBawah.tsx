@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { QrCode, Landmark, Lightbulb, AlertCircle, Crypto } from "@/components/ui/IkonTangan";
@@ -30,6 +31,17 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
     const setShowStory = (_v: boolean) => onTutupStory();
     const [bahasa] = useBahasa();
+    useEffect(() => {
+        if (!showStory) return;
+        const bodyOverflow = document.body.style.overflow;
+        const htmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = "hidden";
+        document.documentElement.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = bodyOverflow;
+            document.documentElement.style.overflow = htmlOverflow;
+        };
+    }, [showStory]);
     return (
         <>
             {/* DENYUT NADI — Live Community Dashboard */}
@@ -352,16 +364,13 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 </div>
             )}
             {/* STORY MODAL */}
-            {showStory && (
-                <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(12px, 3vw, 32px) clamp(10px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
-                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
+            {showStory && createPortal(
+                <div style={{ position: "fixed", inset: 0, zIndex: 2147483647, overflow: "hidden", overscrollBehavior: "none", touchAction: "none", background: "rgba(28,58,43,.82)", backdropFilter: "blur(12px)", padding: "12px 10px", animation: "storyFadeIn .3s ease", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
                         <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }} />
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
-                            <div style={{ position: "absolute", zIndex: 2, top: "clamp(12px, 3vw, 20px)", right: "clamp(12px, 3vw, 20px)" }}>
-                                <button aria-label="Tutup Story" onClick={() => setShowStory(false)} style={{ minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "rgba(3,11,6,.42)", border: "1px solid rgba(243,239,227,.72)", color: "#F3EFE3", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "rgba(34,197,94,.28)"; e.currentTarget.style.color = "#D9F99D"; e.currentTarget.style.borderColor = "rgba(127,199,155,.9)"; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(3,11,6,.42)"; e.currentTarget.style.color = "#F3EFE3"; e.currentTarget.style.borderColor = "rgba(243,239,227,.72)"; }}>[ x ]</button>
-                            </div>
                             <div style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
                                 <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
                             </div>
@@ -369,6 +378,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                         {/* Body */}
                         <div style={{ position: "relative", zIndex: 1, padding: "clamp(42px, 10vw, 52px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
+                            <button aria-label="Tutup Story" onClick={() => setShowStory(false)} style={{ position: "absolute", zIndex: 3, top: 18, right: "clamp(22px, 6vw, 42px)", minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "rgba(255,254,249,.72)", border: "1px solid rgba(23,61,41,.62)", color: "#173D29", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "rgba(34,197,94,.18)"; e.currentTarget.style.color = "#178A4C"; e.currentTarget.style.borderColor = "rgba(23,138,76,.82)"; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,254,249,.72)"; e.currentTarget.style.color = "#173D29"; e.currentTarget.style.borderColor = "rgba(23,61,41,.62)"; }}>[ x ]</button>
                             <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
                                     <div style={{ fontSize: "clamp(18px, 4.8vw, 21px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
@@ -383,8 +393,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
+                </div>, document.body)}
 
             <style>{`
  @keyframes storyFadeIn { from { opacity: 0 } to { opacity: 1 } }
