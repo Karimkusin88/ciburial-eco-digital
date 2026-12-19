@@ -7,6 +7,7 @@ import {
   Coins, Recycle, User, CheckCircle, X, ChevronRight, Zap
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
+import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
 
 interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number | null; aktif?: boolean | null; }
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
@@ -150,9 +151,9 @@ export default function TukarPoinPage() {
             <p style={{ color: "#2D5A40", margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>{confirm.nama}</p>
             <div style={{ background: "rgba(46,125,79,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(46,125,79,0.1)" }}>
               <p style={{ color: "#1C3A2B", fontWeight: 900, fontSize: 32, margin: "0 0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Coins size={28}/> -{confirm.poin_dibutuhkan}</p>
-              <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin Eco Digital</p>
+              <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin · setara {fmtRupiah(poinKeRupiah(confirm.poin_dibutuhkan))}</p>
             </div>
-            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 12px", fontWeight: 600 }}>Sisa poin kamu: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong></p>
+            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 12px", fontWeight: 600 }}>Sisa poin kamu: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong> (setara {fmtRupiah(poinKeRupiah(Math.max(0,(saldo?.total_poin || 0) - confirm.poin_dibutuhkan)))})</p>
             <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", lineHeight: 1.6 }}>
               Poin langsung dipotong dan stok dipesan untuk kamu, tetapi hadiah <strong>belum bisa diambil</strong>:
               permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui,
@@ -182,6 +183,9 @@ export default function TukarPoinPage() {
       </header>
 
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "clamp(24px, 5vw, 32px) clamp(16px, 4vw, 20px)" }}>
+        <p style={{ margin: "0 0 20px", padding: "12px 18px", borderRadius: 14, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.18)", color: "#2D5A40", fontSize: 14, fontWeight: 700, lineHeight: 1.6, textAlign: "center" }}>
+          1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}. Penukaran mengikuti katalog hadiah di bawah.
+        </p>
         
         {/* Identitas Kiosk NFC Style */}
         <div style={{ background: "white", border: "1px solid rgba(46,125,79,0.15)", borderRadius: 24, padding: "clamp(24px, 5vw, 32px)", marginBottom: 32, boxShadow: "0 10px 40px rgba(0,0,0,0.05)", position: "relative", overflow: "hidden" }}>
@@ -231,7 +235,7 @@ export default function TukarPoinPage() {
                   <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
                     <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Coins size={10}/> SALDO POIN KAMU</div>
                     <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#2E7D4F", lineHeight: 1 }}>{saldo?.total_poin?.toLocaleString("id-ID") || 0}</div>
-                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Milik kamu sendiri, bukan gabungan keluarga</div>
+                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Setara {fmtRupiah(poinKeRupiah(saldo?.total_poin || 0))} · milik kamu sendiri</div>
                   </div>
                   <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
                     <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Recycle size={10}/> KONTRIBUSI</div>
@@ -276,7 +280,7 @@ export default function TukarPoinPage() {
                         {KAT_MAP[h.kategori]?.i ? <div style={{transform: "scale(1.8)"}}>{KAT_MAP[h.kategori].i}</div> : <Gift size={24} />}
                       </div>
                       <div style={{ background: cukup ? "rgba(46,125,79,0.1)" : "rgba(0,0,0,0.04)", padding: "6px 12px", borderRadius: 99, fontSize: 11, fontWeight: 800, color: cukup ? "#2E7D4F" : "#A8B5A9", border: `1px solid ${cukup ? "rgba(46,125,79,0.2)" : "transparent"}`, display: "flex", alignItems: "center", gap: 4 }}>
-                        <Coins size={12}/> {h.poin_dibutuhkan} Poin
+                        <Coins size={12}/> {h.poin_dibutuhkan} Poin · setara {fmtRupiah(poinKeRupiah(h.poin_dibutuhkan))}
                       </div>
                     </div>
                     <div style={{ fontWeight: 800, fontSize: 16, color: "#1C3A2B", marginBottom: 8, lineHeight: 1.4 }}>{h.nama}</div>
@@ -329,7 +333,7 @@ export default function TukarPoinPage() {
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 800, fontSize: 15, color: "#1C3A2B", marginBottom: 4 }}>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</div>
-                        <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
+                        <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin (setara {fmtRupiah(poinKeRupiah(r.poin_dipakai || 0))}) · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
                       </div>
                       <div style={{ background: (SC[r.status] || "#4E5B52") + "15", color: SC[r.status] || "#4E5B52", border: `1px solid ${(SC[r.status] || "#4E5B52")}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, letterSpacing: "0.03em", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
                         {r.status === 'selesai' ? <CheckCircle size={12}/> : r.status === 'pending' ? <History size={12}/> : <Info size={12}/>}
