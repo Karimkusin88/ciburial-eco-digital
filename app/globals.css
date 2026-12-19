@@ -1507,3 +1507,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   span[style*="font-size:11.5px"],span[style*="font-size: 11.5px"]{font-size:12.5px !important;}
   [class*="tp-"] b{font-size:13px !important;}
 }
+
+/* Footer tanpa Lokasi — mockup pilihan Ubay 19 Des 2026 */
+.footer-ciburial{background:var(--warna-permukaan);border-top:1px solid var(--warna-garis);color:var(--warna-teks)}
+.footer-ciburial-isi{max-width:1320px;margin:0 auto;padding:40px 32px 34px;display:grid;grid-template-columns:minmax(240px,1.15fr) minmax(240px,.9fr) minmax(340px,1.35fr);gap:48px;align-items:start}
+.footer-ciburial-nama{font-size:34px !important;font-weight:600;color:var(--warna-utama);letter-spacing:-.02em;line-height:1}
+.footer-ciburial-eco{font-size:10.5px !important;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--warna-tanah);margin-top:7px}
+.footer-ciburial-program{font-size:14px !important;line-height:1.55 !important;color:var(--warna-teks-lembut);margin:12px 0 0;max-width:300px}
+.footer-ciburial h4{font-size:12px !important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--warna-utama-sedang);margin:4px 0 14px}
+.footer-ciburial-kontak-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.footer-ciburial-kontak-grid a{font-size:13.5px !important;line-height:1.45 !important;font-weight:500;color:var(--warna-teks-lembut);text-decoration:none;overflow-wrap:anywhere}
+.footer-ciburial-kontak-grid a:hover{color:var(--warna-utama)}
+.footer-ciburial-kontak-grid .footer-ciburial-telepon{font-weight:700;color:var(--warna-utama)}
+.footer-ciburial-navigasi-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:13px}
+.footer-ciburial-navigasi-grid a{font-size:14px !important;line-height:1.4 !important;font-weight:500;color:var(--warna-teks);text-decoration:none}
+.footer-ciburial-navigasi-grid a:hover{color:var(--warna-utama-sedang)}
+.footer-ciburial-navigasi-grid .footer-ciburial-dukung{font-weight:700;color:var(--warna-utama-sedang)}
+.footer-ciburial-bawah{max-width:1320px;margin:0 auto;border-top:1px solid var(--warna-garis);padding:17px 32px 20px;text-align:center}
+.footer-ciburial-bawah p{font-size:12px !important;font-weight:600;color:var(--warna-teks-samar);letter-spacing:.06em;text-transform:uppercase;margin:0;line-height:1.4 !important}
+@media (max-width:900px){
+  .footer-ciburial-isi{grid-template-columns:1fr 1.2fr;gap:34px 40px}
+  .footer-ciburial-brand{grid-column:1/-1}
+}
+@media (max-width:767px){
+  .footer-ciburial-isi{display:block;padding:26px 24px 22px}
+  .footer-ciburial-nama{font-size:32px !important}
+  .footer-ciburial-eco{margin-top:6px}
+  .footer-ciburial-program{font-size:13.5px !important;line-height:1.5 !important;margin-top:10px;max-width:none}
+  .footer-ciburial-kontak{border-top:1px solid var(--warna-garis);margin-top:20px;padding-top:18px}
+  .footer-ciburial-kontak-grid{grid-template-columns:1fr 1fr;column-gap:20px;row-gap:10px;margin-top:12px}
+  .footer-ciburial-navigasi{border-top:1px solid var(--warna-garis);margin-top:20px;padding-top:18px}
+  .footer-ciburial-navigasi-grid{column-gap:20px;row-gap:15px;margin-top:13px}
+  .footer-ciburial h4{margin:0}
+  .footer-ciburial-bawah{padding:16px 24px 20px}
+}
