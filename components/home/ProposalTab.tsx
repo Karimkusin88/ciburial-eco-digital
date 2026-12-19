@@ -7,7 +7,7 @@ import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import FormDonasiPayPal from "./FormDonasiPayPal";
 import { useBahasa } from "@/lib/bahasa";
 import { DOMAIN_TAMPIL } from "@/lib/domain";
-import { FileText, BookOpen, Target, Lightbulb, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
+import { FileText, BookOpen, Target, Lightbulb, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, QrCode, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
   transaksi: Transaksi[];
@@ -196,8 +196,8 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             {[
               { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Transfer Bank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
               { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", detail: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb", copyText: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb" },
-              { id: "paypal", icon: <img src="/logo-paypal.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
-              { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
+              { id: "paypal", icon: <img src="/logo-paypal-simbol.png" alt="PayPal" width={23} height={27} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
+              { id: "midtrans", icon: <QrCode size={26} strokeWidth={1.5} />, t: "QRIS & E-Wallet", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (
               <div key={i} onClick={m.id === "midtrans" ? () => setFormDonasiTerbuka(!formDonasiTerbuka) : m.id === "paypal" ? () => setFormPayPalTerbuka(!formPayPalTerbuka) : undefined} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--fo)", borderRadius: 14, cursor: m.id === "midtrans" || m.id === "paypal" ? "pointer" : "default", transition: "background .2s" }}
                 onMouseEnter={e => m.id === "midtrans" || m.id === "paypal" ? (e.currentTarget.style.background = "var(--cd)") : undefined}

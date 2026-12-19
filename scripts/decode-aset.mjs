@@ -14,6 +14,7 @@ const PETA = {
   "sponsor-iys-works.png.b64": "public/sponsor-iys-works.png",
   "og-ciburial.jpg.b64": "public/og-ciburial.jpg",
   "logo-paypal.png.b64": "public/logo-paypal.png",
+  "logo-paypal-simbol.png.b64": "public/logo-paypal-simbol.png",
   "icon-admin-utama-192.png.b64": "public/icon-admin-utama-192.png",
   "icon-admin-utama-512.png.b64": "public/icon-admin-utama-512.png",
   "icon-admin-bendahara-192.png.b64": "public/icon-admin-bendahara-192.png",

@@ -5,9 +5,8 @@ import {
   ArrowDownCircle,
   CheckCircle,
   Crypto,
-  Heart,
   Landmark,
-  Smartphone,
+  QrCode,
 } from "@/components/ui/IkonTangan";
 import { ALOKASI, fRp, type Transaksi } from "./types";
 import { SEABANK_REKENING } from "@/lib/konstanta";
@@ -583,7 +582,7 @@ export default function TransparansiTab() {
   const metodeDukung = [
     {
       id: "qris",
-      icon: <Smartphone size={22} strokeWidth={1.5} />,
+      icon: <QrCode size={24} strokeWidth={1.5} />,
       title: teks(bahasa, "QRIS & E-Wallet", "QRIS & E-Wallet"),
       detail: teks(
         bahasa,
@@ -607,7 +606,15 @@ export default function TransparansiTab() {
     },
     {
       id: "paypal",
-      icon: <Heart size={22} strokeWidth={1.5} />,
+      icon: (
+        <img
+          src="/logo-paypal-simbol.png"
+          alt=""
+          width={24}
+          height={28}
+          style={{ objectFit: "contain" }}
+        />
+      ),
       title: "PayPal",
       detail: teks(
         bahasa,

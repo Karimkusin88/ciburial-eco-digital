@@ -2,7 +2,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Smartphone, Landmark, Lightbulb, AlertCircle, Crypto } from "@/components/ui/IkonTangan";
+import { QrCode, Landmark, Lightbulb, AlertCircle, Crypto } from "@/components/ui/IkonTangan";
 import { TabType } from "./types";
 import IkonArt from "./IkonArt";
 import Reveal from "@/components/ui/Reveal";
@@ -161,10 +161,10 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                                     {[
-                                        { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, l: "QRIS & E-Wallet" },
+                                        { id: "midtrans", icon: <QrCode size={26} strokeWidth={1.5} />, l: "QRIS & E-Wallet" },
                                         { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, l: "Transfer Bank", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
                                         { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, l: "Crypto (EVM)", rek: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="/logo-paypal.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, l: "PayPal" }
+                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="/logo-paypal-simbol.png" alt="PayPal" width={23} height={27} style={{ objectFit: "contain" }} />, l: "PayPal" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (
