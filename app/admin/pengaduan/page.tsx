@@ -1,4 +1,5 @@
 "use client";
+import { selCsvAman } from "@/lib/angka";
 // Kelola + moderasi pengaduan warga. Laporan baru TIDAK langsung tayang:
 // admin membaca di sini lalu menekan "Tayangkan" untuk yang layak
 // (tampil_publik), atau membiarkannya tertahan. Data lewat
@@ -131,7 +132,7 @@ export default function AdminPengaduanPage() {
   }
 
   function eksporCsv() {
-    const sel = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const sel = (v: unknown) => selCsvAman(v as string | number | null | undefined);
     const baris = [
       ["Tanggal", "Kategori", "Judul", "Isi laporan", "Status", "Tayang publik", "Nama pelapor", "No. WhatsApp pelapor", "Tanggapan admin"].map(sel).join(";"),
       ...tampil.map((p) => [

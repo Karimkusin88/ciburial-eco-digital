@@ -162,7 +162,18 @@ export async function middleware(req: NextRequest) {
         return NextResponse.json({ ok: false, error: "Asal permintaan tidak valid." }, { status: 403 });
       }
     }
-    return NextResponse.next();
+    const res = NextResponse.next();
+    // Respons API tidak pernah boleh disimpan cache bersama/browser:
+    // banyak route membawa data sesi/admin/penjual/pembeli. Endpoint
+    // publik yang memang di-cache memasang Cache-Control sendiri di
+    // route handler dan menimpa nilai bawaan ini.
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return res;
+  }
+  if (pathname.startsWith("/api/")) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return res;
   }
   // Alamat portal lama diarahkan ke aplikasi portalnya.
   const portalLama = /^\/admin\/portal\/(utama|bendahara|layanan|marketplace|konten)\/?$/.exec(pathname);

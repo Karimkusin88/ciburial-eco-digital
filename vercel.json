@@ -12,6 +12,10 @@
     {
       "path": "/api/pengingat-wa",
       "schedule": "30 14 * * *"
+    },
+    {
+      "path": "/api/pesanan/sinkron",
+      "schedule": "15 2 * * *"
     }
   ]
 }

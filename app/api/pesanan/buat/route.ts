@@ -8,7 +8,7 @@
 // Kolom nama/WA pembeli kanonis: nama_pembeli + no_wa (dibaca admin,
 // tracking, dan API seller). guest_name/guest_phone tidak dipakai lagi.
 import { NextRequest, NextResponse } from "next/server";
-import { randomInt } from "crypto";
+import { randomBytes } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson, parseUuid } from "@/lib/api-guard";
 import { ONGKIR, METODE_BAYAR, TOTAL_BAYAR_MINIMUM, teks, normalisasiWa, kolomBelumAda, pesanStokPesanan, lepasStokPesanan } from "../_pesanan";
@@ -70,6 +70,17 @@ export async function POST(req: NextRequest) {
   if (!isServiceRoleReady()) return serverError();
   try {
     const db = getSupabaseAdmin();
+    // Batas reservasi stok: maks 2 pesanan pending per nomor WA dalam
+    // jendela bayar 60 menit, agar stok terbatas tidak dikunci massal.
+    const { count: pendingWa, error: errPending } = await db
+      .from("orders_marketplace")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .eq("no_wa", noWa)
+      .gte("created_at", new Date(Date.now() - 60 * 60_000).toISOString());
+    if (!errPending && (pendingWa ?? 0) >= 2) {
+      return badRequest("Nomor WhatsApp ini masih punya 2 pesanan menunggu pembayaran. Selesaikan atau tunggu batas bayarnya lewat sebelum memesan lagi.");
+    }
     // Berat produk untuk ongkir ekspedisi. Kolom berat_gram bisa belum
     // ada di skema live (SQL marketplace-ekspedisi.sql); bila belum ada,
     // pakai berat bawaan per produk.
@@ -168,7 +179,7 @@ export async function POST(req: NextRequest) {
     const dasar: Record<string, unknown> = {
       nama_pembeli: nama,
       no_wa: noWa,
-      pembeli_id: parseUuid(body.pembeli_id),
+      pembeli_id: null, // tidak pernah percaya UUID pembeli dari klien
       toko_id: tokoId,
       alamat,
       catatan,
@@ -205,7 +216,7 @@ export async function POST(req: NextRequest) {
 
     // Nomor pesanan dibuat server; ulangi bila bentrok unik.
     for (let coba = 0; coba < 3; coba++) {
-      const orderId = `MKT-${Date.now()}-${randomInt(1000, 10000)}`;
+      const orderId = `MKT-${Date.now()}-${randomBytes(4).toString("hex").toUpperCase()}`;
       let { error } = await db.from("orders_marketplace").insert({ ...lengkap, order_id: orderId });
       if (error && kolomBelumAda(error)) {
         // Kolom desa/kecamatan/kode_pos belum ada di skema live: jangan

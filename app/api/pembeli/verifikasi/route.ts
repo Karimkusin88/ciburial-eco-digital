@@ -2,7 +2,7 @@
 // pasang cookie sesi pembeli httpOnly (7 hari). OTP salah/kedaluwarsa
 // ditolak; percobaan dibatasi di lib/pembeli-server + rate limit sini.
 import { NextRequest, NextResponse } from "next/server";
-import { rateLimitedIdentitas, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
+import { rateLimitedIdentitas, rateLimitedPersisten, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
 import {
   waKanonis,
   cekOtpPembeli,
@@ -19,6 +19,9 @@ export async function POST(req: NextRequest) {
     return badRequest("Masukkan nomor WhatsApp dan kode OTP 6 digit dari pesan WA.");
   }
   if (rateLimitedIdentitas(req, "pembeli-verifikasi", noWa, 10, 5 * 60_000, 40)) {
+    return tooMany();
+  }
+  if (await rateLimitedPersisten(req, "pembeli-verifikasi-nomor", 10, 15 * 60_000, noWa)) {
     return tooMany();
   }
   if (!cekOtpPembeli(noWa, otp)) {

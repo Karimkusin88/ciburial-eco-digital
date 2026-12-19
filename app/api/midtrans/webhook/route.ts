@@ -17,7 +17,7 @@ import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { teks, kolomBelumAda, parseItems, lepasStokPesanan } from "../../pesanan/_pesanan";
 import { labelMetodeBayar, namaDonaturBersih } from "@/lib/donasi";
 import { notifStatusPesanan } from "@/lib/wa-server";
-import { balikKomisiMarketplace, catatKomisiMarketplace } from "@/lib/komisi-server";
+import { balikKomisiMarketplace, balikKomisiMarketplaceSebagian, catatKomisiMarketplace } from "@/lib/komisi-server";
 import { catatAuditZakat, fmtRp } from "@/lib/zakat-server";
 import { kirimWa } from "@/lib/wa-server";
 import { hariWib } from "@/lib/warga-server";
@@ -55,16 +55,12 @@ export async function POST(req: Request) {
       statusTx === "settlement" ||
       (statusTx === "capture" && data.fraud_status !== "challenge" && data.fraud_status !== "deny");
     const batal = statusTx === "expire" || statusTx === "cancel" || statusTx === "deny";
-    // Uang kembali penuh ke pembeli sesudah lunas: komisi yang sudah
-    // masuk kas harus dibalik. partial_refund tidak ditangani di sini
-    // karena porsi barang vs ongkirnya tidak diketahui dari webhook.
     const uangKembali = statusTx === "refund" || statusTx === "chargeback";
-    const refundParsial = statusTx === "partial_refund";
+    const refundParsial = statusTx === "partial_refund" || statusTx === "partial_chargeback";
     const isMarketplace = orderId.startsWith("MKT-");
     const isZakat = orderId.startsWith("ZAKAT-");
 
-    if (!lunas && !((isMarketplace || isZakat) && (batal || uangKembali)) &&
-        !(!isMarketplace && !isZakat && (uangKembali || refundParsial))) {
+    if (!lunas && !batal && !uangKembali && !refundParsial) {
       // pending/challenge/dll: belum ada yang perlu diubah.
       return NextResponse.json({ status: "success" });
     }
@@ -75,6 +71,11 @@ export async function POST(req: Request) {
     }
     const db = getSupabaseAdmin();
     const nominal = parseFloat(grossAmount);
+    // refund_amount Midtrans = total refund kumulatif, bukan delta.
+    const refundKumulatif = Math.min(
+      nominal,
+      Math.max(0, parseFloat(String(data.refund_amount ?? "")) || (uangKembali ? nominal : 0))
+    );
 
     if (isZakat) {
       // Zakat online: masuk zakat_fitrah/zakat_mal, TIDAK PERNAH ke
@@ -86,13 +87,22 @@ export async function POST(req: Request) {
         console.error(`Midtrans Webhook: pembayaran zakat ${orderId} tidak ditemukan`);
         return NextResponse.json({ error: "Pembayaran zakat tidak ditemukan" }, { status: 500 });
       }
-      if (uangKembali) {
-        if (bayar.status !== "dibayar") return NextResponse.json({ status: "success" });
+      if (uangKembali || refundParsial) {
+        if (!["dibayar", "partial_refund", "partial_chargeback"].includes(bayar.status)) {
+          return NextResponse.json({ status: "success" });
+        }
+        const statusBaru = refundParsial ? statusTx : statusTx;
         await db.from("pembayaran_zakat_online")
-          .update({ status: statusTx }).eq("order_id", orderId).eq("status", "dibayar");
-        await db.from("zakat_fitrah").update({ status: statusTx }).eq("order_id", orderId);
-        await db.from("zakat_mal").update({ status: statusTx }).eq("order_id", orderId);
-        await catatAuditZakat(db, "zakat_online_refund", "midtrans", { orderId, statusTx });
+          .update({ status: statusBaru }).eq("order_id", orderId).eq("status", bayar.status);
+        if (refundParsial) {
+          const sisa = Math.max(0, Math.round(nominal - refundKumulatif));
+          await db.from("zakat_fitrah").update({ status: statusBaru, nominal_uang: sisa }).eq("order_id", orderId);
+          await db.from("zakat_mal").update({ status: statusBaru, nominal: sisa }).eq("order_id", orderId);
+        } else {
+          await db.from("zakat_fitrah").update({ status: statusTx }).eq("order_id", orderId);
+          await db.from("zakat_mal").update({ status: statusTx }).eq("order_id", orderId);
+        }
+        await catatAuditZakat(db, "zakat_online_refund", "midtrans", { orderId, statusTx, refundKumulatif });
         return NextResponse.json({ status: "success" });
       }
       if (bayar.status === "refund" || bayar.status === "chargeback") {
@@ -122,7 +132,13 @@ export async function POST(req: Request) {
         if (ubahError) throw ubahError;
         if (!diubah?.length) baruDibayar = false;
       }
+      let fitrahSudahLunasLain = false;
       if (bayar.jenis === "fitrah" && bayar.kk_id) {
+        const { data: fitrahLain } = await db.from("zakat_fitrah").select("id, order_id")
+          .eq("kk_id", bayar.kk_id).eq("tahun", bayar.tahun).eq("status", "aktif").limit(5);
+        fitrahSudahLunasLain = Boolean((fitrahLain ?? []).some((r: any) => r.order_id !== orderId));
+      }
+      if (bayar.jenis === "fitrah" && bayar.kk_id && !fitrahSudahLunasLain) {
         const { error } = await db.from("zakat_fitrah").insert({
           kk_id: bayar.kk_id, tahun: bayar.tahun, jumlah_jiwa: bayar.jumlah_jiwa,
           jenis: "uang", nominal_kg: 0, nominal_uang: Math.round(nominal), infaq_uang: 0,
@@ -136,7 +152,9 @@ export async function POST(req: Request) {
           jenis: bayar.jenis === "fitrah" ? "infaq" : bayar.jenis,
           nominal: Math.round(nominal), metode: teks(data.payment_type, 40) || "qris",
           order_id: orderId, status: "aktif", dicatat_oleh: "midtrans",
-          catatan: bayar.jenis === "fitrah" ? "Zakat fitrah online tanpa KK terverifikasi" : null,
+          catatan: fitrahSudahLunasLain
+            ? "Pembayaran fitrah kedua untuk KK/tahun yang sama — dicatat sebagai infaq agar kewajiban tidak dobel"
+            : bayar.jenis === "fitrah" ? "Zakat fitrah online tanpa KK terverifikasi" : null,
           tgl_bayar: hariWib(),
         });
         if (error && error.code !== "23505") throw error;
@@ -177,6 +195,16 @@ export async function POST(req: Request) {
         // 500 supaya Midtrans mencoba lagi, bukan uang hilang diam-diam.
         console.error(`Midtrans Webhook: pesanan ${orderId} tidak ditemukan`);
         return NextResponse.json({ error: "Pesanan tidak ditemukan" }, { status: 500 });
+      }
+      if (refundParsial) {
+        if (["dibayar", "diproses", "dikirim", "selesai"].includes(order.status) && refundKumulatif > 0) {
+          await balikKomisiMarketplaceSebagian(
+            db, orderId, Number(order.total_harga) || 0,
+            Number(order.total_bayar) || 0, refundKumulatif, order.toko_id
+          );
+          console.warn(`Midtrans Webhook: refund parsial ${orderId} Rp${refundKumulatif}, komisi dibalik proporsional; status pesanan tidak diubah`);
+        }
+        return NextResponse.json({ status: "success" });
       }
       if (uangKembali) {
         // Refund/chargeback penuh atas pesanan yang pernah lunas:
@@ -304,15 +332,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ status: "success" });
     }
     if (uangKembali || refundParsial) {
-      // Refund/chargeback donasi dibalik keluar sebesar nominal
-      // refund, dedupe per order+status+nominal.
-      const penanda = `(ID: ${orderId}:refund:${statusTx}:${Math.round(nominal)})`;
-      const { data: sudah } = await db.from("transaksi").select("id")
-        .like("keterangan", `%${penanda.replace(/[%_\\]/g, "\\$&")}%`).maybeSingle();
-      if (!sudah) {
+      // refund_amount = kumulatif. Catat hanya delta terhadap refund
+      // keluar sebelumnya; gross_amount adalah nominal transaksi asal.
+      const target = uangKembali ? nominal : refundKumulatif;
+      if (!(target > 0)) return NextResponse.json({ status: "success" });
+      const polaRefund = `%${orderId.replace(/[%_\\]/g, "\\$&")}:refund:%`;
+      const { data: refundRows, error: refundCekError } = await db.from("transaksi")
+        .select("jumlah").eq("kategori", "Donasi Online").eq("tipe", "keluar")
+        .like("keterangan", polaRefund);
+      if (refundCekError) throw refundCekError;
+      const sudahKeluar = (refundRows ?? []).reduce(
+        (sum: number, r: any) => sum + (Number(r.jumlah) || 0), 0
+      );
+      const delta = Math.round(target - sudahKeluar);
+      if (delta > 0) {
+        const penanda = `(ID: ${orderId}:refund:${statusTx}:${Math.round(target)})`;
         const { error } = await db.from("transaksi").insert({
           tanggal: hariWib(), kategori: "Donasi Online", tipe: "keluar",
-          jumlah: nominal,
+          jumlah: delta,
           keterangan: `Pengembalian donasi (${statusTx}) ${penanda}`,
         });
         if (error) throw error;

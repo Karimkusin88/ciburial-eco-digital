@@ -142,6 +142,82 @@ export function cekOtp(noWa: string, otp: string): boolean {
   return ok;
 }
 
+function hashKunciOtp(kunci: string): string {
+  return createHmac("sha256", secret() ?? "dev").update(`otp-kunci:${kunci}`).digest("hex");
+}
+
+/**
+ * OTP persisten antar-instance memakai tabel rate_limit_hit sebagai
+ * penyimpanan hash berkedaluwarsa. Bucket diturunkan dari kunci OTP,
+ * kunci_hash dari kunci+OTP; nomor dan kode tidak disimpan mentah.
+ * Bila tabel belum ada/query gagal, jatuh ke simpanan in-memory lama.
+ */
+export async function buatOtpPersisten(kunci: string): Promise<string> {
+  const otp = buatOtp(kunci);
+  if (!isServiceRoleReady()) return otp;
+  try {
+    const db = getSupabaseAdmin();
+    const bucket = `otp:${hashKunciOtp(kunci).slice(0, 32)}`;
+    await db.from("rate_limit_hit").delete().eq("bucket", bucket);
+    const { error } = await db.from("rate_limit_hit").insert({
+      bucket,
+      kunci_hash: hashOtp(kunci, otp),
+    });
+    if (error) return otp;
+  } catch { /* fallback in-memory sudah terisi */ }
+  return otp;
+}
+
+export async function cekOtpPersisten(kunci: string, otp: string): Promise<boolean> {
+  if (!isServiceRoleReady()) return cekOtp(kunci, otp);
+  try {
+    const db = getSupabaseAdmin();
+    const idKunci = hashKunciOtp(kunci).slice(0, 32);
+    const bucketCoba = `otp-coba:${idKunci}`;
+    const sejak = new Date(Date.now() - 5 * 60_000).toISOString();
+    const { count, error: errHitung } = await db.from("rate_limit_hit")
+      .select("id", { count: "exact", head: true })
+      .eq("bucket", bucketCoba).gte("dibuat_pada", sejak);
+    if (errHitung) return cekOtp(kunci, otp);
+    if ((count ?? 0) >= 5) return false;
+    await db.from("rate_limit_hit").insert({ bucket: bucketCoba, kunci_hash: idKunci });
+    const bucket = `otp:${idKunci}`;
+    const { data, error } = await db.from("rate_limit_hit")
+      .select("id")
+      .eq("bucket", bucket)
+      .eq("kunci_hash", hashOtp(kunci, otp))
+      .gte("dibuat_pada", sejak)
+      .limit(1);
+    if (error) return cekOtp(kunci, otp);
+    if (!data?.length) return false;
+    await db.from("rate_limit_hit").delete().eq("bucket", bucket);
+    otpStore.delete(kunci);
+    return true;
+  } catch {
+    return cekOtp(kunci, otp);
+  }
+}
+
+/** Tantangan login NFC: kartu saja tidak cukup; token 5 menit ini
+ *  hanya mengikat OTP WA ke toko yang kartunya terbaca. */
+export function buatTantanganNfcSeller(tokoId: string): string | null {
+  const s = secret();
+  if (!s) return null;
+  const payload = `nfc.${tokoId}.${Date.now() + 5 * 60_000}`;
+  return `${payload}.${createHmac("sha256", s).update(payload).digest("hex")}`;
+}
+
+export function tokoDariTantanganNfcSeller(token: unknown): string | null {
+  const s = secret();
+  if (!s || typeof token !== "string") return null;
+  const [jenis, tokoId, exp, sig, ...sisa] = token.split(".");
+  if (jenis !== "nfc" || !tokoId || !exp || !sig || sisa.length) return null;
+  if (!(Number(exp) >= Date.now())) return null;
+  const expect = createHmac("sha256", s).update(`nfc.${tokoId}.${exp}`).digest("hex");
+  const a = Buffer.from(sig), b = Buffer.from(expect);
+  return a.length === b.length && timingSafeEqual(a, b) ? tokoId : null;
+}
+
 export function formatWa(noWa: string): { utama: string; alt: string } {
   const bersih = noWa.replace(/\D/g, "");
   const alt = bersih.startsWith("0") ? "62" + bersih.slice(1)

@@ -80,6 +80,7 @@ async function accessToken(cfg: PayPalConfig): Promise<string> {
     },
     body: "grant_type=client_credentials",
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
   });
   const data: any = await res.json().catch(() => null);
   if (!res.ok || !data?.access_token) {
@@ -109,6 +110,7 @@ async function paypalApi(
     },
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
     cache: "no-store",
+    signal: AbortSignal.timeout(20000),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
@@ -330,12 +332,25 @@ export function captureSelesaiDariOrder(order: any): any | null {
   return null;
 }
 
-export function konteksDariOrder(order: any): { nama: string; program: string; payerNama: string } {
+export function konteksDariOrder(order: any): {
+  nama: string; program: string; payerNama: string; invoiceId: string; referenceId: string;
+} {
   const unit = Array.isArray(order?.purchase_units) ? order.purchase_units[0] : null;
   const { nama, program } = bukaCustomId(unit?.custom_id);
   const payer = order?.payer?.name;
   const payerNama = [payer?.given_name, payer?.surname].filter(Boolean).join(" ");
-  return { nama, program, payerNama };
+  return {
+    nama, program, payerNama,
+    invoiceId: String(unit?.invoice_id || ""),
+    referenceId: String(unit?.reference_id || ""),
+  };
+}
+
+export function orderPayPalDariCiburial(konteks: { invoiceId?: string; referenceId?: string }): boolean {
+  return Boolean(
+    konteks.invoiceId?.startsWith("DONASI-PAYPAL-") &&
+    konteks.referenceId === "donasi-ciburial"
+  );
 }
 
 /**
@@ -363,7 +378,11 @@ export async function balikCapturePayPal(refund: any): Promise<boolean> {
     .select("id, jumlah, keterangan")
     .like("keterangan", `%${penandaAsal.replace(/[%_\\]/g, "\\$&")}%`)
     .maybeSingle();
-  if (!asal) return false;
+  if (!asal) {
+    // Refund mendahului pencatatan capture: lempar agar webhook PayPal
+    // mengirim ulang, bukan hilang diam-diam.
+    throw new Error("Catatan asal PayPal belum ada; refund ditunda untuk retry.");
+  }
   // Refund parsial membalik sebesar nominal refund aktual (konversi
   // kurs yang sama dengan catatan asal), bukan seluruh donasi.
   const jumlahAsal = Number(asal.jumlah) || 0;

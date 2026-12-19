@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { peranAdmin, setAdminCookies } from "@/lib/admin-auth";
-import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
+import { rateLimited, rateLimitedPersisten, tooMany, readJson } from "@/lib/api-guard";
 
 // Login admin: email+password diverifikasi Supabase Auth di server,
 // email wajib punya peran (ADMIN_EMAILS/Admin Utama atau ADMIN_ROLES).
@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
   const gagal = () => NextResponse.json(
     { ok: false, error: "Email atau password salah." }, { status: 401 });
   if (!email || !password) return gagal();
+  if (await rateLimitedPersisten(req, "admin-login-email", 20, 15 * 60_000, email)) return tooMany();
   if (!peranAdmin(email).length) return gagal();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -95,10 +95,11 @@ export async function GET(req: NextRequest) {
 
   try {
     if (kode) {
+      if (await rateLimitedPersisten(req, "pengaduan-lacak", 120, 15 * 60_000, "global")) return tooMany();
       // Lacak satu laporan dari kodenya. Kode diturunkan dari id, jadi
       // dicocokkan di server atas laporan terbaru (skala kampung).
       const bersih = kode.replace(/^CBR/, "");
-      if (bersih.length < 6) return badRequest("Kode lacak tidak lengkap. Periksa lagi kodenya.");
+      if (bersih.length < 8) return badRequest("Kode lacak tidak lengkap. Periksa lagi kodenya.");
       const { data, error } = await ambilDaftar(0, 1000);
       if (error) return serverError();
       const ketemu = (data ?? []).find(

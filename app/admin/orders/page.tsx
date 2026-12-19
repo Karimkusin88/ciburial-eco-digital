@@ -1,4 +1,5 @@
 "use client";
+import { selCsvAman } from "@/lib/angka";
 import { Fragment, useEffect, useRef, useState } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
@@ -223,7 +224,7 @@ export default function AdminOrdersPage() {
       "Desa", "Kecamatan", "Kode Pos", "Catatan", "Metode Kirim", "Metode Bayar", "Barang",
       "Total Harga", "Ongkos Kirim", "Total Bayar", "Status", "Nomor Resi",
     ];
-    const sel = (v: unknown) => `"${teks(v).replace(/"/g, '""')}"`;
+    const sel = (v: unknown) => selCsvAman(v as string | number | null | undefined);
     const baris = filtered.map((o) => [
       o.order_id, tanggal(o.created_at), o.nama_pembeli, o.no_wa, o.alamat,
       o.desa, o.kecamatan, o.kode_pos, o.catatan, o.metode_kirim, o.metode_bayar,

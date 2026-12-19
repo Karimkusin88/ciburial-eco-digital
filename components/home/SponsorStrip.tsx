@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { urlAman } from "@/lib/url-aman";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /* Panel sponsor di atas footer (arahan Ubay 17 Des 2026):
@@ -103,7 +104,7 @@ export default function SponsorStrip() {
                                     tidak diputihkan (arahan Ubay). */}
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
-                                    src={s.logo_url}
+                                    src={urlAman(s.logo_url)}
                                     alt={`Logo ${s.nama}`}
                                     width={220}
                                     height={161}
@@ -134,7 +135,7 @@ export default function SponsorStrip() {
                             width: 160, maxWidth: "42vw", flex: "0 1 160px",
                         };
                         return s.tautan ? (
-                            <a key={s.id ?? s.nama} href={s.tautan} target="_blank" rel="noreferrer"
+                            <a key={s.id ?? s.nama} href={urlAman(s.tautan) || "#"} target="_blank" rel="noreferrer"
                                 aria-label={`${s.nama}${s.perusahaan ? ` — ${s.perusahaan}` : ""}`} style={gaya}>
                                 {isi}
                             </a>

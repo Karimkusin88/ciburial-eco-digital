@@ -4,7 +4,7 @@
 // keberadaan pesanan tidak dibocorkan — balasannya selalu sama.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
-import { rateLimitedIdentitas, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
+import { rateLimitedIdentitas, rateLimitedPersisten, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
 import { waKanonis, varianWaKanonis, buatOtpPembeli } from "@/lib/pembeli-server";
 import { kirimWa, waSiap } from "@/lib/wa-server";
 
@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   if (!noWa) return badRequest("Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890.");
   // Rem per nomor + IP: maks 3 kirim per 5 menit untuk nomor yang sama.
   if (rateLimitedIdentitas(req, "pembeli-otp", noWa, 3, 5 * 60_000, 15)) return tooMany();
+  if (await rateLimitedPersisten(req, "pembeli-otp-nomor", 3, 15 * 60_000, noWa)) return tooMany();
   if (!isServiceRoleReady()) return serverError();
   if (!waSiap()) {
     return serverError("Pengiriman OTP WhatsApp sedang tidak tersedia. Coba lagi nanti.");

@@ -1,4 +1,5 @@
 "use client";
+import { selCsvAman } from "@/lib/angka";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../admin-styles-heroic.css";
 
@@ -40,7 +41,7 @@ const BTN_BAHAYA = { ...BTN, background: "var(--warna-bahaya-latar)", color: "va
 const KARTU = { background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, padding: 18, boxShadow: "var(--bayangan-kartu)" } as const;
 
 function unduhCsv(nama: string, baris: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const esc = (v: string | number) => selCsvAman(v);
   const url = URL.createObjectURL(new Blob(["\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a"); a.href = url; a.download = nama; a.click();
   URL.revokeObjectURL(url);

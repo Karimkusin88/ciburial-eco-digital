@@ -62,6 +62,7 @@ export async function ambilEbookOtomatis(): Promise<EbookOtomatis[]> {
   const res = await fetch("https://api.buku.cloudapp.web.id/katalog/books", {
     headers: { "User-Agent": "CiburialEcoDigital/1.0 (learning hub)" },
     next: { revalidate: 21600 },
+    signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`SIBI HTTP ${res.status}`);
   const katalog = (await res.json()) as BukuSibi[];
@@ -125,7 +126,7 @@ export async function ambilVideoOtomatis(): Promise<VideoOtomatis[]> {
     KANAL.map(async (kanal) => {
       const res = await fetch(
         `https://www.youtube.com/feeds/videos.xml?channel_id=${kanal.id}`,
-        { next: { revalidate: 21600 } },
+        { next: { revalidate: 21600 }, signal: AbortSignal.timeout(15000) },
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const xml = await res.text();

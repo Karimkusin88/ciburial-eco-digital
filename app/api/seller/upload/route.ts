@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { badRequest, serverError } from "@/lib/api-guard";
 import { tokoDariRequest } from "@/lib/seller-server";
+import { tandaFileCocok } from "@/lib/file-signature";
+import { randomUUID } from "crypto";
 
 const TIPE: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif",
@@ -20,10 +22,12 @@ export async function POST(req: NextRequest) {
     const ext = TIPE[file.type];
     if (!ext) return badRequest("Hanya gambar JPG/PNG/WebP/GIF.");
     if (file.size > 5 * 1024 * 1024) return badRequest("Gambar maksimal 5 MB.");
-    const nama = `seller/${tokoId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const isi = Buffer.from(await file.arrayBuffer());
+    if (!tandaFileCocok(ext, isi)) return badRequest("Isi file tidak cocok dengan tipe gambarnya.");
+    const nama = `seller/${tokoId}/${randomUUID()}.${ext}`;
     const db = getSupabaseAdmin();
     const { error } = await db.storage.from("ciburial-assets")
-      .upload(nama, Buffer.from(await file.arrayBuffer()), { contentType: file.type });
+      .upload(nama, isi, { contentType: file.type });
     if (error) return serverError();
     const url = db.storage.from("ciburial-assets").getPublicUrl(nama).data.publicUrl;
     return NextResponse.json({ ok: true, url });

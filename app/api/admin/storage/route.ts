@@ -17,6 +17,7 @@ import { bolehBucketAdmin } from "@/lib/admin-portal";
 import { catatAuditAdmin } from "@/lib/admin-audit";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { readJson } from "@/lib/api-guard";
+import { tandaFileCocok } from "@/lib/file-signature";
 
 // Ekstensi → MIME yang diterima untuk ekstensi itu.
 const GAMBAR: Record<string, string[]> = {
@@ -136,6 +137,9 @@ export async function POST(req: NextRequest) {
     return balas({ error: { message: "File kosong." } }, 400);
   if (file.size > 25 * 1024 * 1024)
     return balas({ error: { message: "File terlalu besar (maks 25 MB)." } }, 400);
+  const kepala = Buffer.from(await file.slice(0, 64).arrayBuffer());
+  if (!tandaFileCocok(ext, kepala))
+    return balas({ error: { message: "Isi file tidak cocok dengan ekstensinya. Periksa file-nya, lalu unggah lagi." } }, 400);
 
   const { error } = await getSupabaseAdmin().storage.from(bucket)
     .upload(path, file, {

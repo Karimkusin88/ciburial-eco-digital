@@ -24,16 +24,16 @@ const csp = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://app.midtrans.com https://app.sandbox.midtrans.com https://*.paypal.com https://*.paypalobjects.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://app.sandbox.midtrans.com https://www.sandbox.paypal.com" : ''} https://app.midtrans.com https://www.paypal.com https://www.paypalobjects.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.midtrans.com https://*.paypal.com https://api.open-meteo.com",
-  "frame-src https://*.midtrans.com https://*.paypal.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+  "connect-src 'self' https://pfqgypeidebcmapxnrib.supabase.co wss://pfqgypeidebcmapxnrib.supabase.co https://app.midtrans.com https://api.midtrans.com https://www.paypal.com https://api-m.paypal.com https://api.open-meteo.com",
+  "frame-src https://app.midtrans.com https://www.paypal.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
-  "form-action 'self' https://*.midtrans.com https://*.paypal.com",
+  "form-action 'self' https://app.midtrans.com https://www.paypal.com",
 ].join('; ');
 
 // Redirect permanen domain lama -> www.ciburial.org, hanya aktif
@@ -44,7 +44,7 @@ const migrasiOrgAktif =
   process.env.NEXT_PUBLIC_SITUS_URL === 'https://www.ciburial.org';
 const redirectDomainLama = migrasiOrgAktif
   ? ['www.ciburial.my.id', 'ciburial.my.id'].map((host) => ({
-      source: '/:path((?!api/).*)',
+      source: '/:path((?!api/(midtrans|paypal)/webhook$).*)',
       has: [{ type: 'host', value: host }],
       destination: 'https://www.ciburial.org/:path',
       permanent: true,
@@ -52,6 +52,7 @@ const redirectDomainLama = migrasiOrgAktif
   : [];
 
 const nextConfig = {
+  poweredByHeader: false,
   async redirects() {
     return redirectDomainLama;
   },
@@ -65,7 +66,7 @@ const nextConfig = {
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), display-capture=(), payment=(self)' },
       ],
     }];
   },

@@ -1,4 +1,5 @@
 "use client";
+import { selCsvAman } from "@/lib/angka";
 import { useState, useEffect } from "react";
 import "../admin-styles-heroic.css";
 import Image from "next/image";
@@ -27,7 +28,7 @@ const fTgl = (s:string) => new Date(s).toLocaleDateString("id-ID",{day:"numeric"
 
 // Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
 function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const esc = (v: string | number) => selCsvAman(v);
   const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");

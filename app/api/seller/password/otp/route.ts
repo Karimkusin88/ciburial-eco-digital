@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany } from "@/lib/api-guard";
-import { buatOtp, kunciOtpPassword, tokoDariRequest, waInternasional } from "@/lib/seller-server";
+import { buatOtpPersisten, kunciOtpPassword, tokoDariRequest, waInternasional } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "seller-password-otp", 5, 5 * 60_000)) return tooMany();
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const otp = buatOtp(kunciOtpPassword(tujuan));
+    const otp = await buatOtpPersisten(kunciOtpPassword(tujuan));
     const res = await fetch("https://api.fonnte.com/send", {
       method: "POST",
       headers: { Authorization: fonnteKey },
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
         target: tujuan,
         message: `*Ciburial Eco Digital*\n\nAtur Password Penjual\nKode OTP Anda adalah: *${otp}*\n\nJangan berikan kode ini kepada siapapun.`,
       }),
+      signal: AbortSignal.timeout(10000),
     });
     const data = await res.json().catch(() => ({}));
     if (!data.status) {

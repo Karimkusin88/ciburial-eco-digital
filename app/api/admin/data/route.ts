@@ -150,6 +150,15 @@ export async function POST(req: NextRequest) {
     if (typeof b.select !== "string" || b.select.length === 0 || b.select.length > 500
         || !SELECT_OK.test(b.select))
       return tolak("Kolom pilihan tidak valid.");
+    // Embedding PostgREST hanya ke tabel yang juga ada di allowlist
+    // dan boleh dibaca peran ini (cegah lompat ke tabel di luar portal).
+    for (const m of b.select.matchAll(/([a-z_][a-z0-9_]*)\s*(?:![a-z0-9_]+)?\s*\(/gi)) {
+      const tabelSisip = m[1].toLowerCase();
+      if (!TABLES.has(tabelSisip) || !bolehDataAdmin(sesi.peran, tabelSisip, "select"))
+        return tolak("Kolom pilihan tidak valid.");
+    }
+    if (/(password_hash|token_versi|nfc_id|nfc_uid|_hash)(\b|,|$)/.test(b.select) && !sesi.peran.includes("utama"))
+      return tolak("Kolom rahasia tidak bisa dibaca lewat jalur ini.");
     selectCols = b.select;
   }
   if ("count" in b && b.count !== "exact") return tolak("Permintaan tidak valid.");

@@ -538,7 +538,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       const tokenRes = await fetch("/api/midtrans/tokenize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jenis: "pesanan", order_id: orderId }),
+        body: JSON.stringify({ jenis: "pesanan", order_id: orderId, no_wa: orderForm.no_wa }),
       });
       const tokenData = await tokenRes.json().catch(() => null);
       const snap = await ambilSnap();
@@ -596,7 +596,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
       const res = await fetch("/api/midtrans/tokenize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jenis: "pesanan", order_id: orderId }),
+        body: JSON.stringify({ jenis: "pesanan", order_id: orderId, no_wa: orderForm.no_wa }),
       });
       const data = await res.json().catch(() => null);
       const snap = await ambilSnap();

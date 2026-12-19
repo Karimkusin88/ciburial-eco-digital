@@ -9,6 +9,7 @@ import {
   captureSelesaiDariOrder,
   catatCapturePayPal,
   konteksDariOrder,
+  orderPayPalDariCiburial,
   paypalConfig,
 } from "@/lib/paypal-server";
 
@@ -34,7 +35,9 @@ export async function POST(
           "Pembayaran PayPal sedang ditinjau PayPal. Donasi tercatat otomatis di Transparansi sesudah PayPal menyelesaikannya.",
       });
     }
-    const hasil = await catatCapturePayPal(capture, konteksDariOrder(order));
+    const konteks = konteksDariOrder(order);
+    if (!orderPayPalDariCiburial(konteks)) return badRequest("Order PayPal ini bukan donasi Ciburial.");
+    const hasil = await catatCapturePayPal(capture, konteks);
     return NextResponse.json({
       ok: true,
       status: "selesai",

@@ -1,4 +1,5 @@
 "use client";
+import { selCsvAman } from "@/lib/angka";
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import "../admin-styles-heroic.css";
@@ -75,7 +76,7 @@ function layakRonda(a: any): boolean {
   return lahir < batas;
 }
 function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const esc = (v: string | number) => selCsvAman(v);
   const isi = "\uFEFF" + baris.map((r) => r.map(esc).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");

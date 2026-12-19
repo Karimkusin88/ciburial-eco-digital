@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { urlAman } from "@/lib/url-aman";
 import {
   Smartphone, PlaySquare, FileText, Bot,
   Search, Bookmark, CheckCircle,
@@ -173,7 +174,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
               <h4 style={{ fontSize: 12.5, fontWeight: 700, color: "var(--warna-teks)", lineHeight: 1.35, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h4>
               <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", lineHeight: 1.4, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}{b.sumber ? ` · ${b.sumber}` : ""}</div>
               {b.file_url && (
-                <a href={b.file_url} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 36, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "8px 10px", borderRadius: 99, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>
+                <a href={urlAman(b.file_url) || "#"} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 36, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "8px 10px", borderRadius: 99, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>
                   Baca
                 </a>
               )}
@@ -239,7 +240,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
               const ytId = getYtId(v.url);
               const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
               return (
-                <a key={v.id} href={v.url} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ display: "flex", flexDirection: "column", textDecoration: "none", overflow: "hidden", padding: 0 }}>
+                <a key={v.id} href={urlAman(v.url) || "#"} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ display: "flex", flexDirection: "column", textDecoration: "none", overflow: "hidden", padding: 0 }}>
                   <div style={{ width: "100%", aspectRatio: "16/9", background: "var(--warna-permukaan-lembut)", position: "relative" }}>
                     {thumbUrl ? (
                       <img src={thumbUrl} alt={`Thumbnail video ${v.judul}`} style={{width: "100%", height: "100%", objectFit: "cover"}} loading="lazy" />
@@ -318,7 +319,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             );
           })}
           {docs.map(d => (
-            <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 16, textDecoration: "none" }}>
+            <a key={d.id} href={urlAman(d.url) || "#"} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 16, textDecoration: "none" }}>
               <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{d.judul}</div>

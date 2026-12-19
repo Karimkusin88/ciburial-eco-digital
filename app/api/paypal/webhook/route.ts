@@ -8,6 +8,7 @@ import {
   balikCapturePayPal,
   catatCapturePayPal,
   konteksDariOrder,
+  orderPayPalDariCiburial,
   paypalConfig,
   webhookPayPalSah,
 } from "@/lib/paypal-server";
@@ -36,15 +37,15 @@ export async function POST(req: Request) {
       const capture = event.resource;
       if (capture?.status !== "COMPLETED") return NextResponse.json({ status: "success" });
       // Nama donatur/program ada di order, bukan di capture.
-      let konteks: { nama: string; program: string; payerNama: string } = {
-        nama: "",
-        program: "",
-        payerNama: "",
-      };
+      let konteks: ReturnType<typeof konteksDariOrder> | null = null;
       const orderId = capture?.supplementary_data?.related_ids?.order_id;
       if (typeof orderId === "string" && orderId) {
         const order = await ambilOrderPayPal(cfg, orderId).catch(() => null);
         if (order) konteks = konteksDariOrder(order);
+      }
+      if (!konteks || !orderPayPalDariCiburial(konteks)) {
+        console.warn("PayPal Webhook: capture bukan order donasi Ciburial, diabaikan");
+        return NextResponse.json({ status: "success" });
       }
       await catatCapturePayPal(capture, konteks);
       return NextResponse.json({ status: "success" });

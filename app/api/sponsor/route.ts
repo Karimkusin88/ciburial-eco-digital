@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
         if (baris.tautan && !/^https:\/\//i.test(baris.tautan)) {
             return balas({ ok: false, error: "Tautan sponsor harus diawali https://." }, 400);
         }
-        if (!/^(\/|https:\/\/)/i.test(baris.logo_url)) {
+        if (!/^(\/(?!\/)|https:\/\/)/i.test(baris.logo_url)) {
             return balas({ ok: false, error: "Logo harus URL https:// atau berkas situs (/...)." }, 400);
         }
     }

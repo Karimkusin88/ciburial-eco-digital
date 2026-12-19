@@ -18,6 +18,9 @@ export default function SellerLoginPage() {
   const [loginStep, setLoginStep] = useState<"phone" | "otp">("phone");
   const [loginForm, setLoginForm] = useState({ no_wa: "", otp: "", password: "" });
   const [loginLoading, setLoginLoading] = useState(false);
+  const [nfcTantangan, setNfcTantangan] = useState("");
+  const [nfcOtp, setNfcOtp] = useState("");
+  const [nfcWaAkhir, setNfcWaAkhir] = useState("");
 
   async function startNFC() {
     if (!("NDEFReader" in window)) {
@@ -46,6 +49,12 @@ export default function SellerLoginPage() {
             setError(data?.error || "e-KTP ini belum terdaftar sebagai penjual. Hubungi admin kampung untuk didaftarkan.");
             return;
           }
+          if (data.perlu_otp && data.tantangan_nfc) {
+            setNfcTantangan(data.tantangan_nfc);
+            setNfcWaAkhir(data.no_wa_akhir || "");
+            setNfcOtp("");
+            return;
+          }
           router.push("/seller/dashboard");
         } catch (err: any) {
           setError(`Gagal memeriksa kartu: ${err.message}`);
@@ -60,6 +69,29 @@ export default function SellerLoginPage() {
   function stopNFC() {
     try { nfcRef.current?.stop?.(); } catch {}
     setScanning(false);
+  }
+
+  async function handleVerifyNfcOtp() {
+    if (!nfcTantangan || nfcOtp.length !== 6) return;
+    setLoginLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/seller-verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tantangan_nfc: nfcTantangan, otp: nfcOtp }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setError(data?.message || "Kode verifikasi tidak cocok. Periksa lagi kodenya.");
+        return;
+      }
+      router.push("/seller/dashboard");
+    } catch {
+      setError("Ada gangguan. Coba lagi sebentar lagi.");
+    } finally {
+      setLoginLoading(false);
+    }
   }
 
   async function handleSendOtp() {
@@ -149,7 +181,7 @@ export default function SellerLoginPage() {
         
         <h1 className="fnt text-3xl font-bold text-[var(--warna-teks)] mb-2">Masuk sebagai penjual</h1>
         <p className="text-[var(--warna-teks-lembut)] mb-8 text-[15px]">
-          Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
+          Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP lalu masukkan kode verifikasi WhatsApp toko, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
         </p>
         <p className="text-[var(--warna-teks-lembut)] -mt-4 mb-8 text-[13px]">
           Belum terdaftar atau butuh bantuan marketplace? Email <a href="mailto:marketplace@ciburial.org" className="font-bold text-[var(--warna-utama)]">marketplace@ciburial.org</a>
@@ -193,6 +225,27 @@ export default function SellerLoginPage() {
             </button>
 
             <div className="mt-6"><AnimasiTempelKartu scanning={scanning} label="Penjual" /><p className="text-[var(--warna-utama)] font-semibold mt-2">{scanning ? "Tempelkan e-KTP di belakang HP, tahan sampai terbaca…" : "Aktifkan pemindai lalu tempelkan e-KTP"}</p></div>
+            {nfcTantangan && (
+              <div className="w-full bg-[var(--warna-permukaan)] p-6 rounded-2xl shadow-sm border border-[var(--warna-garis)] text-left mt-6">
+                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Kode verifikasi dari WhatsApp toko{nfcWaAkhir ? ` (…${nfcWaAkhir})` : ""}</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="6 angka"
+                  maxLength={6}
+                  value={nfcOtp}
+                  onChange={e => setNfcOtp(e.target.value.replace(/\D/g, ""))}
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[20px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
+                />
+                <button
+                  onClick={handleVerifyNfcOtp}
+                  disabled={loginLoading || nfcOtp.length < 6}
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                >
+                  {loginLoading ? "Memeriksa…" : "Periksa kode & masuk"}
+                </button>
+              </div>
+            )}
           </>
         )}
 

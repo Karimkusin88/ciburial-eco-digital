@@ -60,16 +60,18 @@ export async function balikKomisiMarketplace(
   const komisi = hitungKomisi(totalHargaBarang);
   if (!orderId || komisi <= 0) return false;
 
-  const { data: sudahDibalik, error: cekBalikError } = await db
+  const { data: sudahDibalikRows, error: cekBalikError } = await db
     .from("transaksi")
-    .select("id")
+    .select("jumlah")
     .eq("kategori", "Komisi Marketplace")
     .eq("tipe", "keluar")
-    .like("keterangan", polaOrder(orderId))
-    .limit(1)
-    .maybeSingle();
+    .like("keterangan", polaOrder(orderId));
   if (cekBalikError) throw cekBalikError;
-  if (sudahDibalik) return false;
+  const sudahDibalik = (sudahDibalikRows ?? []).reduce(
+    (sum: number, r: any) => sum + (Number(r.jumlah) || 0), 0
+  );
+  const sisaKomisi = komisi - sudahDibalik;
+  if (sisaKomisi <= 0) return false;
 
   const { data: komisiMasuk, error: cekMasukError } = await db
     .from("transaksi")
@@ -100,8 +102,63 @@ export async function balikKomisiMarketplace(
       ` — pesanan dibatalkan (ID: ${orderId})`,
     kategori: "Komisi Marketplace",
     tipe: "keluar",
-    jumlah: komisi,
+    jumlah: sisaKomisi,
   });
   if (error) throw error;
+  return true;
+}
+
+
+/**
+ * Balik komisi proporsional untuk refund/chargeback parsial.
+ * refundKumulatif adalah total refund sampai saat ini (refund_amount
+ * Midtrans), bukan delta event terakhir. Target pembalikan dihitung
+ * dari porsi total_bayar yang kembali; yang dicatat hanya selisih
+ * terhadap pembalikan parsial sebelumnya. Marker keterangan memakai
+ * refund kumulatif agar webhook ulangan idempoten.
+ */
+export async function balikKomisiMarketplaceSebagian(
+  db: any,
+  orderId: string,
+  totalHargaBarang: number,
+  totalBayar: number,
+  refundKumulatif: number,
+  tokoId?: string | null
+): Promise<boolean> {
+  const komisi = hitungKomisi(totalHargaBarang);
+  if (!orderId || komisi <= 0 || !(totalBayar > 0) || !(refundKumulatif > 0)) return false;
+  const target = Math.min(
+    komisi,
+    Math.round(komisi * Math.min(refundKumulatif, totalBayar) / totalBayar)
+  );
+  const { data: masuk } = await db.from("transaksi").select("id")
+    .eq("kategori", "Komisi Marketplace").eq("tipe", "masuk")
+    .like("keterangan", polaOrder(orderId)).limit(1).maybeSingle();
+  if (!masuk) return false;
+  const { data: keluarRows, error } = await db.from("transaksi").select("jumlah, keterangan")
+    .eq("kategori", "Komisi Marketplace").eq("tipe", "keluar")
+    .like("keterangan", polaOrder(orderId));
+  if (error) throw error;
+  const sudah = (keluarRows ?? []).reduce(
+    (sum: number, r: any) => sum + (Number(r.jumlah) || 0), 0
+  );
+  const delta = target - sudah;
+  if (delta <= 0) return false;
+  let namaToko = "";
+  if (tokoId) {
+    const { data: tokoRow } = await db.from("toko").select("nama_toko").eq("id", tokoId).maybeSingle();
+    namaToko = String(tokoRow?.nama_toko ?? "").replace(/[()<>]/g, " ").trim().slice(0, 80);
+  }
+  const { error: insertError } = await db.from("transaksi").insert({
+    tanggal: new Date().toISOString().split("T")[0],
+    keterangan:
+      `Pembalikan sebagian komisi marketplace ${KOMISI_MARKETPLACE_PERSEN}%` +
+      (namaToko ? ` dari ${namaToko}` : "") +
+      ` — refund parsial kumulatif Rp${Math.round(refundKumulatif).toLocaleString("id-ID")} (ID: ${orderId}:refund-parsial:${Math.round(refundKumulatif)})`,
+    kategori: "Komisi Marketplace",
+    tipe: "keluar",
+    jumlah: delta,
+  });
+  if (insertError) throw insertError;
   return true;
 }

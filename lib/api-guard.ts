@@ -18,9 +18,12 @@ if (typeof window !== "undefined") {
 const hits = new Map<string, number[]>();
 
 export function ipDari(req: NextRequest): string {
+  // Header platform Vercel lebih tepercaya daripada XFF mentah yang
+  // dapat disuntik klien pada sebagian konfigurasi proxy.
   return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
     "unknown"
   );
 }
@@ -122,8 +125,11 @@ export async function rateLimitedPersisten(
   if (!isServiceRoleReady()) return false;
   try {
     const garam = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+    // Bila identitas diberikan, kunci persisten SENGAJA tanpa IP:
+    // batas global per nomor/kartu/email tidak bisa dilewati rotasi IP.
+    // Batas per IP tetap berjalan in-memory di atas sebagai lapis kedua.
     const kunci = createHash("sha256")
-      .update(`${garam}:${bucket}:${identitas ?? ""}:${ipDari(req)}`)
+      .update(`${garam}:${bucket}:${identitas ?? ipDari(req)}`)
       .digest("hex");
     const db = getSupabaseAdmin();
     const sejak = new Date(Date.now() - windowMs).toISOString();

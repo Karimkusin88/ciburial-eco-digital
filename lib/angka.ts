@@ -122,7 +122,7 @@ export function deretEnamBulan<T>(
 
 export type SelCsv = string | number | null | undefined;
 
-function selCsvAman(v: SelCsv): string {
+export function selCsvAman(v: SelCsv): string {
   if (typeof v === "number") return Number.isFinite(v) ? String(v) : "";
   let s = String(v ?? "");
   // Anti formula injection: sel teks yang diawali = + - @ (setelah spasi/

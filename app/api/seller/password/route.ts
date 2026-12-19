@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, readJson } from "@/lib/api-guard";
 import { cekPasswordPenjual, hashPasswordPenjual, passwordSah } from "@/lib/password-penjual";
-import { buatTokenSeller, cekOtp, cookieSeller, kolomBelumAdaSeller, kunciOtpPassword, tokenVersiToko, tokoDariRequest } from "@/lib/seller-server";
+import { buatTokenSeller, cekOtpPersisten, cookieSeller, kolomBelumAdaSeller, kunciOtpPassword, tokenVersiToko, tokoDariRequest } from "@/lib/seller-server";
 
 export async function POST(req: NextRequest) {
   if (rateLimited(req, "seller-password", 10, 5 * 60_000)) return tooMany();
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     let terverifikasi = false;
     if (otp) {
-      terverifikasi = /^\d{6}$/.test(otp) && cekOtp(kunciOtpPassword(String(toko.no_wa ?? "")), otp);
+      terverifikasi = /^\d{6}$/.test(otp) && await cekOtpPersisten(kunciOtpPassword(String(toko.no_wa ?? "")), otp);
       if (!terverifikasi) {
         return NextResponse.json(
           { ok: false, error: "Kode OTP tidak valid atau sudah kedaluwarsa. Minta kirim ulang." },

@@ -4,10 +4,10 @@
 // password salah (pesan umum), tidak ada jalan masuk bermodal nomor acak.
 import { NextRequest, NextResponse } from "next/server";
 import { isServiceRoleReady } from "@/lib/supabase-server";
-import { rateLimitedIdentitas, tooMany, readJson } from "@/lib/api-guard";
+import { rateLimitedIdentitas, rateLimitedPersisten, tooMany, readJson } from "@/lib/api-guard";
 import { cekPasswordPenjual } from "@/lib/password-penjual";
 import {
-  buatTokenSeller, cookieSeller, kolomBelumAdaSeller, tokenVersiToko, tokoAktifDariWa,
+  buatTokenSeller, cookieSeller, kolomBelumAdaSeller, tokenVersiToko, tokoAktifDariWa, waInternasional,
 } from "@/lib/seller-server";
 
 const GAGAL = "Nomor WhatsApp atau password salah. Pastikan nomornya yang terdaftar di toko, atau masuk dengan kode OTP.";
@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
   if (rateLimitedIdentitas(req, "seller-login-password", noWa.replace(/\D/g, "") || "-", 10, 5 * 60_000)) {
     return tooMany();
   }
+  if (await rateLimitedPersisten(req, "seller-login-password-nomor", 10, 15 * 60_000, waInternasional(noWa) || "-")) return tooMany();
   if (!noWa.replace(/\D/g, "") || !password || password.length > 200) {
     return NextResponse.json({ success: false, message: GAGAL }, { status: 401 });
   }
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       if (kolomBelumAdaSeller(e)) {
         return NextResponse.json(
-          { success: false, message: "Login password belum diaktifkan. Masuk dengan kode OTP atau Kartu Warga dulu." },
+          { success: false, message: "Login password belum diaktifkan. Masuk dengan kode OTP dulu." },
           { status: 503 }
         );
       }

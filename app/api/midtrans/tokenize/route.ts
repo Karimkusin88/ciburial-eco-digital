@@ -8,10 +8,11 @@
 // diterima sebagai donasi, tetapi order_id klien diabaikan.
 // Rate limit sederhana per IP.
 import { NextRequest, NextResponse } from "next/server";
-import { randomInt } from "crypto";
+import { randomBytes } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { rateLimited, tooMany, badRequest, serverError, readJson } from "@/lib/api-guard";
-import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems } from "../../pesanan/_pesanan";
+import { kanalBayar, TOTAL_BAYAR_MINIMUM, teks, parseItems, normalisasiWa } from "../../pesanan/_pesanan";
+import { pembeliDariRequest } from "@/lib/pembeli-server";
 import { namaDonaturBersih } from "@/lib/donasi";
 import { sinkronPesanan } from "@/lib/midtrans-sync-server";
 import { BATAS_BAYAR_MENIT, sisaBayarMs } from "@/lib/batas-bayar";
@@ -46,6 +47,7 @@ async function mintaToken(payload: SnapPayload) {
       Authorization: `Basic ${Buffer.from(secret + ":").toString("base64")}`,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.token) {
@@ -81,7 +83,15 @@ export async function POST(req: NextRequest) {
         .limit(1)
         .maybeSingle();
       if (error) return serverError();
-      if (!order) return NextResponse.json({ ok: false, error: "Pesanan tidak ditemukan." }, { status: 404 });
+      // Dua bukti: order_id + nomor WA pesanan, atau sesi pembeli
+      // terverifikasi OTP untuk nomor yang sama. Balasan sama untuk
+      // pesanan tidak ada / bukti salah agar tidak jadi oracle.
+      const waBukti = normalisasiWa(body.no_wa);
+      const waSesi = pembeliDariRequest(req) ?? "";
+      const waOrder = normalisasiWa(order?.no_wa);
+      if (!order || !(waOrder && (waBukti === waOrder || waSesi === waOrder))) {
+        return NextResponse.json({ ok: false, error: "Pesanan tidak ditemukan." }, { status: 404 });
+      }
       if (order.status !== "pending") {
         return badRequest("Pesanan ini sudah tidak menunggu pembayaran.");
       }
@@ -128,7 +138,6 @@ export async function POST(req: NextRequest) {
         transaction_details: { order_id: order.order_id, gross_amount: gross },
         customer_details: {
           first_name: teks(order.nama_pembeli, 50) || "Pembeli",
-          phone: teks(order.no_wa, 20) || undefined,
         },
         item_details: itemsFinal,
         enabled_payments: kanalBayar(teks(order.metode_bayar, 40), gross),
@@ -171,7 +180,7 @@ export async function POST(req: NextRequest) {
       if (!Number.isFinite(gross) || gross < 1000 || gross > 500000000) {
         return badRequest("Nominal zakat tidak valid (minimal Rp1.000).");
       }
-      const orderId = `ZAKAT-${Date.now()}-${randomInt(1000, 10000)}`;
+      const orderId = `ZAKAT-${Date.now()}-${randomBytes(4).toString("hex").toUpperCase()}`;
       const { error: simpanError } = await db.from("pembayaran_zakat_online").insert({
         order_id: orderId, kk_id: kkId, nama, no_wa: noWa || null,
         tahun: tahunIniWib(), jenis: jenisZakat, nominal: gross, jumlah_jiwa: jiwa,
@@ -204,7 +213,7 @@ export async function POST(req: NextRequest) {
     // Nama donatur dari form, diteruskan ke webhook lewat custom_field2
     // supaya tercatat di buku kas. Kosong = anonim ("Hamba Allah").
     const nama = namaDonaturBersih(body.nama);
-    const orderId = `DONASI-${Date.now()}-${randomInt(1000, 10000)}`;
+    const orderId = `DONASI-${Date.now()}-${randomBytes(4).toString("hex").toUpperCase()}`;
     const hasil = await mintaToken({
       transaction_details: { order_id: orderId, gross_amount: gross },
       customer_details: { first_name: (nama || "Hamba Allah").slice(0, 50) },
