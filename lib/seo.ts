@@ -3,7 +3,7 @@ import { SITUS } from "./domain";
 
 export { SITUS };
 export const GAMBAR_OG = "/og-ciburial-logo.jpg";
-export const JUDUL_UTAMA = "Kampung Ciburial Garut — Ciburial Eco Digital, Transparan. Terukur. Berdampak.";
+export const JUDUL_UTAMA = "Kampung Ciburial Garut — Karang Taruna Ciburial, Transparan. Terukur. Berdampak.";
 export const DESKRIPSI_UTAMA =
   "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut: layanan warga, Marketplace hasil warga, dan buku kas Transparansi yang bisa dibuka siapa saja.";
 
@@ -40,18 +40,18 @@ export function metadataHalaman(opts: {
       ? { index: false, follow: false, googleBot: { index: false, follow: false } }
       : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     openGraph: {
-      title: `${title} | Ciburial Eco Digital`,
+      title: `${title} | Karang Taruna Ciburial`,
       description,
       url: canonical,
-      siteName: "Ciburial Eco Digital",
+      siteName: "Karang Taruna Ciburial",
       locale: en ? "en_US" : "id_ID",
       alternateLocale: en ? ["id_ID"] : ["en_US"],
       type: "website",
-      images: [{ url: GAMBAR_OG, width: 1200, height: 630, alt: "Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut — Ciburial Eco Digital" }],
+      images: [{ url: GAMBAR_OG, width: 1200, height: 630, alt: "Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut — Karang Taruna Ciburial" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Ciburial Eco Digital`,
+      title: `${title} | Karang Taruna Ciburial`,
       description,
       images: [GAMBAR_OG],
     },

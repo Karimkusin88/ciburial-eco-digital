@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       const otp = buatOtpPembeli(noWa);
       const terkirim = await kirimWa(
         noWa,
-        `*Ciburial Eco Digital*\n\nRiwayat Pembelian\nKode OTP Anda adalah: *${otp}*\n\nKode berlaku 5 menit. Jangan berikan kode ini kepada siapapun.`
+        `*Karang Taruna Ciburial*\n\nRiwayat Pembelian\nKode OTP Anda adalah: *${otp}*\n\nKode berlaku 5 menit. Jangan berikan kode ini kepada siapapun.`
       );
       if (!terkirim) {
         return serverError("Gagal mengirim pesan WA. Coba lagi nanti.");

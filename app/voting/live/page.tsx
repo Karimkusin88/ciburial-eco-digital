@@ -234,7 +234,7 @@ export default function LiveVotingBroadcast() {
           <div>
             <span className="papan-live-pill"><span className="papan-live-dot" />{isFinal ? "FINAL" : belumMulai ? "BELUM DIMULAI" : active ? "LIVE" : "STANDBY"}</span>
             <h1 className="fnt papan-judul">Papan Hasil E-Voting</h1>
-            <div className="papan-sub">Ciburial Eco Digital · RW 08</div>
+            <div className="papan-sub">Karang Taruna Ciburial · RW 08</div>
           </div>
           <div className="papan-jam">
             <div className="papan-jam-angka">{clockStr}</div>

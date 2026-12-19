@@ -218,7 +218,7 @@ export async function POST(req: NextRequest) {
       transaction_details: { order_id: orderId, gross_amount: gross },
       customer_details: { first_name: (nama || "Hamba Allah").slice(0, 50) },
       item_details: [
-        { id: "donasi", price: gross, quantity: 1, name: program ? `Donasi ${program}`.slice(0, 50) : "Donasi Ciburial Eco Digital" },
+        { id: "donasi", price: gross, quantity: 1, name: program ? `Donasi ${program}`.slice(0, 50) : "Donasi Karang Taruna Ciburial" },
       ],
       ...(program ? { custom_field1: program } : {}),
       ...(nama ? { custom_field2: nama } : {}),

@@ -132,13 +132,13 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             fontWeight: 430, lineHeight: 1.04, color: "#FFFDF8", letterSpacing: "-.01em",
                             marginBottom: 2, fontSize: "clamp(42px,5.4vw,64px)",
                         }}>
-                            Ciburial
+                            Karang Taruna
                         </h1>
                         <h2 className="fnt hero-sub" style={{
                             fontWeight: 430, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
                             marginBottom: 0, fontSize: "clamp(23px,3vw,34px)", lineHeight: 1.12,
                         }}>
-                            Eco Digital
+                            Ciburial
                         </h2>
 
                         <div className="hero-divider" style={{

@@ -103,7 +103,7 @@ async function pengingatPosyandu(db: SupabaseClient, oleh: string): Promise<Ring
         kunci: `posyandu:jadwal:${j.id}:${a.kk_id}:${j.tanggal}`,
         penerima: await penerima(a.kk_id),
         pesan: [
-          "*Ciburial Eco Digital — Posyandu*",
+          "*Karang Taruna Ciburial — Posyandu*",
           "",
           `Assalamu'alaikum Bunda, Posyandu Ciburial ${kapan}, ${fmtTanggal(j.tanggal)}${j.jam_mulai ? ` pukul ${String(j.jam_mulai).slice(0, 5)} WIB` : ""}${j.lokasi ? ` di ${j.lokasi}` : ""}.`,
           "Jangan lupa bawa e-KTP dan Buku KIA si kecil ya.",
@@ -133,7 +133,7 @@ async function pengingatPosyandu(db: SupabaseClient, oleh: string): Promise<Ring
       kunci: `posyandu:imunisasi:${im.id}:${pekan}`,
       penerima: await penerima(a.kk_id),
       pesan: [
-        "*Ciburial Eco Digital — Imunisasi*",
+        "*Karang Taruna Ciburial — Imunisasi*",
         "",
         `Assalamu'alaikum Bunda, imunisasi ${labelImunisasi(im.jenis)} untuk ${a.nama} ${terlambat ? "sudah lewat jadwal" : "segera jatuh tempo"} (${fmtTanggal(String(im.tanggal_jadwal).slice(0, 10))}).`,
         "Silakan datang ke Posyandu/Puskesmas terdekat, bawa Buku KIA ya.",
@@ -255,7 +255,7 @@ async function pengingatZakat(db: SupabaseClient, oleh: string): Promise<Ringkas
         kunci: `zakat:muzakki:${tahun}:${kk.id}:${hariIni}`,
         penerima: await nomorWaKk(db, kk.id, { hubungan: "kepala" }),
         pesan: [
-          "*Ciburial Eco Digital — Zakat Fitrah*",
+          "*Karang Taruna Ciburial — Zakat Fitrah*",
           "",
           `Assalamu'alaikum, penerimaan zakat fitrah ${pengaturan.musim} ditutup ${fmtTanggal(selesai)}.`,
           `Kewajiban keluarga Bapak/Ibu: ${fmtKg(jiwa * pengaturan.kewajibanKgPerJiwa)} beras atau ${fmtRp(jiwa * pengaturan.kewajibanUangPerJiwa)} (${jiwa} jiwa).`,
@@ -276,7 +276,7 @@ async function pengingatZakat(db: SupabaseClient, oleh: string): Promise<Ringkas
         kunci: `zakat:mustahiq:${tahun}:${kk.id}:${hariIni}`,
         penerima: await nomorWaKk(db, kk.id, { hubungan: "kepala" }),
         pesan: [
-          "*Ciburial Eco Digital — Pembagian Zakat*",
+          "*Karang Taruna Ciburial — Pembagian Zakat*",
           "",
           `Assalamu'alaikum, pembagian zakat ${pengaturan.musim} ${hariIni === pembagian ? "hari ini" : "besok"}, ${fmtTanggal(pembagian)}.`,
           "Silakan datang membawa e-KTP agar penyerahan jatah tercatat rapi oleh amil.",
@@ -319,7 +319,7 @@ async function pengingatEvoting(db: SupabaseClient, oleh: string): Promise<Ringk
           anggotaId: a.id, nama: a.nama, nomorSendiri: a.no_wa,
         }),
         pesan: [
-          "*Ciburial Eco Digital — E-Voting*",
+          "*Karang Taruna Ciburial — E-Voting*",
           "",
           fase === "mulai"
             ? `Assalamu'alaikum, pemilihan "${v.judul}" ${tglMulai === hariIni ? "dibuka hari ini" : "dibuka besok"} (${fmtTanggal(tglMulai)}).`

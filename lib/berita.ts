@@ -76,7 +76,7 @@ function parseRss(xml: string, sumber: string): Berita[] {
 // Ambil satu feed RSS (dipakai juga selipan info layanan).
 export async function ambilRss(url: string, sumber: string): Promise<Berita[]> {
   const r = await fetch(url, {
-    headers: { "user-agent": `CiburialEcoDigital/1.0 (+${SITUS})` },
+    headers: { "user-agent": `KarangTarunaCiburial/1.0 (+${SITUS})` },
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 1800 },
   });
@@ -88,7 +88,7 @@ export async function ambilBerita(): Promise<Berita[]> {
   const hasil = await Promise.allSettled(
     SUMBER.map(async (s) => {
       const r = await fetch(s.url, {
-        headers: { "user-agent": `CiburialEcoDigital/1.0 (+${SITUS})` },
+        headers: { "user-agent": `KarangTarunaCiburial/1.0 (+${SITUS})` },
         signal: AbortSignal.timeout(8000),
         next: { revalidate: 1800 },
       });

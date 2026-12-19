@@ -68,7 +68,7 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
 
   const items: CommandItem[] = useMemo(() => [
     // Empat pintu utama
-    { id: "home", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Beranda", "Home"), subtitle: teks(bahasa, "Kampung Ciburial Eco Digital", "Kampung Ciburial Eco Digital"), icon: <Home size={16} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama ciburial" },
+    { id: "home", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Beranda", "Home"), subtitle: teks(bahasa, "Karang Taruna Ciburial", "Karang Taruna Ciburial"), icon: <Home size={16} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama ciburial" },
     { id: "layanan", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Layanan", "Services"), subtitle: teks(bahasa, "Semua layanan warga", "All resident services"), icon: <LayoutGrid size={16} strokeWidth={1.7} />, action: () => go("/layanan"), keywords: "layanan warga services smart hub" },
     { id: "marketplace", group: teks(bahasa, "Utama", "Main"), title: "Marketplace", subtitle: teks(bahasa, "Produk warga", "Resident products"), icon: <ShoppingBag size={16} strokeWidth={1.7} />, action: () => go("/marketplace") },
     { id: "transparansi", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Transparansi", "Transparency"), subtitle: teks(bahasa, "Dana dan laporan terbuka", "Open funds and reports"), icon: <Wallet size={16} strokeWidth={1.7} />, action: () => go("/transparansi") },

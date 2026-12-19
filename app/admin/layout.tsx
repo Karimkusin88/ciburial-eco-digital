@@ -29,7 +29,7 @@ export async function generateMetadata() {
     ...metadataHalaman({
       path: "/admin",
       title: nama,
-      description: "Panel pengelola Ciburial Eco Digital Garut.",
+      description: "Panel pengelola Karang Taruna Ciburial Garut.",
       index: false,
     }),
     ...(portal ? { manifest: manifestPortalUrl(portal) } : {}),

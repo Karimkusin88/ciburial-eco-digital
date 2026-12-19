@@ -90,7 +90,7 @@ export async function kirimLaporanPosyanduWa(
     }
     if (!penerima) return { ...TIDAK, tanpaNomor: true };
 
-    const baris: string[] = ["*Ciburial Eco Digital — Laporan Posyandu*", ""];
+    const baris: string[] = ["*Karang Taruna Ciburial — Laporan Posyandu*", ""];
     const namaIbu = anak?.nama_ibu || penerima.nama;
     baris.push(
       `Assalamu'alaikum Bunda${namaIbu ? ` ${namaIbu}` : ""}, terima kasih sudah datang ke Posyandu Ciburial hari ini (${fmtTanggal(tanggal)}).` +

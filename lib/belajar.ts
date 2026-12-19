@@ -60,7 +60,7 @@ const MAKS_PER_RAK = 60;
 
 export async function ambilEbookOtomatis(): Promise<EbookOtomatis[]> {
   const res = await fetch("https://api.buku.cloudapp.web.id/katalog/books", {
-    headers: { "User-Agent": "CiburialEcoDigital/1.0 (learning hub)" },
+    headers: { "User-Agent": "KarangTarunaCiburial/1.0 (learning hub)" },
     next: { revalidate: 21600 },
     signal: AbortSignal.timeout(15000),
   });
