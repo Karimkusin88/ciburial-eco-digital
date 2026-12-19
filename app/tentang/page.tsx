@@ -73,7 +73,7 @@ export default function TentangPage() {
             <div className="dl" />
             <h2 className="fnt" style={{ fontSize: "clamp(24px,4vw,48px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: "clamp(12px, 3vw, 20px)" }}>Yang kami kerjakan<br />di kampung</h2>
             <p style={{ fontSize: "clamp(11px, 2.8vw, 14px)", lineHeight: 1.7, color: "var(--warna-tanah)", marginBottom: "clamp(16px, 4vw, 24px)", fontWeight: 500 }}>
-              Empat hal yang jadi pegangan warga RW 08: masjid yang hidup, anak muda yang bisa belajar, usaha warga yang jalan, dan dana kampung yang terbuka.
+              Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.
             </p>
             <a href="/?tab=proposal" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 600, color: "var(--warna-aksi)", textDecoration: "none", padding: "clamp(8px, 2vw, 10px) clamp(12px, 3vw, 16px)", borderRadius: 8, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", transition: "all .3s ease", cursor: "pointer" }}
               onMouseEnter={e => {
@@ -89,10 +89,10 @@ export default function TentangPage() {
           </div>
           <div className="visi-cards" style={{ flex: 1, minWidth: 240, display: "flex", flexDirection: "column", gap: "clamp(8px, 2vw, 14px)" }}>
             {[
-              { no: "01", icon: "", t: "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan", d: "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Website ini membantu mencatat dan mengabarkannya." },
+              { no: "01", icon: "", t: "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan", d: "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini." },
               { no: "02", icon: "", t: "Anak muda bisa belajar", d: "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial." },
-              { no: "03", icon: "", t: "Usaha warga berkembang", d: "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah." },
-              { no: "04", icon: "", t: "Dana kampung terbuka", d: "Dana dukungan dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar." },
+              { no: "03", icon: "", t: "Usaha warga berkembang", d: "Ada hasil kebun dan barang warga yang bisa dibeli di marketplace. Sampah yang masih bernilai ditimbang di bank sampah." },
+              { no: "04", icon: "", t: "Uang kampung dicatat terbuka", d: "Uang yang masuk dicatat di sini. Yang keluar juga. Kalau ada yang mau ngecek, tinggal buka." },
             ].map((v, i) => (
               <div key={i} className={`rv ch d${i + 1} visi-card`}
                 style={{ padding: "clamp(14px, 3.5vw, 24px) clamp(16px, 4vw, 28px)", background: "var(--warna-permukaan)", borderRadius: "clamp(10px, 2.5vw, 16px)", border: "1px solid var(--warna-garis)", display: "flex", gap: "clamp(10px, 2.5vw, 18px)", alignItems: "flex-start", transition: "all .35s cubic-bezier(.22,1,.36,1)", cursor: "pointer" }}

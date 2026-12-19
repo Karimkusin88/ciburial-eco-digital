@@ -95,21 +95,21 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Tentang Kami": "About Us",
   "Yang kami kerjakan": "What we do",
   "di kampung": "in the village",
-  "Empat hal yang jadi pegangan warga RW 08: masjid yang hidup, anak muda yang bisa belajar, usaha warga yang jalan, dan dana kampung yang terbuka.":
-    "Four things RW 08 residents hold on to: a living mosque, young people who can learn, local businesses that keep running, and village funds that stay open.",
+  "Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.":
+    "There are activities at the mosque. Children have a place to learn. Residents who sell are helped through the marketplace. Money matters are shown openly in Transparency.",
   "Lihat rencana & anggaran kampung": "See the village plan & budget",
   "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan": "Al Husain Mosque for worship, the Village Hall for activities",
-  "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Website ini membantu mencatat dan mengabarkannya.":
-    "Al Husain Mosque is where residents worship and study the Qur'an. Community, youth, and social activities take place at the Village Hall. This website helps record and share them.",
+  "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini.":
+    "Al Husain Mosque is where residents worship and study the Qur'an. Community, youth, and social activities take place at the Village Hall. The activities and their updates are recorded on this website.",
   "Anak muda bisa belajar": "Young people can learn",
   "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial.":
     "A village learning space and library: computers, books, and lesson videos for Ciburial's children and youth.",
   "Usaha warga berkembang": "Local businesses grow",
-  "Hasil kebun, ternak, dan barang daur ulang warga dijual lewat marketplace dan bank sampah.":
-    "Garden produce, livestock, and residents' recycled goods are sold through the marketplace and the waste bank.",
-  "Dana kampung terbuka": "Village funds stay open",
-  "Dana dukungan dan swadaya warga dicatat di website ini, jadi siapa pun bisa melihat uang masuk dan keluar.":
-    "Support funds and residents' contributions are recorded on this website, so anyone can see the money coming in and going out.",
+  "Ada hasil kebun dan barang warga yang bisa dibeli di marketplace. Sampah yang masih bernilai ditimbang di bank sampah.":
+    "Garden produce and residents' goods can be bought in the marketplace. Waste that still has value is weighed at the waste bank.",
+  "Uang kampung dicatat terbuka": "Village money is recorded openly",
+  "Uang yang masuk dicatat di sini. Yang keluar juga. Kalau ada yang mau ngecek, tinggal buka.":
+    "Money coming in is recorded here. Money going out is too. If anyone wants to check, they can just open it.",
   "Struktur Kepengurusan": "Management Structure",
   "Diurus warga sendiri, dipilih dan diawasi bersama. Nama yang masih kosong menunggu hasil musyawarah dan pemilihan warga.":
     "Run by the residents themselves, chosen and overseen together. Names still blank are waiting on the residents' deliberation and election.",
