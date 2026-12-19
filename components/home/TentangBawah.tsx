@@ -296,12 +296,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <div className="dlc" style={{ marginBottom: "clamp(32px, 5vw, 48px)" }} />
                     <div style={{ textAlign: "center", marginBottom: "clamp(32px, 6vw, 56px)" }}>
-                        <h2 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 16 }}>
-                            Kampung Ciburial <span style={{ color: "var(--accent)" }}>di peta</span>
+                        <h2 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 0 }}>
+                            Lokasi <span style={{ color: "var(--accent)" }}>Ciburial</span>
                         </h2>
-                        <p style={{ fontSize: "clamp(13px, 3vw, 15px)", lineHeight: 1.8, color: "var(--ts)", maxWidth: 580, margin: "0 auto" }}>
-                            Kampung Ciburial, RW 08 Desa Hanjuang, Bungbulang, Garut. Masjid Al Husain pusat ibadah warga; kegiatan kampung berjalan di Balai Warga.
-                        </p>
                     </div>
 
                     <Reveal>
