@@ -150,6 +150,21 @@ function headersDenganToken(
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // Domain lama langsung ke alamat resmi final dalam satu redirect,
+  // termasuk URL tab lama. Webhook pembayaran dikecualikan.
+  if (["www.ciburial.my.id", "ciburial.my.id"].includes(req.nextUrl.hostname) &&
+      !/^\/api\/(midtrans|paypal)\/webhook$/.test(pathname)) {
+    const tab = pathname === "/" ? req.nextUrl.searchParams.get("tab") : null;
+    const tujuanTab: Record<string, string> = {
+      tentang: "/", kegiatan: "/galeri", proposal: "/proposal",
+      transparansi: "/transparansi", marketplace: "/marketplace",
+    };
+    const tujuan = new URL(tab && tujuanTab[tab] ? tujuanTab[tab] : pathname, "https://www.ciburial.org");
+    req.nextUrl.searchParams.forEach((nilai, kunci) => {
+      if (kunci !== "tab" || pathname !== "/") tujuan.searchParams.append(kunci, nilai);
+    });
+    return NextResponse.redirect(tujuan, 308);
+  }
   // URL tab lama -> halaman bersih. Parameter lain (termasuk
   // lang=en) dipertahankan; domain lama langsung ke domain resmi
   // agar tidak terjadi redirect berantai.
@@ -293,4 +308,4 @@ export async function middleware(req: NextRequest) {
   return lewat();
 }
 
-export const config = { matcher: ["/", "/admin/:path*", "/api/:path*"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
