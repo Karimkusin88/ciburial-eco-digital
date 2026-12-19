@@ -11,6 +11,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hariWib } from "@/lib/warga-server";
 import { kirimPengingatWa, nomorWaAnggota, siaranKeamananWa } from "@/lib/wa-warga-server";
+import { insertTransaksiIdempoten } from "@/lib/buku-kas-server";
 
 if (typeof window !== "undefined") throw new Error("ronda-server hanya server.");
 
@@ -490,17 +491,23 @@ export async function terapkanReguMendatang(
 
 const penandaKontribusi = (petugasId: string) => `RONDA-${petugasId}`;
 
-async function netoKontribusi(db: SupabaseClient, petugasId: string): Promise<number> {
+async function keadaanKontribusi(
+  db: SupabaseClient, petugasId: string
+): Promise<{ neto: number; jumlahBaris: number }> {
   const { data } = await db
     .from("transaksi")
     .select("tipe, jumlah")
     .eq("kategori", "Kontribusi Ronda")
     .like("keterangan", `%${penandaKontribusi(petugasId)}%`)
     .limit(50);
-  return (data ?? []).reduce(
-    (t: number, r: any) => t + (r.tipe === "keluar" ? -Math.abs(Number(r.jumlah) || 0) : Math.abs(Number(r.jumlah) || 0)),
-    0
-  );
+  const baris = data ?? [];
+  return {
+    neto: baris.reduce(
+      (t: number, r: any) => t + (r.tipe === "keluar" ? -Math.abs(Number(r.jumlah) || 0) : Math.abs(Number(r.jumlah) || 0)),
+      0
+    ),
+    jumlahBaris: baris.length,
+  };
 }
 
 /**
@@ -515,17 +522,19 @@ export async function catatKontribusiRonda(
   jumlah: number
 ): Promise<number> {
   if (jumlah <= 0) return 0;
-  const neto = await netoKontribusi(db, petugas.id);
+  const { neto, jumlahBaris } = await keadaanKontribusi(db, petugas.id);
   if (neto >= jumlah) return neto;
   const selisih = jumlah - Math.max(neto, 0);
-  const { error } = await db.from("transaksi").insert({
+  // Jumlah baris lama membedakan siklus kontribusi berikutnya
+  // (kontribusi -> batal -> kontribusi lagi), sedangkan dua request
+  // paralel pada keadaan yang sama menghasilkan kunci yang sama.
+  await insertTransaksiIdempoten(db, {
     tanggal: hariWib(),
     keterangan: `Kontribusi ronda ${petugas.nama} — ${fmtTanggalRonda(jadwal.tanggal)} (ID: ${penandaKontribusi(petugas.id)})`,
     kategori: "Kontribusi Ronda",
     tipe: "masuk",
     jumlah: selisih,
-  });
-  if (error) throw error;
+  }, `ronda:kontribusi:${petugas.id}:masuk:${jumlahBaris}:${neto}->${jumlah}`);
   return jumlah;
 }
 
@@ -533,17 +542,16 @@ export async function catatKontribusiRonda(
 export async function balikKontribusiRonda(
   db: SupabaseClient, petugas: PetugasRonda, jadwal: JadwalRonda
 ): Promise<number> {
-  const neto = await netoKontribusi(db, petugas.id);
+  const { neto, jumlahBaris } = await keadaanKontribusi(db, petugas.id);
   if (neto <= 0) return 0;
-  const { error } = await db.from("transaksi").insert({
+  const tercatat = await insertTransaksiIdempoten(db, {
     tanggal: hariWib(),
     keterangan: `Pembalikan kontribusi ronda ${petugas.nama} — ${fmtTanggalRonda(jadwal.tanggal)} (ID: ${penandaKontribusi(petugas.id)})`,
     kategori: "Kontribusi Ronda",
     tipe: "keluar",
     jumlah: neto,
-  });
-  if (error) throw error;
-  return neto;
+  }, `ronda:kontribusi:${petugas.id}:keluar:${jumlahBaris}:${neto}->0`);
+  return tercatat ? neto : 0;
 }
 
 export interface RingkasanRonda {

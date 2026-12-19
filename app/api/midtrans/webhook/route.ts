@@ -21,6 +21,7 @@ import { balikKomisiMarketplace, balikKomisiMarketplaceSebagian, catatKomisiMark
 import { catatAuditZakat, fmtRp } from "@/lib/zakat-server";
 import { kirimWa } from "@/lib/wa-server";
 import { hariWib } from "@/lib/warga-server";
+import { insertTransaksiIdempoten, insertTransaksiIdempotenBatch } from "@/lib/buku-kas-server";
 
 export async function POST(req: Request) {
   try {
@@ -260,13 +261,17 @@ export async function POST(req: Request) {
             .like("keterangan", `%${penanda.replace(/[%_\\]/g, "\\$&")}%`).maybeSingle();
           if (!sudah) {
             const tgl = hariWib();
-            await db.from("transaksi").insert([
-              { tanggal: tgl, kategori: "Marketplace", tipe: "masuk", jumlah: nominal,
+            const tercatat = await insertTransaksiIdempotenBatch(db, [
+              { data: { tanggal: tgl, kategori: "Marketplace", tipe: "masuk", jumlah: nominal,
                 keterangan: `Pembayaran pesanan ${orderId} masuk setelah pesanan dibatalkan — menunggu refund ke pembeli ${penanda}` },
-              { tanggal: tgl, kategori: "Marketplace", tipe: "keluar", jumlah: nominal,
+                kunciIdempoten: `midtrans:marketplace:${orderId}:setelah-batal:masuk` },
+              { data: { tanggal: tgl, kategori: "Marketplace", tipe: "keluar", jumlah: nominal,
                 keterangan: `Dana pembayaran setelah batal disisihkan untuk refund pembeli ${orderId} ${penanda}` },
+                kunciIdempoten: `midtrans:marketplace:${orderId}:setelah-batal:keluar` },
             ]);
-            console.error(`Midtrans Webhook: ${orderId} lunas setelah dibatalkan, perlu refund manual`);
+            if (tercatat) {
+              console.error(`Midtrans Webhook: ${orderId} lunas setelah dibatalkan, perlu refund manual`);
+            }
           }
         }
         return NextResponse.json({ status: "success" });
@@ -287,7 +292,7 @@ export async function POST(req: Request) {
         .eq("order_id", orderId)
         .eq("status", "pending")
         .select("order_id");
-      if (error && kolomBelumAda(error) && "metode_bayar" in patch) {
+      if (error && kolomBelumAda(error as any) && "metode_bayar" in patch) {
         ({ data: diubah, error } = await db
           .from("orders_marketplace")
           .update({ status: patch.status })
@@ -347,12 +352,14 @@ export async function POST(req: Request) {
       const delta = Math.round(target - sudahKeluar);
       if (delta > 0) {
         const penanda = `(ID: ${orderId}:refund:${statusTx}:${Math.round(target)})`;
-        const { error } = await db.from("transaksi").insert({
+        // Kunci hanya memakai target kumulatif, bukan statusTx:
+        // partial_refund lalu refund penuh pada target yang sama
+        // adalah peristiwa uang yang sama dan tidak boleh dobel.
+        await insertTransaksiIdempoten(db, {
           tanggal: hariWib(), kategori: "Donasi Online", tipe: "keluar",
           jumlah: delta,
           keterangan: `Pengembalian donasi (${statusTx}) ${penanda}`,
-        });
-        if (error) throw error;
+        }, `midtrans:donasi:${orderId}:refund:${Math.round(target)}`);
       }
       return NextResponse.json({ status: "success" });
     }
@@ -393,13 +400,15 @@ export async function POST(req: Request) {
       .maybeSingle();
     if (cekError) throw cekError;
     if (!exist) {
-      let { error } = program
-        ? await db.from("transaksi").insert({ ...payload, program })
-        : await db.from("transaksi").insert(payload);
-      if (error && program && kolomBelumAda(error)) {
-        ({ error } = await db.from("transaksi").insert(payload));
+      const kunci = `midtrans:donasi:${orderId}:masuk`;
+      try {
+        await insertTransaksiIdempoten(
+          db, program ? { ...payload, program } : payload, kunci
+        );
+      } catch (error) {
+        if (!(program && kolomBelumAda(error as any))) throw error;
+        await insertTransaksiIdempoten(db, payload, kunci);
       }
-      if (error) throw error;
     }
     return NextResponse.json({ status: "success" });
   } catch (error) {

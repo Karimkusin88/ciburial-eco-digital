@@ -7,6 +7,7 @@
 // kedua untuk pesanan yang sama tidak dicatat lagi, dan pesanan lama yang
 // komisinya tidak pernah tercatat tidak dibalik apa-apa.
 import { hitungKomisi, KOMISI_MARKETPLACE_PERSEN } from "./komisi";
+import { insertTransaksiIdempoten } from "./buku-kas-server";
 
 /** Catat komisi 5% masuk kas sekali per pesanan lunas (dedupe order_id). */
 export async function catatKomisiMarketplace(
@@ -33,7 +34,7 @@ export async function catatKomisiMarketplace(
       .from("toko").select("nama_toko").eq("id", tokoId).maybeSingle();
     namaToko = String(tokoRow?.nama_toko ?? "").replace(/[()<>]/g, " ").trim().slice(0, 80);
   }
-  const { error } = await db.from("transaksi").insert({
+  return insertTransaksiIdempoten(db, {
     tanggal: new Date().toISOString().split("T")[0],
     keterangan:
       `Komisi marketplace ${KOMISI_MARKETPLACE_PERSEN}%` +
@@ -42,9 +43,7 @@ export async function catatKomisiMarketplace(
     kategori: "Komisi Marketplace",
     tipe: "masuk",
     jumlah: komisi,
-  });
-  if (error) throw error;
-  return true;
+  }, `marketplace:komisi:${orderId}:masuk`);
 }
 
 function polaOrder(orderId: string): string {
@@ -94,7 +93,10 @@ export async function balikKomisiMarketplace(
     namaToko = String(tokoRow?.nama_toko ?? "").replace(/[()<>]/g, " ").trim().slice(0, 80);
   }
 
-  const { error } = await db.from("transaksi").insert({
+  // Kunci memakai target kumulatif akhir (seluruh komisi), sama
+  // dengan kunci pembalikan parsial pada target yang sama. Balapan
+  // refund parsial penuh vs pembalikan penuh tidak bisa dobel.
+  return insertTransaksiIdempoten(db, {
     tanggal: new Date().toISOString().split("T")[0],
     keterangan:
       `Pembalikan komisi marketplace ${KOMISI_MARKETPLACE_PERSEN}%` +
@@ -103,9 +105,7 @@ export async function balikKomisiMarketplace(
     kategori: "Komisi Marketplace",
     tipe: "keluar",
     jumlah: sisaKomisi,
-  });
-  if (error) throw error;
-  return true;
+  }, `marketplace:komisi:${orderId}:balik:${komisi}`);
 }
 
 
@@ -149,7 +149,7 @@ export async function balikKomisiMarketplaceSebagian(
     const { data: tokoRow } = await db.from("toko").select("nama_toko").eq("id", tokoId).maybeSingle();
     namaToko = String(tokoRow?.nama_toko ?? "").replace(/[()<>]/g, " ").trim().slice(0, 80);
   }
-  const { error: insertError } = await db.from("transaksi").insert({
+  return insertTransaksiIdempoten(db, {
     tanggal: new Date().toISOString().split("T")[0],
     keterangan:
       `Pembalikan sebagian komisi marketplace ${KOMISI_MARKETPLACE_PERSEN}%` +
@@ -158,7 +158,5 @@ export async function balikKomisiMarketplaceSebagian(
     kategori: "Komisi Marketplace",
     tipe: "keluar",
     jumlah: delta,
-  });
-  if (insertError) throw insertError;
-  return true;
+  }, `marketplace:komisi:${orderId}:balik:${target}`);
 }

@@ -20,6 +20,7 @@
 import { randomUUID } from "crypto";
 import { getSupabaseAdmin, isServiceRoleReady } from "@/lib/supabase-server";
 import { namaDonaturBersih } from "@/lib/donasi";
+import { insertTransaksiIdempoten } from "@/lib/buku-kas-server";
 
 if (typeof window !== "undefined") {
   throw new Error("paypal-server hanya boleh dipakai di server.");
@@ -310,14 +311,27 @@ export async function catatCapturePayPal(
     `sehingga tercatat perkiraan Rp${jumlahIdr.toLocaleString("id-ID")} ` +
     `(saldo tetap dolar di PayPal) ${penanda}`;
 
-  const { error } = await db.from("transaksi").insert({
+  const tercatat = await insertTransaksiIdempoten(db, {
     tanggal: tanggalJakarta(capture?.create_time),
     keterangan,
     kategori: "Donasi Online",
     tipe: "masuk",
     jumlah: jumlahIdr,
-  });
-  if (error) throw error;
+  }, `paypal:capture:${captureId}:masuk`);
+  if (!tercatat) {
+    // Capture + webhook balapan: yang kalah mengambil nominal baris
+    // pemenang agar responsnya sama dengan pencatatan pertama.
+    const { data: pemenang } = await db.from("transaksi")
+      .select("jumlah").eq("kunci_idempoten", `paypal:capture:${captureId}:masuk`)
+      .maybeSingle();
+    return {
+      tercatat: false,
+      sudahAda: true,
+      jumlahIdr: Number(pemenang?.jumlah) || jumlahIdr,
+      bersihUsd,
+      kurs: kursInfo.kurs,
+    };
+  }
   return { tercatat: true, sudahAda: false, jumlahIdr, bersihUsd, kurs: kursInfo.kurs };
 }
 
@@ -394,15 +408,13 @@ export async function balikCapturePayPal(refund: any): Promise<boolean> {
     Number.isFinite(refundUsd) && refundUsd > 0 && Number.isFinite(captureUsd) && captureUsd > 0
       ? Math.min(jumlahAsal, Math.round(jumlahAsal * (refundUsd / captureUsd)))
       : jumlahAsal;
-  const { error } = await db.from("transaksi").insert({
+  return insertTransaksiIdempoten(db, {
     tanggal: tanggalJakarta(refund?.create_time),
     keterangan: `Pengembalian donasi PayPal (refund) ${penandaRefund}`,
     kategori: "Donasi Online",
     tipe: "keluar",
     jumlah: jumlahBalik,
-  });
-  if (error) throw error;
-  return true;
+  }, `paypal:refund:${refundId}:keluar`);
 }
 
 // ── Verifikasi webhook ─────────────────────────────────────────────────
