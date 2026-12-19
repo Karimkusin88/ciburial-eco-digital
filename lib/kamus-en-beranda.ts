@@ -52,8 +52,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
 
   /* ── TentangBawah (donasi) ── */
   "Dukung Ciburial": "Support Ciburial",
-  "Dukungan dipakai untuk program kampung, tahap ini PJU. Setiap dukungan yang masuk tercatat di buku kas Transparansi.":
-    "Support is used for kampung programs, at this stage street lighting (PJU). Every contribution that comes in is recorded in the Transparency cash book.",
+  "Dukungan dipakai untuk program kampung. Setiap dukungan yang masuk tercatat di buku kas Transparansi.":
+    "Support is used for kampung programs. Every contribution that comes in is recorded in the Transparency cash book.",
   "Ruang Belajar dan perpustakaan kampung": "Learning Space and kampung library",
   "Jualan warga dan bank sampah": "Residents' sales and the waste bank",
   "Keagamaan dan dana sosial": "Religious and social funds",

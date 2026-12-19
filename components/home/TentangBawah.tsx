@@ -208,7 +208,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                             <div className="donasi-panel-dark latar-hijau-kiva" style={{ padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
                                 <div className="dl" />
                                 <h2 className="fnt" style={{ fontSize: "clamp(26px, 4.5vw, 40px)", fontWeight: 560, color: "#FFFDF8", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 12 }}>Dukung Ciburial</h2>
-                                <p style={{ fontSize: 14, lineHeight: 1.7, color: "rgba(255,253,248,.88)", margin: "0 0 24px", maxWidth: 520 }}>Dukungan dipakai untuk program kampung, tahap ini PJU. Setiap dukungan yang masuk tercatat di buku kas Transparansi.</p>
+                                <p style={{ fontSize: 14, lineHeight: 1.7, color: "rgba(255,253,248,.88)", margin: "0 0 24px", maxWidth: 520 }}>Dukungan dipakai untuk program kampung. Setiap dukungan yang masuk tercatat di buku kas Transparansi.</p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                                     {[
