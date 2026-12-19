@@ -374,9 +374,6 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                     <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
                                     <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(11px, 3.1vw, 13px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
                                 </div>
-                                <div style={{ marginLeft: "auto" }}>
-                                    <span className="fnt" style={{ fontSize: "clamp(30px, 7.4vw, 38px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>
-                                </div>
                             </div>
 
                             <div style={{ marginTop: "clamp(22px, 5.5vw, 30px)", color: "#33463A" }}>
