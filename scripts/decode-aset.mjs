@@ -25,6 +25,7 @@ const PETA = {
   "icon-admin-marketplace-512.png.b64": "public/icon-admin-marketplace-512.png",
   "icon-admin-konten-192.png.b64": "public/icon-admin-konten-192.png",
   "icon-admin-konten-512.png.b64": "public/icon-admin-konten-512.png",
+  "story-grid-ubay.jpg.b64": "public/story-grid-ubay.jpg",
 };
 
 for (const [sumber, tujuan] of Object.entries(PETA)) {

@@ -355,16 +355,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             {showStory && (
                 <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(12px, 3vw, 32px) clamp(10px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
                     <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
-                        <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", background: "linear-gradient(135deg,#1C3A2B 0%,#178A4C 100%)", pointerEvents: "none" }}>
-                            <div style={{ position: "absolute", top: -8, left: -8, display: "grid", gridTemplateColumns: "repeat(24, 13px)", gap: 4, opacity: 0.82 }}>
-                                {Array.from({ length: 1056 }, (_, i) => {
-                                    const seed = (i * 37 + Math.floor(i / 24) * 17) % 100;
-                                    const colors = ["rgba(255,255,255,.08)", "rgba(127,199,155,.22)", "rgba(127,199,155,.38)", "rgba(183,230,201,.5)", "rgba(255,253,248,.54)"];
-                                    const filled = seed > 52;
-                                    return <span key={i} style={{ width: 13, height: 13, boxSizing: "border-box", borderRadius: 2, border: filled ? "1px solid transparent" : "1px solid rgba(255,253,248,.2)", background: filled ? colors[seed % colors.length] : "transparent" }} />;
-                                })}
-                            </div>
-                        </div>
+                        <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }} />
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
