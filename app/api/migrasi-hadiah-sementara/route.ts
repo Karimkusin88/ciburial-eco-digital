@@ -13,7 +13,7 @@ const HARGA_BARU: Record<string, number> = {
   "Beras 1kg": 30,
   "Gula 1kg": 40,
   "Minyak Goreng 1L": 40,
-  "Tarik Tunai Rp20.000": 40,
+  "Tarik Tunai Rp 20.000": 40,
   "Pulsa Rp25.000": 52,
   "Paket Sembako": 200,
 };
