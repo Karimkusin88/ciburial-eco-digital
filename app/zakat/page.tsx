@@ -329,7 +329,7 @@ export default function ZakatKioskPage() {
       <section style={{ maxWidth: 850, margin: "0 auto", padding: "8px clamp(16px, 4vw, 20px) 32px", width: "100%", boxSizing: "border-box", display: "grid", gap: 20 }}>
         <div className="heroic-card" style={{ padding: "clamp(20px, 5vw, 32px)" }}>
           <h2 style={{ margin: "0 0 8px", fontSize: 22 }}>Bayar Zakat Online</h2>
-          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>QRIS zakat dicatat terpisah tegas dari Dukung Ciburial. Zakat fitrah dihitung dari pengaturan musim ini; tempel e-KTP dulu bila ingin status keluarga langsung lunas.</p>
+          <p style={{ margin: "0 0 18px", fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>Zakat yang dibayar lewat QRIS dicatat terpisah dari Dukung Ciburial. Besaran zakat fitrah mengikuti ketetapan panitia musim ini. Tempel e-KTP dulu kalau mau status keluarga langsung tercatat lunas.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
             <label>Jenis zakat<select value={bayar.jenis} onChange={(e) => setBayar({ ...bayar, jenis: e.target.value })} style={inputBayar}>
               <option value="fitrah">Zakat fitrah</option><option value="mal">Zakat mal</option>
@@ -371,7 +371,7 @@ export default function ZakatKioskPage() {
       </section>
 
       <div style={{ maxWidth: 850, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px)", width: "100%", boxSizing: "border-box" }}>
-        <SelipanInfo topik="zakat" judul="Info Zakat & Kebaikan" />
+        <SelipanInfo topik="zakat" judul="Berita terkait" />
       </div>
 
       <footer style={{ padding: "32px 40px", textAlign: "center", borderTop: "1px solid rgba(28,58,43,0.04)", zIndex: 10 }}>

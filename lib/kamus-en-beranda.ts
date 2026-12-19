@@ -52,6 +52,16 @@ export const KAMUS_BERANDA: Record<string, string> = {
 
   /* ── TentangBawah (donasi) ── */
   "Dukung Ciburial": "Support Ciburial",
+  "Dukungan dipakai untuk program kampung, tahap ini PJU. Setiap dukungan yang masuk tercatat di buku kas Transparansi.":
+    "Support is used for kampung programs, at this stage street lighting (PJU). Every contribution that comes in is recorded in the Transparency cash book.",
+  "Ruang Belajar dan perpustakaan kampung": "Learning Space and kampung library",
+  "Jualan warga dan bank sampah": "Residents' sales and the waste bank",
+  "Keagamaan dan dana sosial": "Religious and social funds",
+  "Bangunan dan lingkungan kampung": "Kampung buildings and environment",
+  "Pertanian dan usaha warga": "Residents' farming and businesses",
+  "Website dan publikasi": "Website and publications",
+  "Tentang Kampung Ciburial": "About Kampung Ciburial",
+  "Dibuat oleh": "Built by",
   "Transfer Bank": "Bank Transfer",
   "ETH, BSC, Polygon, dll": "ETH, BSC, Polygon, etc.",
   "NOMOR REKENING": "ACCOUNT NUMBER",
@@ -131,7 +141,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Masuk:": "In:",
   "Keluar:": "Out:",
   "Saldo:": "Balance:",
-  "Pertanyaan terkait keuangan:": "Questions about finances:",
+  "Tanya soal keuangan:": "Questions about finances:",
   "Di bagian Dukung Ciburial, halaman utama": "In the Support Ciburial section on the homepage",
   "Di bagian Dukung Ciburial, halaman utama atau Proposal":
     "In the Support Ciburial section on the homepage or in the Proposal",
@@ -194,15 +204,15 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "Garden produce, livestock, and residents' products can be sold directly through the Marketplace.",
   "Uang program dicatat di buku kas yang bisa dibuka siapa saja di halaman Transparansi.":
     "Program money is recorded in a cash book anyone can open on the Transparency page.",
-  "Bab IV — Program Kerja Unggulan (5 Program)": "Chapter IV — Featured Work Programs (5 Programs)",
-  "Serambi Belajar Ciburial & Balai Warga": "Ciburial Learning Veranda & Community Hall",
-  "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan kampung, dan Kelas Teknologi.":
+  "Bab IV — Program yang Dikerjakan": "Chapter IV — Featured Work Programs (5 Programs)",
+  "Balai Warga dan Ruang Belajar": "Ciburial Learning Veranda & Community Hall",
+  "Balai Warga dipakai untuk pengajian pemuda, perpustakaan kampung, dan kelas teknologi; Masjid Al Husain tetap pusat ibadah.":
     "An eco-friendly interaction space for youth religious study, a kampung library, and a Technology Class.",
   "Pertanian dan Pengelolaan Sampah": "Farming and Waste Management",
   "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah.":
     "Residents' vegetables and livestock are managed together. Animal manure becomes compost fertilizer, and plastic waste is sorted through the waste bank.",
-  "Instalasi PJU & Pos Ronda Digital": "Street Light (PJU) Installation & Digital Patrol Post",
-  "PJU dan jaringan CCTV untuk sistem keamanan lingkungan.":
+  "PJU dan ronda kampung": "Street Light (PJU) Installation & Digital Patrol Post",
+  "PJU dipasang bertahap, mulai 20 titik di RT 01 dan RT 02. Jadwal ronda dan kehadiran regu dicatat di halaman Ronda.":
     "Street lights (PJU) and a CCTV network for the neighborhood security system.",
   "Marketplace Ciburial": "Ciburial Marketplace",
   "Tempat warga menjual produk warga, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi.":
@@ -219,16 +229,16 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Sekretaris & Administrasi: [Hasil Voting]": "Secretary & Administration: [Voting Result]",
   "Bendahara Program: [Hasil Voting]": "Program Treasurer: [Voting Result]",
   "D. 4 Divisi Operasional": "D. 4 Operational Divisions",
-  "Syiar & Sosial — Keagamaan, Dana Sosial & Kebencanaan":
+  "Keagamaan dan dana sosial — Keagamaan, Dana Sosial & Kebencanaan":
     "Outreach & Social — Religious Affairs, Social Funds & Disaster Response",
   "Infrastruktur & Lingkungan — Konstruksi Hijau & Maintenance Aset":
     "Infrastructure & Environment — Green Construction & Asset Maintenance",
-  "Ekonomi Terapan — Pertanian Warga, Bank Sampah & UMKM":
+  "Pertanian dan usaha warga — Pertanian Warga, Bank Sampah & UMKM":
     "Applied Economy — Resident Farming, Waste Bank & MSMEs",
-  "Digital & Humas — IT, Media, & Transparansi Publik":
+  "Website dan publikasi — IT, Media, & Transparansi Publik":
     "Digital & Public Relations — IT, Media, & Public Transparency",
   "Bab VI — RAB Tahap 1 (Target Rp 12.955.000)": "Chapter VI — Phase 1 Budget (Target Rp 12,955,000)",
-  "Untuk Tahap 1 ini, kami akan memfasilitasi pemasangan 20 Titik Penerangan Jalan Umum (PJU). Sebagai pijakan awal dan percontohan (pilot project), pengerjaan akan difokuskan di area RT 01 dan RT 02 terlebih dahulu. Keberhasilan di titik ini akan menjadi standar acuan sebelum program kita perluas secara bertahap ke seluruh wilayah kampung.":
+  "Tahap 1 memasang 20 titik PJU, mulai dari RT 01 dan RT 02. Kalau tahap ini beres dan dananya cukup, pemasangan dilanjutkan ke titik berikutnya di kampung.":
     "For this Phase 1, we will facilitate the installation of 20 Public Street Lighting (PJU) points. As an initial foothold and pilot project, the work will first focus on the RT 01 and RT 02 areas. Success at these points will become the reference standard before we gradually expand the program across the whole village.",
   "Catatan:": "Note:",
   "Agar pengerjaan efisien, seluruh proses instalasi fisik dan kelistrikan akan dikerjakan langsung secara swadaya oleh pemuda lokal. Kami menggalang dukungan dana murni untuk kebutuhan belanja material.":
@@ -248,7 +258,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "KLIK UNTUK ISI NAMA & NOMINAL US$": "CLICK TO ENTER YOUR NAME & US$ AMOUNT",
   "ISI NAMA & NOMINAL DI BAWAH": "ENTER YOUR NAME & AMOUNT BELOW",
   "KLIK UNTUK ISI NAMA & NOMINAL": "CLICK TO ENTER YOUR NAME & AMOUNT",
-  "Setiap dukungan tercatat terbuka di halaman Transparansi Dana dan disalurkan untuk program Ciburial. Terima kasih atas kepercayaan Anda.":
+  "Dukungan yang masuk bisa dicek sendiri di halaman Transparansi. Terima kasih sudah membaca proposal ini.":
     "Every contribution is recorded openly on the Fund Transparency page and channelled to Ciburial's programs. Thank you for your trust.",
   "\"Ya Tuhan kami, berilah mereka kebaikan di dunia dan di akhirat, dan lindungilah dari siksa neraka.\"":
     "\"Our Lord, give them good in this world and good in the Hereafter, and shield them from the punishment of the Fire.\"",
@@ -263,7 +273,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Lihat selengkapnya": "See more",
   "Galeri": "Gallery",
   "Belum ada foto.": "No photos yet.",
-  "Foto kegiatan berikutnya akan tampil di sini.":
+  "Foto kegiatan kampung akan diarsipkan di sini.":
     "Photos of upcoming activities will appear here.",
   /* Label kategori kegiatan yang dirender KegiatanTab (dari types.tsx) */
   "Keagamaan": "Religious",

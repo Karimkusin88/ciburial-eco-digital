@@ -209,9 +209,7 @@ export default function PengaduanPage() {
             <div style={{ ...gayaKartu, padding: "clamp(24px, 5vw, 36px)", textAlign: "center" }}>
               <h2 style={{ color: "var(--warna-utama)", margin: "0 0 8px", fontSize: 20 }}>Laporanmu sudah masuk</h2>
               <p style={{ color: "var(--warna-teks-lembut)", margin: "0 0 18px", lineHeight: 1.6 }}>
-                Admin kampung akan membacanya dulu; laporan yang layak baru tayang di daftar
-                publik. Simpan kode ini untuk melihat perkembangannya di tab Laporan warga —
-                tidak perlu menulis nama di daftar publik.
+                Simpan kode ini untuk melihat perkembangannya di tab Laporan warga.
               </p>
               <div style={{
                 display: "inline-block", fontSize: 22, fontWeight: 800, letterSpacing: "0.06em",
@@ -333,8 +331,7 @@ export default function PengaduanPage() {
               </button>
             </div>
             <p style={{ margin: 0, fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
-              Hanya laporan yang sudah dibaca dan disetujui admin kampung yang tayang di sini.
-              Nama pelapor tidak ditampilkan. Tanggapan admin kampung tampil di bawah laporan yang sudah dijawab.
+              Yang tayang di sini hanya laporan yang sudah dibaca admin kampung.
             </p>
 
             {gagalMuat ? (

@@ -17,7 +17,7 @@ const FEATURES = [
   { key: "ebook", icon: <Smartphone size={24} />, title: "Buku Digital", desc: "Buku SIBI Kemendikdasmen, gratis", color: "var(--warna-info)" },
   { key: "video", icon: <PlaySquare size={24} />, title: "Video Pembelajaran", desc: "Kok Bisa? dan Hujan Tanda Tanya", color: "var(--warna-utama-sedang)" },
   { key: "dokumen", icon: <FileText size={24} />, title: "Dokumen & PDF", desc: "Panduan teknis, aturan, dan proposal desa", color: "var(--warna-bahaya)" },
-  { key: "ai", icon: <Bot size={24} />, title: "Asisten Ciburial", desc: "Tanya apa pun soal administrasi desa", color: "var(--warna-aksi)" },
+  { key: "ai", icon: <Bot size={24} />, title: "Asisten Ciburial", desc: "Tanya soal kampung dan layanan Ciburial", color: "var(--warna-aksi)" },
 ];
 
 
@@ -365,7 +365,7 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
             <h2 className="fnt" style={{ fontSize: "clamp(28px,4.5vw,40px)", fontWeight: 500, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 6 }}>
               {user.tipe === "warga" ? <>Wilujeng sumping, <span style={{ fontWeight: 600 }}>{user.nama}</span></> : "Wilujeng sumping di Ruang Belajar"}
             </h2>
-            <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.7, maxWidth: "56ch" }}>Pilih layanan pembelajaran yang ingin kamu akses hari ini. Terbuka untuk umum, tanpa perlu masuk atau menempel kartu.</p>
+            <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.7, maxWidth: "56ch" }}>Mangga, pilih yang mau dibaca atau ditonton. Ruang Belajar terbuka untuk umum — tidak perlu login, tidak perlu menempel kartu.</p>
           </div>
         )}
         {renderContent()}

@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const nominal = nominalUsdSah(body.nominalUsd);
   if (nominal === null) {
     return badRequest(
-      `Nominal donasi PayPal harus antara US$${PAYPAL_MIN_USD} dan US$${PAYPAL_MAKS_USD.toLocaleString("en-US")}.`
+      `Nominal dukungan PayPal harus antara US$${PAYPAL_MIN_USD} dan US$${PAYPAL_MAKS_USD.toLocaleString("en-US")}.`
     );
   }
   const nama = namaDonaturBersih(body.nama);

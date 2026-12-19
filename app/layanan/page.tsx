@@ -33,10 +33,10 @@ const KELOMPOK: { judul: string; judulEn: string; isi: Layanan[] }[] = [
     ],
   },
   {
-    judul: "Ibadah, sosial, lingkungan",
-    judulEn: "Worship, social, environment",
+    judul: "Ibadah dan lingkungan",
+    judulEn: "Worship and environment",
     isi: [
-      { judul: "Zakat", judulEn: "Zakat", desc: "Kewajiban, hak, penyaluran", descEn: "Obligation, rights, distribution", href: "/zakat", ikon: "zakat" },
+      { judul: "Zakat", judulEn: "Zakat", desc: "Zakat fitrah, infaq, dan penyalurannya", descEn: "Zakat fitrah, infaq, and its distribution", href: "/zakat", ikon: "zakat" },
       { judul: "Bank Sampah", judulEn: "Waste Bank", desc: "Setoran dan poin warga", descEn: "Deposits and resident points", href: "/bank-sampah", ikon: "daur" },
       { judul: "Tukar Poin", judulEn: "Point Exchange", desc: "Tukar poin dengan hadiah", descEn: "Exchange points for rewards", href: "/tukar-poin", ikon: "tukar" },
       { judul: "Kalender", judulEn: "Calendar", desc: "Agenda dan jadwal kampung", descEn: "Village agenda and schedule", href: "/kalender", ikon: "kalender" },

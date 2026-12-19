@@ -87,7 +87,7 @@ function CiburialLogoBig() {
 
 const SUGGESTIONS = [
   "Siapa ketua pelaksana program ini?",
-  "Cara donasi untuk PJU gimana?",
+  "Cara dukung PJU gimana?",
   "Bank sampah dapat poin berapa?",
   "Ruang Belajar harus login dulu?",
   "Produk apa saja di Marketplace?",
@@ -330,7 +330,7 @@ export default function AIPage() {
                   fontWeight: 500, color: "var(--warna-utama)",
                   letterSpacing: "-0.03em", lineHeight: 1.1, margin: "0 0 8px 0"
                 }}>Ciburial AI</h1>
-                <div style={{ fontSize: 14, color: "var(--warna-aksen)", fontStyle: "italic", fontWeight: 600 }}>Transparan. Terukur. Berdampak.</div>
+                <div style={{ fontSize: 14, color: "var(--warna-aksen)", fontStyle: "italic", fontWeight: 600 }}>Tanya soal kampung &amp; layanan</div>
               </div>
             </div>
 
@@ -338,7 +338,7 @@ export default function AIPage() {
               color: "#5A4A40", margin: 0,
               fontSize: "clamp(13px,3.5vw,16px)", maxWidth: 440, lineHeight: 1.7, fontWeight: 500
             }}>
-              Tanya soal kampung, layanan, donasi, bank sampah, atau belajar. Kalau datanya belum ada di website, saya bilang terus terang.
+              Tanya soal kampung, layanan, dukungan PJU, bank sampah, atau belajar. Kalau datanya belum ada di website, saya bilang terus terang.
             </p>
 
             <div style={{
@@ -764,7 +764,7 @@ export default function AIPage() {
           textAlign: "center", fontSize: "clamp(10px,2.5vw,12px)", fontWeight: 600,
           color: "#9A8C85", margin: "12px 0 0", letterSpacing: "0.02em"
         }}>
-          AI Ciburial dapat membuat kesalahan. Harap verifikasi informasi penting secara mandiri.
+          Jawaban AI bisa keliru. Untuk angka uang dan jadwal, cek halaman Transparansi dan Kalender.
         </p>
       </div>
 

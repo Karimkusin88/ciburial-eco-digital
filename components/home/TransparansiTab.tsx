@@ -902,7 +902,7 @@ export default function TransparansiTab() {
               id="aliran-transparansi"
               style={{ ...judulBagian, marginBottom: 16 }}
             >
-              {teks(bahasa, "Aliran dana per bulan", "Monthly fund flow")}
+              {teks(bahasa, "Dana masuk dan keluar per bulan", "Money in and out by month")}
             </h2>
             <DanaFlowChart transaksi={transaksi} bahasa={bahasa} />
           </section>
@@ -924,7 +924,7 @@ export default function TransparansiTab() {
           >
             {teks(
               bahasa,
-              "Rincian alokasi dana tahap 1",
+              "Alokasi dana tahap 1",
               "Phase 1 fund allocation details",
             )}
           </h2>
@@ -1273,7 +1273,7 @@ export default function TransparansiTab() {
           >
             {teks(
               bahasa,
-              "Pertanyaan terkait keuangan:",
+              "Tanya soal keuangan:",
               "Questions about finances:",
             )}{" "}
             <a

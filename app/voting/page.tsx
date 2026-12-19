@@ -175,8 +175,8 @@ export default function VotingPage() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(26,46,31,.95)", zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: C.white, borderRadius: 28, padding: "clamp(24px, 5vw, 40px)", maxWidth: 480, width: "100%", textAlign: "center", animation: "zoomIn .3s ease" }}>
             <div style={{ color: C.green, marginBottom: 12, display: "flex", justifyContent: "center" }}><Lock size={44} /></div>
-            <h2 style={{ margin: "0 0 8px", fontSize: 22, color: C.darkGreen, fontWeight: 900 }}>Kunci Pilihan Anda?</h2>
-            <p style={{ color: C.lightGreen, fontSize: 14, margin: "0 0 24px", lineHeight: 1.7 }}>Pilihan yang disahkan tidak bisa diubah atau dibatalkan oleh siapapun. Pastikan ini adalah keputusan terbaik Anda.</p>
+            <h2 style={{ margin: "0 0 8px", fontSize: 22, color: C.darkGreen, fontWeight: 900 }}>Kunci pilihanmu?</h2>
+            <p style={{ color: C.lightGreen, fontSize: 14, margin: "0 0 24px", lineHeight: 1.7 }}>Pilihan yang sudah dikonfirmasi tidak bisa diubah atau dibatalkan oleh siapa pun. Periksa lagi sebelum lanjut.</p>
             <div style={{ background: C.cream, borderRadius: 16, padding: 20, marginBottom: 28 }}>
               <div style={{ fontSize: 12, color: C.lightGreen, fontWeight: 800, letterSpacing: "0.08em", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Vote size={14}/> PILIHAN ANDA:</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: C.green }}>{parseKandidat(konfirmasi.teks).nomor ? `Nomor ${parseKandidat(konfirmasi.teks).nomor} · ` : ""}{parseKandidat(konfirmasi.teks).nama}</div>
@@ -248,7 +248,7 @@ export default function VotingPage() {
                       {tipe === "PEMILU" ? <><Vote size={12}/> KOTAK PEMILU</> : <><Scale size={12}/> MUSYAWARAH</>}
                     </span>
                     <h3 style={{ margin: "12px 0 6px", fontSize: 20, fontWeight: 900, color: C.darkGreen }}>{text}</h3>
-                    <div style={{ fontSize: 14, color: C.lightGreen, fontWeight: 600 }}>{v.deskripsi || "Silakan masuk dan berikan suara Anda."}</div>
+                    <div style={{ fontSize: 14, color: C.lightGreen, fontWeight: 600 }}>{v.deskripsi || "Masuk dan berikan suaramu."}</div>
                     {v.jadwal_mulai && v.jadwal_selesai && (
                       <div style={{ fontSize: 13, color: C.green, fontWeight: 700, marginTop: 8 }}>
                         {formatJadwalWib(v.jadwal_mulai)} — {formatJadwalWib(v.jadwal_selesai)}
@@ -287,13 +287,13 @@ export default function VotingPage() {
               {/* Cara voting */}
               <div style={{ background: C.white, borderRadius: 20, padding: "24px 28px", border: `1px solid rgba(45,90,64,.1)` }}>
                 <div style={{ color: C.green, marginBottom: 12 }}><ClipboardList size={28} /></div>
-                <div style={{ fontSize: 14, fontWeight: 900, color: C.darkGreen, marginBottom: 12 }}>Cara Menggunakan Bilik Suara Digital</div>
+                <div style={{ fontSize: 14, fontWeight: 900, color: C.darkGreen, marginBottom: 12 }}>Cara memilih</div>
                 {[
                   "Pilih agenda pemilihan yang aktif",
                   "Tempelkan e-KTP NFC ke HP petugas",
                   "Sistem verifikasi identitas & umur (18+)",
-                  "Pilih kandidat/opsi yang Anda yakini",
-                  "Konfirmasi pilihan pada layar berikutnya — FINAL!",
+                  "Pilih kandidat atau opsi yang kamu mau",
+                  "Periksa lagi pilihanmu, lalu konfirmasi. Sesudah dikonfirmasi, pilihan tidak bisa diubah.",
                 ].map((s, i) => (
                   <div key={i} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
                     <div style={{ width: 22, height: 22, background: C.green, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "white", fontWeight: 900, flexShrink: 0, marginTop: 1 }}>{i + 1}</div>
@@ -305,14 +305,13 @@ export default function VotingPage() {
               {/* Cara dapat kartu */}
               <div style={{ background: C.white, borderRadius: 20, padding: "24px 28px", border: `1px solid rgba(45,90,64,.1)` }}>
                 <div style={{ color: C.green, marginBottom: 12 }}><Users size={28} /></div>
-                <div style={{ fontSize: 14, fontWeight: 900, color: C.darkGreen, marginBottom: 12 }}>Belum Punya Kartu Warga Digital?</div>
+                <div style={{ fontSize: 14, fontWeight: 900, color: C.darkGreen, marginBottom: 12 }}>Belum terdaftar?</div>
                 <div style={{ fontSize: 13, color: "#5a4a40", lineHeight: 1.7, marginBottom: 12 }}>
-                  Kartu Warga NFC Ciburial diterbitkan untuk seluruh warga RW 08 yang terdaftar. Ambil di:
+                  Hak pilih diperiksa pakai e-KTP. Kalau namamu belum terdaftar, hubungi:
                 </div>
                 {[
                   { icon: <Landmark size={14}/>, text: "Ketua RT masing-masing (RT 01, 02, 03)" },
-                  { icon: <MapPin size={14}/>, text: "Pos Digital Warga RW 08" },
-                  { icon: <Mail size={14}/>, text: "Daftar via Email: info@ciburial.org" },
+                  { icon: <Mail size={14}/>, text: "Email: info@ciburial.org" },
                 ].map((x, i) => (
                   <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8, padding: "8px 12px", background: "rgba(45,90,64,0.05)", borderRadius: 10 }}>
                     <span style={{ color: C.green }}>{x.icon}</span>
@@ -353,7 +352,7 @@ export default function VotingPage() {
               </div>
             )}
             <p style={{ color: C.lightGreen, fontSize: 14, lineHeight: 1.7, margin: "0 0 36px" }}>
-              Anda memasuki Bilik Suara Resmi. Untuk menjaga keadilan pemilihan, <b>hanya warga terdaftar (DPT) berusia 18+ tahun</b> yang dapat memberikan suara menggunakan <b>e-KTP</b>.
+              Kamu masuk bilik suara. <b>Hanya warga terdaftar (DPT) berusia 18+ tahun</b> yang bisa memilih, pakai <b>e-KTP</b>.
             </p>
 
             <AnimasiTempelKartu scanning={scanning} berhasil={!!terverifikasi} label="E-Voting" />
@@ -385,7 +384,7 @@ export default function VotingPage() {
             `}</style>
 
             <div style={{ marginTop: 24, fontSize: 12, color: C.lightGreen, background: C.cream, borderRadius: 12, padding: "12px 16px", fontWeight: 600, lineHeight: 1.6 }}>
-              Identitas Anda digunakan untuk pengecekan hak pilih (anti coblos ganda). Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.
+              Identitasmu dipakai untuk memeriksa hak pilih, supaya tidak ada yang memilih dua kali. Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.
             </div>
           </div>
         )}
@@ -404,7 +403,7 @@ export default function VotingPage() {
             {/* Instruksi Singkat */}
             <div style={{ background: "rgba(184,148,63,.08)", border: `1px solid rgba(184,148,63,.3)`, borderRadius: 14, padding: "16px 22px", marginBottom: 28, color: C.darkGreen }}>
               <span style={{ fontWeight: 800, fontSize: 14 }}>📌 Petunjuk: </span>
-              <span style={{ fontSize: 14, lineHeight: 1.6 }}>Perhatikan setiap pilihan/kandidat. Tekan tombol <b>COBLOS</b> lalu konfirmasi pada tahap terakhir. Pilihan Anda bersifat <b>final & tidak dapat diubah</b>.</span>
+              <span style={{ fontSize: 14, lineHeight: 1.6 }}>Perhatikan setiap pilihan/kandidat. Tekan tombol <b>COBLOS</b> lalu konfirmasi pada tahap terakhir. Pilihanmu <b>tidak bisa diubah</b> sesudah dikonfirmasi.</span>
             </div>
 
             {aktivPilihan.length === 0 ? (
@@ -476,7 +475,7 @@ export default function VotingPage() {
             )}
           </div>
         )}
-        <SelipanInfo topik="voting" judul="Info Demokrasi & Musyawarah" />
+        <SelipanInfo topik="voting" judul="Berita terkait" />
       </main>
 
       <style>{`

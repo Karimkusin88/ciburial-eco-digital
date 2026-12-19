@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   try {
     const db = getSupabaseAdmin();
     const ibu = await cariWargaByNfc(db, nfcId);
-    if (!ibu) return notFound("Kartu Bunda belum terdaftar.");
+    if (!ibu) return notFound("Kartu Ibu belum terdaftar.");
 
     const { data: anak } = await db
       .from("anak_posyandu")

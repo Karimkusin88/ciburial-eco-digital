@@ -68,7 +68,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
         onClick: (_data: any, actions: any) => {
           const n = Number(String(nominalRef.current).replace(",", ".")) || 0;
           if (n < 1 || n > 10_000) {
-            setPesan({ jenis: "error", teks: "Nominal donasi PayPal antara US$1 dan US$10.000." });
+            setPesan({ jenis: "error", teks: "Nominal dukungan PayPal antara US$1 dan US$10.000." });
             return actions.reject();
           }
           setPesan(null);
@@ -108,7 +108,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
           }
           setPesan({
             jenis: "info",
-            teks: "Donasi PayPal sukses diterima! Tercatat otomatis di Transparansi (nilai rupiah perkiraan, saldo tetap dolar).",
+            teks: "Dukungan PayPal diterima, terima kasih. Tercatat otomatis di Transparansi (nilai rupiah perkiraan, saldo tetap dolar).",
           });
           suksesRef.current?.(Number(hasil.jumlahIdrPerkiraan) || 0, false, data.orderID, "PayPal");
         },
@@ -177,7 +177,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
         Nama dicatat di buku kas Transparansi.
       </p>
 
-      <label style={labelStyle} htmlFor={`paypal-nominal-${wadahId}`}>Nominal donasi (US$)</label>
+      <label style={labelStyle} htmlFor={`paypal-nominal-${wadahId}`}>Nominal dukungan (US$)</label>
       <input
         id={`paypal-nominal-${wadahId}`}
         type="text"
@@ -233,7 +233,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
       {konfig && !konfig.aktif && (
         <div style={{ fontSize: 12, lineHeight: 1.7, color: "#5C4A38" }}>
           <p style={{ margin: "0 0 8px" }}>
-            Tombol PayPal otomatis sedang disiapkan. Sementara itu donasi bisa
+            Tombol PayPal otomatis sedang disiapkan. Sementara itu dukungan bisa
             dikirim manual ke akun PayPal resmi:
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

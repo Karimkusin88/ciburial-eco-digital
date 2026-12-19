@@ -486,7 +486,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
               {teks(bahasa, "Belum ada foto.", "No photos yet.")}
             </div>
             <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>
-              {teks(bahasa, "Foto kegiatan berikutnya akan tampil di sini.", "Photos from upcoming activities will appear here.")}
+              {teks(bahasa, "Foto kegiatan kampung akan diarsipkan di sini.", "Kampung activity photos will be archived here.")}
             </div>
           </div>
         )}

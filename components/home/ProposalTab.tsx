@@ -91,13 +91,13 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       )
     },
     {
-      title: "Bab IV — Program Kerja Unggulan (5 Program)", icon: <PenTool size={20} strokeWidth={1.5} color="currentColor" />,
+      title: "Bab IV — Program yang Dikerjakan", icon: <PenTool size={20} strokeWidth={1.5} color="currentColor" />,
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
-            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Serambi Belajar Ciburial & Balai Warga", d: "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan kampung, dan Kelas Teknologi." },
+            { icon: <Landmark size={20} strokeWidth={1.5} color="currentColor" />, t: "Balai Warga dan Ruang Belajar", d: "Balai Warga dipakai untuk pengajian pemuda, perpustakaan kampung, dan kelas teknologi; Masjid Al Husain tetap pusat ibadah." },
             { icon: <Wheat size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian dan Pengelolaan Sampah", d: "Sayur dan ternak warga dikelola bersama. Kotoran hewan jadi pupuk kompos, sampah plastik dipilah lewat bank sampah." },
-            { icon: <Zap size={20} strokeWidth={1.5} color="currentColor" />, t: "Instalasi PJU & Pos Ronda Digital", d: "PJU dan jaringan CCTV untuk sistem keamanan lingkungan." },
+            { icon: <Zap size={20} strokeWidth={1.5} color="currentColor" />, t: "PJU dan ronda kampung", d: "PJU dipasang bertahap, mulai 20 titik di RT 01 dan RT 02. Jadwal ronda dan kehadiran regu dicatat di halaman Ronda." },
             { icon: <ShoppingCart size={20} strokeWidth={1.5} color="currentColor" />, t: "Marketplace Ciburial", d: "Tempat warga menjual produk warga, hasil panen, dan produk ternak, diantar kurir kampung atau ekspedisi." },
             { icon: <Coins size={20} strokeWidth={1.5} color="currentColor" />, t: "Dana Dukungan Terbuka", d: "Dukungan warga dicatat terbuka. Bisa lewat QRIS atau transfer, lalu terlihat di laporan Transparansi Dana." },
           ].map((p, i) => (
@@ -138,10 +138,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             },
             {
               group: "D. 4 Divisi Operasional", items: [
-                "Syiar & Sosial — Keagamaan, Dana Sosial & Kebencanaan",
-                "Infrastruktur & Lingkungan — Konstruksi Hijau & Maintenance Aset",
-                "Ekonomi Terapan — Pertanian Warga, Bank Sampah & UMKM",
-                "Digital & Humas — IT, Media, & Transparansi Publik",
+                "Keagamaan dan dana sosial — pengajian, santunan, tanggap bencana",
+                "Bangunan dan lingkungan kampung — balai warga, lampu jalan, saluran air",
+                "Pertanian dan usaha warga — kebun, bank sampah, lapak jualan",
+                "Website dan publikasi — website kampung, internet warga, laporan dana",
               ]
             },
           ].map((s, i) => (
@@ -162,10 +162,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--ts)", marginBottom: 8 }}>
-            Untuk Tahap 1 ini, kami akan memfasilitasi pemasangan 20 Titik Penerangan Jalan Umum (PJU). Sebagai pijakan awal dan percontohan (pilot project), pengerjaan akan difokuskan di area RT 01 dan RT 02 terlebih dahulu. Keberhasilan di titik ini akan menjadi standar acuan sebelum program kita perluas secara bertahap ke seluruh wilayah kampung.
+            Tahap 1 memasang 20 titik PJU, mulai dari RT 01 dan RT 02. Kalau tahap ini beres dan dananya cukup, pemasangan dilanjutkan ke titik berikutnya di kampung.
           </p>
           <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--ts)", marginBottom: 8, padding: "clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px)", background: "rgba(184,148,63,.07)", borderRadius: 10, border: "1px solid rgba(184,148,63,.18)" }}>
-            <Lightbulb size={14} style={{ display: "inline", marginRight: 4 }} /> <strong>Catatan:</strong> Agar pengerjaan efisien, seluruh proses instalasi fisik dan kelistrikan akan dikerjakan langsung secara swadaya oleh pemuda lokal. Kami menggalang dukungan dana murni untuk kebutuhan belanja material.
+            <Lightbulb size={14} style={{ display: "inline", marginRight: 4 }} /> <strong>Catatan:</strong> Pemasangan dan kelistrikannya dikerjakan sendiri oleh pemuda kampung. Dukungan dana dipakai untuk belanja material.
           </p>
           <div style={{ padding: "clamp(12px, 3vw, 16px)", background: "var(--cr)", borderRadius: 13, border: "1px solid var(--bo)", marginBottom: 4 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: "var(--tp)", marginBottom: 12 }}>💡 Rincian Anggaran Material (20 Titik PJU - Tahap 1):</div>
@@ -237,7 +237,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
             </div>
           )}
           <p style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)", marginBottom: 24 }}>
-            Setiap dukungan tercatat terbuka di halaman Transparansi Dana dan disalurkan untuk program Ciburial. Terima kasih atas kepercayaan Anda.
+            Dukungan yang masuk bisa dicek sendiri di halaman Transparansi. Terima kasih sudah membaca proposal ini.
           </p>
           <div style={{ padding: "clamp(16px, 4vw, 20px) clamp(18px, 4vw, 26px)", background: "var(--ea)", borderRadius: 18 }}>
             <p dir="rtl" className="fnt" style={{ fontSize: "clamp(15px,2.5vw,19px)", lineHeight: 1.8, color: "var(--cr)", marginBottom: 8 }}>

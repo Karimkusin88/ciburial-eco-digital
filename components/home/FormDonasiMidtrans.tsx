@@ -29,7 +29,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
     if (nominalAngka < DONASI_MINIMUM) {
       setPesan({
         jenis: "error",
-        teks: `Nominal donasi minimal Rp${DONASI_MINIMUM.toLocaleString("id-ID")}.`,
+        teks: `Nominal dukungan minimal Rp${DONASI_MINIMUM.toLocaleString("id-ID")}.`,
       });
       return;
     }
@@ -57,10 +57,10 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
       if (snap?.pay) {
         snap.pay(data.token, {
           onSuccess: (r: any) => {
-            setPesan({ jenis: "info", teks: "Donasi sukses diterima! Dana langsung terdata di transparansi." });
+            setPesan({ jenis: "info", teks: "Dukungan diterima, terima kasih. Catatannya masuk ke buku kas Transparansi." });
             onPaymentSuccess?.(nominalAngka, false, data.order_id || r?.order_id || "", r?.payment_type || "Midtrans");
           },
-          onPending: () => setPesan({ jenis: "info", teks: "Menunggu status pembayaran donasi." }),
+          onPending: () => setPesan({ jenis: "info", teks: "Menunggu status pembayaran dukungan." }),
           onError: () => setPesan({ jenis: "error", teks: "Pembayaran gagal. Silakan coba lagi." }),
           onClose: () => setPesan({ jenis: "info", teks: "Popup pembayaran ditutup sebelum selesai. Klik tombol bayar lagi bila ingin melanjutkan." }),
         });
@@ -105,7 +105,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
         Nama dicatat di buku kas Transparansi.
       </p>
 
-      <label style={labelStyle} htmlFor="donasi-nominal">Nominal donasi (Rp)</label>
+      <label style={labelStyle} htmlFor="donasi-nominal">Nominal dukungan (Rp)</label>
       <input
         id="donasi-nominal"
         type="text"
@@ -161,7 +161,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
           cursor: memuat ? "wait" : "pointer",
         }}
       >
-        {memuat ? "Membuka pembayaran…" : `Donasi Rp${nominalAngka.toLocaleString("id-ID")} via QRIS & E-Wallet`}
+        {memuat ? "Membuka pembayaran…" : `Dukung Rp${nominalAngka.toLocaleString("id-ID")} via QRIS & E-Wallet`}
       </button>
     </div>
   );

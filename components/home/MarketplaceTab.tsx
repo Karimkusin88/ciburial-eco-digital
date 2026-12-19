@@ -1603,7 +1603,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     Marketplace Ciburial
                   </div>
                   <div className="promo-masuk" style={{ animationDelay: ".08s", fontFamily: "var(--font-cormorant,'Fraunces'),Georgia,serif", fontSize: "clamp(21px,5.4vw,38px)", fontWeight: 700, lineHeight: 1.12, marginTop: 9, maxWidth: 520 }}>
-                    Rasa kampung,<br />sampai ke <span style={{ color: "var(--warna-aksen-terang)", fontStyle: "italic" }}>rumahmu.</span>
+                    Hasil kebun dan buatan<br />warga <span style={{ color: "var(--warna-aksen-terang)", fontStyle: "italic" }}>Ciburial.</span>
                   </div>
                   <div className="promo-masuk" style={{ animationDelay: ".24s", display: "flex", gap: 6, flexWrap: "wrap", marginTop: 11, alignItems: "center" }}>
                     {["Ambil sendiri GRATIS", "Kurir kampung Rp5 rb", "Bayar QRIS"].map(x => (
@@ -1612,7 +1612,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
                     <button type="button"
                       onClick={() => document.getElementById("mp-produk")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                       style={{ fontSize: 12, fontWeight: 800, color: "#173D29", background: "#FAF7F1", border: "none", padding: "8px 14px", borderRadius: 99, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
-                      Belanja sekarang ↓
+                      Lihat produknya ↓
                     </button>
                   </div>
                 </div>
@@ -1665,7 +1665,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
           <h3 style={{ margin: 0, color: "var(--warna-utama)", fontSize: 17, fontWeight: 800 }}>
             {search.trim()
               ? `Hasil pencarian "${search.trim()}"`
-              : activeKat === "semua" ? "Untuk kamu" : `Produk ${kategoriList.find((k) => k.nilai === activeKat)?.label ?? ""}`}
+              : activeKat === "semua" ? "Produk warga" : `Produk ${kategoriList.find((k) => k.nilai === activeKat)?.label ?? ""}`}
             {!dataLoad && (
               <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 600, color: "var(--warna-teks-samar)" }}>
                 {filteredProduk.length} produk
@@ -1682,7 +1682,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
               Urutkan
               <select value={urut} onChange={e => setUrut(e.target.value)} aria-label="Urutkan produk"
                 style={{ minHeight: 38, borderRadius: 99, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks)", fontSize: 12, fontWeight: 700, padding: "0 10px", fontFamily: "inherit", cursor: "pointer" }}>
-                <option value="sesuai">Paling sesuai</option>
+                <option value="sesuai">Terbaru</option>
                 <option value="terlaris">Terlaris</option>
                 <option value="rating">Rating tertinggi</option>
                 <option value="murah">Harga terendah</option>

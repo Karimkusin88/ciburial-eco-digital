@@ -5,7 +5,7 @@ export { SITUS };
 export const GAMBAR_OG = "/og-ciburial-logo.jpg";
 export const JUDUL_UTAMA = "Kampung Ciburial Garut — Ciburial Eco Digital, Transparan. Terukur. Berdampak.";
 export const DESKRIPSI_UTAMA =
-  "Ciburial Eco Digital adalah situs Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut untuk layanan warga, marketplace, dan transparansi dana gotong royong.";
+  "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut: layanan warga, Marketplace hasil warga, dan buku kas Transparansi yang bisa dibuka siapa saja.";
 
 function tautanBahasa(path: string, lang?: "en") {
   if (!lang) return path;

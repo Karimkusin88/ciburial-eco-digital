@@ -92,7 +92,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "Headlines and summaries from ANTARA, Republika, and Detik. Read the full story on the source site.",
 
   /* ── app/tentang/page.tsx ── */
-  "Tentang Kami": "About Us",
+  "Tentang Kampung Ciburial": "About Us",
   "Yang kami kerjakan": "What we do",
   "di kampung": "in the village",
   "Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.":
@@ -101,10 +101,10 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan": "Al Husain Mosque for worship, the Village Hall for activities",
   "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini.":
     "Al Husain Mosque is where residents worship and study the Qur'an. Community, youth, and social activities take place at the Village Hall. The activities and their updates are recorded on this website.",
-  "Anak muda bisa belajar": "Young people can learn",
+  "Ruang Belajar dan perpustakaan kampung": "Young people can learn",
   "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial.":
     "A village learning space and library: computers, books, and lesson videos for Ciburial's children and youth.",
-  "Usaha warga berkembang": "Local businesses grow",
+  "Jualan warga dan bank sampah": "Local businesses grow",
   "Ada hasil kebun dan barang warga yang bisa dibeli di marketplace. Sampah yang masih bernilai ditimbang di bank sampah.":
     "Garden produce and residents' goods can be bought in the marketplace. Waste that still has value is weighed at the waste bank.",
   "Uang kampung dicatat terbuka": "Village money is recorded openly",
@@ -128,7 +128,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Bendahara": "Treasurer",
   "— Hasil Musyawarah —": "— To Be Decided by Deliberation —",
   "— Hasil Voting —": "— To Be Decided by Vote —",
-  "Syiar & Sosial": "Outreach & Social",
+  "Keagamaan dan dana sosial": "Outreach & Social",
   "Keagamaan & Dana Sosial": "Religion & Social Funds",
   "Pengajian, PHBI, tanggap bencana, & santunan":
     "Qur'an study, Islamic holiday events, disaster response, & aid",
@@ -136,11 +136,11 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Bangunan & Lingkungan Kampung": "Village Buildings & Environment",
   "Balai warga, lampu jalan, saluran air, dan aset kampung":
     "The community hall, street lights, drainage, and village assets",
-  "Ekonomi Terapan": "Applied Economy",
+  "Pertanian dan usaha warga": "Applied Economy",
   "Pertanian & Usaha Warga": "Farming & Local Businesses",
   "Kebun warga, bank sampah, dan lapak jualan warga":
     "Residents' gardens, the waste bank, and residents' selling stalls",
-  "Digital & Humas": "Digital & Public Relations",
+  "Website dan publikasi": "Digital & Public Relations",
   "IT, Media, & Publikasi": "IT, Media, & Publications",
   "Website kampung, internet warga, dan laporan dana":
     "The village website, residents' internet, and fund reports",
@@ -154,10 +154,10 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Data belum bisa dimuat. Coba muat ulang halaman.":
     "The data could not be loaded yet. Please reload the page.",
   "Memuat data…": "Loading data…",
-  "total sampah terkumpul": "total waste collected",
-  "setoran warga tercatat": "resident deposits recorded",
+  "Sampah terkumpul": "total waste collected",
+  "Setoran tercatat": "resident deposits recorded",
   "Setoran 6 bulan terakhir": "Deposits over the last 6 months",
-  "Jenis sampah & poinnya": "Types of waste & their points",
+  "Jenis sampah dan poinnya": "Types of waste & their points",
   "Bawa sampah terpilah ke pengelola bank sampah. Ditimbang di tempat, poin masuk ke saldo warga yang menyetor.":
     "Bring your sorted waste to the waste bank manager. It is weighed on the spot, and the points go into the depositing resident's balance.",
   "Daftar jenis sampah belum diisi pengelola.":
@@ -175,41 +175,41 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "bln": "mos",
   "LANGKAH": "STEP",
   "TEMPEL KARTU WARGA": "TAP YOUR RESIDENT CARD",
-  "Tempelkan e-KTP Bunda di belakang HP atau sensor NFC.":
+  "Tempelkan e-KTP Ibu di belakang HP atau sensor NFC.":
     "Hold your e-KTP against the back of the phone or the NFC sensor.",
   "CEK DATA": "CHECK THE DATA",
-  "Sistem akan membuka data Bunda & Si Kecil secara pribadi.":
+  "Sistem akan membuka data Ibu & anak secara pribadi.":
     "The system will privately open your and your little one's data.",
   "TIMBANG": "WEIGH",
-  "Input berat & tinggi badan Si Kecil untuk pantau gizi.":
+  "Input berat & tinggi badan anak untuk pantau gizi.":
     "Enter your little one's weight & height to monitor nutrition.",
   "DAPAT POIN": "EARN POINTS",
-  "Kunjungan rutin Bunda akan mendapatkan Poin Posyandu.":
+  "Kunjungan rutin Ibu akan mendapatkan Poin Posyandu.":
     "Your regular visits will earn Posyandu Points.",
-  "Kartu Bunda belum terdaftar.": "Your card is not registered yet.",
-  "Selamat datang, Bunda": "Welcome,",
+  "Kartu Ibu belum terdaftar.": "Your card is not registered yet.",
+  "Selamat datang, Ibu": "Welcome,",
   "Poin Posyandu hari ini sudah diterima sebelumnya.":
     "Today's Posyandu points were already received earlier.",
   "Poin kunjungan": "Visit points",
-  "Pakai Chrome Android dan aktifkan NFC, Bunda.":
+  "Pakai Chrome Android dan aktifkan NFC, Ibu.":
     "Please use Chrome on Android and turn on NFC.",
-  "Kiosk aktif. Silakan tempelkan e-KTP Bunda.":
+  "Kiosk aktif. Silakan tempelkan e-KTP Ibu.":
     "Kiosk is active. Please tap your e-KTP.",
   "Sesi berakhir, data dikunci.": "Session ended, data locked.",
-  "Isi berat badan dulu, Bunda.": "Please fill in the weight first.",
+  "Isi berat badan dulu, Ibu.": "Please fill in the weight first.",
   "Gagal menyimpan timbangan.": "Failed to save the weighing record.",
-  "Sesi selesai, data dikunci. Terima kasih, Bunda.":
+  "Sesi selesai, data dikunci. Terima kasih, Ibu.":
     "Session finished, data locked. Thank you.",
   "Posyandu Ciburial": "Ciburial Posyandu",
-  "Halo Bunda": "Hello,",
-  "Pantau tumbuh kembang si kecil secara digital":
+  "Halo Ibu": "Hello,",
+  "Pantau tumbuh kembang anak secara digital":
     "Monitor your little one's growth and development digitally",
-  "Selamat Datang Bunda!": "Welcome!",
-  "Tempelkan e-KTP Bunda untuk membuka data anak dan mencatat timbangan hari ini.":
+  "Selamat datang": "Welcome!",
+  "Tempelkan e-KTP Ibu untuk membuka data anak dan mencatat timbangan hari ini.":
     "Tap your e-KTP to open your child's data and record today's weighing.",
-  "Pilih Buah Hati": "Choose Your Little One",
+  "Pilih anak": "Choose Your Little One",
   "Poin kunjungan hari ini:": "Today's visit points:",
-  "Bunda belum mendaftarkan data balita.": "You have not registered your toddler's data yet.",
+  "Ibu belum mendaftarkan data balita.": "You have not registered your toddler's data yet.",
   "Silakan hubungi Kader Posyandu.": "Please contact a Posyandu cadre.",
   "Pilih Anak Lain": "Choose Another Child",
   "Umur": "Age",
@@ -221,7 +221,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Berhasil!": "Success!",
   "Data": "The data for",
   "sudah tercatat.": "has been recorded.",
-  "Bunda mendapat": "You received",
+  "Ibu mendapat": "You received",
   "poin Posyandu.": "Posyandu points.",
   "Poin Posyandu hari ini sudah diterima sebelumnya, jadi tidak ditambah lagi.":
     "Today's Posyandu points were already received earlier, so they are not added again.",
@@ -262,7 +262,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Obesitas": "Obesity",
   "terdeteksi stunting, kader akan mendampingi.":
     "stunting detected; a cadre will support you.",
-  "Lihat grafik tumbuh kembang dan riwayat anak Bunda sendiri.":
+  "Lihat grafik tumbuh kembang dan riwayat anak Ibu sendiri.":
     "View your own child's growth chart and history.",
   "KIOSK MANDIRI POSYANDU CIBURIAL": "CIBURIAL POSYANDU SELF-SERVICE KIOSK",
 
@@ -302,14 +302,14 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "e-KTP": "e-KTP",
   "Manual": "Manual",
   "Hadir": "Present",
-  "Absensi ronda · data aman di server": "Patrol attendance · data is safe on the server",
+  "Absensi ronda · hanya petugas terjadwal yang bisa absen": "Patrol attendance · data is safe on the server",
   "Petugas terjadwal": "Scheduled officers",
   "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.":
     "Only tonight's squad officers can check in. Their names are shown on this screen.",
   "Tempel e-KTP": "Tap your e-KTP",
   "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.":
     "Tap your e-KTP on the phone's NFC sensor; check-in opens 30 minutes before the patrol starts.",
-  "Kehadiran tercatat rapi, termasuk yang telat dan yang berhalangan.":
+  "Yang hadir, yang telat, dan yang berhalangan sama-sama tercatat.":
     "Attendance is recorded neatly, including late arrivals and absences.",
   "Laporan kejadian": "Incident report",
   "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.":
@@ -408,7 +408,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Nama amil yang menyerahkan": "Name of the amil handing over",
   "Nama amil": "Amil name",
   "Bayar Zakat Online": "Pay Zakat Online",
-  "QRIS zakat dicatat terpisah tegas dari Dukung Ciburial. Zakat fitrah dihitung dari pengaturan musim ini; tempel e-KTP dulu bila ingin status keluarga langsung lunas.": "Zakat QRIS is recorded strictly separately from Support Ciburial. Zakat fitrah is calculated from this season's settings; tap your e-KTP first if you want your family status marked paid.",
+  "Zakat yang dibayar lewat QRIS dicatat terpisah dari Dukung Ciburial. Besaran zakat fitrah mengikuti ketetapan panitia musim ini. Tempel e-KTP dulu kalau mau status keluarga langsung tercatat lunas.": "Zakat QRIS is recorded strictly separately from Support Ciburial. Zakat fitrah is calculated from this season's settings; tap your e-KTP first if you want your family status marked paid.",
   "Jenis zakat": "Zakat type",
   "Zakat fitrah": "Zakat fitrah",
   "Zakat mal": "Zakat mal",
@@ -523,7 +523,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "📡 NFC siap! Tempelkan e-KTP kamu…": "📡 NFC is ready! Tap your e-KTP…",
   "Gagal aktifkan NFC": "Failed to activate NFC",
   "Pemindai NFC dimatikan": "NFC scanner turned off",
-  "Tap e-KTP kamu dulu!": "Tap your e-KTP first!",
+  "Tempel e-KTP dulu ya.": "Tap your e-KTP first!",
   "Poin tidak cukup!": "Not enough points!",
   "Permintaan belum tercatat, silakan coba lagi.":
     "Your request has not been recorded yet, please try again.",
@@ -568,7 +568,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Belum ada hadiah yang tersedia. Pengurus belum mengisi katalog hadiah.":
     "No rewards are available yet. The managers have not filled in the reward catalog.",
   "Belum ada hadiah pada kategori ini.": "There are no rewards in this category yet.",
-  "Tap e-KTP kamu dulu untuk melihat riwayat penukaranmu":
+  "Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu":
     "Tap your e-KTP first to see your redemption history",
   "Belum ada riwayat penukaran": "No redemption history yet",
   "Hadiah Poin": "Points Reward",
@@ -604,7 +604,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "🎉 Suara berhasil tercatat. Terima kasih sudah memilih!":
     "🎉 Your vote has been recorded. Thank you for voting!",
   "Gagal menyimpan suara. Coba lagi.": "Failed to save your vote. Please try again.",
-  "Kunci Pilihan Anda?": "Lock In Your Choice?",
+  "Kunci pilihanmu?": "Lock In Your Choice?",
   "Pilihan yang disahkan tidak bisa diubah atau dibatalkan oleh siapapun. Pastikan ini adalah keputusan terbaik Anda.":
     "A confirmed choice cannot be changed or cancelled by anyone. Make sure this is your best decision.",
   "PILIHAN ANDA:": "YOUR CHOICE:",
@@ -626,19 +626,18 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Partisipasi tampil saat agenda berjalan; hasil per kandidat dibuka setelah agenda ditutup":
     "Turnout is shown while the agenda is running; per-candidate results open after it closes",
   "Buka Live Results": "Open Live Results",
-  "Cara Menggunakan Bilik Suara Digital": "How to Use the Digital Voting Booth",
+  "Cara memilih": "How to Use the Digital Voting Booth",
   "Pilih agenda pemilihan yang aktif": "Choose an active election agenda",
   "Tempelkan e-KTP NFC ke HP petugas": "Tap your NFC e-KTP on the officer's phone",
   "Sistem verifikasi identitas & umur (18+)": "The system verifies identity & age (18+)",
-  "Pilih kandidat/opsi yang Anda yakini": "Choose the candidate/option you believe in",
-  "Konfirmasi pilihan pada layar berikutnya — FINAL!":
+  "Pilih kandidat atau opsi yang kamu mau": "Choose the candidate/option you believe in",
+  "Periksa lagi pilihanmu, lalu konfirmasi. Sesudah dikonfirmasi, pilihan tidak bisa diubah.":
     "Confirm your choice on the next screen — FINAL!",
-  "Belum Punya e-KTP Digital?": "Don't Have a Digital e-KTP Yet?",
-  "e-KTP NFC Ciburial diterbitkan untuk seluruh warga RW 08 yang terdaftar. Ambil di:":
-    "Ciburial NFC e-KTPs are issued to all registered RW 08 residents. Pick yours up at:",
+  "Belum terdaftar?": "Not registered yet?",
+  "Hak pilih diperiksa pakai e-KTP. Kalau namamu belum terdaftar, hubungi:":
+    "Voting rights are checked with your e-KTP. If your name is not registered yet, contact:",
   "Ketua RT masing-masing (RT 01, 02, 03)": "Your respective RT head (RT 01, 02, 03)",
-  "Pos Digital Warga RW 08": "RW 08 Residents' Digital Post",
-  "Daftar via Email: info@ciburial.org": "Register via Email: info@ciburial.org",
+  "Email: info@ciburial.org": "Email: info@ciburial.org",
   "Bagaimana Suara Dicatat": "How Votes Are Recorded",
   "Satu orang hanya bisa memilih satu kali per agenda":
     "Each person can vote only once per agenda",
@@ -764,7 +763,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Dokumen & PDF": "Documents & PDFs",
   "Panduan teknis, aturan, dan proposal desa": "Technical guides, rules, and village proposals",
   "Asisten Ciburial": "Ciburial Assistant",
-  "Tanya apa pun soal administrasi desa": "Ask anything about village administration",
+  "Tanya soal kampung dan layanan Ciburial": "Ask anything about village administration",
   "Poin sesi hanya untuk warga berkartu. Masuk dengan e-KTP untuk mengumpulkan poin.":
     "Session points are only for residents with a card. Sign in with a e-KTP to collect points.",
   "Sesi belum tercatat. Coba lagi sebentar.":
@@ -799,7 +798,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Keluar": "Sign Out",
   "Wilujeng sumping,": "Welcome,",
   "Wilujeng sumping di Ruang Belajar": "Welcome to the Learning Space",
-  "Pilih layanan pembelajaran yang ingin kamu akses hari ini. Terbuka untuk umum, tanpa perlu masuk atau menempel kartu.":
+  "Mangga, pilih yang mau dibaca atau ditonton. Ruang Belajar terbuka untuk umum — tidak perlu login, tidak perlu menempel kartu.":
     "Choose the learning service you want to access today. Open to the public, no need to sign in or tap a card.",
 
   /* ── components/learning-hub/AuthScreen.tsx ── */
@@ -827,7 +826,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
 
   /* ── app/ai/page.tsx ── */
   "Siapa ketua pelaksana program ini?": "Who is the executive chair of this program?",
-  "Cara donasi untuk PJU gimana?": "How do I donate for the street lighting?",
+  "Cara dukung PJU gimana?": "How do I donate for the street lighting?",
   "Bank sampah dapat poin berapa?": "How many points does the waste bank give?",
   "Ruang Belajar harus login dulu?": "Do I have to log in to the Learning Space first?",
   "Produk apa saja di Marketplace?": "What products are in the Marketplace?",
@@ -855,7 +854,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Input suara": "Voice input",
   "Bicara sekarang...": "Speak now...",
   "Tanya soal Ciburial...": "Ask about Ciburial...",
-  "AI Ciburial dapat membuat kesalahan. Harap verifikasi informasi penting secara mandiri.":
+  "Jawaban AI bisa keliru. Untuk angka uang dan jadwal, cek halaman Transparansi dan Kalender.":
     "Ciburial AI can make mistakes. Please verify important information independently.",
 
   /* ── app/error.tsx ── */
@@ -872,15 +871,9 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "← Kembali ke Beranda": "← Back to Home",
 
   /* ── components/SelipanInfo.tsx ── */
-  "Diperbarui otomatis": "Updated automatically",
+  "Dari ANTARA, Republika, dan Detik": "From ANTARA, Republika, and Detik",
   "Baca di sumbernya →": "Read at the source →",
-  "Info Sehat Anak & Bunda": "Child & Mother Health Info",
-  "Info Keamanan Lingkungan": "Neighbourhood Safety Info",
-  "Info Zakat & Kebaikan": "Zakat & Giving Info",
-  "Info Lingkungan & Sampah": "Environment & Waste Info",
-  "Info Kampung & Daerah": "Village & Regional Info",
+  "Berita terkait": "Related news",
   "Info Pelayanan & Kampung": "Public Services & Village Info",
   "Info Usaha & Ekonomi Warga": "Local Business & Economy Info",
-  "Info Demokrasi & Musyawarah": "Democracy & Deliberation Info",
-  "Info Belajar & Pendidikan": "Learning & Education Info",
 };

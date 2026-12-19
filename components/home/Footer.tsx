@@ -168,7 +168,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             © {new Date().getFullYear()} Ciburial Eco Digital
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 400, color: "var(--warna-teks-lembut)", lineHeight: 1.4 }}>
-            Built by <strong style={{ color: "var(--warna-utama)", fontWeight: 700 }}>Ubay Rahmat</strong>
+            Dibuat oleh <strong style={{ color: "var(--warna-utama)", fontWeight: 700 }}>Ubay Rahmat</strong>
           </div>
         </div>
 

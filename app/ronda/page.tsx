@@ -14,7 +14,7 @@ function CaraKerja() {
   const steps = [
     { i: "01", t: "Petugas terjadwal", d: "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.", icon: <Shield size={16} /> },
     { i: "02", t: "Tempel e-KTP", d: "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.", icon: <CreditCard size={16} /> },
-    { i: "03", t: "Tercatat", d: "Kehadiran tercatat rapi, termasuk yang telat dan yang berhalangan.", icon: <CheckCircle size={16} /> },
+    { i: "03", t: "Tercatat", d: "Yang hadir, yang telat, dan yang berhalangan sama-sama tercatat.", icon: <CheckCircle size={16} /> },
     { i: "04", t: "Laporan kejadian", d: "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.", icon: <Sparkles size={16} /> },
   ];
   return (
@@ -554,7 +554,7 @@ export default function RondaKioskPage() {
           {/* Footer watermark */}
           <div style={{ padding:"12px 20px", borderTop:"1px solid var(--warna-garis)", textAlign:"center", flexShrink:0 }}>
             <div style={{ fontSize:12, color:"var(--warna-teks-samar)", fontWeight:500 }}>
-              Absensi ronda · data aman di server
+              Absensi ronda · hanya petugas terjadwal yang bisa absen
             </div>
           </div>
         </div>
@@ -562,7 +562,7 @@ export default function RondaKioskPage() {
 
       </div>{/* end kiosk-grid */}
       <div style={{ width: "100%", maxWidth: 1152, margin: "0 auto", padding: "0 clamp(16px, 4vw, 24px) 32px", boxSizing: "border-box" }}>
-        <SelipanInfo topik="ronda" judul="Info Keamanan Lingkungan" />
+        <SelipanInfo topik="ronda" judul="Berita terkait" />
       </div>
     </div>
   );

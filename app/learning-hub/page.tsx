@@ -30,7 +30,7 @@ export default function LearningHubPage() {
       )}
       <Dashboard user={TAMU} onLogout={() => {}} showToast={showToast} />
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px) 48px" }}>
-        <SelipanInfo topik="ruang-belajar" judul="Info Belajar & Pendidikan" />
+        <SelipanInfo topik="ruang-belajar" judul="Berita terkait" />
       </div>
     </div>
   );

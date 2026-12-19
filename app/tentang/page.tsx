@@ -22,19 +22,19 @@ const timEksekutif = [
 ];
 const divisi = [
   {
-    icon: <HandHeart size={20} />, nama: "Syiar & Sosial", full: "Keagamaan & Dana Sosial", tugas: "Pengajian, PHBI, tanggap bencana, & santunan",
+    icon: <HandHeart size={20} />, nama: "Keagamaan dan dana sosial", full: "Pengajian, santunan, dan tanggap bencana", tugas: "Pengajian, PHBI, tanggap bencana, & santunan",
     ketua: { nama: "— Hasil Voting —" }, wakil: { nama: "— Hasil Voting —" }
   },
   {
-    icon: <Building size={20} />, nama: "Infrastruktur & Lingkungan", full: "Bangunan & Lingkungan Kampung", tugas: "Balai warga, lampu jalan, saluran air, dan aset kampung",
+    icon: <Building size={20} />, nama: "Bangunan dan lingkungan kampung", full: "Balai warga, lampu jalan, dan saluran air", tugas: "Balai warga, lampu jalan, saluran air, dan aset kampung",
     ketua: { nama: "— Hasil Voting —" }, wakil: { nama: "— Hasil Voting —" }
   },
   {
-    icon: <Wheat size={20} />, nama: "Ekonomi Terapan", full: "Pertanian & Usaha Warga", tugas: "Kebun warga, bank sampah, dan lapak jualan warga",
+    icon: <Wheat size={20} />, nama: "Pertanian dan usaha warga", full: "Kebun warga, bank sampah, dan lapak jualan", tugas: "Kebun warga, bank sampah, dan lapak jualan warga",
     ketua: { nama: "— Hasil Voting —" }, wakil: { nama: "— Hasil Voting —" }
   },
   {
-    icon: <Monitor size={20} />, nama: "Digital & Humas", full: "IT, Media, & Publikasi", tugas: "Website kampung, internet warga, dan laporan dana",
+    icon: <Monitor size={20} />, nama: "Website dan publikasi", full: "Website kampung, internet warga, dan laporan dana", tugas: "Website kampung, internet warga, dan laporan dana",
     ketua: { nama: "— Hasil Voting —" }, wakil: { nama: "— Hasil Voting —" }
   },
 ];
@@ -62,7 +62,7 @@ export default function TentangPage() {
       <header style={{ background: "var(--warna-utama-pekat)", padding: "clamp(40px,6vw,60px) 20px clamp(40px, 8vw, 80px)", textAlign: "center", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.05, backgroundImage: "radial-gradient(circle at 2px 2px, rgba(255,255,255,1) 1px, transparent 0)", backgroundSize: "24px 24px" }} />
         <div style={{ position: "relative", zIndex: 1 }}>
-          <h1 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 300, color: "var(--warna-permukaan)", letterSpacing: "-.02em", marginBottom: 12 }}>Tentang Kami</h1>
+          <h1 className="fnt" style={{ fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 300, color: "var(--warna-permukaan)", letterSpacing: "-.02em", marginBottom: 12 }}>Tentang Kampung Ciburial</h1>
         </div>
       </header>
 
@@ -89,10 +89,10 @@ export default function TentangPage() {
           </div>
           <div className="visi-cards" style={{ flex: 1, minWidth: 240, display: "flex", flexDirection: "column", gap: "clamp(8px, 2vw, 14px)" }}>
             {[
-              { no: "01", icon: "", t: "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan", d: "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini." },
-              { no: "02", icon: "", t: "Anak muda bisa belajar", d: "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial." },
-              { no: "03", icon: "", t: "Usaha warga berkembang", d: "Ada hasil kebun dan barang warga yang bisa dibeli di marketplace. Sampah yang masih bernilai ditimbang di bank sampah." },
-              { no: "04", icon: "", t: "Uang kampung dicatat terbuka", d: "Uang yang masuk dicatat di sini. Yang keluar juga. Kalau ada yang mau ngecek, tinggal buka." },
+              { icon: "", t: "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan", d: "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini." },
+              { icon: "", t: "Ruang Belajar dan perpustakaan kampung", d: "Ruang belajar dan perpustakaan kampung: komputer, buku, dan video pelajaran untuk anak dan pemuda Ciburial." },
+              { icon: "", t: "Jualan warga dan bank sampah", d: "Ada hasil kebun dan barang warga yang bisa dibeli di marketplace. Sampah yang masih bernilai ditimbang di bank sampah." },
+              { icon: "", t: "Uang kampung dicatat terbuka", d: "Uang yang masuk dicatat di sini. Yang keluar juga. Kalau ada yang mau ngecek, tinggal buka." },
             ].map((v, i) => (
               <div key={i} className={`rv ch d${i + 1} visi-card`}
                 style={{ padding: "clamp(14px, 3.5vw, 24px) clamp(16px, 4vw, 28px)", background: "var(--warna-permukaan)", borderRadius: "clamp(10px, 2.5vw, 16px)", border: "1px solid var(--warna-garis)", display: "flex", gap: "clamp(10px, 2.5vw, 18px)", alignItems: "flex-start", transition: "all .35s cubic-bezier(.22,1,.36,1)", cursor: "pointer" }}
@@ -109,7 +109,6 @@ export default function TentangPage() {
                   (e.currentTarget as HTMLElement).style.borderColor = "rgba(46,125,79,.15)";
                 }}
               >
-                <span className="fnt" style={{ fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 700, color: "var(--warna-aksi)", minWidth: "clamp(20px, 5vw, 28px)", paddingTop: 2 }}>{v.no}</span>
                 <span style={{ fontSize: "clamp(20px, 5vw, 28px)" }}>{v.icon}</span>
                 <div>
                   <div style={{ fontSize: "clamp(12px, 3.2vw, 16px)", fontWeight: 700, color: "var(--warna-utama)", marginBottom: "clamp(4px, 1vw, 6px)" }}>{v.t}</div>

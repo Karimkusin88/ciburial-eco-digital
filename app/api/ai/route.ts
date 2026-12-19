@@ -304,10 +304,10 @@ async function execTool(name: string, args: any, req?: NextRequest, keadaan?: { 
             { nama: "— Hasil Voting —", jabatan: "Bendahara" },
           ],
           divisi: [
-            { nama: "Divisi Syiar & Sosial", jabatan: "Keagamaan & Dana Sosial", tugas: "Pengajian, PHBI, tanggap bencana, & santunan" },
+            { nama: "Keagamaan dan dana sosial", jabatan: "Pengajian, santunan, tanggap bencana", tugas: "Pengajian, PHBI, tanggap bencana, & santunan" },
             { nama: "Divisi Infrastruktur & Lingkungan", jabatan: "Konstruksi Hijau & Maintenance", tugas: "Balai Serba Guna, PJU, drainase, & aset" },
-            { nama: "Divisi Ekonomi Terapan", jabatan: "Pertanian Warga & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
-            { nama: "Divisi Digital & Humas", jabatan: "IT, Media, & Publikasi", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
+            { nama: "Pertanian dan usaha warga", jabatan: "Kebun, bank sampah, lapak jualan", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
+            { nama: "Website dan publikasi", jabatan: "Website kampung, internet warga, laporan dana", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
           ],
           founder: { nama: "Ubay Rahmat H.", jabatan: "yang membangun website ini" },
         };

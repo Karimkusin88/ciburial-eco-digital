@@ -198,7 +198,7 @@ export default function KalenderPage() {
             })}
           </div>
         </div>
-        <SelipanInfo topik="kalender" judul="Info Kampung & Daerah" />
+        <SelipanInfo topik="kalender" judul="Berita terkait" />
       </div>
     </div>
   );

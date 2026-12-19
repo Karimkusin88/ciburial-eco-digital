@@ -108,7 +108,7 @@ export default function TukarPoinPage() {
   }
 
   async function requestTukar(h: Hadiah) {
-    if (!selectedKK) return showToast("Tap e-KTP kamu dulu!", "error");
+    if (!selectedKK) return showToast("Tempel e-KTP dulu ya.", "error");
     if (!saldo || saldo.total_poin < h.poin_dibutuhkan) return showToast("Poin tidak cukup!", "error");
     setLoading(true);
     try {
@@ -285,7 +285,7 @@ export default function TukarPoinPage() {
                         ? "Stok belum diatur pengurus"
                         : stokAda ? `Stok tersedia: ${h.stok}` : "Stok habis"}
                     </div>
-                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tap e-KTP kamu dulu!", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
+                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tempel e-KTP dulu ya.", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
                       style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(46,125,79,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                       {!stokAda ? "STOK HABIS" : cukup ? <><Zap size={16}/> TUKAR POIN</> : selectedKK ? "POIN KURANG" : "TAP KARTU DULU"}
                     </button>
@@ -312,7 +312,7 @@ export default function TukarPoinPage() {
           <div>
             {!selectedKK ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-<Info size={32} /> Tap e-KTP kamu dulu untuk melihat riwayat penukaranmu
+<Info size={32} /> Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu
               </div>
             ) : riwayat.length === 0 ? (
               <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>

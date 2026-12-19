@@ -86,13 +86,13 @@ export default function BankSampahPage() {
                 <div className="fnt" style={{ fontSize: "clamp(26px,6vw,36px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.1 }}>
                   {fmtKg(data.totKg)} kg
                 </div>
-                <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 4 }}>total sampah terkumpul</div>
+                <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 4 }}>Sampah terkumpul</div>
               </div>
               <div className="kartu-tenang" style={{ padding: "20px 16px", textAlign: "center" }}>
                 <div className="fnt" style={{ fontSize: "clamp(26px,6vw,36px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.1 }}>
                   {data.jumlahSetoran.toLocaleString("id-ID")}×
                 </div>
-                <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 4 }}>setoran warga tercatat</div>
+                <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 4 }}>Setoran tercatat</div>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export default function BankSampahPage() {
 
             <section className="kartu-tenang" style={{ padding: "20px clamp(16px,4vw,24px)", marginBottom: 16 }}>
               <h2 className="fnt" style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 560, color: "var(--warna-utama)" }}>
-                Jenis sampah &amp; poinnya
+                Jenis sampah dan poinnya
               </h2>
               <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                 Bawa sampah terpilah ke pengelola bank sampah. Ditimbang di tempat,
@@ -158,7 +158,7 @@ export default function BankSampahPage() {
             </a>
           </>
         )}
-        <SelipanInfo topik="bank-sampah" judul="Info Lingkungan & Sampah" />
+        <SelipanInfo topik="bank-sampah" judul="Berita terkait" />
       </main>
     </div>
   );

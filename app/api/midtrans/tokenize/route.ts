@@ -207,7 +207,7 @@ export async function POST(req: NextRequest) {
     // dan order_id + item dibuat server.
     const gross = Math.round(Number(body.gross_amount));
     if (!Number.isFinite(gross) || gross < DONASI_MIN || gross > DONASI_MAKS) {
-      return badRequest(`Nominal donasi harus antara Rp${DONASI_MIN.toLocaleString("id-ID")} dan Rp${DONASI_MAKS.toLocaleString("id-ID")}.`);
+      return badRequest(`Nominal dukungan harus antara Rp${DONASI_MIN.toLocaleString("id-ID")} dan Rp${DONASI_MAKS.toLocaleString("id-ID")}.`);
     }
     const program = teks(body.program, 100);
     // Nama donatur dari form, diteruskan ke webhook lewat custom_field2

@@ -56,7 +56,7 @@ export default function SelipanInfo({ topik, judul }: { topik: string; judul: st
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
         <h2 className="fnt" style={{ margin: 0, fontSize: 22, fontWeight: 560, color: "var(--warna-utama)" }}>{judul}</h2>
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--warna-teks-samar)" }}>
-          Diperbarui otomatis
+          Dari ANTARA, Republika, dan Detik
         </span>
       </div>
       <div style={{ display: "grid", gap: 12 }}>
