@@ -195,7 +195,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 200px),1fr))", gap: "clamp(8px, 2vw, 12px)", marginBottom: 24 }}>
             {[
               { id: "bank", icon: <Landmark size={24} strokeWidth={1.5} />, t: "Transfer Bank", detail: `No. Rek: ${SEABANK_REKENING}\nA.n: Ubay Rahmat H`, copyText: SEABANK_REKENING },
-              { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", detail: "0x71723715478b344164e992b49ae1fceb6467888b", copyText: "0x71723715478b344164e992b49ae1fceb6467888b" },
+              { id: "evm", icon: <Crypto size={24} strokeWidth={1.5} />, t: "Crypto (EVM)", detail: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb", copyText: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb" },
               { id: "paypal", icon: <img src="/logo-paypal.png" alt="PayPal" width={24} height={24} style={{ objectFit: "contain" }} />, t: "PayPal", detail: formPayPalTerbuka ? "ISI NAMA & NOMINAL US$ DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL US$" },
               { id: "midtrans", icon: <Smartphone size={24} strokeWidth={1.5} />, t: "QRIS & E-Wallet", detail: formDonasiTerbuka ? "ISI NAMA & NOMINAL DI BAWAH" : "KLIK UNTUK ISI NAMA & NOMINAL" },
             ].map((m, i) => (

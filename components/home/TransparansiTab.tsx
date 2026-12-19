@@ -499,8 +499,8 @@ export default function TransparansiTab() {
       id: "crypto",
       icon: <Crypto size={22} strokeWidth={1.5} />,
       title: "Crypto (EVM)",
-      detail: "0x71723715478b344164e992b49ae1fceb6467888b",
-      copyText: "0x71723715478b344164e992b49ae1fceb6467888b",
+      detail: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb",
+      copyText: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb",
     },
     {
       id: "paypal",

@@ -70,7 +70,7 @@ Transparansi (/transparansi) — laporan dana kampung terbuka. Dana dukungan/don
 Proposal (/proposal) — dokumen program dan RAB.
 Tentang (/tentang) — profil dan struktur yang tercatat.
 Bank sampah: warga menyetor sampah terpilah, tercatat beratnya, dapat poin, poin ditukar di Tukar Poin.
-Dukung Ciburial: QRIS dan e-wallet lewat Midtrans di website, atau transfer SeaBank (kode 901) No. Rek ${SEABANK_REKENING} a.n. Ubay Rahmat H. Minimum donasi online Rp10.000.
+Dukung Ciburial: QRIS dan e-wallet lewat Midtrans di website, transfer SeaBank (kode 901) No. Rek ${SEABANK_REKENING} a.n. Ubay Rahmat H, atau Crypto (EVM) ke alamat resmi 0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb. Minimum donasi online Rp10.000.
 Kontak resmi: umum halo@ciburial.org atau info@ciburial.org, keuangan/transparansi bendahara@ciburial.org, marketplace/penjual marketplace@ciburial.org, WhatsApp +62 855-2093-4340.
 RAB Tahap 1 di Proposal: Rp12.955.000 untuk 20 titik PJU material saja, instalasi swadaya. Jangan menyebut target/alokasi lain di luar proposal.
 
