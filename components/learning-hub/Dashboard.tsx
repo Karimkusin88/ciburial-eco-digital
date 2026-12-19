@@ -127,6 +127,42 @@ export function Dashboard({
     };
   }, []);
 
+  useEffect(() => {
+    const elemen = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".lh-sec-head, .lh-book, .lh-video, .lh-surat-baris, .lh-note",
+      ),
+    ).filter((item) => !item.classList.contains("terlihat"));
+
+    if (!elemen.length) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      elemen.forEach((item) => item.classList.add("terlihat"));
+      return;
+    }
+
+    elemen.forEach((item, indeks) => {
+      item.classList.add("lh-reveal");
+      item.style.setProperty("--lh-delay", `${Math.min((indeks % 6) * 45, 225)}ms`);
+    });
+
+    const pengamat = new IntersectionObserver(
+      (entri) => {
+        entri.forEach((item) => {
+          if (!item.isIntersecting) return;
+          item.target.classList.add("terlihat");
+          pengamat.unobserve(item.target);
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
+    );
+
+    elemen.forEach((item) => pengamat.observe(item));
+    return () => pengamat.disconnect();
+  }, [tab, memuat, books.length, videos.length, searchQuery, rakAktif, kanalAktif, jumlahRak]);
+
   const eBooks = useMemo(
     () => books.filter((b) => !b.jenis_buku || b.jenis_buku === "ebook"),
     [books],
@@ -401,9 +437,6 @@ export function Dashboard({
       <>
         <section className="lh-hero">
           <div>
-            <div className="lh-eyebrow">
-              {teks(bahasa, "Terbuka untuk umum · tanpa login", "Open to everyone · no login")}
-            </div>
             <h1>
               {bahasa === "en" ? (
                 <>
@@ -937,6 +970,7 @@ export function Dashboard({
     { key: "surat", label: teks(bahasa, "Surat warga", "Resident letters"), icon: <FileText size={16} /> },
     { key: "asisten", label: teks(bahasa, "Asisten", "Assistant"), icon: <Bot size={16} /> },
   ];
+  const indeksTabAktif = tab === "awal" ? 0 : tabs.findIndex((item) => item.key === tab);
 
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
@@ -997,7 +1031,11 @@ export function Dashboard({
             </div>
           )}
 
-          <nav className="lh-tabs" aria-label={teks(bahasa, "Bagian Ruang Belajar", "Learning Space sections")}>
+          <nav
+            className={`lh-tabs ${indeksTabAktif < 0 ? "tanpa-aktif" : ""}`}
+            style={{ "--lh-tab-aktif": Math.max(indeksTabAktif, 0) } as React.CSSProperties}
+            aria-label={teks(bahasa, "Bagian Ruang Belajar", "Learning Space sections")}
+          >
             {tabs.map((item) => {
               const aktif = tab === item.key || (tab === "awal" && item.key === "buku");
               return (
@@ -1008,9 +1046,9 @@ export function Dashboard({
                   onClick={() => pindahTab(item.key)}
                   aria-pressed={tab === item.key}
                 >
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                  <span className="lh-tab-isi">
                     {item.icon}
-                    {item.label}
+                    <span>{item.label}</span>
                   </span>
                 </button>
               );
