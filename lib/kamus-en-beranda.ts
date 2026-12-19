@@ -87,7 +87,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
     "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
   "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial.": "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial.",
-  "Builder": "Builder",
+  "Founder & Builder": "Founder & Builder",
 
   /* ── components/home/TransparansiTab.tsx ── */
   "Butuh min. 2 bulan data untuk chart": "At least 2 months of data are needed for the chart",
