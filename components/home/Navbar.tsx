@@ -76,7 +76,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
         <button onClick={() => go("tentang")} aria-label={teks(bahasa, "Beranda Karang Taruna Ciburial", "Karang Taruna Ciburial home")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 8, padding: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-ciburial.svg" alt="" width={26} height={26} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
-          <span className="fnt" style={{ fontSize: 17, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Karang Taruna Ciburial</span>
+          <span className="fnt" style={{ fontSize: "clamp(14px,4vw,17px)", fontWeight: 600, whiteSpace: "nowrap", color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Karang Taruna Ciburial</span>
         </button>
 
         {/* Desktop: Ciburial menampung halaman kampung; pintu lain
