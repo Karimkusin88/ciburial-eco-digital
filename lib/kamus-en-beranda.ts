@@ -82,7 +82,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kampung Ciburial, RW 08 Desa Hanjuang, Bungbulang, Garut. Masjid Al Husain pusat ibadah warga; kegiatan kampung berjalan di Balai Warga.":
     "Kampung Ciburial, RW 08 Hanjuang Village, Bungbulang, Garut. Al Husain Mosque is the center of residents' worship; kampung activities take place at the Balai Warga (community hall).",
   "Peta Lokasi Ciburial Eco Digital": "Map of Ciburial Eco Digital's Location",
-  "Founder & Builder": "Founder & Builder",
+  "> Founder & Builder": "> Founder & Builder",
   "Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.":
     "I believe good work is born from the courage to begin and the perseverance to see it through. Not waiting for perfection, not waiting for orders. Built patiently, tested without compromise, and refined until it is worthy of use.",
   "Maka terlahirlah Ciburial Eco Digital.": "And so, Ciburial Eco Digital was born.",

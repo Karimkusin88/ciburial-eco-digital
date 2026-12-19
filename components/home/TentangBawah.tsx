@@ -353,11 +353,11 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             )}
             {/* STORY MODAL */}
             {showStory && (
-                <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(20px, 5vw, 80px) clamp(12px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
-                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 500, width: "100%", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
+                <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(12px, 3vw, 32px) clamp(10px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
+                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", minHeight: "calc(100dvh - clamp(24px, 6vw, 64px))", display: "flex", flexDirection: "column", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
 
                         {/* Header / Cover */}
-                        <div style={{ height: "clamp(100px, 20vw, 160px)", background: "linear-gradient(135deg,#1C3A2B 0%,#178A4C 100%)", position: "relative", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
+                        <div style={{ height: "clamp(120px, 24vw, 170px)", flexShrink: 0, background: "linear-gradient(135deg,#1C3A2B 0%,#178A4C 100%)", position: "relative", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
                             <div style={{ position: "absolute", top: "clamp(12px, 3vw, 20px)", right: "clamp(12px, 3vw, 20px)" }}>
                                 <button onClick={() => setShowStory(false)} style={{ width: "clamp(28px, 7vw, 36px)", height: "clamp(28px, 7vw, 36px)", borderRadius: "50%", background: "rgba(255,255,255,.2)", border: "none", color: "white", fontSize: "clamp(14px, 3.5vw, 18px)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,.4)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,.2)"}>X</button>
                             </div>
@@ -367,20 +367,20 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         </div>
 
                         {/* Body */}
-                        <div style={{ padding: "clamp(28px, 7vw, 50px) clamp(16px, 4vw, 40px) clamp(20px, 5vw, 40px)" }}>
+                        <div style={{ padding: "clamp(44px, 10vw, 60px) clamp(22px, 6vw, 44px) clamp(30px, 7vw, 46px)", flex: 1, display: "flex", flexDirection: "column" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
-                                    <div style={{ fontSize: "clamp(12px, 3.5vw, 15px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
-                                    <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, color: "#178A4C", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>Founder &amp; Builder</div>
+                                    <div style={{ fontSize: "clamp(17px, 4.6vw, 21px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
+                                    <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(13px, 3.8vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
                                 </div>
                                 <div style={{ marginLeft: "auto" }}>
-                                    <span className="fnt" style={{ fontSize: "clamp(20px, 6vw, 32px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>
+                                    <span className="fnt" style={{ fontSize: "clamp(28px, 7vw, 38px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: "clamp(16px, 4vw, 24px)", fontSize: "clamp(12px, 3.2vw, 15px)", lineHeight: 1.75, color: "#405348" }}>
-                                <p style={{ margin: 0 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
-                                <p className="fnt" style={{ margin: "clamp(12px, 3vw, 18px) 0 0", fontSize: "clamp(17px, 4.8vw, 24px)", lineHeight: 1.35, fontWeight: 650, color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.</p>
+                            <div style={{ marginTop: "clamp(34px, 8vw, 52px)", color: "#33463A", flex: 1, display: "flex", flexDirection: "column" }}>
+                                <p className="fnt" style={{ margin: 0, fontSize: "clamp(20px, 5.6vw, 26px)", lineHeight: 1.62, fontWeight: 500 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
+                                <p style={{ margin: "auto 0 0", paddingTop: "clamp(34px, 8vw, 52px)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(19px, 5.4vw, 27px)", lineHeight: 1.45, fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
                             </div>
                         </div>
                     </div>
@@ -390,6 +390,11 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             <style>{`
  @keyframes storyFadeIn { from { opacity: 0 } to { opacity: 1 } }
  @keyframes storySlideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+ .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #178A4C; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
+ @keyframes storyCursorBlink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
+ @media (prefers-reduced-motion: reduce) {
+   .story-cursor { animation: none; }
+ }
  `}</style>
         </>
     );
