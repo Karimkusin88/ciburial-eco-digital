@@ -367,20 +367,21 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         </div>
 
                         {/* Body */}
-                        <div style={{ padding: "clamp(46px, 11vw, 56px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
+                        <div style={{ padding: "clamp(42px, 10vw, 52px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
                                     <div style={{ fontSize: "clamp(18px, 4.8vw, 21px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
                                     <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
+                                    <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(11px, 3.1vw, 13px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
                                 </div>
                                 <div style={{ marginLeft: "auto" }}>
                                     <span className="fnt" style={{ fontSize: "clamp(30px, 7.4vw, 38px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: "clamp(26px, 6.5vw, 34px)", color: "#33463A" }}>
+                            <div style={{ marginTop: "clamp(22px, 5.5vw, 30px)", color: "#33463A" }}>
                                 <p className="fnt story-philosophy" style={{ margin: 0, fontWeight: 500 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
-                                <p className="story-closing" style={{ margin: "clamp(26px, 6.5vw, 34px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
+                                <p className="story-closing" style={{ margin: "clamp(22px, 5.5vw, 30px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
                             </div>
                         </div>
                     </div>
