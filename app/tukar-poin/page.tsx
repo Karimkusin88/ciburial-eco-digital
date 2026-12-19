@@ -1,10 +1,14 @@
 "use client";
+// Tukar Poin — sekeluarga visual dengan Bank Sampah: hero hijau
+// terrazzo, visual kecil padat, animasi halus. Alur tetap: tap
+// e-KTP, saldo per orang, katalog dari database, stok dipesan,
+// permintaan menunggu persetujuan pengurus. 1 poin setara Rp500.
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
-import { 
-  Banknote, Smartphone, CreditCard, ShoppingCart, Package, 
-  History, Gift, ArrowLeft, Scan, Power, Info, 
-  Coins, Recycle, User, CheckCircle, X, ChevronRight, Zap
+import {
+  Banknote, Smartphone, CreditCard, ShoppingCart, Package,
+  History, Gift, ArrowLeft, Coins, Recycle, User, CheckCircle,
+  X, Zap, Info,
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
@@ -12,18 +16,18 @@ import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
 interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: number; stok: number | null; aktif?: boolean | null; }
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
 
-
-const KAT_MAP: Record<string, { l: string; i: React.ReactNode }> = {
-  "uang": { l: "Tarik Tunai", i: <Banknote size={18} /> },
-  "pulsa": { l: "Pulsa HP", i: <Smartphone size={18} /> },
-  "ewallet": { l: "Topup E-Wallet", i: <CreditCard size={18} /> },
-  "sembako": { l: "Sembako Eceran", i: <ShoppingCart size={18} /> },
-  "paket": { l: "Paket Sembako", i: <Package size={18} /> },
-  "riwayat": { l: "Riwayat", i: <History size={18} /> }
+const KAT_MAP: Record<string, { l: string; i: React.ReactNode; warna: string; ink: string }> = {
+  uang: { l: "Tarik Tunai", i: <Banknote size={20} />, warna: "#DDEBD2", ink: "#2E6B3E" },
+  pulsa: { l: "Pulsa HP", i: <Smartphone size={20} />, warna: "#DCEEE8", ink: "#17616A" },
+  ewallet: { l: "E-Wallet", i: <CreditCard size={20} />, warna: "#E4DEF0", ink: "#554878" },
+  sembako: { l: "Sembako", i: <ShoppingCart size={20} />, warna: "#F0DCC5", ink: "#85562E" },
+  paket: { l: "Paket Sembako", i: <Package size={20} />, warna: "#F7E7BD", ink: "#806018" },
+  riwayat: { l: "Riwayat", i: <History size={20} />, warna: "#DDE7F2", ink: "#3E6285" },
 };
+const katInfo = (k: string) =>
+  KAT_MAP[k] ?? { l: k, i: <Gift size={20} />, warna: "#E4F2E6", ink: "#1F6B43" };
 
 export default function TukarPoinPage() {
-  // Katalog hanya dari database; tidak ada katalog bawaan di kode.
   const [hadiahList, setHadiahList] = useState<Hadiah[]>([]);
   const [statusKatalog, setStatusKatalog] = useState<"memuat" | "ok" | "gagal">("memuat");
   const [selectedKK, setSelectedKK] = useState<{ nama: string; rt: string; nfc_id: string } | null>(null);
@@ -35,7 +39,6 @@ export default function TukarPoinPage() {
   const [confirm, setConfirm] = useState<Hadiah | null>(null);
   const [scanning, setScanning] = useState(false);
   const [manualNfcId, setManualNfcId] = useState("");
-  
   const nfcRef = useRef<any>(null);
 
   function showToast(msg: string, type = "success") {
@@ -45,7 +48,6 @@ export default function TukarPoinPage() {
 
   async function fetchHadiah() {
     if (!isSupabaseReady()) { setStatusKatalog("gagal"); return; }
-    // Toleran bila kolom aktif belum ada di tabel katalog_hadiah.
     let r = await supabase.from("katalog_hadiah")
       .select("id, nama, kategori, poin_dibutuhkan, stok, aktif")
       .eq("aktif", true).order("poin_dibutuhkan");
@@ -59,7 +61,6 @@ export default function TukarPoinPage() {
       .filter((h) => h.aktif !== false && Number(h.poin_dibutuhkan) > 0);
     setHadiahList(daftar);
     setStatusKatalog("ok");
-    // Tab awal mengikuti kategori pertama yang benar-benar ada di DB.
     setTab((prev) => (prev === "riwayat" || daftar.some((h) => h.kategori === prev)
       ? prev
       : daftar[0]?.kategori ?? "riwayat"));
@@ -94,9 +95,9 @@ export default function TukarPoinPage() {
       nfcRef.current = ndef;
       await ndef.scan();
       setScanning(true);
-      showToast("📡 NFC siap! Tempelkan e-KTP kamu…");
+      showToast("NFC siap. Tempelkan e-KTP kamu.");
       ndef.addEventListener("reading", ({ serialNumber }: any) => nfcAbsensi(serialNumber));
-    } catch { 
+    } catch {
       showToast("Gagal aktifkan NFC", "error");
       setScanning(false);
     }
@@ -122,7 +123,6 @@ export default function TukarPoinPage() {
         showToast(data?.error || "Permintaan belum tercatat, silakan coba lagi.", "error");
         fetchHadiah();
       } else {
-        // Belum selesai: permintaan menunggu persetujuan pengurus.
         showToast(data.pesan || `Permintaan ${h.nama} terkirim, menunggu persetujuan pengurus.`);
         setSaldo({ total_poin: data.saldo_poin || 0, total_setor_kg: data.total_setor_kg || 0 });
         setRiwayat(data.riwayat || []);
@@ -135,244 +135,445 @@ export default function TukarPoinPage() {
     setLoading(false);
   }
 
+  const kategoriTab = [...new Set(hadiahList.map((h) => h.kategori)), "riwayat"];
+  const hadiahTab = hadiahList.filter((h) => h.kategori === tab);
+  const saldoPoin = saldo?.total_poin || 0;
+
   return (
-    <div style={{ minHeight: "100vh", background: "#FAF8F3", color: "#1C3A2B", fontFamily: "'Segoe UI',system-ui,sans-serif", paddingBottom: 80 }}>
-      {/* Toast */}
+    <div className="tp-akar">
+      <style>{GAYA}</style>
+
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.type === "error" ? "#8B2020" : "#2E7D4F", color: "white", padding: "16px 32px", borderRadius: 99, zIndex: 999, fontSize: 14, fontWeight: 800, boxShadow: "0 10px 40px rgba(0,0,0,0.2)", animation: "float-heroic 4s infinite" }}>{toast.msg}</div>
+        <div role="status" className={`tp-toast ${toast.type === "error" ? "tp-toast-gagal" : ""}`}>{toast.msg}</div>
       )}
 
-      {/* Confirm modal */}
       {confirm && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(28,58,43,0.6)", backdropFilter: "blur(8px)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: "white", border: "1px solid rgba(46,125,79,0.2)", borderRadius: 24, padding: "40px 32px", maxWidth: 420, width: "100%", textAlign: "center", color: "#1C3A2B", boxShadow: "0 20px 60px rgba(46,125,79,0.15)" }}>
-            <div style={{ fontSize: 48, marginBottom: 16, display: "flex", justifyContent: "center", color: "#B8943F" }}>{KAT_MAP[confirm.kategori]?.i ? <div style={{transform: "scale(2.5)"}}>{KAT_MAP[confirm.kategori].i}</div> : <Gift size={48} />}</div>
-            <h3 style={{ margin: "0 0 12px", fontSize: 22, fontWeight: 900 }}>Konfirmasi Penukaran</h3>
-            <p style={{ color: "#2D5A40", margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>{confirm.nama}</p>
-            <div style={{ background: "rgba(46,125,79,0.06)", padding: "16px", borderRadius: 16, margin: "24px 0", border: "1px solid rgba(46,125,79,0.1)" }}>
-              <p style={{ color: "#1C3A2B", fontWeight: 900, fontSize: 32, margin: "0 0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Coins size={28}/> -{confirm.poin_dibutuhkan}</p>
-              <p style={{ color: "#4A7C59", fontSize: 12, margin: 0, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>Poin · setara {fmtRupiah(poinKeRupiah(confirm.poin_dibutuhkan))}</p>
+        <div className="tp-modal-latar" role="dialog" aria-modal="true" aria-label="Konfirmasi penukaran">
+          <div className="tp-modal">
+            <span className="tp-modal-ikon" style={{ background: katInfo(confirm.kategori).warna, color: katInfo(confirm.kategori).ink }}>
+              {katInfo(confirm.kategori).i}
+            </span>
+            <h3>Konfirmasi penukaran</h3>
+            <p className="tp-modal-nama">{confirm.nama}</p>
+            <div className="tp-modal-hitung">
+              <div><span>Saldo kamu</span><b>{saldoPoin.toLocaleString("id-ID")} poin</b><small>setara {fmtRupiah(poinKeRupiah(saldoPoin))}</small></div>
+              <div className="tp-modal-kurang"><span>Dipotong</span><b>−{confirm.poin_dibutuhkan.toLocaleString("id-ID")} poin</b><small>setara {fmtRupiah(poinKeRupiah(confirm.poin_dibutuhkan))}</small></div>
+              <div><span>Sisa poin</span><b>{Math.max(0, saldoPoin - confirm.poin_dibutuhkan).toLocaleString("id-ID")} poin</b><small>setara {fmtRupiah(poinKeRupiah(Math.max(0, saldoPoin - confirm.poin_dibutuhkan)))}</small></div>
             </div>
-            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 12px", fontWeight: 600 }}>Sisa poin kamu: <strong style={{ color: "#1C3A2B" }}>{(saldo?.total_poin || 0) - confirm.poin_dibutuhkan}</strong> (setara {fmtRupiah(poinKeRupiah(Math.max(0,(saldo?.total_poin || 0) - confirm.poin_dibutuhkan)))})</p>
-            <p style={{ color: "#4A7C59", fontSize: 13, margin: "0 0 32px", lineHeight: 1.6 }}>
-              Poin langsung dipotong dan stok dipesan untuk kamu, tetapi hadiah <strong>belum bisa diambil</strong>:
-              permintaanmu menunggu persetujuan pengurus bank sampah. Setelah statusnya disetujui,
-              ambil hadiahnya ke pengurus dengan membawa e-KTP yang sama.
-              Bila ditolak, poin dan stok dikembalikan.
+            <p className="tp-modal-catatan">
+              Poin langsung dipotong dan stok dipesan, tetapi hadiah <strong>belum bisa diambil</strong>.
+              Permintaan menunggu persetujuan pengurus bank sampah. Setelah disetujui,
+              ambil hadiahnya dengan membawa e-KTP yang sama. Bila ditolak, poin dan stok dikembalikan.
             </p>
-            <div style={{ display: "flex", gap: 12 }}>
-              <button onClick={() => setConfirm(null)} style={{ flex: 1, padding: "16px", borderRadius: 14, border: "2px solid rgba(28,58,43,0.15)", background: "transparent", color: "#1C3A2B", fontSize: 14, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><X size={16}/> Batal</button>
-              <button onClick={() => requestTukar(confirm)} disabled={loading} style={{ flex: 2, padding: "16px", borderRadius: 14, border: "none", background: "linear-gradient(135deg, #2E7D4F, #6FAF87)", color: "white", fontSize: 14, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", boxShadow: "0 8px 24px rgba(46,125,79,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                {loading ? "Mengirim permintaan…" : <><CheckCircle size={18}/> KIRIM PERMINTAAN</>}
+            <div className="tp-modal-tombol">
+              <button className="tp-batal" onClick={() => setConfirm(null)}><X size={16} /> Batal</button>
+              <button className="tp-kirim" onClick={() => requestTukar(confirm)} disabled={loading}>
+                {loading ? "Mengirim permintaan…" : <><CheckCircle size={18} /> Kirim permintaan</>}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Header HEROIC - Light Theme */}
-      <header style={{ background: "rgba(250,248,243,0.9)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(46,125,79,0.15)", padding: "20px 24px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", gap: 16 }}>
-        <a href="/" style={{ color: "#4A7C59", textDecoration: "none", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={16}/> Web Publik</a>
-        <div style={{ width: 1, height: 24, background: "rgba(111,175,135,0.3)" }}></div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ background: "rgba(46,125,79,0.1)", width: 40, height: 40, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#2E7D4F" }}><Coins size={24} /></div>
-          <div>
-            <div style={{ fontWeight: 900, fontSize: 18, color: "#1C3A2B", letterSpacing: "-0.02em" }}>Tukar Poin</div>
-          </div>
+      <header className="tp-header">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-ciburial.svg" alt="" width={34} height={34} />
+        <div className="tp-header-nama">
+          <div>Tukar Poin</div>
+          <small>Karang Taruna Ciburial</small>
         </div>
+        <nav>
+          <a href="/bank-sampah">Bank Sampah</a>
+          <a href="#katalog">Katalog</a>
+          <a href="/">Beranda</a>
+        </nav>
       </header>
 
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "clamp(24px, 5vw, 32px) clamp(16px, 4vw, 20px)" }}>
-        <p style={{ margin: "0 0 20px", padding: "12px 18px", borderRadius: 14, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.18)", color: "#2D5A40", fontSize: 14, fontWeight: 700, lineHeight: 1.6, textAlign: "center" }}>
-          1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}. Penukaran mengikuti katalog hadiah di bawah.
-        </p>
-        
-        {/* Identitas Kiosk NFC Style */}
-        <div style={{ background: "white", border: "1px solid rgba(46,125,79,0.15)", borderRadius: 24, padding: "clamp(24px, 5vw, 32px)", marginBottom: 32, boxShadow: "0 10px 40px rgba(0,0,0,0.05)", position: "relative", overflow: "hidden" }}>
-          
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
-            {/* Kolom Kiri: NFC Tap Area */}
-            <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRight: "1px solid rgba(46,125,79,0.1)", paddingRight: 24 }}>
-               <label style={{ fontSize: 11, fontWeight: 800, color: "#4A7C59", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 16, textAlign: "center" }}>e-KTP Kamu</label>
-               
-               <AnimasiTempelKartu scanning={scanning} berhasil={!!selectedKK} label="Tukar Poin" />
-               <div style={{ fontSize:13, fontWeight:600, letterSpacing:".02em", color: scanning ? "#2E7D4F" : "#4A7C59", marginBottom:16, transition:"color 0.4s", textAlign: "center" }}>
-                 {scanning ? "Tempelkan e-KTP ke HP…" : "Tap NFC Belum Aktif"}
-               </div>
-
-               <button onClick={scanning ? stopNFC : startNFC} 
-                 style={{
-                   width:"100%", padding:"12px 24px", borderRadius:12,
-                   background: scanning ? "rgba(200,50,50,0.05)" : "linear-gradient(135deg, #2E7D4F, #6FAF87)",
-                   color: scanning ? "#B23A2A" : "#fff",
-                   border: scanning ? "1px solid rgba(220,50,50,0.3)" : "none",
-                   fontSize:13, fontWeight:800, cursor: "pointer",
-                   boxShadow: scanning ? "none" : "0 8px 24px rgba(46,125,79,0.25)",
-                 }}>
-                 {scanning ? "Stop Scanning" : "Aktifkan NFC e-KTP"}
-               </button>
-
-               {/* Manual Input Fallback */}
-               <div style={{ display: "flex", gap: 8, marginTop: 16, width: "100%" }}>
-                 <input type="text" placeholder="Atau ketik ID..." value={manualNfcId} onChange={e => setManualNfcId(e.target.value)}
-                  style={{ flex: 1, padding: "10px", borderRadius: 8, border: "1px solid rgba(46,125,79,0.2)", fontSize: 12, outline: "none", background: "#FAF8F3" }} />
-                 <button onClick={() => { if(manualNfcId) { nfcAbsensi(manualNfcId); setManualNfcId(""); } }}
-                  style={{ padding: "10px 16px", borderRadius: 8, background: "rgba(46,125,79,0.1)", border: "1px solid rgba(46,125,79,0.2)", color: "#1C3A2B", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cek</button>
-               </div>
-            </div>
-
-            {/* Kolom Kanan: Saldo Info */}
-            <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            {selectedKK ? (
-              <div style={{ animation: "slideIn 0.4s ease" }}>
-                <div style={{ background: "linear-gradient(135deg, rgba(46,125,79,0.08), rgba(111,175,135,0.03))", padding: "20px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", marginBottom: 16 }}>
-                  <div style={{ fontSize: 11, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><User size={12}/> NAMA PEMILIK KARTU</div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: "#1C3A2B", lineHeight: 1.2 }}>{selectedKK.nama}</div>
-                  <div style={{ fontSize: 13, color: "#4A7C59", fontWeight: 600, marginTop: 4 }}>Warga RT {selectedKK.rt}</div>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Coins size={10}/> SALDO POIN KAMU</div>
-                    <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#2E7D4F", lineHeight: 1 }}>{saldo?.total_poin?.toLocaleString("id-ID") || 0}</div>
-                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Setara {fmtRupiah(poinKeRupiah(saldo?.total_poin || 0))} · milik kamu sendiri</div>
-                  </div>
-                  <div style={{ background: "white", padding: "16px", borderRadius: 16, border: "1px solid rgba(46,125,79,0.15)", boxShadow: "0 4px 12px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: 10, color: "#4A7C59", fontWeight: 800, letterSpacing: "0.1em", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}><Recycle size={10}/> KONTRIBUSI</div>
-                    <div style={{ fontSize: "clamp(24px, 4vw, 32px)", fontWeight: 900, color: "#1C3A2B", lineHeight: 1 }}>{Number(saldo?.total_setor_kg || 0).toFixed(1)} <span style={{ fontSize: 14, color: "#A8B5A9" }}>kg</span></div>
-                    <div style={{ fontSize: 11, color: "#4E5B52", fontWeight: 600, marginTop: 6 }}>Sampah Terdaur</div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div style={{ padding: "40px 20px", textAlign: "center", background: "#FAF8F3", border: "2px dashed rgba(46,125,79,0.2)", borderRadius: 16, color: "rgba(46,125,79,0.6)", fontSize: 14, fontWeight: 700, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-                <Info size={32} />
-                <p>Tap e-KTP kamu di samping<br/>untuk melihat saldo poinmu</p>
-              </div>
-            )}
-            </div>          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="hide-scroll" style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 16, marginBottom: 24 }}>
-          {[...new Set(hadiahList.map((h) => h.kategori)), "riwayat"].map((key) => {
-            const val = KAT_MAP[key] ?? { l: key, i: <Gift size={18} /> };
-            return (
-            <button key={key} onClick={() => setTab(key)} 
-              style={{ padding: "14px 20px", borderRadius: 99, fontSize: 13, fontWeight: 800, border: `1.5px solid ${tab === key ? "#2E7D4F" : "rgba(46,125,79,0.15)"}`, cursor: "pointer", background: tab === key ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "white", color: tab === key ? "white" : "#2D5A40", whiteSpace: "nowrap", transition: "all 0.3s", display: "flex", alignItems: "center", gap: 8, boxShadow: tab === key ? "0 8px 24px rgba(46,125,79,0.25)" : "0 2px 8px rgba(0,0,0,0.02)" }}>
-              {val.i} {val.l}
-            </button>
-            );
-          })}
-        </div>
-
-        {/* Catalog List */}
-        {tab !== "riwayat" && (
+      <section className="tp-hero">
+        <div className="tp-hero-in">
           <div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(250px,1fr))", gap: 16 }}>
-              {hadiahList.filter(h => h.kategori === tab).map(h => {
-                const stokAda = h.stok !== null && h.stok !== undefined && Number(h.stok) > 0;
-                const cukup = stokAda && saldo && saldo.total_poin >= h.poin_dibutuhkan;
-                return (
-                  <div key={h.id || h.nama} style={{ background: "white", borderRadius: 20, padding: 24, border: `1.5px solid ${cukup ? "rgba(46,125,79,0.3)" : "rgba(46,125,79,0.08)"}`, boxShadow: cukup ? "0 10px 30px rgba(46,125,79,0.1)" : "0 4px 12px rgba(0,0,0,0.03)", transition: "transform 0.3s" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
-                      <div style={{ color: cukup ? "#2E7D4F" : "#A8B5A9", background: "rgba(0,0,0,0.02)", width: 48, height: 48, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        {KAT_MAP[h.kategori]?.i ? <div style={{transform: "scale(1.8)"}}>{KAT_MAP[h.kategori].i}</div> : <Gift size={24} />}
-                      </div>
-                      <div style={{ background: cukup ? "rgba(46,125,79,0.1)" : "rgba(0,0,0,0.04)", padding: "6px 12px", borderRadius: 99, fontSize: 11, fontWeight: 800, color: cukup ? "#2E7D4F" : "#A8B5A9", border: `1px solid ${cukup ? "rgba(46,125,79,0.2)" : "transparent"}`, display: "flex", alignItems: "center", gap: 4 }}>
-                        <Coins size={12}/> {h.poin_dibutuhkan} Poin · setara {fmtRupiah(poinKeRupiah(h.poin_dibutuhkan))}
-                      </div>
-                    </div>
-                    <div style={{ fontWeight: 800, fontSize: 16, color: "#1C3A2B", marginBottom: 8, lineHeight: 1.4 }}>{h.nama}</div>
-                    <div style={{ fontSize: 12, color: stokAda ? "#4E5B52" : "#B8472F", marginBottom: 20, fontWeight: 700 }}>
-                      {h.stok === null || h.stok === undefined
-                        ? "Stok belum diatur pengurus"
-                        : stokAda ? `Stok tersedia: ${h.stok}` : "Stok habis"}
-                    </div>
-                    <button disabled={!stokAda} onClick={() => { if (!selectedKK) return showToast("Tempel e-KTP dulu ya.", "error"); if (cukup) setConfirm(h); else showToast("Poin kamu belum cukup untuk hadiah ini.", "error"); }}
-                      style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: cukup ? "linear-gradient(135deg, #2E7D4F, #6FAF87)" : "#F5F0E8", color: cukup ? "white" : "#A8B5A9", fontSize: 13, fontWeight: 800, cursor: cukup ? "pointer" : "not-allowed", transition: "all 0.3s", boxShadow: cukup ? "0 8px 24px rgba(46,125,79,0.3)" : "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                      {!stokAda ? "STOK HABIS" : cukup ? <><Zap size={16}/> TUKAR POIN</> : selectedKK ? "POIN KURANG" : "TAP KARTU DULU"}
-                    </button>
-                  </div>
-                );
-              })}
+            <div className="tp-eyebrow tp-naik">Setor · Kumpul poin · Tukar</div>
+            <h1 className="tp-naik tp-jeda1">Poinmu bisa jadi <em>kebutuhan rumah.</em></h1>
+            <p className="tp-naik tp-jeda2">
+              Tempel e-KTP, lihat saldomu, lalu pilih hadiahnya.
+              <strong> 1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}</strong>, penukaran mengikuti katalog di bawah.
+            </p>
+            <div className="tp-mini tp-naik tp-jeda3">
+              <span className="tp-tumpuk" aria-hidden="true">
+                {["uang", "pulsa", "sembako", "paket"].map((k) => (
+                  <span key={k} style={{ background: katInfo(k).warna, color: katInfo(k).ink }}>{katInfo(k).i}</span>
+                ))}
+              </span>
+              <span>{statusKatalog === "ok"
+                ? `${hadiahList.length} hadiah di katalog sekarang`
+                : "Memuat katalog hadiah…"}</span>
             </div>
-            {hadiahList.filter(h => h.kategori === tab).length === 0 && (
-              <div role="status" style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, lineHeight: 1.6 }}>
-                {statusKatalog === "memuat"
-                  ? "Memuat katalog hadiah dari server…"
-                  : statusKatalog === "gagal"
-                    ? "Katalog hadiah gagal dimuat dari server. Coba muat ulang halaman ini sebentar lagi."
-                    : hadiahList.length === 0
-                      ? "Belum ada hadiah yang tersedia. Pengurus belum mengisi katalog hadiah."
-                      : "Belum ada hadiah pada kategori ini."}
+          </div>
+
+          <div className="tp-kartu-saldo tp-naik tp-jeda2" aria-label="Saldo poin">
+            <div className="tp-kartu-atas">
+              <b>Kartu poin</b>
+              <span className="tp-lencana"><i />{selectedKK ? "Kartu terbaca" : "Belum ditempel"}</span>
+            </div>
+            <div className="tp-koin-scene" aria-hidden="true">
+              <span className="tp-koin tp-koin-a"><Coins size={22} /></span>
+              <span className="tp-koin tp-koin-b"><Coins size={30} /></span>
+              <span className="tp-koin tp-koin-c"><Gift size={22} /></span>
+            </div>
+            <div className="tp-saldo-angka">
+              <span>{selectedKK ? "Saldo poin kamu" : "Saldo poin"}</span>
+              <strong>{selectedKK ? saldoPoin.toLocaleString("id-ID") : "—"}</strong>
+              <small>{selectedKK
+                ? `setara ${fmtRupiah(poinKeRupiah(saldoPoin))} · milik kamu sendiri`
+                : `1 poin setara ${fmtRupiah(RUPIAH_PER_POIN)}`}</small>
+            </div>
+            <div className="tp-kartu-bawah">
+              <div><b>{selectedKK ? `${Number(saldo?.total_setor_kg || 0).toFixed(1)} kg` : "—"}</b><span>sampah disetor</span></div>
+              <div><b>{fmtRupiah(RUPIAH_PER_POIN)}</b><span>nilai 1 poin</span></div>
+              <div><b>{hadiahList.length || "—"}</b><span>pilihan hadiah</span></div>
+            </div>
+          </div>
+        </div>
+        <div className="tp-strip" aria-hidden="true">
+          <div className="tp-strip-track">
+            {[0, 1].map((s) => (
+              <div key={s} className="tp-strip-set">
+                <span><Coins size={16} /> 1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}</span>
+                <span><Recycle size={16} /> Poin dari setor bank sampah</span>
+                <span><Gift size={16} /> Hadiah mengikuti katalog</span>
+                <span><CheckCircle size={16} /> Diambil setelah disetujui pengurus</span>
+                <span><User size={16} /> Saldo per orang, dicek pakai e-KTP</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <main className="tp-isi">
+        <section className="tp-panel tp-muncul" aria-label="Tempel e-KTP">
+          <div className="tp-tap">
+            <span className="tp-label">e-KTP kamu</span>
+            <AnimasiTempelKartu scanning={scanning} berhasil={!!selectedKK} label="Tukar Poin" />
+            <div className={`tp-status-tap ${scanning ? "tp-status-aktif" : ""}`}>
+              {scanning ? "Tempelkan e-KTP ke HP…" : selectedKK ? "Kartu terbaca" : "Tap NFC belum aktif"}
+            </div>
+            <button className={`tp-tombol-nfc ${scanning ? "tp-tombol-stop" : ""}`} onClick={scanning ? stopNFC : startNFC}>
+              {scanning ? "Stop scanning" : "Aktifkan NFC e-KTP"}
+            </button>
+            <div className="tp-manual">
+              <input type="text" placeholder="Atau ketik ID…" value={manualNfcId}
+                onChange={(e) => setManualNfcId(e.target.value)} aria-label="ID kartu manual" />
+              <button onClick={() => { if (manualNfcId) { nfcAbsensi(manualNfcId); setManualNfcId(""); } }}>Cek</button>
+            </div>
+          </div>
+
+          <div className="tp-pemilik">
+            {selectedKK ? (
+              <>
+                <div className="tp-nama-pemilik">
+                  <span><User size={13} /> Nama pemilik kartu</span>
+                  <strong>{selectedKK.nama}</strong>
+                  <small>RT {selectedKK.rt}</small>
+                </div>
+                <div className="tp-dua-angka">
+                  <div>
+                    <span><Coins size={12} /> Saldo poin</span>
+                    <strong>{saldoPoin.toLocaleString("id-ID")}</strong>
+                    <small>setara {fmtRupiah(poinKeRupiah(saldoPoin))}</small>
+                  </div>
+                  <div>
+                    <span><Recycle size={12} /> Sudah disetor</span>
+                    <strong>{Number(saldo?.total_setor_kg || 0).toFixed(1)} <small>kg</small></strong>
+                    <small>sampah terdaur</small>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="tp-kosong-saldo">
+                <Info size={30} />
+                <p>Tempel e-KTP untuk melihat saldo poinmu.</p>
+                <small>Belum punya poin? Setor dulu di <a href="/bank-sampah">Bank Sampah</a>.</small>
               </div>
             )}
           </div>
-        )}
+        </section>
 
-        {/* Riwayat Tab */}
-        {tab === "riwayat" && (
-          <div>
-            {!selectedKK ? (
-              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-<Info size={32} /> Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu
-              </div>
-            ) : riwayat.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "clamp(30px, 6vw, 60px)", color: "#4E5B52", background: "white", borderRadius: 24, border: "1px dashed rgba(46,125,79,0.2)", fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-                <History size={32} /> Belum ada riwayat penukaran
-              </div>
-            ) : (
-              <div style={{ background: "white", borderRadius: 24, border: "1px solid rgba(46,125,79,0.15)", overflow: "hidden", boxShadow: "0 10px 40px rgba(0,0,0,0.03)" }}>
-                {riwayat.map((r, i) => {
-                  const SC: Record<string, string> = { pending: "#D4AC5A", diproses: "#4A7C59", selesai: "#6FAF87", ditolak: "#8B2020" };
+        <section id="katalog" className="tp-katalog tp-muncul" aria-label="Katalog hadiah">
+          <div className="tp-judul-bagian">
+            <h2>Pilih hadiahnya</h2>
+            <span>1 poin = {fmtRupiah(RUPIAH_PER_POIN)}</span>
+          </div>
+
+          <div className="tp-tab" role="tablist" aria-label="Kategori hadiah"
+            style={{ gridTemplateColumns: `repeat(${kategoriTab.length}, minmax(0, 1fr))` }}>
+            {kategoriTab.map((key) => {
+              const info = katInfo(key);
+              return (
+                <button key={key} role="tab" aria-selected={tab === key}
+                  className={tab === key ? "tp-tab-aktif" : ""} onClick={() => setTab(key)}>
+                  <span style={{ background: info.warna, color: info.ink }}>{info.i}</span>
+                  <b>{info.l}</b>
+                </button>
+              );
+            })}
+          </div>
+
+          {tab !== "riwayat" && (
+            hadiahTab.length > 0 ? (
+              <div className="tp-grid">
+                {hadiahTab.map((h, idx) => {
+                  const stokAda = h.stok !== null && h.stok !== undefined && Number(h.stok) > 0;
+                  const cukup = Boolean(stokAda && selectedKK && saldoPoin >= h.poin_dibutuhkan);
+                  const kurang = Math.max(0, h.poin_dibutuhkan - saldoPoin);
+                  const persen = selectedKK
+                    ? Math.min(100, Math.round((saldoPoin / h.poin_dibutuhkan) * 100))
+                    : 0;
+                  const info = katInfo(h.kategori);
                   return (
-                    <div key={r.id} style={{ padding: "20px 24px", borderBottom: i < riwayat.length - 1 ? "1px solid rgba(46,125,79,0.08)" : "none", display: "flex", alignItems: "center", gap: 16 }}>
-                      <div style={{ color: "#2E7D4F", background: "rgba(46,125,79,0.05)", width: 44, height: 44, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        {KAT_MAP[r.katalog_hadiah?.kategori]?.i || <Gift size={20} />}
+                    <article key={h.id || h.nama} className={`tp-hadiah ${cukup ? "tp-hadiah-cukup" : ""}`}
+                      style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}>
+                      <div className="tp-hadiah-atas">
+                        <span className="tp-hadiah-ikon" style={{ background: info.warna, color: info.ink }}>{info.i}</span>
+                        <span className={`tp-stok ${stokAda ? "" : "tp-stok-habis"}`}>
+                          {h.stok === null || h.stok === undefined
+                            ? "Stok belum diatur"
+                            : stokAda ? `Stok ${h.stok}` : "Stok habis"}
+                        </span>
                       </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 800, fontSize: 15, color: "#1C3A2B", marginBottom: 4 }}>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</div>
-                        <div style={{ fontSize: 12, color: "#4E5B52", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}><Coins size={12}/> {r.poin_dipakai} Poin (setara {fmtRupiah(poinKeRupiah(r.poin_dipakai || 0))}) · {new Date(r.tgl_request).toLocaleDateString("id-ID")}</div>
+                      <h3>{h.nama}</h3>
+                      <div className="tp-harga">
+                        <Coins size={15} />
+                        <b>{h.poin_dibutuhkan.toLocaleString("id-ID")} poin</b>
+                        <span>setara {fmtRupiah(poinKeRupiah(h.poin_dibutuhkan))}</span>
                       </div>
-                      <div style={{ background: (SC[r.status] || "#4E5B52") + "15", color: SC[r.status] || "#4E5B52", border: `1px solid ${(SC[r.status] || "#4E5B52")}40`, borderRadius: 99, padding: "6px 16px", fontSize: 11, fontWeight: 800, letterSpacing: "0.03em", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-                        {r.status === 'selesai' ? <CheckCircle size={12}/> : r.status === 'pending' ? <History size={12}/> : <Info size={12}/>}
-                        {r.status === 'pending' ? "Menunggu persetujuan"
-                          : r.status === 'selesai' ? "Disetujui"
-                          : r.status === 'ditolak' ? "Ditolak — poin dikembalikan"
-                          : r.status}
-                      </div>
-                    </div>
+                      {selectedKK && stokAda && (
+                        <div className="tp-progres" aria-label={cukup ? "Poin cukup" : `Kurang ${kurang} poin`}>
+                          <i style={{ width: `${persen}%` }} />
+                          <span>{cukup ? "Poinmu cukup" : `Kurang ${kurang.toLocaleString("id-ID")} poin lagi`}</span>
+                        </div>
+                      )}
+                      <button disabled={!stokAda}
+                        onClick={() => {
+                          if (!selectedKK) return showToast("Tempel e-KTP dulu ya.", "error");
+                          if (cukup) setConfirm(h);
+                          else showToast("Poin kamu belum cukup untuk hadiah ini.", "error");
+                        }}>
+                        {!stokAda ? "Stok habis" : cukup ? <><Zap size={16} /> Tukar poin</> : selectedKK ? "Poin kurang" : "Tap kartu dulu"}
+                      </button>
+                    </article>
                   );
                 })}
               </div>
-            )}
-            {selectedKK && riwayat.length > 0 && (
-              <p style={{ fontSize: 13, color: "#4A7C59", lineHeight: 1.6, marginTop: 16 }}>
-                Status <strong>Menunggu persetujuan</strong> berarti permintaanmu sudah tercatat dan stoknya dipesan,
-                tetapi hadiah belum bisa diambil. Setelah status berubah menjadi <strong>Disetujui</strong>,
-                ambil hadiahnya ke pengurus bank sampah dengan membawa e-KTP yang sama.
-                Bila <strong>Ditolak</strong>, poinmu dikembalikan ke saldo.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+            ) : (
+              <div role="status" className="tp-kosong">
+                <Gift size={32} />
+                <p>
+                  {statusKatalog === "memuat"
+                    ? "Memuat katalog hadiah dari server…"
+                    : statusKatalog === "gagal"
+                      ? "Katalog hadiah gagal dimuat dari server. Coba muat ulang halaman ini sebentar lagi."
+                      : hadiahList.length === 0
+                        ? "Belum ada hadiah yang tersedia. Pengurus belum mengisi katalog hadiah."
+                        : "Belum ada hadiah pada kategori ini."}
+                </p>
+              </div>
+            )
+          )}
 
-      <style>{`
-        @keyframes pulse-ring {
-          0%  { transform: scale(0.85); opacity: 0.75; }
-          100% { transform: scale(1.7);  opacity: 0; }
-        }
-        @keyframes pulse-ring2 {
-          0%  { transform: scale(0.85); opacity: 0.45; }
-          100% { transform: scale(2.3);  opacity: 0; }
-        }
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+          {tab === "riwayat" && (
+            !selectedKK ? (
+              <div className="tp-kosong"><Info size={32} /><p>Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu.</p></div>
+            ) : riwayat.length === 0 ? (
+              <div className="tp-kosong"><History size={32} /><p>Belum ada riwayat penukaran.</p></div>
+            ) : (
+              <>
+                <div className="tp-riwayat">
+                  {riwayat.map((r) => {
+                    const info = katInfo(r.katalog_hadiah?.kategori ?? "");
+                    const status = r.status === "pending" ? "Menunggu persetujuan"
+                      : r.status === "selesai" ? "Disetujui"
+                      : r.status === "ditolak" ? "Ditolak — poin dikembalikan"
+                      : r.status;
+                    return (
+                      <div key={r.id} className="tp-riwayat-baris">
+                        <span className="tp-riwayat-ikon" style={{ background: info.warna, color: info.ink }}>{info.i}</span>
+                        <div>
+                          <b>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</b>
+                          <small>
+                            <Coins size={12} /> {Number(r.poin_dipakai || 0).toLocaleString("id-ID")} poin
+                            {" "}(setara {fmtRupiah(poinKeRupiah(r.poin_dipakai || 0))})
+                            {" · "}{new Date(r.tgl_request).toLocaleDateString("id-ID")}
+                          </small>
+                        </div>
+                        <span className={`tp-status tp-status-${r.status}`}>
+                          {r.status === "selesai" ? <CheckCircle size={12} /> : r.status === "pending" ? <History size={12} /> : <Info size={12} />}
+                          {status}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="tp-catatan">
+                  Status <strong>Menunggu persetujuan</strong> berarti permintaanmu sudah tercatat dan stoknya dipesan,
+                  tetapi hadiah belum bisa diambil. Setelah status berubah menjadi <strong>Disetujui</strong>,
+                  ambil hadiahnya ke pengurus bank sampah dengan membawa e-KTP yang sama.
+                  Bila <strong>Ditolak</strong>, poinmu dikembalikan ke saldo.
+                </p>
+              </>
+            )
+          )}
+        </section>
+
+        <a className="tp-kembali" href="/bank-sampah"><ArrowLeft size={16} /> Kembali ke Bank Sampah</a>
+      </main>
     </div>
   );
 }
+
+const GAYA = `
+.tp-akar{min-height:100vh;background:#FAF8F3;color:#1C3A2B;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}
+.tp-akar *{box-sizing:border-box}
+.tp-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:11px;padding:11px clamp(15px,4vw,28px);background:rgba(250,248,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(23,61,41,.12)}
+.tp-header-nama{line-height:1.1}.tp-header-nama div{font-weight:900;font-size:17px}.tp-header-nama small{color:#5B6B5E;font-weight:650}
+.tp-header nav{margin-left:auto;display:flex;align-items:center;gap:18px}.tp-header nav a{color:#2D5A40;text-decoration:none;font-size:13.5px;font-weight:750}
+.tp-hero{position:relative;overflow:hidden;background:linear-gradient(118deg,rgba(23,138,76,.94),rgba(14,77,46,.96)),url('/tekstur-terrazzo.jpg');background-size:auto,520px;color:#FFFDF8}
+.tp-hero:before{content:"";position:absolute;inset:0;opacity:.16;background-image:radial-gradient(circle at 12% 20%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 84% 16%,#E4B95C 0 3px,transparent 3.5px),radial-gradient(circle at 70% 82%,#fff 0 2px,transparent 2.5px);background-size:150px 130px,210px 170px,180px 160px}
+.tp-hero-in{position:relative;max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(28px,5vw,52px) clamp(15px,4vw,28px) 34px}
+.tp-eyebrow{color:#FFE09A;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.tp-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(37px,5.7vw,62px);font-weight:560;line-height:1.02;letter-spacing:-.025em;margin:0 0 16px;max-width:610px}
+.tp-hero h1 em{color:#FFE09A}
+.tp-hero p{font-size:16.5px;line-height:1.65;color:#EAF4EC;max-width:540px;margin:0 0 22px}
+.tp-mini{display:flex;align-items:center;gap:12px;font-weight:750;font-size:14px}
+.tp-tumpuk{display:flex}.tp-tumpuk span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,253,248,.85);margin-left:-8px;animation:tp-melayang 4.5s ease-in-out infinite}
+.tp-tumpuk span:first-child{margin-left:0}.tp-tumpuk span:nth-child(2){animation-delay:.5s}.tp-tumpuk span:nth-child(3){animation-delay:1s}.tp-tumpuk span:nth-child(4){animation-delay:1.5s}
+.tp-kartu-saldo{position:relative;background:rgba(255,253,248,.97);color:#1C3A2B;border-radius:28px;padding:20px;box-shadow:0 24px 55px rgba(4,42,25,.28);transform:rotate(1deg)}
+.tp-kartu-saldo:before{content:"";position:absolute;inset:9px;border:1.5px dashed #D8C9A8;border-radius:21px;pointer-events:none}
+.tp-kartu-atas{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tp-lencana{display:inline-flex;align-items:center;gap:6px;background:#E8F2DF;color:#2D5A40;font-size:12px;font-weight:850;padding:6px 9px;border-radius:99px}
+.tp-lencana i{width:7px;height:7px;border-radius:50%;background:#178A4C;animation:tp-denyut 2.2s infinite}
+.tp-koin-scene{position:relative;height:74px;display:flex;align-items:center;justify-content:center;gap:10px}
+.tp-koin{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#F7E7BD;color:#806018;border:2px dashed rgba(128,96,24,.45);animation:tp-melayang 4s ease-in-out infinite}
+.tp-koin-b{width:62px;height:62px;background:#FFE09A;animation-delay:.6s}.tp-koin-c{background:#DDEBD2;color:#2E6B3E;animation-delay:1.2s}
+.tp-saldo-angka{position:relative;text-align:center}.tp-saldo-angka span{display:block;color:#5B6B5E;font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.tp-saldo-angka strong{display:block;font-family:Georgia,serif;font-size:52px;line-height:1.05;color:#173D29}
+.tp-saldo-angka small{color:#5B6B5E;font-weight:700}
+.tp-kartu-bawah{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tp-kartu-bawah div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:15px;padding:10px 6px;text-align:center}
+.tp-kartu-bawah b{display:block;color:#173D29;font-size:16px}.tp-kartu-bawah span{font-size:11px;color:#5B6B5E;font-weight:700}
+.tp-strip{position:relative;overflow:hidden;background:#10281C;color:#FFF7DF}
+.tp-strip-track{display:flex;width:max-content;animation:tp-jalan 32s linear infinite}.tp-strip:hover .tp-strip-track{animation-play-state:paused}
+.tp-strip-set{display:flex;align-items:center;gap:30px;padding:11px 15px 11px 30px;white-space:nowrap;font-size:13.5px;font-weight:750}
+.tp-strip-set span{display:inline-flex;align-items:center;gap:8px}
+.tp-isi{max-width:1060px;margin:0 auto;padding:clamp(22px,4vw,36px) clamp(15px,4vw,28px)}
+.tp-panel{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:0;background:#fff;border:1px solid rgba(23,61,41,.12);border-radius:28px;overflow:hidden;box-shadow:0 16px 42px rgba(23,61,41,.08)}
+.tp-tap{padding:clamp(20px,4vw,30px);display:flex;flex-direction:column;align-items:center;border-right:1px solid rgba(23,61,41,.1);background:radial-gradient(circle at 50% 0,rgba(23,138,76,.09),transparent 62%)}
+.tp-label{font-size:11px;font-weight:900;color:#2D5A40;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.tp-status-tap{font-size:13px;font-weight:750;color:#5B6B5E;margin:12px 0 16px;text-align:center}.tp-status-aktif{color:#178A4C}
+.tp-tombol-nfc{width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;font-size:14px;font-weight:850;cursor:pointer;box-shadow:0 10px 24px rgba(23,138,76,.25);transition:transform .2s,box-shadow .2s}
+.tp-tombol-nfc:hover{transform:translateY(-2px)}.tp-tombol-stop{background:#FBEAE6;color:#B23A2A;box-shadow:none;border:1px solid rgba(178,58,42,.3)}
+.tp-manual{display:flex;gap:8px;width:100%;margin-top:14px}
+.tp-manual input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(23,61,41,.2);background:#FAF8F3;font-size:13px;outline:none}
+.tp-manual input:focus{border-color:#178A4C;box-shadow:0 0 0 3px rgba(23,138,76,.15)}
+.tp-manual button{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid rgba(23,61,41,.16);background:#E8F2DF;color:#173D29;font-weight:800;cursor:pointer}
+.tp-pemilik{padding:clamp(20px,4vw,30px);display:flex;flex-direction:column;justify-content:center}
+.tp-nama-pemilik{background:linear-gradient(135deg,rgba(23,138,76,.1),rgba(228,185,92,.12));border:1px solid rgba(23,138,76,.18);border-radius:18px;padding:18px;margin-bottom:14px;animation:tp-naik .45s both}
+.tp-nama-pemilik span{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#2D5A40}
+.tp-nama-pemilik strong{display:block;font-size:25px;line-height:1.2;margin-top:5px}.tp-nama-pemilik small{color:#5B6B5E;font-weight:700}
+.tp-dua-angka{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tp-dua-angka>div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:18px;padding:16px;animation:tp-naik .45s .08s both}
+.tp-dua-angka span{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#2D5A40}
+.tp-dua-angka strong{display:block;font-size:31px;line-height:1.15;color:#178A4C;margin-top:5px}
+.tp-dua-angka>div:last-child strong{color:#173D29}.tp-dua-angka small{color:#5B6B5E;font-weight:700}
+.tp-kosong-saldo{height:100%;min-height:220px;border:2px dashed rgba(23,138,76,.25);border-radius:20px;background:#FAF8F3;color:#5B6B5E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px}
+.tp-kosong-saldo p{margin:0;font-weight:800;font-size:16px}.tp-kosong-saldo a{color:#178A4C;font-weight:850}
+.tp-katalog{margin-top:clamp(28px,5vw,44px)}
+.tp-judul-bagian{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.tp-judul-bagian h2{font-family:Georgia,serif;font-size:clamp(29px,4.5vw,42px);font-weight:560;margin:0;color:#173D29}
+.tp-judul-bagian span{background:#F7E7BD;color:#806018;border:1px dashed rgba(128,96,24,.45);padding:7px 12px;border-radius:99px;font-size:13px;font-weight:900;white-space:nowrap}
+.tp-tab{display:grid;gap:8px;background:#fff;border:1px solid rgba(23,61,41,.12);border-radius:20px;padding:8px;box-shadow:0 10px 30px rgba(23,61,41,.06);margin-bottom:18px}
+.tp-tab button{min-width:0;min-height:58px;border:0;border-radius:14px;background:transparent;color:#2D5A40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:7px 3px;transition:background .25s,color .25s,transform .25s}
+.tp-tab button span{width:30px;height:30px;border-radius:10px;display:grid;place-items:center}
+.tp-tab button b{font-size:12px;line-height:1.1;text-align:center}
+.tp-tab button:hover{transform:translateY(-1px)}
+.tp-tab .tp-tab-aktif{background:#173D29;color:#FFFDF8;box-shadow:0 10px 22px rgba(23,61,41,.22)}
+.tp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tp-hadiah{background:#fff;border:1.5px solid rgba(23,61,41,.1);border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(23,61,41,.05);display:flex;flex-direction:column;animation:tp-naik .5s both;transition:transform .25s,box-shadow .25s,border-color .25s}
+.tp-hadiah:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(23,61,41,.11)}
+.tp-hadiah-cukup{border-color:rgba(23,138,76,.38)}
+.tp-hadiah-atas{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.tp-hadiah-ikon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;animation:tp-melayang 5s ease-in-out infinite}
+.tp-stok{background:#E8F2DF;color:#2D5A40;border-radius:99px;padding:6px 10px;font-size:11.5px;font-weight:850;white-space:nowrap}
+.tp-stok-habis{background:#FBEAE6;color:#B23A2A}
+.tp-hadiah h3{font-size:17px;line-height:1.35;margin:0 0 10px;color:#173D29}
+.tp-harga{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#806018;font-size:13px;margin-bottom:14px}
+.tp-harga b{color:#173D29;font-size:15px}
+.tp-progres{position:relative;height:24px;background:#EEF3EA;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.tp-progres i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#178A4C,#E4B95C);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tp-progres span{position:relative;display:grid;place-items:center;height:100%;font-size:11.5px;font-weight:900;color:#173D29;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.tp-hadiah>button{margin-top:auto;width:100%;min-height:48px;border:0;border-radius:14px;background:#F1EDE3;color:#8A958C;font-size:13.5px;font-weight:900;cursor:not-allowed;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s}
+.tp-hadiah-cukup>button{background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(23,138,76,.25)}
+.tp-hadiah-cukup>button:hover{transform:translateY(-2px)}
+.tp-kosong{background:#fff;border:1.5px dashed rgba(23,138,76,.28);border-radius:24px;color:#5B6B5E;text-align:center;padding:clamp(34px,6vw,58px) 22px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:750;line-height:1.6}
+.tp-kosong p{margin:0;max-width:520px}
+.tp-riwayat{background:#fff;border:1px solid rgba(23,61,41,.12);border-radius:24px;overflow:hidden;box-shadow:0 12px 34px rgba(23,61,41,.06)}
+.tp-riwayat-baris{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid rgba(23,61,41,.08);animation:tp-naik .45s both}
+.tp-riwayat-baris:last-child{border-bottom:0}
+.tp-riwayat-ikon{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.tp-riwayat-baris>div{flex:1;min-width:0}.tp-riwayat-baris b{display:block;color:#173D29}
+.tp-riwayat-baris small{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:#5B6B5E;font-weight:650;margin-top:3px}
+.tp-status{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 11px;font-size:11.5px;font-weight:900;white-space:nowrap;background:#EEF3EA;color:#2D5A40}
+.tp-status-pending{background:#FBF0D2;color:#806018}.tp-status-selesai{background:#DDEBD2;color:#2E6B3E}.tp-status-ditolak{background:#FBEAE6;color:#B23A2A}
+.tp-catatan{color:#2D5A40;line-height:1.65;font-size:13.5px;margin:16px 2px 0}
+.tp-kembali{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:#2D5A40;text-decoration:none;font-weight:850}
+.tp-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999;max-width:calc(100vw - 28px);background:#173D29;color:#fff;padding:14px 22px;border-radius:99px;font-size:14px;font-weight:800;text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.22);animation:tp-toast .35s both}
+.tp-toast-gagal{background:#8B2020}
+.tp-modal-latar{position:fixed;inset:0;z-index:100;background:rgba(16,40,28,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
+.tp-modal{width:100%;max-width:460px;background:#FFFDF8;border-radius:28px;padding:28px 24px;text-align:center;box-shadow:0 28px 70px rgba(4,42,25,.32);animation:tp-modal .38s cubic-bezier(.2,1.25,.35,1) both;max-height:calc(100vh - 36px);overflow:auto}
+.tp-modal-ikon{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto 14px;animation:tp-melayang 4s ease-in-out infinite}
+.tp-modal h3{font-family:Georgia,serif;font-size:27px;font-weight:560;margin:0 0 6px;color:#173D29}
+.tp-modal-nama{font-weight:850;color:#2D5A40;margin:0 0 18px}
+.tp-modal-hitung{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tp-modal-hitung>div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:16px;padding:12px 6px}
+.tp-modal-hitung span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#5B6B5E}
+.tp-modal-hitung b{display:block;font-size:16px;color:#173D29;margin:4px 0 2px}
+.tp-modal-hitung small{color:#5B6B5E;font-weight:700;font-size:11px}
+.tp-modal-hitung .tp-modal-kurang{background:#FBF0D2;border-color:rgba(128,96,24,.25)}
+.tp-modal-catatan{color:#2D5A40;font-size:13.5px;line-height:1.65;margin:0 0 22px}
+.tp-modal-tombol{display:flex;gap:10px}
+.tp-modal-tombol button{min-height:52px;border-radius:15px;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tp-batal{flex:1;background:transparent;border:1.5px solid rgba(23,61,41,.2);color:#173D29}
+.tp-kirim{flex:2;border:0;background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;box-shadow:0 12px 26px rgba(23,138,76,.28)}
+.tp-kirim:disabled{opacity:.65;cursor:wait}
+.tp-naik{animation:tp-naik .65s both}.tp-jeda1{animation-delay:.08s}.tp-jeda2{animation-delay:.16s}.tp-jeda3{animation-delay:.24s}
+.tp-muncul{animation:tp-naik .6s both}
+@keyframes tp-naik{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes tp-melayang{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes tp-denyut{70%{box-shadow:0 0 0 7px rgba(23,138,76,0)}100%{box-shadow:0 0 0 0 rgba(23,138,76,0)}}
+@keyframes tp-jalan{to{transform:translateX(-50%)}}
+@keyframes tp-toast{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tp-modal{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:820px){
+ .tp-hero-in{grid-template-columns:1fr}.tp-kartu-saldo{max-width:560px}.tp-panel{grid-template-columns:1fr}
+ .tp-tap{border-right:0;border-bottom:1px solid rgba(23,61,41,.1)}
+ .tp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .tp-header nav a:not(:last-child){display:none}
+ .tp-hero-in{padding-top:26px}.tp-hero h1{font-size:39px}.tp-hero p{font-size:15.5px}
+ .tp-kartu-saldo{padding:16px;border-radius:24px}.tp-saldo-angka strong{font-size:44px}
+ .tp-kartu-bawah b{font-size:14px}.tp-kartu-bawah span{font-size:10px}
+ .tp-grid{grid-template-columns:1fr 1fr;gap:10px}.tp-hadiah{padding:14px;border-radius:19px}
+ .tp-hadiah-ikon{width:44px;height:44px;border-radius:14px}.tp-hadiah h3{font-size:15px}
+ .tp-stok{font-size:10.5px;padding:5px 8px}.tp-harga{font-size:12px}.tp-harga b{font-size:13.5px}
+ .tp-tab{gap:5px;padding:6px;border-radius:17px}.tp-tab button{min-height:54px;border-radius:12px}
+ .tp-tab button span{width:27px;height:27px}.tp-tab button b{font-size:10.5px}
+ .tp-dua-angka strong{font-size:26px}
+ .tp-riwayat-baris{align-items:flex-start;flex-wrap:wrap}.tp-status{margin-left:60px}
+ .tp-modal-hitung b{font-size:13.5px}.tp-modal-tombol{flex-direction:column-reverse}
+ .tp-modal-tombol button{width:100%}
+}
+@media(max-width:380px){.tp-grid{grid-template-columns:1fr}.tp-dua-angka{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+ .tp-akar *, .tp-akar *:before, .tp-akar *:after{animation:none!important;transition:none!important}
+}
+`;
