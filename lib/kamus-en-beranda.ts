@@ -11,14 +11,15 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "Some data failed to load. Only successfully loaded data is shown; please reload the page.",
 
   /* ── components/home/TentangTab.tsx (hero + diagram) ── */
-  "Donatur": "Donor",
-  "Uangnya dicatat di buku kas": "The money is recorded in the cash book",
-  "Catatannya bisa dibuka siapa saja": "Anyone can open the record",
+  "Donatur Berkontribusi": "Donors Contribute",
+  "Pengelolaan transparan dan terukur": "Transparent and measurable management",
+  "Masyarakat merasakan manfaatnya": "The community feels the benefit",
+  "Laporan terbuka": "Open reports",
   "Jalan kampung jadi terang: PJU": "The kampung road lights up: PJU",
   "Saluran air diperbaiki: drainase": "The water channel is repaired: drainage",
   "Sampah ditimbang di bank sampah": "Waste is weighed at the waste bank",
-  "Alur bantuan kampung: donatur membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja":
-    "Kampung support flow: a donor helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record",
+  "Alur bantuan kampung: donatur berkontribusi, pengelolaan transparan dan terukur, masyarakat merasakan manfaatnya, laporan terbuka":
+    "Kampung support flow: donors contribute, transparent and measurable management, the community feels the benefit, open reports",
   "Transparan. Terukur. Berdampak.": "Transparent. Measurable. Impactful.",
   "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil warga, dan mengurus layanan kampung.":
     "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell residents' goods, and manage kampung services.",
