@@ -29,8 +29,43 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
     const [expandedDonation, setExpandedDonation] = useState<string | null>(null);
     const [selectedDonationMethod, setSelectedDonationMethod] = useState<string | null>(null);
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
-    const setShowStory = (_v: boolean) => onTutupStory();
     const [bahasa] = useBahasa();
+    /* Animasi buka/tutup Story: pola kotak terungkap kiri-ke-kanan,
+       foto/nama naik, label & penutup diketik, filosofi per kalimat.
+       Tutup memudar + mengecil 200ms sebelum benar-benar dilepas. */
+    const [storyRender, setStoryRender] = useState(false);
+    const [storyClosing, setStoryClosing] = useState(false);
+    const [labelChars, setLabelChars] = useState(0);
+    const [closingChars, setClosingChars] = useState(0);
+    const storyLabel = "> Founder & Builder";
+    const storyClosingText = teks(bahasa, "Maka terlahirlah Ciburial Eco Digital.", "And so, Ciburial Eco Digital was born.");
+    const gerakDikurangi = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    useEffect(() => {
+        if (!showStory) { setStoryRender(false); setStoryClosing(false); return; }
+        setStoryRender(true);
+        setStoryClosing(false);
+        const label = "> Founder & Builder";
+        const penutup = teks(bahasa, "Maka terlahirlah Ciburial Eco Digital.", "And so, Ciburial Eco Digital was born.");
+        if (gerakDikurangi()) { setLabelChars(label.length); setClosingChars(penutup.length); return; }
+        setLabelChars(0);
+        setClosingChars(0);
+        const timers: number[] = [];
+        const ketik = (mulai: number, total: number, perKarakter: number, set: (n: number) => void) => {
+            for (let i = 1; i <= total; i++) timers.push(window.setTimeout(() => set(i), mulai + i * perKarakter));
+        };
+        ketik(250, label.length, 24, setLabelChars);
+        ketik(1150, penutup.length, 15, setClosingChars);
+        return () => timers.forEach((t) => window.clearTimeout(t));
+        // bahasa sengaja bukan dependensi: ganti bahasa saat Story terbuka
+        // tidak mengulang animasi dari awal.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showStory]);
+    const tutupStory = () => {
+        if (storyClosing) return;
+        if (gerakDikurangi()) { onTutupStory(); return; }
+        setStoryClosing(true);
+        window.setTimeout(() => onTutupStory(), 200);
+    };
     useEffect(() => {
         if (!showStory) return;
         const bodyOverflow = document.body.style.overflow;
@@ -364,32 +399,44 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 </div>
             )}
             {/* STORY MODAL */}
-            {showStory && createPortal(
-                <div style={{ position: "fixed", inset: 0, zIndex: 2147483647, overflow: "hidden", overscrollBehavior: "none", touchAction: "none", background: "rgba(28,58,43,.82)", backdropFilter: "blur(12px)", padding: "12px 10px", animation: "storyFadeIn .3s ease", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
-                        <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }} />
+            {(showStory || storyRender) && createPortal(
+                <div className={`story-backdrop${storyClosing ? " story-closing" : ""}`} style={{ position: "fixed", inset: 0, zIndex: 2147483647, overflow: "hidden", overscrollBehavior: "none", touchAction: "none", background: "rgba(28,58,43,.82)", backdropFilter: "blur(12px)", padding: "12px 10px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div className={`story-card${storyClosing ? " story-closing" : ""}`} style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative" }}>
+                        <div aria-hidden="true" className="story-grid" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }} />
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
-                            <div style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
+                            <div className="story-photo" style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
                                 <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
                             </div>
                         </div>
 
                         {/* Body */}
                         <div style={{ position: "relative", zIndex: 1, padding: "clamp(42px, 10vw, 52px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
-                            <button aria-label="Tutup Story" onClick={() => setShowStory(false)} style={{ position: "absolute", zIndex: 3, top: 18, right: "clamp(22px, 6vw, 42px)", minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "rgba(255,254,249,.72)", border: "1px solid rgba(23,61,41,.62)", color: "#173D29", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "rgba(34,197,94,.18)"; e.currentTarget.style.color = "#178A4C"; e.currentTarget.style.borderColor = "rgba(23,138,76,.82)"; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,254,249,.72)"; e.currentTarget.style.color = "#173D29"; e.currentTarget.style.borderColor = "rgba(23,61,41,.62)"; }}>[ x ]</button>
-                            <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
+                            <button aria-label="Tutup Story" onClick={tutupStory} style={{ position: "absolute", zIndex: 3, top: 18, right: "clamp(22px, 6vw, 42px)", minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "transparent", border: "1px solid rgba(23,61,41,.45)", color: "#173D29", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#178A4C"; e.currentTarget.style.borderColor = "rgba(23,138,76,.82)"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#173D29"; e.currentTarget.style.borderColor = "rgba(23,61,41,.45)"; }}>[ x ]</button>
+                            <div className="story-name" style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
                                     <div style={{ fontSize: "clamp(18px, 4.8vw, 21px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
-                                    <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
+                                    <div style={{ position: "relative", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>
+                                        <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{storyLabel}</span>
+                                        <span aria-hidden="true" style={{ visibility: "hidden" }}>{storyLabel}</span>
+                                        <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 0 }}>{storyLabel.slice(0, labelChars)}</span>
+                                    </div>
                                     <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(11px, 3.1vw, 13px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
                                 </div>
                             </div>
 
                             <div style={{ marginTop: "clamp(22px, 5.5vw, 30px)", color: "#33463A" }}>
-                                <p className="fnt story-philosophy" style={{ margin: 0, fontWeight: 500 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
-                                <p className="story-closing" style={{ margin: "clamp(22px, 5.5vw, 30px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
+                                <p className="fnt story-philosophy" style={{ margin: 0, fontWeight: 500 }}>
+                                    <span className="story-sentence">{teks(bahasa, "Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya.", "I believe good work is born from the courage to begin and the perseverance to see it through.")}</span>{" "}
+                                    <span className="story-sentence">{teks(bahasa, "Tidak menunggu sempurna, tidak menunggu perintah.", "Not waiting for perfection, not waiting for orders.")}</span>{" "}
+                                    <span className="story-sentence">{teks(bahasa, "Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.", "Built patiently, tested without compromise, and refined until it is worthy of use.")}</span>
+                                </p>
+                                <p className="story-closing" style={{ position: "relative", margin: "clamp(22px, 5.5vw, 30px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>
+                                    <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{storyClosingText}</span>
+                                    <span aria-hidden="true" style={{ visibility: "hidden" }}>{storyClosingText}<span className="story-cursor" /></span>
+                                    <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, right: 54 }}>{storyClosingText.slice(0, closingChars)}<span className={`story-cursor${closingChars >= storyClosingText.length ? " story-cursor-blink" : closingChars > 0 ? " story-cursor-typing" : ""}`} /></span>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -397,13 +444,30 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
             <style>{`
  @keyframes storyFadeIn { from { opacity: 0 } to { opacity: 1 } }
- @keyframes storySlideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+ @keyframes storySlideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+ @keyframes storyGridReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+ @keyframes storyRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+ @keyframes storySentenceIn { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
+ .story-backdrop { animation: storyFadeIn .25s ease backwards; transition: opacity .2s ease; }
+ .story-card { animation: storySlideUp .38s cubic-bezier(.22,1,.36,1) backwards; transition: opacity .2s ease, transform .2s ease; }
+ .story-backdrop.story-closing { opacity: 0; }
+ .story-card.story-closing { opacity: 0; transform: translateY(8px) scale(.97); }
+ .story-grid { animation: storyGridReveal .55s ease-out backwards; }
+ .story-photo { animation: storyRise .5s cubic-bezier(.22,1,.36,1) .15s backwards; }
+ .story-name { animation: storyRise .5s cubic-bezier(.22,1,.36,1) .25s backwards; }
+ .story-sentence { animation: storySentenceIn .45s ease-out backwards; }
+ .story-sentence:nth-child(1) { animation-delay: .55s; }
+ .story-sentence:nth-child(2) { animation-delay: .8s; }
+ .story-sentence:nth-child(3) { animation-delay: 1.05s; }
  .story-philosophy { font-size: clamp(21px, 5.7vw, 26px) !important; line-height: 1.58 !important; }
  .story-closing { font-size: clamp(18px, 5vw, 25px) !important; line-height: 1.45 !important; }
- .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #178A4C; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
+ .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #178A4C; opacity: 0; }
+ .story-cursor-typing { opacity: 1; }
+ .story-cursor-blink { opacity: 1; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
  @keyframes storyCursorBlink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
  @media (prefers-reduced-motion: reduce) {
-   .story-cursor { animation: none; }
+   .story-backdrop, .story-card, .story-grid, .story-photo, .story-name, .story-sentence { animation: none !important; transition: none !important; }
+   .story-cursor { animation: none; opacity: 1; }
  }
  `}</style>
         </>
