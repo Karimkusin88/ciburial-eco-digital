@@ -6,10 +6,14 @@
 import AnimasiTempelKartu from "@/components/nfc/AnimasiTempelKartu";
 import { useState, useEffect, useRef } from "react";
 import {
-  Banknote, Smartphone, CreditCard, ShoppingCart, Package,
-  History, Gift, ArrowLeft, Coins, Recycle, User, CheckCircle,
+  History, ArrowLeft, Recycle, User, CheckCircle,
   X, Zap, Info,
 } from "@/components/ui/IkonTangan";
+import {
+  BerasKampung, GulaKampung, HadiahKampung, KarungSetoran,
+  KartuEktp, KoinSimpul, MinyakKampung, PaketSembako,
+  PulsaKampung, SembakoKampung, TimbanganKampung, UangTunai,
+} from "@/components/ui/IkonCiburial";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
 
@@ -17,15 +21,28 @@ interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: 
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
 
 const KAT_MAP: Record<string, { l: string; i: React.ReactNode; warna: string; ink: string }> = {
-  uang: { l: "Tarik Tunai", i: <Banknote size={20} />, warna: "#DDEBD2", ink: "#2E6B3E" },
-  pulsa: { l: "Pulsa HP", i: <Smartphone size={20} />, warna: "#DCEEE8", ink: "#17616A" },
-  ewallet: { l: "E-Wallet", i: <CreditCard size={20} />, warna: "#E4DEF0", ink: "#554878" },
-  sembako: { l: "Sembako", i: <ShoppingCart size={20} />, warna: "#F0DCC5", ink: "#85562E" },
-  paket: { l: "Paket Sembako", i: <Package size={20} />, warna: "#F7E7BD", ink: "#806018" },
+  uang: { l: "Tarik Tunai", i: <UangTunai size={24} />, warna: "#DDEBD2", ink: "#2E6B3E" },
+  pulsa: { l: "Pulsa HP", i: <PulsaKampung size={24} />, warna: "#DCEEE8", ink: "#17616A" },
+  ewallet: { l: "E-Wallet", i: <KartuEktp size={24} />, warna: "#E4DEF0", ink: "#554878" },
+  sembako: { l: "Sembako", i: <SembakoKampung size={24} />, warna: "#F0DCC5", ink: "#85562E" },
+  paket: { l: "Paket Sembako", i: <PaketSembako size={24} />, warna: "#F7E7BD", ink: "#806018" },
   riwayat: { l: "Riwayat", i: <History size={20} />, warna: "#DDE7F2", ink: "#3E6285" },
 };
 const katInfo = (k: string) =>
-  KAT_MAP[k] ?? { l: k, i: <Gift size={20} />, warna: "#E4F2E6", ink: "#1F6B43" };
+  KAT_MAP[k] ?? { l: k, i: <HadiahKampung size={24} />, warna: "#E4F2E6", ink: "#1F6B43" };
+
+/* Ikon per hadiah, bukan satu ikon kategori diulang-ulang. */
+function ikonHadiah(nama: string, kategori: string, size = 34) {
+  const n = nama.toLowerCase();
+  if (/beras/.test(n)) return <BerasKampung size={size} />;
+  if (/gula/.test(n)) return <GulaKampung size={size} />;
+  if (/minyak/.test(n)) return <MinyakKampung size={size} />;
+  if (/paket/.test(n)) return <PaketSembako size={size} />;
+  if (/pulsa/.test(n)) return <PulsaKampung size={size} />;
+  if (/tunai|uang|saldo/.test(n)) return <UangTunai size={size} />;
+  if (kategori === "sembako") return <SembakoKampung size={size} />;
+  return <HadiahKampung size={size} />;
+}
 
 export default function TukarPoinPage() {
   const [hadiahList, setHadiahList] = useState<Hadiah[]>([]);
@@ -151,7 +168,7 @@ export default function TukarPoinPage() {
         <div className="tp-modal-latar" role="dialog" aria-modal="true" aria-label="Konfirmasi penukaran">
           <div className="tp-modal">
             <span className="tp-modal-ikon" style={{ background: katInfo(confirm.kategori).warna, color: katInfo(confirm.kategori).ink }}>
-              {katInfo(confirm.kategori).i}
+              {ikonHadiah(confirm.nama, confirm.kategori, 42)}
             </span>
             <h3>Konfirmasi penukaran</h3>
             <p className="tp-modal-nama">{confirm.nama}</p>
@@ -216,9 +233,9 @@ export default function TukarPoinPage() {
               <span className="tp-lencana"><i />{selectedKK ? "Kartu terbaca" : "Belum ditempel"}</span>
             </div>
             <div className="tp-koin-scene" aria-hidden="true">
-              <span className="tp-koin tp-koin-a"><Coins size={22} /></span>
-              <span className="tp-koin tp-koin-b"><Coins size={30} /></span>
-              <span className="tp-koin tp-koin-c"><Gift size={22} /></span>
+              <span className="tp-koin tp-koin-a"><KarungSetoran size={38} /></span>
+              <span className="tp-koin tp-koin-b"><KoinSimpul size={52} /></span>
+              <span className="tp-koin tp-koin-c"><HadiahKampung size={38} /></span>
             </div>
             <div className="tp-saldo-angka">
               <span>{selectedKK ? "Saldo poin kamu" : "Saldo poin"}</span>
@@ -238,11 +255,11 @@ export default function TukarPoinPage() {
           <div className="tp-strip-track">
             {[0, 1].map((s) => (
               <div key={s} className="tp-strip-set">
-                <span><Coins size={16} /> 1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}</span>
-                <span><Recycle size={16} /> Poin dari setor bank sampah</span>
-                <span><Gift size={16} /> Hadiah mengikuti katalog</span>
+                <span><KoinSimpul size={20} /> 1 poin setara {fmtRupiah(RUPIAH_PER_POIN)}</span>
+                <span><KarungSetoran size={20} /> Poin dari setor bank sampah</span>
+                <span><HadiahKampung size={20} /> Hadiah mengikuti katalog</span>
                 <span><CheckCircle size={16} /> Diambil setelah disetujui pengurus</span>
-                <span><User size={16} /> Saldo per orang, dicek pakai e-KTP</span>
+                <span><KartuEktp size={20} /> Saldo per orang, dicek pakai e-KTP</span>
               </div>
             ))}
           </div>
@@ -277,12 +294,12 @@ export default function TukarPoinPage() {
                 </div>
                 <div className="tp-dua-angka">
                   <div>
-                    <span><Coins size={12} /> Saldo poin</span>
+                    <span><KoinSimpul size={17} /> Saldo poin</span>
                     <strong>{saldoPoin.toLocaleString("id-ID")}</strong>
                     <small>setara {fmtRupiah(poinKeRupiah(saldoPoin))}</small>
                   </div>
                   <div>
-                    <span><Recycle size={12} /> Sudah disetor</span>
+                    <span><TimbanganKampung size={17} /> Sudah disetor</span>
                     <strong>{Number(saldo?.total_setor_kg || 0).toFixed(1)} <small>kg</small></strong>
                     <small>sampah terdaur</small>
                   </div>
@@ -333,7 +350,7 @@ export default function TukarPoinPage() {
                     <article key={h.id || h.nama} className={`tp-hadiah ${cukup ? "tp-hadiah-cukup" : ""}`}
                       style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}>
                       <div className="tp-hadiah-atas">
-                        <span className="tp-hadiah-ikon" style={{ background: info.warna, color: info.ink }}>{info.i}</span>
+                        <span className="tp-hadiah-ikon" style={{ background: info.warna, color: info.ink }}>{ikonHadiah(h.nama, h.kategori)}</span>
                         <span className={`tp-stok ${stokAda ? "" : "tp-stok-habis"}`}>
                           {h.stok === null || h.stok === undefined
                             ? "Stok belum diatur"
@@ -342,7 +359,7 @@ export default function TukarPoinPage() {
                       </div>
                       <h3>{h.nama}</h3>
                       <div className="tp-harga">
-                        <Coins size={15} />
+                        <KoinSimpul size={19} />
                         <b>{h.poin_dibutuhkan.toLocaleString("id-ID")} poin</b>
                         <span>setara {fmtRupiah(poinKeRupiah(h.poin_dibutuhkan))}</span>
                       </div>
@@ -366,7 +383,7 @@ export default function TukarPoinPage() {
               </div>
             ) : (
               <div role="status" className="tp-kosong">
-                <Gift size={32} />
+                <HadiahKampung size={42} />
                 <p>
                   {statusKatalog === "memuat"
                     ? "Memuat katalog hadiah dari server…"
@@ -396,11 +413,11 @@ export default function TukarPoinPage() {
                       : r.status;
                     return (
                       <div key={r.id} className="tp-riwayat-baris">
-                        <span className="tp-riwayat-ikon" style={{ background: info.warna, color: info.ink }}>{info.i}</span>
+                        <span className="tp-riwayat-ikon" style={{ background: info.warna, color: info.ink }}>{ikonHadiah(r.katalog_hadiah?.nama || r.nama_item_sementara || "", r.katalog_hadiah?.kategori ?? "", 32)}</span>
                         <div>
                           <b>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</b>
                           <small>
-                            <Coins size={12} /> {Number(r.poin_dipakai || 0).toLocaleString("id-ID")} poin
+                            <KoinSimpul size={16} /> {Number(r.poin_dipakai || 0).toLocaleString("id-ID")} poin
                             {" "}(setara {fmtRupiah(poinKeRupiah(r.poin_dipakai || 0))})
                             {" · "}{new Date(r.tgl_request).toLocaleDateString("id-ID")}
                           </small>
@@ -444,16 +461,16 @@ const GAYA = `
 .tp-hero h1 em{color:#FFE09A}
 .tp-hero p{font-size:16.5px;line-height:1.65;color:#EAF4EC;max-width:540px;margin:0 0 22px}
 .tp-mini{display:flex;align-items:center;gap:12px;font-weight:750;font-size:14px}
-.tp-tumpuk{display:flex}.tp-tumpuk span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,253,248,.85);margin-left:-8px;animation:tp-melayang 4.5s ease-in-out infinite}
-.tp-tumpuk span:first-child{margin-left:0}.tp-tumpuk span:nth-child(2){animation-delay:.5s}.tp-tumpuk span:nth-child(3){animation-delay:1s}.tp-tumpuk span:nth-child(4){animation-delay:1.5s}
+.tp-tumpuk{display:flex}.tp-tumpuk span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,253,248,.85);margin-left:-8px;animation:tp-melayang 4.5s ease-in-out infinite}
+.tp-tumpuk span svg{width:31px;height:31px}.tp-tumpuk span:first-child{margin-left:0}.tp-tumpuk span:nth-child(2){animation-delay:.5s}.tp-tumpuk span:nth-child(3){animation-delay:1s}.tp-tumpuk span:nth-child(4){animation-delay:1.5s}
 .tp-kartu-saldo{position:relative;background:rgba(255,253,248,.97);color:#1C3A2B;border-radius:28px;padding:20px;box-shadow:0 24px 55px rgba(4,42,25,.28);transform:rotate(1deg)}
 .tp-kartu-saldo:before{content:"";position:absolute;inset:9px;border:1.5px dashed #D8C9A8;border-radius:21px;pointer-events:none}
 .tp-kartu-atas{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tp-lencana{display:inline-flex;align-items:center;gap:6px;background:#E8F2DF;color:#2D5A40;font-size:12px;font-weight:850;padding:6px 9px;border-radius:99px}
 .tp-lencana i{width:7px;height:7px;border-radius:50%;background:#178A4C;animation:tp-denyut 2.2s infinite}
 .tp-koin-scene{position:relative;height:74px;display:flex;align-items:center;justify-content:center;gap:10px}
-.tp-koin{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#F7E7BD;color:#806018;border:2px dashed rgba(128,96,24,.45);animation:tp-melayang 4s ease-in-out infinite}
-.tp-koin-b{width:62px;height:62px;background:#FFE09A;animation-delay:.6s}.tp-koin-c{background:#DDEBD2;color:#2E6B3E;animation-delay:1.2s}
+.tp-koin{width:54px;height:54px;border-radius:42% 58% 46% 54% / 54% 44% 56% 46%;display:grid;place-items:center;background:#E8F2DF;color:#2E6B3E;border:1.5px solid rgba(23,61,41,.16);box-shadow:inset 0 -7px 0 rgba(23,61,41,.06);animation:tp-melayang 4s ease-in-out infinite}
+.tp-koin-b{width:70px;height:70px;background:#FFF3D6;animation-delay:.6s}.tp-koin-c{background:#F7E7BD;color:#806018;animation-delay:1.2s}
 .tp-saldo-angka{position:relative;text-align:center}.tp-saldo-angka span{display:block;color:#5B6B5E;font-size:12px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
 .tp-saldo-angka strong{display:block;font-family:Georgia,serif;font-size:52px;line-height:1.05;color:#173D29}
 .tp-saldo-angka small{color:#5B6B5E;font-weight:700}

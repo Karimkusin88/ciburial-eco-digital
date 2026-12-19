@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBahasa, t, TombolBahasa } from "@/lib/bahasa";
 import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
+import { KarungSetoran, KartuEktp, KoinSimpul, TimbanganKampung } from "@/components/ui/IkonCiburial";
 
 interface Jenis { nama: string; kategori: string; poinPerKg: number }
 interface Ringkasan {
@@ -27,17 +28,17 @@ const IKON: Record<string, React.ReactNode> = {
   kaleng: <path d="M15 9c0-3 18-3 18 0v30c0 3-18 3-18 0zM15 9c0 3 18 3 18 0M15 20c5 2 13 2 18 0M15 32c5 2 13 2 18 0M21 9c2 1 5 1 7 0" />,
   organik: <path d="M35 7C22 8 12 17 11 31c0 7 4 11 10 11 13 0 20-16 19-34-2 0-3 0-5-1zM13 40c5-12 13-21 24-28M20 31c4 0 7 1 9 3M25 22c3 0 6 1 8 3" />,
   elektronik: <path d="M15 5h19v38H15zM20 37h9M20 11h9M24 17l-5 9h6l-3 8 9-11h-6l3-6z" />,
-  timbangan: <path d="M10 42h28M14 42V24M34 42V24M8 24h32M24 24V9M14 13h20M24 9l-8 7M24 9l8 7M10 20l6-4 5 4c-3 3-8 3-11 0zM27 20l5-4 6 4c-3 3-8 3-11 0z" />,
-  karung: <path d="M18 7c3 3 9 3 12 0l-2 7h-8zM20 14c-7 4-11 11-10 19 1 8 7 11 14 11s13-3 14-11c1-8-3-15-10-19M17 28c5 2 10 2 15 0M19 36c3 1 7 1 10 0" />,
-  poin: <><circle cx="24" cy="24" r="17" /><path d="M24 14v20M29 18c-2-2-8-2-9 1-1 4 4 4 7 5 3 1 4 4 1 6-3 2-8 1-10-2" /></>,
   pilah: <path d="M8 18h13l-2 24H10zM27 18h13l-2 24H29zM7 18h15M26 18h15M14 12c2-4 6-4 7 0M33 12c2-4 6-4 7 0M15 27v8M33 27v8" />,
-  ektp: <><rect x="5" y="10" width="38" height="28" rx="4" /><path d="M11 18h9v8h-9zM26 18h11M26 25h8M11 33h15" /></>,
   daun: <path d="M38 8C24 9 13 18 12 32c0 6 3 9 9 9 12 0 18-14 18-31zM14 38c5-11 12-19 22-26" />,
   panah: <path d="M8 24h30M29 13l11 11-11 11" />,
   aman: <path d="M24 5l15 6v12c0 10-6 16-15 20C15 39 9 33 9 23V11zM17 24l5 5 10-11" />,
 };
 
 function Ikon({ nama, className = "bs-ikon" }: { nama: string; className?: string }) {
+  if (nama === "poin") return <KoinSimpul className={className} size={28} />;
+  if (nama === "karung") return <KarungSetoran className={className} size={34} />;
+  if (nama === "timbangan") return <TimbanganKampung className={className} size={30} />;
+  if (nama === "ektp") return <KartuEktp className={className} size={30} />;
   return (
     <svg className={className} viewBox="0 0 48 48" fill="none" stroke="currentColor"
       strokeWidth={2.15} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

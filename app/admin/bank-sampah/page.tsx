@@ -3,6 +3,8 @@ import { useState, useEffect, useMemo } from "react";
 import "../admin-styles-heroic.css";
 import { supabase, isSupabaseReady } from "@/lib/admin-supabase";
 import { aksiPoin } from "@/lib/ecoReward";
+import { BerasKampung, GulaKampung, HadiahKampung, KarungSetoran, KartuEktp, KoinSimpul, MinyakKampung, PaketSembako, PulsaKampung, SembakoKampung, TimbanganKampung, UangTunai } from "@/components/ui/IkonCiburial";
+import { Recycle, Settings, Trophy } from "@/components/ui/IkonTangan";
 
 // Saldo resmi PER ORANG (anggota_kk.saldo_poin). Saldo KK (saldo_poin)
 // hanya turunan yang disinkronkan server tiap operasi poin.
@@ -47,7 +49,6 @@ const chip = (aktif: boolean): React.CSSProperties => ({
   border: "1.5px solid rgba(45,90,64,0.25)", cursor: "pointer",
   background: aktif ? "#2d5a40" : "transparent", color: aktif ? "white" : "#4a5d4e",
 });
-const KATICON: Record<string, string> = { plastik: "♻️", kertas: "📄", logam: "🔧", organik: "🌿", elektronik: "💻" };
 const SUMBER_LABEL: Record<string, string> = {
   bank_sampah: "Bank sampah", koreksi_admin: "Koreksi admin", reset_admin: "Reset admin",
   tukar_poin: "Tukar hadiah", refund_tukar: "Pengembalian tukar", posyandu: "Posyandu",
@@ -384,7 +385,7 @@ export default function AdminBankSampahPage() {
   const previewPoin = form.jenis_sampah_id && Number(form.berat_kg) > 0
     ? Math.round(Number(form.berat_kg) * (jenisList.find((j) => j.id === form.jenis_sampah_id)?.poin_per_kg || 0))
     : null;
-  const MEDAL = ["🥇", "🥈", "🥉"];
+  const MEDAL = ["1", "2", "3"];
   // Peringkat penabung: urut total kg disetor (bukan saldo poin, yang
   // bisa berasal dari posyandu/ronda/dll). Seri kg -> poin KK lebih besar dulu.
   const peringkatKK = [...saldoKK].sort((a, b) =>
@@ -406,7 +407,7 @@ export default function AdminBankSampahPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <a href="/admin" style={{ color: "#4a5d4e", textDecoration: "none", fontSize: 13, minHeight: 44, display: "inline-flex", alignItems: "center" }}>← Admin</a>
           <div style={{ flex: 1, minWidth: 160 }}>
-            <div style={{ fontWeight: 800, fontSize: 16, color: "#1a2e1f" }}>♻️ Bank Sampah Digital</div>
+            <div style={{ fontWeight: 800, fontSize: 16, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 8 }}><KarungSetoran size={28} /> Bank Sampah Digital</div>
             <div style={{ fontSize: 11, color: "#5f7a63", textTransform: "uppercase", letterSpacing: "0.06em" }}>
               {anggotaList.length} warga · saldo resmi per orang
             </div>
@@ -415,7 +416,10 @@ export default function AdminBankSampahPage() {
         <nav style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }} aria-label="Bagian bank sampah">
           {(["setor", "saldo", "tukar", "kelola", "peringkat"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)} style={chip(tab === t)}>
-              {{ setor: "📥 Setor", saldo: "💳 Saldo", tukar: `🎁 Tukar${pending ? ` (${pending})` : ""}`, kelola: "🛠️ Kelola", peringkat: "🏆 Top" }[t]}
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                {{ setor: <KarungSetoran size={21} />, saldo: <KartuEktp size={21} />, tukar: <HadiahKampung size={21} />, kelola: <Settings size={19} />, peringkat: <Trophy size={19} /> }[t]}
+                {{ setor: "Setor", saldo: "Saldo", tukar: `Tukar${pending ? ` (${pending})` : ""}`, kelola: "Kelola", peringkat: "Top" }[t]}
+              </span>
             </button>
           ))}
         </nav>
@@ -432,7 +436,7 @@ export default function AdminBankSampahPage() {
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 16 }}>
               <section className="card-heroic">
-                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15 }}>📥 Input Setor Sampah</h3>
+                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><TimbanganKampung size={26} /> Input Setor Sampah</h3>
                 <label className="form-label-heroic">Warga / KK *</label>
                 <select value={form.kk_id} style={{ ...inp, marginBottom: 12 }}
                   onChange={(e) => setForm({ ...form, kk_id: e.target.value, anggota_id: kepalaKK(e.target.value)?.id ?? "" })}>
@@ -452,7 +456,7 @@ export default function AdminBankSampahPage() {
                   onChange={(e) => setForm({ ...form, jenis_sampah_id: e.target.value })}>
                   <option value="">-- Pilih jenis --</option>
                   {Object.entries(jenisByKat).map(([kat, items]) => (
-                    <optgroup key={kat} label={`${KATICON[kat] || "♻️"} ${kat.toUpperCase()}`}>
+                    <optgroup key={kat} label={kat.toUpperCase()}>
                       {items.map((j) => <option key={j.id} value={j.id}>{j.nama} ({j.poin_per_kg} poin/kg)</option>)}
                     </optgroup>
                   ))}
@@ -479,10 +483,10 @@ export default function AdminBankSampahPage() {
               </section>
 
               <section className="card-heroic">
-                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15 }}>📊 Tabel Poin Sampah</h3>
+                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><KoinSimpul size={25} /> Tabel Poin Sampah</h3>
                 {Object.entries(jenisByKat).map(([kat, items]) => (
                   <div key={kat} style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "#5f7a63", textTransform: "uppercase", marginBottom: 6 }}>{KATICON[kat] || "♻️"} {kat}</div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "#5f7a63", textTransform: "uppercase", marginBottom: 6 }}>{kat}</div>
                     {items.map((j) => (
                       <div key={j.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "8px 10px", borderRadius: 8, background: "#fafaf8", marginBottom: 4, fontSize: 13 }}>
                         <span>{j.nama}</span><strong style={{ color: "#2d5a40" }}>{j.poin_per_kg} poin/kg</strong>
@@ -570,7 +574,7 @@ export default function AdminBankSampahPage() {
         {tab === "saldo" && (
           <>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>💳 Saldo Poin per Warga</h3>
+              <h3 style={{ margin: "0 0 6px", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><KartuEktp size={27} /> Saldo Poin per Warga</h3>
               <p style={{ margin: "0 0 10px", fontSize: 12, color: "#5f7a63" }}>Klik nama untuk riwayat, koreksi manual, dan reset.</p>
               {saldoOrang.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 13 }}>Tidak ada warga yang cocok.</p>}
               {saldoOrang.map((a, i) => {
@@ -712,7 +716,7 @@ export default function AdminBankSampahPage() {
                     <div style={{ flex: 1, minWidth: 190 }}>
                       <div style={{ fontWeight: 700, fontSize: 14 }}>{namaWarga}</div>
                       <div style={{ fontSize: 13, color: "#4a5d4e" }}>
-                        🎁 {p.katalog_hadiah?.nama ?? "Hadiah"} · {p.poin_dipakai} poin
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><HadiahKampung size={20} /> {p.katalog_hadiah?.nama ?? "Hadiah"} · {p.poin_dipakai} poin</span>
                         {hadiah ? ` · stok bebas ${hadiah.stok}` : ""}
                       </div>
                       <div style={{ fontSize: 12, color: "#7a8a7c" }}>{tgl(p.tgl_request)} · KK {p.keluarga?.kepala_keluarga ?? "—"}</div>
@@ -740,7 +744,7 @@ export default function AdminBankSampahPage() {
         {tab === "kelola" && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: 16 }}>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>♻️ Jenis Sampah & Tarif</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><Recycle size={24} /> Jenis Sampah & Tarif</h3>
               <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
                 <input style={inp} placeholder="Nama, mis. Botol plastik" value={formJenis.nama}
                   onChange={(e) => setFormJenis({ ...formJenis, nama: e.target.value })} />
@@ -763,7 +767,7 @@ export default function AdminBankSampahPage() {
               </div>
               {jenisList.map((j) => (
                 <div key={j.id} style={{ borderTop: "1px solid rgba(45,90,64,0.1)", padding: "10px 2px", opacity: j.aktif === false ? 0.55 : 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>{KATICON[j.kategori] || "♻️"} {j.nama}{j.aktif === false ? " (nonaktif)" : ""}</div>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>{j.nama}{j.aktif === false ? " (nonaktif)" : ""}</div>
                   <div style={{ fontSize: 12, color: "#5f7a63", marginBottom: 8 }}>{j.kategori} · {j.poin_per_kg} poin/kg</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button style={btn} onClick={() => setFormJenis({
@@ -780,7 +784,7 @@ export default function AdminBankSampahPage() {
             </section>
 
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>🎁 Katalog Hadiah</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={26} /> Katalog Hadiah</h3>
               <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
                 <input style={inp} placeholder="Nama hadiah" value={formHadiah.nama}
                   onChange={(e) => setFormHadiah({ ...formHadiah, nama: e.target.value })} />
@@ -828,7 +832,7 @@ export default function AdminBankSampahPage() {
         {tab === "peringkat" && (
           <>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>🏆 Peringkat Penabung Sampah (per KK, urut kg)</h3>
+              <h3 style={{ margin: "0 0 4px", fontSize: 16, display: "flex", alignItems: "center", gap: 8 }}><Trophy size={25} /> Peringkat Penabung Sampah (per KK, urut kg)</h3>
               <p style={{ margin: "0 0 14px", color: "#5f7a63", fontSize: 12 }}>
                 Diurutkan dari total kg sampah yang disetor tiap KK. Poin KK (jumlah saldo semua anggota) hanya keterangan tambahan.
               </p>
@@ -851,17 +855,17 @@ export default function AdminBankSampahPage() {
                 </div>
               ))}
               <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(45,90,64,0.06)", borderRadius: 12, display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, color: "#2d5a40", fontWeight: 600 }}>🌍 Total Sampah Terkelola</span>
+                <span style={{ fontSize: 13, color: "#2d5a40", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 7 }}><KarungSetoran size={22} /> Total Sampah Terkelola</span>
                 <strong style={{ fontSize: 13, color: "#2d5a40" }}>
                   {saldoKK.reduce((a, s) => a + Number(s.total_setor_kg || 0), 0).toFixed(1)} kg
                 </strong>
               </div>
             </section>
-            <h3 style={{ margin: "18px 0 12px", fontSize: 15 }}>🎁 Katalog Hadiah Aktif</h3>
+            <h3 style={{ margin: "18px 0 12px", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={26} /> Katalog Hadiah Aktif</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,180px),1fr))", gap: 10 }}>
               {hadiahAktif.map((h) => (
                 <div key={h.id} style={{ background: "white", borderRadius: 14, padding: 14, border: "1px solid rgba(45,90,64,0.12)" }}>
-                  <div style={{ fontSize: 22, marginBottom: 6 }}>{h.kategori === "pulsa" ? "📱" : h.kategori === "sembako" ? "🛒" : "🎁"}</div>
+                  <div style={{ marginBottom: 6 }}>{/beras/i.test(h.nama) ? <BerasKampung size={34} /> : /gula/i.test(h.nama) ? <GulaKampung size={34} /> : /minyak/i.test(h.nama) ? <MinyakKampung size={34} /> : /paket/i.test(h.nama) ? <PaketSembako size={34} /> : h.kategori === "pulsa" ? <PulsaKampung size={34} /> : h.kategori === "uang" ? <UangTunai size={34} /> : h.kategori === "sembako" ? <SembakoKampung size={34} /> : <HadiahKampung size={34} />}</div>
                   <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{h.nama}</div>
                   <div style={{ fontWeight: 900, fontSize: 16, color: "#2d5a40" }}>{h.poin_dibutuhkan} <span style={{ fontSize: 11, fontWeight: 400 }}>poin</span></div>
                   <div style={{ fontSize: 11, color: "#7a8a7c", marginTop: 2 }}>Stok: {h.stok}</div>

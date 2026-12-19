@@ -9,7 +9,13 @@ export default function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?
         /* Koin di atas telapak tangan terbuka: donatur memberi */
         poin: (<>
             <path d="M24.6 5.8c6.8-.7 12.4 4.6 12.1 11.2-.3 6.4-5.9 11.3-12.5 10.9C17.7 27.5 13 22.4 13.6 16.1 14.1 10.3 18.3 6.4 24.6 5.8Z" fill={a} {...garis} strokeWidth={3.4} />
-            <path d="M24.7 22.6c-3.4-2.5-5.7-4.8-5.5-7.5.2-2.4 2.6-3.7 4.3-2.4.8.6 1.3 1.4 1.6 2.2.3-.9 1-1.7 2-2.3 1.9-1.1 4.1.3 3.9 2.6-.3 3.2-2.8 5.6-6.3 7.4Z" fill={kr} stroke={gt} strokeWidth="2" strokeLinejoin="round" />
+            <g fill={gt}>
+              <path d="M31.5 18.7a7.4 7.4 0 0 1-5.7 5.7l-.5-2.5a4.9 4.9 0 0 0 3.6-3.1Z" />
+              <path d="M22.3 24.4a7.4 7.4 0 0 1-5.7-5.7l2.5-.5a4.9 4.9 0 0 0 3.1 3.6Z" />
+              <path d="M16.6 15.2a7.4 7.4 0 0 1 5.7-5.7l.5 2.5a4.9 4.9 0 0 0-3.6 3.1Z" />
+              <path d="M25.8 9.5a7.4 7.4 0 0 1 5.7 5.7l-2.5.5a4.9 4.9 0 0 0-3.1-3.6Z" />
+            </g>
+            <circle cx="24.1" cy="16.9" r="1.5" fill="#E4B95C" />
             <path d="M7.5 33.5c4.8 5.6 10.4 8.4 16.8 8.1 6.1-.3 11.6-3.4 15.9-8.7-5.2 1.6-10.4 2.2-15.7 1.9-5.6-.3-11.2-.8-17-1.3Z" fill={g} {...garis} strokeWidth={3.2} />
             <path d="M12.6 35.4c1.2 1.5 2.9 2.7 5 3.4M19.5 37.6c1.6.8 3.4 1.2 5.3 1.2M28.6 38c2.2-.3 4.3-1.1 6.2-2.3" fill="none" stroke={kr} strokeWidth="2.3" strokeLinecap="round" />
         </>),
@@ -52,7 +58,7 @@ export default function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?
         /* Koin zakat di atas dua tangan menengadah */
         zakat: (<>
             <path d="M24.4 5.4c5.4-.6 10.2 3.8 10 9.3-.2 5.3-4.9 9.5-10.4 9.2-5.3-.3-9.3-4.6-8.9-9.9.4-4.9 4.2-8.2 9.3-8.6Z" fill={a} {...garis} strokeWidth={3.3} />
-            <path d="M24.3 10.4c.2 3.2-.2 6.3.2 9.5" fill="none" {...garis} strokeWidth={2.7} />
+            <g fill={gt}><path d="M30.6 17.2a6.3 6.3 0 0 1-4.9 4.9l-.4-2.1a4.2 4.2 0 0 0 3-2.7Z"/><path d="M22.7 22.1a6.3 6.3 0 0 1-4.9-4.9l2.1-.4a4.2 4.2 0 0 0 2.7 3Z"/><path d="M17.8 14.2a6.3 6.3 0 0 1 4.9-4.9l.4 2.1a4.2 4.2 0 0 0-3 2.7Z"/><path d="M25.7 9.3a6.3 6.3 0 0 1 4.9 4.9l-2.1.4a4.2 4.2 0 0 0-2.7-3Z"/></g><circle cx="24.2" cy="15.7" r="1.2" fill="#E4B95C"/>
             <path d="M6.8 30.8c5.2 6.4 11 9.8 17.6 9.7 6.4-.1 12.1-3.7 16.9-10.2-5.6 1.9-11.2 2.7-16.9 2.5-5.9-.2-11.8-.9-17.6-2Z" fill={g} {...garis} strokeWidth={3.2} />
             <path d="M12.5 27.5l-2.8-3M36.8 26.8l3.2-2.7" fill="none" {...garis} strokeWidth={2.6} />
         </>),
@@ -82,9 +88,17 @@ export default function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?
             <path d="M9.2 41.8c-.2-3.6.2-6.9 1-10.2 3.4.8 6.9 1.1 10.4 1" fill="none" stroke={a} strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" />
         </>),
         tukar: (<>
-            <path d="M9.8 20.6c9.7-1.1 19.5.3 29.2-1-.7 6-.9 12.1-1.9 18.1-8.6 1-17.3-.3-25.9.8-.6-6-.9-12-1.4-17.9Z" fill={a} {...garis} strokeWidth={3.3} />
-            <path d="M17.8 20.4c1.3-5.3 3.3-8.6 6.1-10.8 2.7 2.1 4.7 5.3 6.3 10.4" fill="none" {...garis} strokeWidth={3.1} />
-            <path d="M16.5 28.4c5-.6 10.2.2 15.2-.5" fill="none" stroke={kr} strokeWidth="3" strokeLinecap="round" />
+            <path d="M10.4 21.4c9.1-.8 18.3.5 27.4-.4.5 6.3.1 12.6.6 18.9-9.2.9-18.5-.5-27.7.4.3-6.3-.5-12.6-.3-18.9Z" fill="#DDEBD2" {...garis} strokeWidth={3.3} />
+            <path d="M8 14.4c10.6-.9 21.3.6 31.9-.4.4 2.7.1 5.3.5 8-10.7 1-21.4-.6-32.1.4.2-2.7-.4-5.3-.3-8Z" fill={a} {...garis} strokeWidth={3.3} />
+            <path d="M24.1 14.2c.3 8.5-.3 17 .3 25.5" fill="none" stroke="#B9822E" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M24 14c-4.7.4-8.3-1.7-8.6-4.9-.3-3.1 3.3-4.9 5.9-3.1 1.9 1.3 2.7 4.2 2.7 8Zm.2 0c4.7.4 8.3-1.7 8.6-4.9.3-3.1-3.3-4.9-5.9-3.1-1.9 1.3-2.7 4.2-2.7 8Z" fill={kr} {...garis} strokeWidth={3} />
+            <g fill={gt}>
+              <path d="M30.7 32.3a6.6 6.6 0 0 1-5.1 5.1l-.5-2.2a4.4 4.4 0 0 0 3.2-2.8Z" />
+              <path d="M22.4 37.4a6.6 6.6 0 0 1-5.1-5.1l2.2-.5a4.4 4.4 0 0 0 2.8 3.2Z" />
+              <path d="M17.3 29.1a6.6 6.6 0 0 1 5.1-5.1l.5 2.2a4.4 4.4 0 0 0-3.2 2.8Z" />
+              <path d="M25.6 24a6.6 6.6 0 0 1 5.1 5.1l-2.2.5a4.4 4.4 0 0 0-2.8-3.2Z" />
+            </g>
+            <circle cx="24" cy="30.7" r="1.3" fill="#E4B95C" />
         </>),
         masjid: (<>
             <path d="M24.4 6.4c1.2 3.1 7.3 5.2 7.2 10.3-4.8.5-9.7-.2-14.5.4-.3-5.2 5.9-7.5 7.3-10.7Z" fill={g} {...garis} strokeWidth={3.2} />
