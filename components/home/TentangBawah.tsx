@@ -30,9 +30,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
     const [selectedDonationMethod, setSelectedDonationMethod] = useState<string | null>(null);
     const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
     const [bahasa] = useBahasa();
-    /* Animasi buka/tutup Story: pola kotak terungkap kiri-ke-kanan,
-       foto/nama naik, label & penutup diketik, filosofi per kalimat.
-       Tutup memudar + mengecil 200ms sebelum benar-benar dilepas. */
+    /* Animasi buka/tutup Story: lampu hijau pola kotak menyala acak
+       bertahap, foto/nama naik, label & penutup diketik, filosofi
+       per kalimat. Tutup memudar + mengecil 200ms sebelum dilepas. */
     const [storyRender, setStoryRender] = useState(false);
     const [storyClosing, setStoryClosing] = useState(false);
     const [labelChars, setLabelChars] = useState(0);
@@ -402,7 +402,16 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             {(showStory || storyRender) && createPortal(
                 <div className={`story-backdrop${storyClosing ? " story-closing" : ""}`} style={{ position: "fixed", inset: 0, zIndex: 2147483647, overflow: "hidden", overscrollBehavior: "none", touchAction: "none", background: "rgba(28,58,43,.82)", backdropFilter: "blur(12px)", padding: "12px 10px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <div className={`story-card${storyClosing ? " story-closing" : ""}`} style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative" }}>
-                        <div aria-hidden="true" className="story-grid" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }} />
+                        <div aria-hidden="true" className="story-grid" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", backgroundImage: "url('/story-grid-ubay.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", pointerEvents: "none" }}>
+                            {/* Sel hitam sejajar pola gambar: berkedip hijau lalu
+                                padam acak, jadi lampu menyala bertahap sampai
+                                gambar final Ubay tampil persis. */}
+                            <div className="story-lamps" style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "repeat(22, 1fr)", gridTemplateRows: "repeat(7, 1fr)" }}>
+                                {Array.from({ length: 22 * 7 }, (_, i) => (
+                                    <span key={i} className="story-lamp" style={{ animationDelay: `${(Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1) * 1.15}s` }} />
+                                ))}
+                            </div>
+                        </div>
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
@@ -445,14 +454,14 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             <style>{`
  @keyframes storyFadeIn { from { opacity: 0 } to { opacity: 1 } }
  @keyframes storySlideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
- @keyframes storyGridReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+ @keyframes storyLampOn { 0% { opacity: 1; background: #04070a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); } 42% { opacity: .5; background: #17c964; box-shadow: inset 0 0 6px rgba(84,255,150,.8), 0 0 7px rgba(46,224,110,.45); } 100% { opacity: 0; background: transparent; box-shadow: none; } }
  @keyframes storyRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
  @keyframes storySentenceIn { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
  .story-backdrop { animation: storyFadeIn .25s ease backwards; transition: opacity .2s ease; }
  .story-card { animation: storySlideUp .38s cubic-bezier(.22,1,.36,1) backwards; transition: opacity .2s ease, transform .2s ease; }
  .story-backdrop.story-closing { opacity: 0; }
  .story-card.story-closing { opacity: 0; transform: translateY(8px) scale(.97); }
- .story-grid { animation: storyGridReveal .55s ease-out backwards; }
+ .story-lamp { display: block; background: #04070a; border-radius: 3px; animation: storyLampOn .32s ease-out forwards; }
  .story-photo { animation: storyRise .5s cubic-bezier(.22,1,.36,1) .15s backwards; }
  .story-name { animation: storyRise .5s cubic-bezier(.22,1,.36,1) .25s backwards; }
  .story-sentence { animation: storySentenceIn .45s ease-out backwards; }
@@ -466,7 +475,8 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
  .story-cursor-blink { opacity: 1; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
  @keyframes storyCursorBlink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
  @media (prefers-reduced-motion: reduce) {
-   .story-backdrop, .story-card, .story-grid, .story-photo, .story-name, .story-sentence { animation: none !important; transition: none !important; }
+   .story-backdrop, .story-card, .story-photo, .story-name, .story-sentence { animation: none !important; transition: none !important; }
+   .story-lamps { display: none !important; }
    .story-cursor { animation: none; opacity: 1; }
  }
  `}</style>
