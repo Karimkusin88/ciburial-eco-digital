@@ -368,15 +368,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                         {/* Body */}
                         <div style={{ padding: "clamp(28px, 7vw, 50px) clamp(16px, 4vw, 40px) clamp(20px, 5vw, 40px)" }}>
-                            <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#178A4C", marginBottom: "clamp(4px, 1.5vw, 8px)" }}>Cerita awalnya</div>
-                            <h3 className="fnt" style={{ fontSize: "clamp(20px, 5vw, 32px)", fontWeight: 560, color: "#173D29", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: "clamp(14px, 4vw, 24px)" }}>Kenapa website ini dibuat</h3>
-
-                            <div style={{ fontSize: "clamp(11px, 3vw, 14px)", lineHeight: 1.7, color: "#5C4A38", display: "flex", flexDirection: "column", gap: "clamp(10px, 3vw, 16px)" }}>
-                                <p style={{ margin: 0 }}>Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.</p>
-                                <p style={{ margin: 0 }}>Ciburial Eco Digital adalah program digital Karang Taruna Ciburial.</p>
-                            </div>
-
-                            <div style={{ marginTop: "clamp(16px, 5vw, 32px)", display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)", borderTop: "1px solid rgba(23,138,76,.1)", paddingTop: "clamp(14px, 4vw, 24px)" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
                                     <div style={{ fontSize: "clamp(12px, 3.5vw, 15px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
                                     <div style={{ fontSize: "clamp(9px, 2.5vw, 11px)", fontWeight: 700, color: "#178A4C", letterSpacing: ".05em", textTransform: "uppercase", marginTop: 2 }}>Founder &amp; Builder</div>

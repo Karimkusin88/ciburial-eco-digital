@@ -82,11 +82,6 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kampung Ciburial, RW 08 Desa Hanjuang, Bungbulang, Garut. Masjid Al Husain pusat ibadah warga; kegiatan kampung berjalan di Balai Warga.":
     "Kampung Ciburial, RW 08 Hanjuang Village, Bungbulang, Garut. Al Husain Mosque is the center of residents' worship; kampung activities take place at the Balai Warga (community hall).",
   "Peta Lokasi Ciburial Eco Digital": "Map of Ciburial Eco Digital's Location",
-  "Cerita awalnya": "How it started",
-  "Kenapa website ini dibuat": "Why this website was made",
-  "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
-    "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
-  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial.": "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial.",
   "Founder & Builder": "Founder & Builder",
   "Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.":
     "I believe good work is born from the courage to begin and the perseverance to see it through. Not waiting for perfection, not waiting for orders. Built patiently, tested without compromise, and refined until it is worthy of use.",
