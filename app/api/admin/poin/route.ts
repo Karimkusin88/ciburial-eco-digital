@@ -219,7 +219,7 @@ async function kabariTukarPoin(db: Db, admin: string, p: any, hadiah: any, statu
       dikirimOleh: admin,
       paksa: true,
       pesan: [
-        "*Karang Taruna Ciburial — Tukar Poin*",
+        "*Ciburial Eco Digital — Tukar Poin*",
         "",
         status === "selesai"
           ? `Assalamu'alaikum, penukaran poinmu${hadiah ? ` untuk ${hadiah.nama}` : ""} disetujui. Silakan ambil di Pos Kampung dengan membawa e-KTP.`

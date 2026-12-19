@@ -9,8 +9,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     path: "/",
     title: JUDUL_UTAMA,
     description: DESKRIPSI_UTAMA,
-    titleEn: "Kampung Ciburial Garut — Karang Taruna Ciburial, Transparent. Measurable. Impactful.",
-    descriptionEn: "Karang Taruna Ciburial is the website of Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut, Indonesia: community work, resident services, a local marketplace, and support funds recorded openly.",
+    titleEn: "Kampung Ciburial Garut — Ciburial Eco Digital, Transparent. Measurable. Impactful.",
+    descriptionEn: "Ciburial Eco Digital is the website of Kampung Ciburial RW 08, Hanjuang, Bungbulang, Garut, Indonesia: community work, resident services, a local marketplace, and support funds recorded openly.",
     bahasa: sp.lang === "en" ? "en" : "id",
   });
 }

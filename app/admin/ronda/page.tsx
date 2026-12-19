@@ -30,7 +30,7 @@ const LABEL_JENIS: Record<string, string> = {
 };
 const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const PESAN_KEAMANAN_BAWAAN = [
-  "*Karang Taruna Ciburial — Pengingat Keamanan*",
+  "*Ciburial Eco Digital — Pengingat Keamanan*",
   "",
   "Assalamu'alaikum, menjelang malam jangan lupa amankan rumah masing-masing ya.",
   "{tips}",

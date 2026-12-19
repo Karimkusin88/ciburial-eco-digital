@@ -82,7 +82,7 @@ export async function notifStatusPesanan(pesanan: {
           ? "sudah dikirim penjual"
         : LABEL_STATUS[pesanan.status] ?? pesanan.status;
   const baris = [
-    "*Karang Taruna Ciburial*",
+    "*Ciburial Eco Digital*",
     "",
     `Pesanan *${pesanan.order_id}* ${label}.`,
   ];

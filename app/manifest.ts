@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Karang Taruna Ciburial',
-    short_name: 'Karang Taruna',
-    description: 'Karang Taruna Ciburial Garut: gotong royong, layanan warga, marketplace, dan dana dukungan Kampung Ciburial yang tercatat terbuka.',
+    name: 'Ciburial Eco Digital',
+    short_name: 'Ciburial',
+    description: 'Ciburial Eco Digital Garut: gotong royong, layanan warga, marketplace, dan dana dukungan Kampung Ciburial yang tercatat terbuka.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FAF6EC',

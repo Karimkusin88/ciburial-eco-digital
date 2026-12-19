@@ -597,7 +597,7 @@ export async function ringkasanRonda(
 
   const namaList = (rows: PetugasRonda[]) => rows.map((p) => p.nama).join(", ") || "-";
   const baris = [
-    `*Karang Taruna Ciburial — Ringkasan Ronda*`,
+    `*Ciburial Eco Digital — Ringkasan Ronda*`,
     "",
     `${fmtTanggalRonda(jadwal.tanggal)}${jadwal.regu_nama ? ` · ${jadwal.regu_nama}` : ""} pukul ${String(jadwal.jam_mulai ?? "21:00").slice(0, 5)}–${String(jadwal.jam_selesai ?? "04:00").slice(0, 5)} WIB`,
     `Hadir ${hadir.length}/${petugas.length}: ${namaList(hadir)}`,
@@ -698,13 +698,13 @@ export async function pengingatPetugasRonda(
     perNomor.add(penerima.nomor);
     const pesan = fase === "jadwal"
       ? [
-          "*Karang Taruna Ciburial — Ronda*",
+          "*Ciburial Eco Digital — Ronda*",
           "",
           `Assalamu'alaikum ${p.nama}, malam ini giliran ronda Anda${jadwal.regu_nama ? ` bersama ${jadwal.regu_nama}` : ""}, ${fmtTanggalRonda(jadwal.tanggal)} pukul ${String(jadwal.jam_mulai ?? "21:00").slice(0, 5)}–${String(jadwal.jam_selesai ?? "04:00").slice(0, 5)} WIB.`,
           "Siapkan senter dan jas hujan bila perlu. Absensi cukup tempel e-KTP di pos ronda. Bila berhalangan, kabari admin untuk izin/tukar jadwal/kontribusi.",
         ].join("\n")
       : [
-          "*Karang Taruna Ciburial — Ronda*",
+          "*Ciburial Eco Digital — Ronda*",
           "",
           `Assalamu'alaikum ${p.nama}, ronda malam ini sudah mulai dan Anda belum tercatat hadir. Ditunggu di pos ronda ya, absensi cukup tempel e-KTP.`,
           "Bila berhalangan, kabari admin untuk izin/tukar jadwal/kontribusi.",
@@ -727,7 +727,7 @@ export async function pengingatPetugasRonda(
  * warga tidak diganggu tiap hari tanpa kendali. */
 
 export const PESAN_KEAMANAN_BAWAAN = [
-  "*Karang Taruna Ciburial — Pengingat Keamanan*",
+  "*Ciburial Eco Digital — Pengingat Keamanan*",
   "",
   "Assalamu'alaikum, menjelang malam jangan lupa amankan rumah masing-masing ya.",
   "{tips}",

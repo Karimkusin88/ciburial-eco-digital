@@ -100,7 +100,7 @@ export function manifestPortal(portal: AdminRole) {
   return {
     name: nama,
     short_name: nama.replace(" Ciburial", ""),
-    description: `Panel ${nama} — pengelola Karang Taruna Ciburial untuk operator kampung.`,
+    description: `Panel ${nama} — pengelola Ciburial Eco Digital untuk operator kampung.`,
     id: scope,
     start_url: scope,
     scope,

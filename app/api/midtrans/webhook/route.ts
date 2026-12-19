@@ -163,7 +163,7 @@ export async function POST(req: Request) {
       if (baruDibayar) await catatAuditZakat(db, "zakat_online_lunas", "midtrans", { orderId, jenis: bayar.jenis, nominal });
       if (baruDibayar && bayar.no_wa) {
         await kirimWa(String(bayar.no_wa), [
-          "*Karang Taruna Ciburial — Kwitansi Zakat*",
+          "*Ciburial Eco Digital — Kwitansi Zakat*",
           "",
           `Zakat ${bayar.jenis} sebesar ${fmtRp(nominal)} sudah diterima dan tercatat terpisah dari dana dukungan kampung.`,
           `Nomor catatan: ${orderId}`,

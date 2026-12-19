@@ -999,7 +999,7 @@ export function Dashboard({
                 {teks(bahasa, "Ruang Belajar", "Learning Space")}
               </span>
               <span className="lh-brand-sub" style={{ display: "block" }}>
-                Karang Taruna Ciburial
+                Ciburial Eco Digital
               </span>
             </span>
           </button>

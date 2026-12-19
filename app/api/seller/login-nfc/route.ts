@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       headers: { Authorization: fonnteKey },
       body: new URLSearchParams({
         target: tujuan,
-        message: `*Karang Taruna Ciburial*\n\nLogin Penjual dengan e-KTP\nKode OTP Anda adalah: *${otp}*\n\nKode berlaku 5 menit. Jangan berikan kode ini kepada siapapun.`,
+        message: `*Ciburial Eco Digital*\n\nLogin Penjual dengan e-KTP\nKode OTP Anda adalah: *${otp}*\n\nKode berlaku 5 menit. Jangan berikan kode ini kepada siapapun.`,
       }),
     }).catch(() => null);
     const dataWa = await resWa?.json().catch(() => null);

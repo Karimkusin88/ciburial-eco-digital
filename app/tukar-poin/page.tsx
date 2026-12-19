@@ -225,7 +225,7 @@ export default function TukarPoinPage() {
         <img src="/logo-ciburial.svg" alt="" width={34} height={34} />
         <div className="tp-header-nama">
           <div>Tukar Poin</div>
-          <small>Karang Taruna Ciburial</small>
+          <small>Ciburial Eco Digital</small>
         </div>
         <nav>
           <a href="/bank-sampah">Bank Sampah</a>

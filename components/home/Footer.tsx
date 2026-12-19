@@ -24,8 +24,8 @@ export default function Footer(_props: FooterProps = {}) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-ciburial.svg" alt="" width={30} height={30} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
             <div>
-              <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Karang Taruna</div>
-              <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Ciburial</div>
+              <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
+              <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Eco-Digital</div>
               <div style={{ fontSize: 10, lineHeight: 1.5, color: MUTED_COLOR, marginTop: 8 }}>{teks(bahasa, "Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.", "Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut.")}</div>
             </div>
           </div>

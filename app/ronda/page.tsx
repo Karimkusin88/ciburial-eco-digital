@@ -267,7 +267,7 @@ export default function RondaKioskPage() {
             <Shield size={28} />
           </div>
           <div>
-            <div style={{ fontSize:12, fontWeight:600, color:"var(--warna-teks-lembut)" }}>Karang Taruna Ciburial</div>
+            <div style={{ fontSize:12, fontWeight:600, color:"var(--warna-teks-lembut)" }}>Ciburial Eco Digital</div>
             <div className="fnt" style={{ fontSize:"clamp(26px,4vw,34px)", fontWeight:500, color:"var(--warna-utama)", lineHeight:1.1, marginTop:2 }}>
               Ronda
             </div>

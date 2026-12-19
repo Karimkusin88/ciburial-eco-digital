@@ -4,7 +4,7 @@ import { metadataHalaman } from "@/lib/seo";
 export const metadata = metadataHalaman({
   path: "/seller",
   title: "Masuk Penjual Ciburial",
-  description: "Halaman pribadi warga dan pembeli Karang Taruna Ciburial Garut.",
+  description: "Halaman pribadi warga dan pembeli Ciburial Eco Digital Garut.",
   index: false,
 });
 

@@ -40,19 +40,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITUS),
   title: {
     default: JUDUL_UTAMA,
-    template: '%s | Karang Taruna Ciburial',
+    template: '%s | Ciburial Eco Digital',
   },
   description: DESKRIPSI_UTAMA,
   keywords: [
     'Kampung Ciburial', 'Kampung Ciburial Garut', 'Kampung Ciburial RW 08',
-    'Kampung Ciburial Hanjuang', 'Ciburial Garut', 'Ciburial Hanjuang', 'Ciburial Bungbulang', 'Karang Taruna Ciburial', 'Dukung Ciburial',
+    'Kampung Ciburial Hanjuang', 'Ciburial Garut', 'Ciburial Hanjuang', 'Ciburial Bungbulang', 'Ciburial Eco Digital', 'Karang Taruna Ciburial', 'Dukung Ciburial',
     'donasi Ciburial', 'transparansi dana Ciburial', 'marketplace Ciburial',
     'bank sampah Ciburial', 'posyandu Ciburial', 'ronda Ciburial',
     'zakat Ciburial', 'kampung digital Garut', 'Kampung Ciburial Bungbulang',
   ],
-  authors: [{ name: 'Karang Taruna Ciburial', url: SITUS }],
-  creator: 'Karang Taruna Ciburial',
-  publisher: 'Karang Taruna Ciburial',
+  authors: [{ name: 'Ciburial Eco Digital', url: SITUS }],
+  creator: 'Ciburial Eco Digital',
+  publisher: 'Ciburial Eco Digital',
   category: 'community',
   robots: {
     index: true,
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     title: JUDUL_UTAMA,
     description: DESKRIPSI_UTAMA,
     url: '/',
-    siteName: 'Karang Taruna Ciburial',
+    siteName: 'Ciburial Eco Digital',
     locale: 'id_ID',
     alternateLocale: ['en_US'],
     type: 'website',
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
         url: GAMBAR_OG,
         width: 1200,
         height: 630,
-        alt: 'Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut — Karang Taruna Ciburial',
+        alt: 'Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut — Ciburial Eco Digital',
       },
     ],
   },
@@ -99,7 +99,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Karang Taruna Ciburial',
+    title: 'Ciburial Eco Digital',
   },
 }
 
@@ -114,11 +114,11 @@ const DATA_TERSTRUKTUR = {
     {
       '@type': 'Organization',
       '@id': `${SITUS}/#organisasi`,
-      name: 'Karang Taruna Ciburial',
+      name: 'Ciburial Eco Digital',
       url: SITUS,
       logo: `${SITUS}/icon-ciburial-512.png`,
       image: `${SITUS}${GAMBAR_OG}`,
-      description: 'Karang Taruna Ciburial menjalankan program kampung di Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.',
+      description: 'Ciburial Eco Digital adalah program digital Karang Taruna Ciburial di Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.',
       email: 'halo@ciburial.org',
       address: {
         '@type': 'PostalAddress',
@@ -132,7 +132,7 @@ const DATA_TERSTRUKTUR = {
     {
       '@type': 'WebSite',
       '@id': `${SITUS}/#situs`,
-      name: 'Karang Taruna Ciburial',
+      name: 'Ciburial Eco Digital',
       alternateName: ['Kampung Ciburial Garut', 'Ciburial Garut'],
       url: SITUS,
       inLanguage: ['id-ID', 'en'],

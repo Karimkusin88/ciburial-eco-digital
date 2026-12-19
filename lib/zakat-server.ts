@@ -392,7 +392,7 @@ export async function kwitansiWaZakat(
     kunci: opts.kunci,
     layanan: "zakat",
     penerima,
-    pesan: [`*Karang Taruna Ciburial — ${opts.judul}*`, "", ...opts.baris, "", "Terima kasih. Catatan ini khusus untuk keluarga Bapak/Ibu."].join("\n"),
+    pesan: [`*Ciburial Eco Digital — ${opts.judul}*`, "", ...opts.baris, "", "Terima kasih. Catatan ini khusus untuk keluarga Bapak/Ibu."].join("\n"),
     dikirimOleh: opts.oleh,
   });
   return { ...hasil, tanpaNomor: false };

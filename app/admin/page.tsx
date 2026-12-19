@@ -85,7 +85,7 @@ Cek transparansi lengkap:
 https://www.ciburial.org/transparansi
 
 Hormat,
-Sistem Karang Taruna Ciburial`);
+Sistem Ciburial Eco Digital`);
   window.open(`https://mail.google.com/mail/?view=cm&to=bendahara@ciburial.org&su=${sub}&body=${body}`, "_blank");
 }
 

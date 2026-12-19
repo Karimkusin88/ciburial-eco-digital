@@ -203,7 +203,7 @@ export default function BankSampahPage() {
         <img src="/logo-ciburial.svg" alt="" width={34} height={34} />
         <div>
           <div className="bs-nama">{t(bahasa, "Bank Sampah", "Waste Bank")}</div>
-          <div className="bs-sub">Karang Taruna Ciburial</div>
+          <div className="bs-sub">Ciburial Eco Digital</div>
         </div>
         <nav>
           <a href="#jenis">{t(bahasa, "Jenis sampah", "Accepted items")}</a>
