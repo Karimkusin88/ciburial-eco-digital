@@ -57,6 +57,8 @@ function labelKategori(kategori: string, bahasa: Bahasa): string {
 }
 
 type FilterTipe = "semua" | "masuk" | "keluar";
+type FilterPeriode = "semua" | "bulan-ini" | "tahun-ini" | "pilih";
+const BARIS_PER_TAMPIL = 20;
 type TransaksiBerjalan = Transaksi & { saldoBerjalan: number };
 
 const WARNA = {
@@ -112,6 +114,24 @@ function labelBulanPanjang(kunci: string, bahasa: Bahasa): string {
     month: "long",
     year: "numeric",
   });
+}
+
+function sekarangWib(): { tahun: number; bulan: number } {
+  const bagian = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const ambil = (tipe: string) =>
+    Number(bagian.find((item) => item.type === tipe)?.value) || 0;
+  return { tahun: ambil("year"), bulan: ambil("month") };
+}
+
+function namaBulan(bulan: number, bahasa: Bahasa): string {
+  return new Date(2026, bulan - 1, 1).toLocaleDateString(
+    bahasa === "en" ? "en-GB" : "id-ID",
+    { month: "long" },
+  );
 }
 
 function DanaFlowChart({
@@ -297,6 +317,11 @@ export default function TransparansiTab() {
   const [live, setLive] = useState(false);
   const [updated, setUpdated] = useState("");
   const [filterTipe, setFilterTipe] = useState<FilterTipe>("semua");
+  const kini = useMemo(sekarangWib, []);
+  const [filterPeriode, setFilterPeriode] = useState<FilterPeriode>("semua");
+  const [bulanPilih, setBulanPilih] = useState(kini.bulan);
+  const [tahunPilih, setTahunPilih] = useState(kini.tahun);
+  const [batasTampil, setBatasTampil] = useState(BARIS_PER_TAMPIL);
   const [tersalin, setTersalin] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -339,6 +364,10 @@ export default function TransparansiTab() {
     const timer = setTimeout(() => setTersalin(null), 2200);
     return () => clearTimeout(timer);
   }, [tersalin]);
+
+  useEffect(() => {
+    setBatasTampil(BARIS_PER_TAMPIL);
+  }, [filterTipe, filterPeriode, bulanPilih, tahunPilih]);
 
   const transaksiKronologis = useMemo<TransaksiBerjalan[]>(() => {
     let saldoBerjalan = agregat?.saldoAwal ?? 0;
@@ -413,38 +442,106 @@ export default function TransparansiTab() {
   );
   const chartCukup = bulanBerdata >= 3 && transaksi.length >= 12;
 
+  const tahunTersedia = useMemo(() => {
+    const tahun = new Set<number>([kini.tahun]);
+    transaksi.forEach((item) => {
+      const kunci = kunciTahunBulan(item.tanggal);
+      if (kunci) tahun.add(Number(kunci.slice(0, 4)));
+    });
+    return [...tahun].sort((a, b) => b - a);
+  }, [kini.tahun, transaksi]);
+
+  const cocokPeriode = useCallback(
+    (item: Transaksi) => {
+      if (filterPeriode === "semua") return true;
+      const kunci = kunciTahunBulan(item.tanggal);
+      if (!kunci) return false;
+      const tahun = Number(kunci.slice(0, 4));
+      const bulan = Number(kunci.slice(5, 7));
+      if (filterPeriode === "bulan-ini")
+        return tahun === kini.tahun && bulan === kini.bulan;
+      if (filterPeriode === "tahun-ini") return tahun === kini.tahun;
+      return tahun === tahunPilih && bulan === bulanPilih;
+    },
+    [bulanPilih, filterPeriode, kini.bulan, kini.tahun, tahunPilih],
+  );
+
+  const labelPeriode =
+    filterPeriode === "semua"
+      ? teks(bahasa, "Semua periode", "All periods")
+      : filterPeriode === "bulan-ini"
+        ? `${namaBulan(kini.bulan, bahasa)} ${kini.tahun}`
+        : filterPeriode === "tahun-ini"
+          ? teks(bahasa, `Tahun ${kini.tahun}`, `Year ${kini.tahun}`)
+          : `${namaBulan(bulanPilih, bahasa)} ${tahunPilih}`;
+
+  const ringkasanPeriode = useMemo(() => {
+    let masuk = 0;
+    let keluar = 0;
+    transaksi.forEach((item) => {
+      if (!cocokPeriode(item)) return;
+      if (item.tipe === "masuk") masuk += item.jumlah;
+      else keluar += item.jumlah;
+    });
+    return { masuk, keluar, selisih: masuk - keluar };
+  }, [cocokPeriode, transaksi]);
+
+  const tampilPeriode = useMemo(
+    () =>
+      [...transaksiKronologis]
+        .reverse()
+        .filter(
+          (item) =>
+            cocokPeriode(item) &&
+            (filterTipe === "semua" || item.tipe === filterTipe),
+        ),
+    [cocokPeriode, filterTipe, transaksiKronologis],
+  );
+
   const kelompokBulan = useMemo(() => {
-    const tampil = [...transaksiKronologis]
-      .reverse()
-      .filter(
-        (item) => filterTipe === "semua" || item.tipe === filterTipe,
+    const subtotalBulan = new Map<string, number>();
+    tampilPeriode.forEach((item) => {
+      const kunci = kunciTahunBulan(item.tanggal);
+      subtotalBulan.set(
+        kunci,
+        (subtotalBulan.get(kunci) ?? 0) + nilaiBertanda(item),
       );
+    });
     const kelompok = new Map<
       string,
       { kunci: string; baris: TransaksiBerjalan[]; subtotal: number }
     >();
-
-    tampil.forEach((item) => {
+    tampilPeriode.slice(0, batasTampil).forEach((item) => {
       const kunci = kunciTahunBulan(item.tanggal);
-      const grup = kelompok.get(kunci) ?? { kunci, baris: [], subtotal: 0 };
+      const grup = kelompok.get(kunci) ?? {
+        kunci,
+        baris: [],
+        subtotal: subtotalBulan.get(kunci) ?? 0,
+      };
       grup.baris.push(item);
-      grup.subtotal += nilaiBertanda(item);
       kelompok.set(kunci, grup);
     });
-
     return [...kelompok.values()].sort((a, b) =>
       b.kunci.localeCompare(a.kunci),
     );
-  }, [filterTipe, transaksiKronologis]);
+  }, [batasTampil, tampilPeriode]);
 
-  const jumlahTampil = kelompokBulan.reduce(
-    (jumlah, grup) => jumlah + grup.baris.length,
-    0,
-  );
+  const jumlahTampil = tampilPeriode.length;
+  const jumlahTerlihat = Math.min(batasTampil, jumlahTampil);
 
   const unduhBukuKas = () => {
+    const slugPeriode =
+      filterPeriode === "semua"
+        ? teks(bahasa, "semua-periode", "all-periods")
+        : filterPeriode === "bulan-ini"
+          ? `${kini.tahun}-${String(kini.bulan).padStart(2, "0")}`
+          : filterPeriode === "tahun-ini"
+            ? String(kini.tahun)
+            : `${tahunPilih}-${String(bulanPilih).padStart(2, "0")}`;
     unduhCsv(
-      bahasa === "en" ? "ciburial-cash-book.csv" : "buku-kas-ciburial.csv",
+      bahasa === "en"
+        ? `ciburial-cash-book-${slugPeriode}.csv`
+        : `buku-kas-ciburial-${slugPeriode}.csv`,
       [
         [
           teks(bahasa, "Tanggal", "Date"),
@@ -454,7 +551,13 @@ export default function TransparansiTab() {
           teks(bahasa, "Jumlah", "Amount"),
           teks(bahasa, "Saldo berjalan", "Running balance"),
         ],
-        ...transaksiKronologis.map((item) => [
+        ...transaksiKronologis
+          .filter(
+            (item) =>
+              cocokPeriode(item) &&
+              (filterTipe === "semua" || item.tipe === filterTipe),
+          )
+          .map((item) => [
           item.tanggal.slice(0, 10),
           item.keterangan,
           labelKategori(item.kategori, bahasa),
@@ -769,7 +872,7 @@ export default function TransparansiTab() {
                     fontSize: 13.5,
                   }}
                 >
-                  <dt style={{ color: "rgba(255,253,248,.85)" }}>
+                  <dt style={{ flex: 1, minWidth: 0, color: "rgba(255,253,248,.85)" }}>
                     {sumber.label}
                     <span
                       aria-hidden
@@ -777,7 +880,7 @@ export default function TransparansiTab() {
                         display: "block",
                         marginTop: 5,
                         height: 4,
-                        width: 96,
+                        width: "100%",
                         maxWidth: "100%",
                         borderRadius: 99,
                         background: "rgba(255,253,248,.22)",
@@ -809,6 +912,11 @@ export default function TransparansiTab() {
                     }}
                   >
                     {fRp(sumber.nilai)}
+                    <span style={{ display: "block", marginTop: 2, fontSize: 11, fontWeight: 600, color: "rgba(255,253,248,.7)" }}>
+                      {totalMasuk > 0
+                        ? `${((sumber.nilai / totalMasuk) * 100).toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", { maximumFractionDigits: 0 })}%`
+                        : "0%"}
+                    </span>
                   </dd>
                 </div>
               ))}
@@ -826,37 +934,36 @@ export default function TransparansiTab() {
             marginBottom: 18,
           }}
         >
-          <h2 id="rab-transparansi" style={judulBagian}>
-            {teks(
-              bahasa,
-              "Target RAB Tahap 1 · 20 titik PJU",
-              "Phase 1 budget target · 20 street lights",
-            )}
-          </h2>
-          <p
+          <div
             style={{
-              margin: "12px 0 14px",
-              fontSize: 15,
-              lineHeight: 1.65,
-              color: WARNA.teksLembut,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              flexWrap: "wrap",
+              gap: "6px 16px",
             }}
           >
-            {teks(bahasa, "Terkumpul", "Raised")}{" "}
-            <strong style={{ color: WARNA.aksi }}>{fRp(danaRab)}</strong>{" "}
-            {teks(bahasa, "dari", "of")} <strong>{fRp(RAB_TARGET)}</strong> (
-            {persenTarget.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
-              maximumFractionDigits: 1,
-            })}
-            %)
-            {sisaTarget > 0 ? (
-              <>
-                {teks(bahasa, ", masih butuh ", ", still needs ")}
-                <strong>{fRp(sisaTarget)}</strong>.
-              </>
-            ) : (
-              teks(bahasa, ", target tercapai.", ", target reached.")
-            )}
-          </p>
+            <h2 id="rab-transparansi" style={judulBagian}>
+              {teks(
+                bahasa,
+                "RAB Tahap 1 · 20 titik PJU",
+                "Phase 1 budget · 20 street lights",
+              )}
+            </h2>
+            <p style={{ margin: 0, fontSize: 13, color: WARNA.teksLembut }}>
+              {teks(bahasa, "Terkumpul", "Raised")}{" "}
+              <strong style={{ color: WARNA.aksi, fontSize: 16 }}>{fRp(danaRab)}</strong>{" "}
+              {teks(bahasa, "dari", "of")} {fRp(RAB_TARGET)} ·{" "}
+              {persenTarget.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
+                maximumFractionDigits: 1,
+              })}
+              %
+              {sisaTarget > 0
+                ? teks(bahasa, ` · sisa ${fRp(sisaTarget)}`, ` · ${fRp(sisaTarget)} to go`)
+                : teks(bahasa, " · target tercapai", " · target reached")}
+            </p>
+          </div>
+
           <div
             role="progressbar"
             aria-label={teks(
@@ -868,22 +975,149 @@ export default function TransparansiTab() {
             aria-valuemax={100}
             aria-valuenow={Math.round(persenTarget)}
             style={{
-              height: 10,
+              display: "flex",
+              height: 14,
+              marginTop: 14,
               overflow: "hidden",
               borderRadius: 99,
-              background: "rgba(31,107,67,.12)",
+              background: "rgba(31,107,67,.10)",
             }}
           >
-            <div
-              style={{
-                width: `${Math.max(persenTarget, 1.5)}%`,
-                height: "100%",
-                borderRadius: 99,
-                background:
-                  "linear-gradient(90deg,var(--warna-utama-sedang),var(--warna-aksi))",
-                transition: "width 1s cubic-bezier(.22,1,.36,1)",
-              }}
-            />
+            {ALOKASI.map((item) => {
+              const terpakai = transaksi
+                .filter(
+                  (transaksiItem) =>
+                    transaksiItem.tipe === "keluar" &&
+                    transaksiItem.kategori === item.label,
+                )
+                .reduce((jumlah, transaksiItem) => jumlah + transaksiItem.jumlah, 0);
+              const lebar = Math.min(terpakai, item.target) / RAB_TARGET * 100;
+              return lebar > 0 ? (
+                <span
+                  key={item.label}
+                  aria-hidden
+                  title={labelKategori(item.label, bahasa)}
+                  style={{
+                    width: `${lebar}%`,
+                    minWidth: 3,
+                    background: item.color,
+                    transition: "width 1s cubic-bezier(.22,1,.36,1)",
+                  }}
+                />
+              ) : null;
+            })}
+          </div>
+          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: WARNA.teksSamar }}>
+            {teks(
+              bahasa,
+              "Batang berwarna = dana yang sudah terpakai per kebutuhan.",
+              "Coloured segments = funds already spent per need.",
+            )}
+          </p>
+
+          <h3
+            id="alokasi-transparansi"
+            style={{ ...judulBagian, marginTop: 22, marginBottom: 4 }}
+          >
+            {teks(bahasa, "Alokasi dana", "Fund allocation")}
+          </h3>
+          <div
+            className="transparansi-alokasi"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+              columnGap: 28,
+            }}
+          >
+            {ALOKASI.map((item) => {
+              const terpakai = transaksi
+                .filter(
+                  (transaksiItem) =>
+                    transaksiItem.tipe === "keluar" &&
+                    transaksiItem.kategori === item.label,
+                )
+                .reduce((jumlah, transaksiItem) => jumlah + transaksiItem.jumlah, 0);
+              const persen = item.target ? (terpakai / item.target) * 100 : 0;
+              return (
+                <div
+                  key={item.label}
+                  style={{
+                    padding: "11px 0 12px",
+                    borderTop: `1px solid ${WARNA.garis}`,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      gap: 12,
+                    }}
+                  >
+                    <h4
+                      style={{
+                        margin: 0,
+                        minWidth: 0,
+                        fontSize: 13.5,
+                        fontWeight: 700,
+                        lineHeight: 1.35,
+                        color: WARNA.utama,
+                      }}
+                    >
+                      <span
+                        aria-hidden
+                        style={{
+                          display: "inline-block",
+                          width: 9,
+                          height: 9,
+                          marginRight: 8,
+                          borderRadius: 3,
+                          background: item.color,
+                          verticalAlign: "baseline",
+                        }}
+                      />
+                      {labelKategori(item.label, bahasa)}
+                    </h4>
+                    <strong style={{ flexShrink: 0, fontSize: 12.5, color: WARNA.sedang }}>
+                      {persen.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
+                        maximumFractionDigits: 0,
+                      })}
+                      %
+                    </strong>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={labelKategori(item.label, bahasa)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(Math.min(100, persen))}
+                    style={{
+                      height: 6,
+                      margin: "8px 0 6px",
+                      overflow: "hidden",
+                      borderRadius: 99,
+                      background: "rgba(31,107,67,.10)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${Math.min(100, persen)}%`,
+                        height: "100%",
+                        borderRadius: 99,
+                        background: item.color,
+                        transition: "width 1s cubic-bezier(.22,1,.36,1)",
+                      }}
+                    />
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12, color: WARNA.teksSamar }}>
+                    {fRp(terpakai)} {teks(bahasa, "dari", "of")} {fRp(item.target)}
+                    {terpakai === 0
+                      ? teks(bahasa, " · belum terpakai", " · not spent yet")
+                      : ""}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -907,122 +1141,6 @@ export default function TransparansiTab() {
             <DanaFlowChart transaksi={transaksi} bahasa={bahasa} />
           </section>
         )}
-
-        <section
-          aria-labelledby="alokasi-transparansi"
-          style={{
-            padding: "clamp(20px,4vw,28px)",
-            background: WARNA.permukaan,
-            border: `1px solid ${WARNA.garis}`,
-            borderRadius: 24,
-            marginBottom: 18,
-          }}
-        >
-          <h2
-            id="alokasi-transparansi"
-            style={{ ...judulBagian, marginBottom: 8 }}
-          >
-            {teks(
-              bahasa,
-              "Alokasi dana tahap 1",
-              "Phase 1 fund allocation details",
-            )}
-          </h2>
-          <div>
-            {ALOKASI.map((item) => {
-              const terpakai = transaksi
-                .filter(
-                  (transaksiItem) =>
-                    transaksiItem.tipe === "keluar" &&
-                    transaksiItem.kategori === item.label,
-                )
-                .reduce((jumlah, transaksiItem) => jumlah + transaksiItem.jumlah, 0);
-              const persen = item.target
-                ? (terpakai / item.target) * 100
-                : 0;
-
-              return (
-                <div
-                  key={item.label}
-                  style={{
-                    padding: "14px 0",
-                    borderTop: `1px solid ${WARNA.garis}`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                      gap: 16,
-                      marginBottom: 8,
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <h3
-                        style={{
-                          margin: 0,
-                          fontSize: 14.5,
-                          fontWeight: 700,
-                          lineHeight: 1.4,
-                          color: WARNA.utama,
-                        }}
-                      >
-                        {labelKategori(item.label, bahasa)}
-                      </h3>
-                      <p
-                        style={{
-                          margin: "2px 0 0",
-                          fontSize: 12.5,
-                          color: WARNA.teksSamar,
-                        }}
-                      >
-                        {fRp(terpakai)} {teks(bahasa, "dari", "of")}{" "}
-                        {fRp(item.target)}
-                      </p>
-                    </div>
-                    <strong
-                      style={{
-                        flexShrink: 0,
-                        fontSize: 13,
-                        color: WARNA.sedang,
-                      }}
-                    >
-                      {persen.toLocaleString(
-                        bahasa === "en" ? "en-GB" : "id-ID",
-                        { maximumFractionDigits: 0 },
-                      )}
-                      %
-                    </strong>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-label={labelKategori(item.label, bahasa)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(Math.min(100, persen))}
-                    style={{
-                      height: 5,
-                      overflow: "hidden",
-                      borderRadius: 99,
-                      background: "rgba(31,107,67,.10)",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${Math.min(100, persen)}%`,
-                        height: "100%",
-                        borderRadius: 99,
-                        background: WARNA.aksi,
-                        transition: "width 1s cubic-bezier(.22,1,.36,1)",
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
 
         <section aria-labelledby="riwayat-transparansi">
           <div
@@ -1090,7 +1208,7 @@ export default function TransparansiTab() {
               <button
                 type="button"
                 onClick={unduhBukuKas}
-                disabled={transaksi.length === 0}
+                disabled={jumlahTampil === 0}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -1102,14 +1220,209 @@ export default function TransparansiTab() {
                   color: WARNA.pekat,
                   fontSize: 12.5,
                   fontWeight: 750,
-                  cursor: transaksi.length ? "pointer" : "not-allowed",
-                  opacity: transaksi.length ? 1 : 0.55,
+                  cursor: jumlahTampil ? "pointer" : "not-allowed",
+                  opacity: jumlahTampil ? 1 : 0.55,
                 }}
               >
                 <ArrowDownCircle size={16} strokeWidth={1.7} />
-                {teks(bahasa, "Unduh CSV", "Download CSV")}
+                {filterPeriode === "semua"
+                  ? teks(bahasa, "Unduh CSV", "Download CSV")
+                  : teks(bahasa, "Unduh CSV periode ini", "Download CSV for this period")}
               </button>
             </div>
+          </div>
+
+          <div
+            style={{
+              padding: "clamp(16px,3vw,20px)",
+              marginBottom: 14,
+              background: WARNA.permukaan,
+              border: `1px solid ${WARNA.garis}`,
+              borderRadius: 24,
+            }}
+          >
+            <div
+              className="transparansi-filter-periode"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)",
+                gap: 12,
+                alignItems: "stretch",
+              }}
+            >
+              <div
+                role="group"
+                aria-label={teks(bahasa, "Pilih periode", "Choose period")}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+                  gap: 4,
+                  padding: 4,
+                  borderRadius: 99,
+                  background: WARNA.lembut,
+                  border: `1px solid ${WARNA.garis}`,
+                }}
+              >
+                {(
+                  [
+                    ["semua", teks(bahasa, "Semua", "All")],
+                    ["bulan-ini", teks(bahasa, "Bulan ini", "This month")],
+                    ["tahun-ini", teks(bahasa, "Tahun ini", "This year")],
+                  ] as [FilterPeriode, string][]
+                ).map(([nilai, label]) => (
+                  <button
+                    key={nilai}
+                    type="button"
+                    aria-pressed={filterPeriode === nilai}
+                    onClick={() => setFilterPeriode(nilai)}
+                    style={{
+                      minHeight: 40,
+                      padding: "8px 6px",
+                      border: "none",
+                      borderRadius: 99,
+                      background:
+                        filterPeriode === nilai ? WARNA.aksi : "transparent",
+                      color:
+                        filterPeriode === nilai ? "#FFFDF8" : WARNA.teksLembut,
+                      fontSize: 13,
+                      fontWeight: filterPeriode === nilai ? 800 : 650,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0,1.25fr) minmax(0,.75fr)",
+                  gap: 8,
+                }}
+              >
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: WARNA.teksSamar }}>
+                  {teks(bahasa, "Bulan", "Month")}
+                  <select
+                    aria-label={teks(bahasa, "Pilih bulan", "Choose month")}
+                    value={bulanPilih}
+                    onChange={(e) => {
+                      setBulanPilih(Number(e.target.value));
+                      setFilterPeriode("pilih");
+                    }}
+                    style={{
+                      minHeight: 44,
+                      width: "100%",
+                      padding: "9px 10px",
+                      borderRadius: 12,
+                      border: `1px solid ${filterPeriode === "pilih" ? WARNA.aksi : WARNA.garis}`,
+                      background: WARNA.permukaan,
+                      color: WARNA.teks,
+                      fontSize: 13.5,
+                      fontWeight: 650,
+                    }}
+                  >
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((bulan) => (
+                      <option key={bulan} value={bulan}>
+                        {namaBulan(bulan, bahasa)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: WARNA.teksSamar }}>
+                  {teks(bahasa, "Tahun", "Year")}
+                  <select
+                    aria-label={teks(bahasa, "Pilih tahun", "Choose year")}
+                    value={tahunPilih}
+                    onChange={(e) => {
+                      setTahunPilih(Number(e.target.value));
+                      setFilterPeriode("pilih");
+                    }}
+                    style={{
+                      minHeight: 44,
+                      width: "100%",
+                      padding: "9px 10px",
+                      borderRadius: 12,
+                      border: `1px solid ${filterPeriode === "pilih" ? WARNA.aksi : WARNA.garis}`,
+                      background: WARNA.permukaan,
+                      color: WARNA.teks,
+                      fontSize: 13.5,
+                      fontWeight: 650,
+                    }}
+                  >
+                    {tahunTersedia.map((tahun) => (
+                      <option key={tahun} value={tahun}>
+                        {tahun}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <p style={{ margin: "16px 0 10px", fontSize: 13, color: WARNA.teksLembut }}>
+              {teks(bahasa, "Ringkasan", "Summary")} ·{" "}
+              <strong style={{ color: WARNA.pekat }}>{labelPeriode}</strong>
+            </p>
+            <dl
+              className="transparansi-ringkasan-periode"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(4,minmax(0,1fr))",
+                gap: 10,
+                margin: 0,
+              }}
+            >
+              {[
+                {
+                  label: teks(bahasa, "Uang masuk", "Money in"),
+                  nilai: fRp(ringkasanPeriode.masuk),
+                  warna: WARNA.aksi,
+                },
+                {
+                  label: teks(bahasa, "Uang keluar", "Money out"),
+                  nilai: fRp(ringkasanPeriode.keluar),
+                  warna: WARNA.bahaya,
+                },
+                {
+                  label: teks(bahasa, "Selisih periode", "Period difference"),
+                  nilai: formatBertanda(ringkasanPeriode.selisih),
+                  warna: ringkasanPeriode.selisih < 0 ? WARNA.bahaya : WARNA.sedang,
+                },
+                {
+                  label: teks(bahasa, "Saldo kas sekarang", "Current cash balance"),
+                  nilai: fRp(saldo),
+                  warna: WARNA.pekat,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  style={{
+                    minWidth: 0,
+                    padding: "12px 13px",
+                    borderRadius: 16,
+                    background: WARNA.lembut,
+                    border: `1px solid ${WARNA.garis}`,
+                  }}
+                >
+                  <dt style={{ fontSize: 11.5, lineHeight: 1.35, color: WARNA.teksSamar }}>
+                    {item.label}
+                  </dt>
+                  <dd
+                    style={{
+                      margin: "5px 0 0",
+                      fontSize: "clamp(14px,2.4vw,17px)",
+                      fontWeight: 800,
+                      lineHeight: 1.25,
+                      color: item.warna,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {item.nilai}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div
@@ -1254,14 +1567,62 @@ export default function TransparansiTab() {
                         "Transaksi gagal dimuat. Coba muat ulang halaman.",
                         "Transactions failed to load. Please reload the page.",
                       )
-                    : teks(
-                        bahasa,
-                        "Belum ada transaksi tercatat.",
-                        "No transactions recorded yet.",
-                      )}
+                    : filterPeriode === "semua"
+                      ? teks(
+                          bahasa,
+                          "Belum ada transaksi tercatat.",
+                          "No transactions recorded yet.",
+                        )
+                      : teks(
+                          bahasa,
+                          `Belum ada transaksi pada ${labelPeriode}.`,
+                          `No transactions in ${labelPeriode} yet.`,
+                        )}
               </p>
             )}
           </div>
+
+          {jumlahTampil > 0 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 12,
+                marginTop: 14,
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 12.5, color: WARNA.teksSamar }}>
+                {teks(
+                  bahasa,
+                  `Menampilkan ${jumlahTerlihat} dari ${jumlahTampil} transaksi`,
+                  `Showing ${jumlahTerlihat} of ${jumlahTampil} transactions`,
+                )}
+              </p>
+              {jumlahTerlihat < jumlahTampil && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBatasTampil((batas) => batas + BARIS_PER_TAMPIL)
+                  }
+                  style={{
+                    minHeight: 44,
+                    padding: "10px 18px",
+                    borderRadius: 99,
+                    border: `1px solid ${WARNA.garis}`,
+                    background: WARNA.permukaan,
+                    color: WARNA.pekat,
+                    fontSize: 13,
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  {teks(bahasa, "Lihat lebih banyak", "Show more")}
+                </button>
+              )}
+            </div>
+          )}
 
           <p
             style={{
@@ -1453,6 +1814,11 @@ export default function TransparansiTab() {
             border-left: none !important;
             border-top: 1px solid rgba(255,253,248,.22);
           }
+        }
+        @media (max-width: 720px) {
+          .transparansi-filter-periode { grid-template-columns: minmax(0,1fr) !important; }
+          .transparansi-ringkasan-periode { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+          .transparansi-alokasi { grid-template-columns: minmax(0,1fr) !important; }
         }
         @media (max-width: 560px) {
           .transparansi-baris {
