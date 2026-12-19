@@ -86,7 +86,7 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kenapa website ini dibuat": "Why this website was made",
   "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
     "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
-  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial.": "Ciburial Eco Digital is the digital program of Karang Taruna Ciburial.",
+  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial.": "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial.",
   "Builder": "Builder",
 
   /* ── components/home/TransparansiTab.tsx ── */
@@ -167,10 +167,10 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kepada Yth,": "To the Honorable,",
   "[Instansi / Perusahaan / Donatur]": "[Agency / Company / Donor]",
   "di Tempat. Dengan hormat,": "in Place. With respect,",
-  "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Ciburial Eco Digital, program digital Karang Taruna Ciburial, bermaksud menyampaikan proposal program":
-    "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Ciburial Eco Digital, the digital program of Karang Taruna Ciburial, would like to present the program proposal",
+  "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Karang Taruna Ciburial bermaksud menyampaikan proposal program":
+    "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Karang Taruna Ciburial would like to present the program proposal",
   "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial di Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.":
-    "Ciburial Eco Digital is the digital program of Karang Taruna Ciburial in Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. The first stage we are working on is installing 20 street lights (PJU); the details are in Chapter VI. The work is done by kampung youth themselves; the support we ask for is for buying the materials. Every contribution that comes in is recorded openly on the Transparency page of our website.",
+    "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial in Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. The first stage we are working on is installing 20 street lights (PJU); the details are in Chapter VI. The work is done by kampung youth themselves; the support we ask for is for buying the materials. Every contribution that comes in is recorded openly on the Transparency page of our website.",
   "Ketua Karang Taruna Ciburial": "Chair of Karang Taruna Ciburial",
   "Tanda Tangan & Stempel": "Signature & Stamp",
   "Ketua DKM Ciburial": "Chair of the Ciburial Mosque Board (DKM)",
@@ -179,8 +179,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Bab I — Latar Belakang": "Chapter I — Background",
   "Kampung Ciburial ada di RW 08 Desa Hanjuang, Bungbulang, Garut. Warga bertani dan beternak, tapi hasil kebun belum terjual langsung dan jalan kampung belum terang semua — itu sebabnya tahap pertama program ini adalah PJU.":
     "Kampung Ciburial is in RW 08, Hanjuang Village, Bungbulang, Garut. Residents farm and raise livestock, but garden produce is not yet sold directly and not all kampung roads are lit — that is why the first stage of this program is street lighting (PJU).",
-  "Ciburial Eco Digital, program digital Karang Taruna Ciburial, menjalankan program ini untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.":
-    "Ciburial Eco Digital, the digital program of Karang Taruna Ciburial, runs this program to handle these one by one: residents' goods are sold in the Marketplace, waste is weighed at the waste bank, children learn in the Learning Space, and program money is recorded openly in Transparency.",
+  "Karang Taruna Ciburial menjalankan Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.":
+    "Karang Taruna Ciburial runs Ciburial Eco Digital to handle these one by one: residents' goods are sold in the Marketplace, waste is weighed at the waste bank, children learn in the Learning Space, and program money is recorded openly in Transparency.",
   "Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.":
     "The goal is simple: residents can get ahead without having to leave the kampung and the values they hold together.",
   "Bab II — Tujuan Program": "Chapter II — Program Objectives",

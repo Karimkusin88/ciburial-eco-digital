@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   description: DESKRIPSI_UTAMA,
   keywords: [
     'Kampung Ciburial', 'Kampung Ciburial Garut', 'Kampung Ciburial RW 08',
-    'Kampung Ciburial Hanjuang', 'Ciburial Garut', 'Ciburial Hanjuang', 'Ciburial Bungbulang', 'Ciburial Eco Digital', 'Karang Taruna Ciburial', 'Dukung Ciburial',
+    'Kampung Ciburial Hanjuang', 'Ciburial Garut', 'Ciburial Hanjuang', 'Ciburial Bungbulang', 'Ciburial Eco Digital', 'Dukung Ciburial',
     'donasi Ciburial', 'transparansi dana Ciburial', 'marketplace Ciburial',
     'bank sampah Ciburial', 'posyandu Ciburial', 'ronda Ciburial',
     'zakat Ciburial', 'kampung digital Garut', 'Kampung Ciburial Bungbulang',
@@ -99,7 +99,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Ciburial Eco Digital',
+    title: 'Ciburial',
   },
 }
 
@@ -114,11 +114,12 @@ const DATA_TERSTRUKTUR = {
     {
       '@type': 'Organization',
       '@id': `${SITUS}/#organisasi`,
-      name: 'Ciburial Eco Digital',
+      name: 'Karang Taruna Ciburial',
+      alternateName: 'Ciburial Eco Digital',
       url: SITUS,
       logo: `${SITUS}/icon-ciburial-512.png`,
       image: `${SITUS}${GAMBAR_OG}`,
-      description: 'Ciburial Eco Digital adalah program digital Karang Taruna Ciburial di Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.',
+      description: 'Karang Taruna Ciburial menjalankan Ciburial Eco Digital di Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut.',
       email: 'halo@ciburial.org',
       address: {
         '@type': 'PostalAddress',
@@ -133,7 +134,7 @@ const DATA_TERSTRUKTUR = {
       '@type': 'WebSite',
       '@id': `${SITUS}/#situs`,
       name: 'Ciburial Eco Digital',
-      alternateName: ['Kampung Ciburial Garut', 'Ciburial Garut'],
+      alternateName: ['Kampung Ciburial Garut', 'Kampung Ciburial Eco Digital', 'Ciburial Garut'],
       url: SITUS,
       inLanguage: ['id-ID', 'en'],
       publisher: { '@id': `${SITUS}/#organisasi` },

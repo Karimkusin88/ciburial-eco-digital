@@ -72,14 +72,11 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
 
   return (
     <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", minHeight: "52px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "transparent" }}>
-      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(10px, 3vw, 28px)", height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <button onClick={() => go("tentang")} aria-label={teks(bahasa, "Beranda Ciburial Eco Digital", "Ciburial Eco Digital home")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", flexShrink: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 8, padding: 0 }}>
+      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <button onClick={() => go("tentang")} aria-label={teks(bahasa, "Beranda Ciburial", "Ciburial home")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 8, padding: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-ciburial.svg" alt="" width={26} height={26} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
-          <span style={{ display: "flex", flexDirection: "column", minWidth: 0, lineHeight: 1 }}>
-            <span className="fnt" style={{ fontSize: 17, fontWeight: 600, whiteSpace: "nowrap", color: "var(--warna-utama-pekat)", letterSpacing: "-.02em" }}>Ciburial</span>
-            <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)", whiteSpace: "nowrap", marginTop: 2 }}>Eco-Digital</span>
-          </span>
+          <span className="fnt" style={{ fontSize: 20, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</span>
         </button>
 
         {/* Desktop: Ciburial menampung halaman kampung; pintu lain
