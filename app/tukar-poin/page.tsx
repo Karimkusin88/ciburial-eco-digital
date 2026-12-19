@@ -21,15 +21,15 @@ interface Hadiah { id: string; nama: string; kategori: string; poin_dibutuhkan: 
 interface Saldo { kk_id?: string; total_poin: number; total_setor_kg: number; }
 
 const KAT_MAP: Record<string, { l: string; i: React.ReactNode; warna: string; ink: string }> = {
-  uang: { l: "Tarik Tunai", i: <UangTunai size={25.5} />, warna: "#DDEBD2", ink: "#2E6B3E" },
-  pulsa: { l: "Pulsa HP", i: <PulsaKampung size={25.5} />, warna: "#DCEEE8", ink: "#17616A" },
-  ewallet: { l: "E-Wallet", i: <KartuEktp size={25.5} />, warna: "#E4DEF0", ink: "#554878" },
-  sembako: { l: "Sembako", i: <SembakoKampung size={25.5} />, warna: "#F0DCC5", ink: "#85562E" },
-  paket: { l: "Paket Sembako", i: <PaketSembako size={25.5} />, warna: "#F7E7BD", ink: "#806018" },
-  riwayat: { l: "Riwayat", i: <History size={21.5} />, warna: "#DDE7F2", ink: "#3E6285" },
+  uang: { l: "Tarik Tunai", i: <UangTunai size={24.5} />, warna: "#DDEBD2", ink: "#2E6B3E" },
+  pulsa: { l: "Pulsa HP", i: <PulsaKampung size={24.5} />, warna: "#DCEEE8", ink: "#17616A" },
+  ewallet: { l: "E-Wallet", i: <KartuEktp size={24.5} />, warna: "#E4DEF0", ink: "#554878" },
+  sembako: { l: "Sembako", i: <SembakoKampung size={24.5} />, warna: "#F0DCC5", ink: "#85562E" },
+  paket: { l: "Paket Sembako", i: <PaketSembako size={24.5} />, warna: "#F7E7BD", ink: "#806018" },
+  riwayat: { l: "Riwayat", i: <History size={20.5} />, warna: "#DDE7F2", ink: "#3E6285" },
 };
 const katInfo = (k: string) =>
-  KAT_MAP[k] ?? { l: k, i: <HadiahKampung size={25.5} />, warna: "#E4F2E6", ink: "#1F6B43" };
+  KAT_MAP[k] ?? { l: k, i: <HadiahKampung size={24.5} />, warna: "#E4F2E6", ink: "#1F6B43" };
 
 /* Ikon per hadiah, bukan satu ikon kategori diulang-ulang. */
 function ikonHadiah(nama: string, kategori: string, size = 35.5) {
@@ -211,9 +211,9 @@ export default function TukarPoinPage() {
               ambil hadiahnya dengan membawa e-KTP yang sama. Bila ditolak, poin dan stok dikembalikan.
             </p>
             <div className="tp-modal-tombol">
-              <button className="tp-batal" onClick={() => setConfirm(null)}><X size={17.5} /> Batal</button>
+              <button className="tp-batal" onClick={() => setConfirm(null)}><X size={16.5} /> Batal</button>
               <button className="tp-kirim" onClick={() => requestTukar(confirm)} disabled={loading}>
-                {loading ? "Mengirim permintaan…" : <><CheckCircle size={19.5} /> Kirim permintaan</>}
+                {loading ? "Mengirim permintaan…" : <><CheckCircle size={18.5} /> Kirim permintaan</>}
               </button>
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function TukarPoinPage() {
 
       <header className="tp-header">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-ciburial.svg" alt="" width={34} height={34} />
+        <img src="/logo-ciburial.svg" alt="" width={33} height={33} />
         <div className="tp-header-nama">
           <div>Tukar Poin</div>
           <small>Karang Taruna Ciburial</small>
@@ -313,18 +313,18 @@ export default function TukarPoinPage() {
             {selectedKK ? (
               <>
                 <div className="tp-nama-pemilik">
-                  <span><User size={14.5} /> Nama pemilik kartu</span>
+                  <span><User size={13.5} /> Nama pemilik kartu</span>
                   <strong>{selectedKK.nama}</strong>
                   <small>RT {selectedKK.rt}</small>
                 </div>
                 <div className="tp-dua-angka">
                   <div>
-                    <span><KoinSimpul size={18.5} /> Saldo poin</span>
+                    <span><KoinSimpul size={17.5} /> Saldo poin</span>
                     <strong>{saldoTampil.toLocaleString("id-ID")}</strong>
                     <small>setara {fmtRupiah(poinKeRupiah(saldoPoin))}</small>
                   </div>
                   <div>
-                    <span><TimbanganKampung size={18.5} /> Sudah disetor</span>
+                    <span><TimbanganKampung size={17.5} /> Sudah disetor</span>
                     <strong>{Number(saldo?.total_setor_kg || 0).toFixed(1)} <small>kg</small></strong>
                     <small>sampah terdaur</small>
                   </div>
@@ -332,7 +332,7 @@ export default function TukarPoinPage() {
               </>
             ) : (
               <div className="tp-kosong-saldo">
-                <Info size={31.5} />
+                <Info size={30.5} />
                 <p>Tempel e-KTP untuk melihat saldo poinmu.</p>
                 <small>Belum punya poin? Setor dulu di <a href="/bank-sampah">Bank Sampah</a>.</small>
               </div>
@@ -384,7 +384,7 @@ export default function TukarPoinPage() {
                       </div>
                       <h3>{h.nama}</h3>
                       <div className="tp-harga">
-                        <KoinSimpul size={20.5} />
+                        <KoinSimpul size={19.5} />
                         <b>{h.poin_dibutuhkan.toLocaleString("id-ID")} poin</b>
                         <span>setara {fmtRupiah(poinKeRupiah(h.poin_dibutuhkan))}</span>
                       </div>
@@ -400,7 +400,7 @@ export default function TukarPoinPage() {
                           if (cukup) setConfirm(h);
                           else showToast("Poin kamu belum cukup untuk hadiah ini.", "error");
                         }}>
-                        {!stokAda ? "Stok habis" : cukup ? <><Zap size={17.5} /> Tukar poin</> : selectedKK ? "Poin kurang" : "Tap kartu dulu"}
+                        {!stokAda ? "Stok habis" : cukup ? <><Zap size={16.5} /> Tukar poin</> : selectedKK ? "Poin kurang" : "Tap kartu dulu"}
                       </button>
                     </article>
                   );
@@ -408,7 +408,7 @@ export default function TukarPoinPage() {
               </div>
             ) : (
               <div role="status" className="tp-kosong">
-                <HadiahKampung size={43.5} />
+                <HadiahKampung size={42.5} />
                 <p>
                   {statusKatalog === "memuat"
                     ? "Memuat katalog hadiah dari server…"
@@ -424,9 +424,9 @@ export default function TukarPoinPage() {
 
           {tab === "riwayat" && (
             !selectedKK ? (
-              <div className="tp-kosong"><Info size={33.5} /><p>Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu.</p></div>
+              <div className="tp-kosong"><Info size={32.5} /><p>Tempel e-KTP dulu ya, untuk melihat riwayat penukaranmu.</p></div>
             ) : riwayat.length === 0 ? (
-              <div className="tp-kosong"><History size={33.5} /><p>Belum ada riwayat penukaran.</p></div>
+              <div className="tp-kosong"><History size={32.5} /><p>Belum ada riwayat penukaran.</p></div>
             ) : (
               <>
                 <div className="tp-riwayat">
@@ -442,13 +442,13 @@ export default function TukarPoinPage() {
                         <div>
                           <b>{r.katalog_hadiah?.nama || r.nama_item_sementara || "Hadiah Poin"}</b>
                           <small>
-                            <KoinSimpul size={17.5} /> {Number(r.poin_dipakai || 0).toLocaleString("id-ID")} poin
+                            <KoinSimpul size={16.5} /> {Number(r.poin_dipakai || 0).toLocaleString("id-ID")} poin
                             {" "}(setara {fmtRupiah(poinKeRupiah(r.poin_dipakai || 0))})
                             {" · "}{new Date(r.tgl_request).toLocaleDateString("id-ID")}
                           </small>
                         </div>
                         <span className={`tp-status tp-status-${r.status}`}>
-                          {r.status === "selesai" ? <CheckCircle size={13.5} /> : r.status === "pending" ? <History size={13.5} /> : <Info size={13.5} />}
+                          {r.status === "selesai" ? <CheckCircle size={12.5} /> : r.status === "pending" ? <History size={12.5} /> : <Info size={12.5} />}
                           {status}
                         </span>
                       </div>
@@ -466,7 +466,7 @@ export default function TukarPoinPage() {
           )}
         </section>
 
-        <a className="tp-kembali" href="/bank-sampah"><ArrowLeft size={17.5} /> Kembali ke Bank Sampah</a>
+        <a className="tp-kembali" href="/bank-sampah"><ArrowLeft size={16.5} /> Kembali ke Bank Sampah</a>
       </main>
     </div>
   );
@@ -476,16 +476,16 @@ const GAYA = `
 .tp-akar{min-height:100vh;background:#FAF8F3;color:#1C3A2B;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}
 .tp-akar *{box-sizing:border-box}
 .tp-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:11px;padding:11px clamp(15px,4vw,28px);background:rgba(250,248,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(23,61,41,.12)}
-.tp-header-nama{line-height:1.1}.tp-header-nama div{font-weight:900;font-size:18.5px}.tp-header-nama small{color:#5B6B5E;font-weight:650}
-.tp-header nav{margin-left:auto;display:flex;align-items:center;gap:18px}.tp-header nav a{color:#2D5A40;text-decoration:none;font-size:15px;font-weight:750}
+.tp-header-nama{line-height:1.1}.tp-header-nama div{font-weight:900;font-size:17.5px}.tp-header-nama small{color:#5B6B5E;font-weight:650}
+.tp-header nav{margin-left:auto;display:flex;align-items:center;gap:18px}.tp-header nav a{color:#2D5A40;text-decoration:none;font-size:14px;font-weight:750}
 .tp-hero{position:relative;overflow:hidden;background:linear-gradient(118deg,rgba(23,138,76,.94),rgba(14,77,46,.96)),url('/tekstur-terrazzo.jpg');background-size:auto,520px;color:#FFFDF8}
 .tp-hero:before{content:"";position:absolute;inset:0;opacity:.16;background-image:radial-gradient(circle at 12% 20%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 84% 16%,#E4B95C 0 3px,transparent 3.5px),radial-gradient(circle at 70% 82%,#fff 0 2px,transparent 2.5px);background-size:150px 130px,210px 170px,180px 160px}
 .tp-hero-in{position:relative;max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(28px,5vw,52px) clamp(15px,4vw,28px) 34px}
-.tp-eyebrow{color:#FFE09A;font-size:13.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
-.tp-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:calc(clamp(37px,5.7vw,62px) + 1.5px);font-weight:560;line-height:1.02;letter-spacing:-.025em;margin:0 0 16px;max-width:610px}
+.tp-eyebrow{color:#FFE09A;font-size:12.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.tp-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:calc(clamp(37px,5.7vw,62px) + 0.5px);font-weight:560;line-height:1.02;letter-spacing:-.025em;margin:0 0 16px;max-width:610px}
 .tp-hero h1 em{color:#FFE09A}
-.tp-hero p{font-size:18px;line-height:1.65;color:#EAF4EC;max-width:540px;margin:0 0 22px}
-.tp-mini{display:flex;align-items:center;gap:12px;font-weight:750;font-size:15.5px;color:#FFE09A}
+.tp-hero p{font-size:17px;line-height:1.65;color:#EAF4EC;max-width:540px;margin:0 0 22px}
+.tp-mini{display:flex;align-items:center;gap:12px;font-weight:750;font-size:14.5px;color:#FFE09A}
 .tp-hero-sisi{position:relative}
 .tp-koin-besar{position:relative;z-index:2;width:190px;height:190px;margin:0 auto -58px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFE9A8,#E4B95C 55%,#C9973A);border:10px solid #F6DC9A;box-shadow:0 22px 44px rgba(122,84,20,.28),inset 0 0 0 4px #B9822E;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:tp-koin-melayang 5s ease-in-out infinite}
 .tp-koin-besar img{width:118px;height:118px;position:relative;z-index:1}
@@ -493,49 +493,49 @@ const GAYA = `
 .tp-kartu-saldo{position:relative;background:rgba(255,253,248,.97);color:#1C3A2B;border-radius:28px;padding:74px 20px 20px;box-shadow:0 24px 55px rgba(4,42,25,.28)}
 .tp-kartu-saldo:before{content:"";position:absolute;inset:9px;border:1.5px dashed #D8C9A8;border-radius:21px;pointer-events:none}
 .tp-kartu-atas{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.tp-lencana{display:inline-flex;align-items:center;gap:6px;background:#E8F2DF;color:#2D5A40;font-size:13.5px;font-weight:850;padding:6px 9px;border-radius:99px}
+.tp-lencana{display:inline-flex;align-items:center;gap:6px;background:#E8F2DF;color:#2D5A40;font-size:12.5px;font-weight:850;padding:6px 9px;border-radius:99px}
 .tp-lencana i{width:7px;height:7px;border-radius:50%;background:#178A4C;animation:tp-denyut 2.2s infinite}
 .tp-saldo-angka{margin-top:10px}
-.tp-saldo-angka{position:relative;text-align:center}.tp-saldo-angka span{display:block;color:#5B6B5E;font-size:13.5px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
-.tp-saldo-angka strong{display:block;font-family:Georgia,serif;font-size:53.5px;line-height:1.05;color:#173D29}
+.tp-saldo-angka{position:relative;text-align:center}.tp-saldo-angka span{display:block;color:#5B6B5E;font-size:12.5px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.tp-saldo-angka strong{display:block;font-family:Georgia,serif;font-size:52.5px;line-height:1.05;color:#173D29}
 .tp-saldo-angka small{color:#5B6B5E;font-weight:700}
 .tp-kartu-bawah{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .tp-kartu-bawah div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:15px;padding:10px 6px;text-align:center}
-.tp-kartu-bawah b{display:block;color:#173D29;font-size:17.5px}.tp-kartu-bawah span{font-size:12.5px;color:#5B6B5E;font-weight:700}
+.tp-kartu-bawah b{display:block;color:#173D29;font-size:16.5px}.tp-kartu-bawah span{font-size:11.5px;color:#5B6B5E;font-weight:700}
 .tp-strip{position:relative;overflow:hidden;background:#10281C;color:#FFF7DF}
 .tp-strip-track{display:flex;width:max-content;animation:tp-jalan 32s linear infinite}.tp-strip:hover .tp-strip-track{animation-play-state:paused}
-.tp-strip-set{display:flex;align-items:center;gap:30px;padding:11px 15px 11px 30px;white-space:nowrap;font-size:15px;font-weight:750}
+.tp-strip-set{display:flex;align-items:center;gap:30px;padding:11px 15px 11px 30px;white-space:nowrap;font-size:14px;font-weight:750}
 .tp-strip-set span{display:inline-flex;align-items:center;gap:8px}.tp-strip-set span:before{content:"";width:7px;height:7px;border-radius:50%;background:#E4B95C;flex:0 0 auto}
 .tp-isi{max-width:1060px;margin:0 auto;padding:clamp(22px,4vw,36px) clamp(15px,4vw,28px)}
 .tp-panel{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:0;background:#fff;border:1px solid rgba(23,61,41,.12);border-radius:28px;overflow:hidden;box-shadow:0 16px 42px rgba(23,61,41,.08)}
 .tp-tap{padding:clamp(20px,4vw,30px);display:flex;flex-direction:column;align-items:center;border-right:1px solid rgba(23,61,41,.1);background:radial-gradient(circle at 50% 0,rgba(23,138,76,.09),transparent 62%)}
-.tp-label{font-size:12.5px;font-weight:900;color:#2D5A40;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
-.tp-status-tap{font-size:14.5px;font-weight:750;color:#5B6B5E;margin:12px 0 16px;text-align:center}.tp-status-aktif{color:#178A4C}
-.tp-tombol-nfc{width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;font-size:15.5px;font-weight:850;cursor:pointer;box-shadow:0 10px 24px rgba(23,138,76,.25);transition:transform .2s,box-shadow .2s}
+.tp-label{font-size:11.5px;font-weight:900;color:#2D5A40;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.tp-status-tap{font-size:13.5px;font-weight:750;color:#5B6B5E;margin:12px 0 16px;text-align:center}.tp-status-aktif{color:#178A4C}
+.tp-tombol-nfc{width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;font-size:14.5px;font-weight:850;cursor:pointer;box-shadow:0 10px 24px rgba(23,138,76,.25);transition:transform .2s,box-shadow .2s}
 .tp-tombol-nfc:hover{transform:translateY(-2px)}.tp-tombol-stop{background:#FBEAE6;color:#B23A2A;box-shadow:none;border:1px solid rgba(178,58,42,.3)}
 .tp-manual{display:flex;gap:8px;width:100%;margin-top:14px}
-.tp-manual input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(23,61,41,.2);background:#FAF8F3;font-size:14.5px;outline:none}
+.tp-manual input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(23,61,41,.2);background:#FAF8F3;font-size:13.5px;outline:none}
 .tp-manual input:focus{border-color:#178A4C;box-shadow:0 0 0 3px rgba(23,138,76,.15)}
 .tp-manual button{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid rgba(23,61,41,.16);background:#E8F2DF;color:#173D29;font-weight:800;cursor:pointer}
 .tp-pemilik{padding:clamp(20px,4vw,30px);display:flex;flex-direction:column;justify-content:center}
 .tp-nama-pemilik{background:linear-gradient(135deg,rgba(23,138,76,.1),rgba(228,185,92,.12));border:1px solid rgba(23,138,76,.18);border-radius:18px;padding:18px;margin-bottom:14px;animation:tp-naik .45s both}
-.tp-nama-pemilik span{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#2D5A40}
-.tp-nama-pemilik strong{display:block;font-size:26.5px;line-height:1.2;margin-top:5px}.tp-nama-pemilik small{color:#5B6B5E;font-weight:700}
+.tp-nama-pemilik span{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#2D5A40}
+.tp-nama-pemilik strong{display:block;font-size:25.5px;line-height:1.2;margin-top:5px}.tp-nama-pemilik small{color:#5B6B5E;font-weight:700}
 .tp-dua-angka{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tp-dua-angka>div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:18px;padding:16px;animation:tp-naik .45s .08s both}
-.tp-dua-angka span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#2D5A40}
-.tp-dua-angka strong{display:block;font-size:32.5px;line-height:1.15;color:#178A4C;margin-top:5px}
+.tp-dua-angka span{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#2D5A40}
+.tp-dua-angka strong{display:block;font-size:31.5px;line-height:1.15;color:#178A4C;margin-top:5px}
 .tp-dua-angka>div:last-child strong{color:#173D29}.tp-dua-angka small{color:#5B6B5E;font-weight:700}
 .tp-kosong-saldo{height:100%;min-height:220px;border:2px dashed rgba(23,138,76,.25);border-radius:20px;background:#FAF8F3;color:#5B6B5E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px}
-.tp-kosong-saldo p{margin:0;font-weight:800;font-size:17.5px}.tp-kosong-saldo a{color:#178A4C;font-weight:850}
+.tp-kosong-saldo p{margin:0;font-weight:800;font-size:16.5px}.tp-kosong-saldo a{color:#178A4C;font-weight:850}
 .tp-katalog{margin-top:clamp(28px,5vw,44px)}
 .tp-judul-bagian{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
-.tp-judul-bagian h2{font-family:Georgia,serif;font-size:calc(clamp(29px,4.5vw,42px) + 1.5px);font-weight:560;margin:0;color:#173D29}
-.tp-judul-bagian span{background:#F7E7BD;color:#806018;border:1px dashed rgba(128,96,24,.45);padding:7px 12px;border-radius:99px;font-size:14.5px;font-weight:900;white-space:nowrap}
+.tp-judul-bagian h2{font-family:Georgia,serif;font-size:calc(clamp(29px,4.5vw,42px) + 0.5px);font-weight:560;margin:0;color:#173D29}
+.tp-judul-bagian span{background:#F7E7BD;color:#806018;border:1px dashed rgba(128,96,24,.45);padding:7px 12px;border-radius:99px;font-size:13.5px;font-weight:900;white-space:nowrap}
 .tp-tab{display:grid;gap:8px;background:#fff;border:1px solid rgba(23,61,41,.12);border-radius:20px;padding:8px;box-shadow:0 10px 30px rgba(23,61,41,.06);margin-bottom:18px}
 .tp-tab button{min-width:0;min-height:58px;border:0;border-radius:14px;background:transparent;color:#2D5A40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:7px 3px;transition:background .25s,color .25s,transform .25s}
 .tp-tab button span{width:30px;height:30px;border-radius:10px;display:grid;place-items:center}
-.tp-tab button b{font-size:13.5px;line-height:1.1;text-align:center}
+.tp-tab button b{font-size:12.5px;line-height:1.1;text-align:center}
 .tp-tab button:hover{transform:translateY(-1px)}
 .tp-tab .tp-tab-aktif{background:#173D29;color:#FFFDF8;box-shadow:0 10px 22px rgba(23,61,41,.22)}
 .tp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -544,15 +544,15 @@ const GAYA = `
 .tp-hadiah-cukup{border-color:rgba(23,138,76,.38)}
 .tp-hadiah-atas{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
 .tp-hadiah-ikon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;animation:tp-melayang 5s ease-in-out infinite}
-.tp-stok{background:#E8F2DF;color:#2D5A40;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:850;white-space:nowrap}
+.tp-stok{background:#E8F2DF;color:#2D5A40;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:850;white-space:nowrap}
 .tp-stok-habis{background:#FBEAE6;color:#B23A2A}
-.tp-hadiah h3{font-size:18.5px;line-height:1.35;margin:0 0 10px;color:#173D29}
-.tp-harga{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#806018;font-size:14.5px;margin-bottom:14px}
-.tp-harga b{color:#173D29;font-size:16.5px}
+.tp-hadiah h3{font-size:17.5px;line-height:1.35;margin:0 0 10px;color:#173D29}
+.tp-harga{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#806018;font-size:13.5px;margin-bottom:14px}
+.tp-harga b{color:#173D29;font-size:15.5px}
 .tp-progres{position:relative;height:24px;background:#EEF3EA;border-radius:99px;overflow:hidden;margin-bottom:14px}
 .tp-progres i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#178A4C,#E4B95C);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.tp-progres span{position:relative;display:grid;place-items:center;height:100%;font-size:13px;font-weight:900;color:#173D29;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-.tp-hadiah>button{margin-top:auto;width:100%;min-height:48px;border:0;border-radius:14px;background:#F1EDE3;color:#8A958C;font-size:15px;font-weight:900;cursor:not-allowed;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s}
+.tp-progres span{position:relative;display:grid;place-items:center;height:100%;font-size:12px;font-weight:900;color:#173D29;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.tp-hadiah>button{margin-top:auto;width:100%;min-height:48px;border:0;border-radius:14px;background:#F1EDE3;color:#8A958C;font-size:14px;font-weight:900;cursor:not-allowed;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s}
 .tp-hadiah-cukup>button{background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(23,138,76,.25)}
 .tp-hadiah-cukup>button:hover{transform:translateY(-2px)}
 .tp-kosong{background:#fff;border:1.5px dashed rgba(23,138,76,.28);border-radius:24px;color:#5B6B5E;text-align:center;padding:clamp(34px,6vw,58px) 22px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:750;line-height:1.6}
@@ -563,26 +563,26 @@ const GAYA = `
 .tp-riwayat-ikon{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
 .tp-riwayat-baris>div{flex:1;min-width:0}.tp-riwayat-baris b{display:block;color:#173D29}
 .tp-riwayat-baris small{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:#5B6B5E;font-weight:650;margin-top:3px}
-.tp-status{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:900;white-space:nowrap;background:#EEF3EA;color:#2D5A40}
+.tp-status{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:900;white-space:nowrap;background:#EEF3EA;color:#2D5A40}
 .tp-status-pending{background:#FBF0D2;color:#806018}.tp-status-selesai{background:#DDEBD2;color:#2E6B3E}.tp-status-ditolak{background:#FBEAE6;color:#B23A2A}
-.tp-catatan{color:#2D5A40;line-height:1.65;font-size:15px;margin:16px 2px 0}
+.tp-catatan{color:#2D5A40;line-height:1.65;font-size:14px;margin:16px 2px 0}
 .tp-kembali{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:#2D5A40;text-decoration:none;font-weight:850}
-.tp-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999;max-width:calc(100vw - 28px);background:#173D29;color:#fff;padding:14px 22px;border-radius:99px;font-size:15.5px;font-weight:800;text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.22);animation:tp-toast .35s both}
+.tp-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999;max-width:calc(100vw - 28px);background:#173D29;color:#fff;padding:14px 22px;border-radius:99px;font-size:14.5px;font-weight:800;text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.22);animation:tp-toast .35s both}
 .tp-toast-gagal{background:#8B2020}
 .tp-modal-latar{position:fixed;inset:0;z-index:100;background:rgba(16,40,28,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
 .tp-modal{width:100%;max-width:460px;background:#FFFDF8;border-radius:28px;padding:28px 24px;text-align:center;box-shadow:0 28px 70px rgba(4,42,25,.32);animation:tp-modal .38s cubic-bezier(.2,1.25,.35,1) both;max-height:calc(100vh - 36px);overflow:auto}
 .tp-modal-ikon{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto 14px;animation:tp-melayang 4s ease-in-out infinite}
-.tp-modal h3{font-family:Georgia,serif;font-size:28.5px;font-weight:560;margin:0 0 6px;color:#173D29}
+.tp-modal h3{font-family:Georgia,serif;font-size:27.5px;font-weight:560;margin:0 0 6px;color:#173D29}
 .tp-modal-nama{font-weight:850;color:#2D5A40;margin:0 0 18px}
 .tp-modal-hitung{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .tp-modal-hitung>div{background:#FAF8F3;border:1px solid rgba(23,61,41,.12);border-radius:16px;padding:12px 6px}
-.tp-modal-hitung span{display:block;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#5B6B5E}
-.tp-modal-hitung b{display:block;font-size:17.5px;color:#173D29;margin:4px 0 2px}
-.tp-modal-hitung small{color:#5B6B5E;font-weight:700;font-size:12.5px}
+.tp-modal-hitung span{display:block;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#5B6B5E}
+.tp-modal-hitung b{display:block;font-size:16.5px;color:#173D29;margin:4px 0 2px}
+.tp-modal-hitung small{color:#5B6B5E;font-weight:700;font-size:11.5px}
 .tp-modal-hitung .tp-modal-kurang{background:#FBF0D2;border-color:rgba(128,96,24,.25)}
-.tp-modal-catatan{color:#2D5A40;font-size:15px;line-height:1.65;margin:0 0 22px}
+.tp-modal-catatan{color:#2D5A40;font-size:14px;line-height:1.65;margin:0 0 22px}
 .tp-modal-tombol{display:flex;gap:10px}
-.tp-modal-tombol button{min-height:52px;border-radius:15px;font-size:15.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tp-modal-tombol button{min-height:52px;border-radius:15px;font-size:14.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .tp-batal{flex:1;background:transparent;border:1.5px solid rgba(23,61,41,.2);color:#173D29}
 .tp-kirim{flex:2;border:0;background:linear-gradient(135deg,#178A4C,#2D5A40);color:#fff;box-shadow:0 12px 26px rgba(23,138,76,.28)}
 .tp-kirim:disabled{opacity:.65;cursor:wait}
@@ -603,17 +603,17 @@ const GAYA = `
 }
 @media(max-width:560px){
  .tp-header nav a:not(:last-child){display:none}
- .tp-hero-in{padding-top:26px}.tp-hero h1{font-size:40.5px}.tp-hero p{font-size:17px}
- .tp-kartu-saldo{padding:74px 16px 16px;border-radius:24px}.tp-koin-besar{width:190px;height:190px}.tp-saldo-angka strong{font-size:45.5px}
- .tp-kartu-bawah b{font-size:15.5px}.tp-kartu-bawah span{font-size:11.5px}
+ .tp-hero-in{padding-top:26px}.tp-hero h1{font-size:39.5px}.tp-hero p{font-size:16px}
+ .tp-kartu-saldo{padding:74px 16px 16px;border-radius:24px}.tp-koin-besar{width:190px;height:190px}.tp-saldo-angka strong{font-size:44.5px}
+ .tp-kartu-bawah b{font-size:14.5px}.tp-kartu-bawah span{font-size:10.5px}
  .tp-grid{grid-template-columns:1fr 1fr;gap:10px}.tp-hadiah{padding:14px;border-radius:19px}
- .tp-hadiah-ikon{width:44px;height:44px;border-radius:14px}.tp-hadiah h3{font-size:16.5px}
- .tp-stok{font-size:12px;padding:5px 8px}.tp-harga{font-size:13.5px}.tp-harga b{font-size:15px}
+ .tp-hadiah-ikon{width:44px;height:44px;border-radius:14px}.tp-hadiah h3{font-size:15.5px}
+ .tp-stok{font-size:11px;padding:5px 8px}.tp-harga{font-size:12.5px}.tp-harga b{font-size:14px}
  .tp-tab{gap:5px;padding:6px;border-radius:17px}.tp-tab button{min-height:54px;border-radius:12px}
- .tp-tab button span{width:27px;height:27px}.tp-tab button b{font-size:12px}
- .tp-dua-angka strong{font-size:27.5px}
+ .tp-tab button span{width:27px;height:27px}.tp-tab button b{font-size:11px}
+ .tp-dua-angka strong{font-size:26.5px}
  .tp-riwayat-baris{align-items:flex-start;flex-wrap:wrap}.tp-status{margin-left:60px}
- .tp-modal-hitung b{font-size:15px}.tp-modal-tombol{flex-direction:column-reverse}
+ .tp-modal-hitung b{font-size:14px}.tp-modal-tombol{flex-direction:column-reverse}
  .tp-modal-tombol button{width:100%}
 }
 @media(max-width:380px){.tp-grid{grid-template-columns:1fr}.tp-dua-angka{grid-template-columns:1fr}}

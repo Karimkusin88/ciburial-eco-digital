@@ -151,13 +151,13 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
   }, [konfig, wadahId]);
 
   const labelStyle: React.CSSProperties = {
-    display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: ".06em",
+    display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em",
     textTransform: "uppercase", color: "#147A42", marginBottom: 6,
   };
   const inputStyle: React.CSSProperties = {
     width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12,
     border: "1.5px solid #E6DCC8", background: "#FFFDF8", color: "#17251D",
-    fontSize: 17.5, outline: "none",
+    fontSize: 16.5, outline: "none",
   };
 
   return (
@@ -173,7 +173,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
         autoComplete="name"
         style={inputStyle}
       />
-      <p style={{ fontSize: 12.5, color: "#71806F", margin: "6px 0 14px" }}>
+      <p style={{ fontSize: 11.5, color: "#71806F", margin: "6px 0 14px" }}>
         Nama dicatat di buku kas Transparansi.
       </p>
 
@@ -194,7 +194,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
             type="button"
             onClick={() => setNominal(String(n))}
             style={{
-              padding: "7px 12px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700,
+              padding: "7px 12px", borderRadius: 99, cursor: "pointer", fontSize: 12.5, fontWeight: 700,
               border: nominalAngka === n ? "1.5px solid #178A4C" : "1.5px solid #E6DCC8",
               background: nominalAngka === n ? "#E4F2E6" : "#FFFDF8",
               color: nominalAngka === n ? "#0E4D2E" : "#5C4A38",
@@ -204,7 +204,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
           </button>
         ))}
       </div>
-      <p style={{ fontSize: 12.5, color: "#71806F", margin: "6px 0 14px" }}>
+      <p style={{ fontSize: 11.5, color: "#71806F", margin: "6px 0 14px" }}>
         Minimal US$1. Saldo masuk tetap dolar di PayPal kampung; di Transparansi
         tercatat nilai rupiah perkiraan
         {konfig?.kursPerkiraan && nominalAngka > 0
@@ -217,7 +217,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
         <div
           role="alert"
           style={{
-            fontSize: 13.5, lineHeight: 1.6, borderRadius: 10, padding: "10px 12px", marginBottom: 12,
+            fontSize: 12.5, lineHeight: 1.6, borderRadius: 10, padding: "10px 12px", marginBottom: 12,
             color: pesan.jenis === "error" ? "#8C2F1B" : "#0E4D2E",
             background: pesan.jenis === "error" ? "#FAE9E2" : "#E4F2E6",
             border: `1px solid ${pesan.jenis === "error" ? "#F3D9CC" : "#BFE6CC"}`,
@@ -228,16 +228,16 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
       )}
 
       {konfig === null && (
-        <p style={{ fontSize: 13.5, color: "#71806F", margin: 0 }}>Memuat PayPal…</p>
+        <p style={{ fontSize: 12.5, color: "#71806F", margin: 0 }}>Memuat PayPal…</p>
       )}
       {konfig && !konfig.aktif && (
-        <div style={{ fontSize: 13.5, lineHeight: 1.7, color: "#5C4A38" }}>
+        <div style={{ fontSize: 12.5, lineHeight: 1.7, color: "#5C4A38" }}>
           <p style={{ margin: "0 0 8px" }}>
             Tombol PayPal otomatis sedang disiapkan. Sementara itu dukungan bisa
             dikirim manual ke akun PayPal resmi:
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <strong style={{ fontFamily: "monospace", fontSize: 15.5 }}>@ciburialecodigital</strong>
+            <strong style={{ fontFamily: "monospace", fontSize: 14.5 }}>@ciburialecodigital</strong>
             <button
               type="button"
               onClick={() => {
@@ -246,7 +246,7 @@ export default function FormDonasiPayPal({ onPaymentSuccess }: Props) {
               }}
               style={{
                 background: "#178A4C", border: "none", color: "white",
-                padding: "6px 12px", borderRadius: 8, fontSize: 12.5, fontWeight: 700, cursor: "pointer",
+                padding: "6px 12px", borderRadius: 8, fontSize: 11.5, fontWeight: 700, cursor: "pointer",
               }}
             >
               SALIN

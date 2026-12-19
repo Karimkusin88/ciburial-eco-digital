@@ -320,7 +320,7 @@ export default function SellerDashboard() {
   const produkTerlaris = [...terlarisMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
   const pesananTerbaru = pesanan.slice(0, 5);
 
-  if (loading && !toko) return <div className="min-h-screen flex items-center justify-center bg-[var(--cr)]"><Loader2 className="animate-spin text-[var(--accent)]" size={41.5} /></div>;
+  if (loading && !toko) return <div className="min-h-screen flex items-center justify-center bg-[var(--cr)]"><Loader2 className="animate-spin text-[var(--accent)]" size={40.5} /></div>;
 
   return (
     <div className="min-h-screen bg-[var(--cr)] font-sans flex flex-col md:flex-row overflow-x-clip">
@@ -328,28 +328,28 @@ export default function SellerDashboard() {
       <div className="md:hidden bg-[var(--warna-permukaan)] border-b border-[var(--bo)] p-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
         <div className="font-bold text-[var(--fo)] flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-[var(--warna-utama)] text-white flex items-center justify-center shadow-md">
-            <Store size={17.5} />
+            <Store size={16.5} />
           </div>
           {toko?.nama_toko}
         </div>
-        <button onClick={handleLogout} className="p-2 bg-[var(--rb)] text-[var(--rt)] rounded-full shadow-sm hover:bg-[#F9ECE8] transition-colors"><LogOut size={19.5} /></button>
+        <button onClick={handleLogout} className="p-2 bg-[var(--rb)] text-[var(--rt)] rounded-full shadow-sm hover:bg-[#F9ECE8] transition-colors"><LogOut size={18.5} /></button>
       </div>
 
       {/* Sidebar Desktop */}
       <div className="hidden md:flex flex-col w-72 bg-[var(--warna-permukaan)] border-r border-[var(--bo)] min-h-screen sticky top-0 shadow-[4px_0_24px_rgba(45,90,64,0.03)]">
         <div className="p-8 border-b border-[var(--bo)] relative overflow-hidden">
           <div className="w-16 h-16 bg-[var(--warna-utama)] rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg shadow-[var(--fo)]/20 relative z-10">
-            <Store size={33.5} />
+            <Store size={32.5} />
           </div>
           <div className="font-bold text-xl text-[var(--tp)] relative z-10">{toko?.nama_toko}</div>
-          <div className="text-sm font-semibold text-[var(--ts)] flex items-center gap-1.5 mt-2 relative z-10 bg-[var(--gb)] w-fit px-3 py-1 rounded-full border border-[var(--accent)]/20"><CheckCircle size={15.5} className="text-[var(--accent)]"/> Toko Terverifikasi</div>
+          <div className="text-sm font-semibold text-[var(--ts)] flex items-center gap-1.5 mt-2 relative z-10 bg-[var(--gb)] w-fit px-3 py-1 rounded-full border border-[var(--accent)]/20"><CheckCircle size={14.5} className="text-[var(--accent)]"/> Toko Terverifikasi</div>
         </div>
         <div className="flex-1 p-5 space-y-2">
           {[
-            { id: "dashboard", icon: <Wallet size={21.5}/>, label: "Dashboard" },
-            { id: "produk", icon: <Package size={21.5}/>, label: "Katalog Produk" },
-            { id: "pesanan", icon: <ShoppingBag size={21.5}/>, label: "Pesanan Masuk", badge: perluProses.length + perluResi.length },
-            { id: "pengaturan", icon: <Settings size={21.5}/>, label: "Pengaturan Toko" },
+            { id: "dashboard", icon: <Wallet size={20.5}/>, label: "Dashboard" },
+            { id: "produk", icon: <Package size={20.5}/>, label: "Katalog Produk" },
+            { id: "pesanan", icon: <ShoppingBag size={20.5}/>, label: "Pesanan Masuk", badge: perluProses.length + perluResi.length },
+            { id: "pengaturan", icon: <Settings size={20.5}/>, label: "Pengaturan Toko" },
           ].map(item => (
             <button 
               key={item.id} 
@@ -367,7 +367,7 @@ export default function SellerDashboard() {
         </div>
         <div className="p-5 border-t border-[var(--bo)]">
           <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold text-[var(--rt)] bg-[var(--rb)] border border-[var(--rt)]/10 hover:bg-[#F9ECE8] transition-all shadow-sm">
-            <LogOut size={19.5}/> Keluar Dasbor
+            <LogOut size={18.5}/> Keluar Dasbor
           </button>
         </div>
       </div>
@@ -400,15 +400,15 @@ export default function SellerDashboard() {
             {/* Kepala toko ala Seller Center */}
             <div className="rounded-[24px] bg-[var(--warna-utama)] text-[#FAF7F1] p-5 md:p-7 mb-5 flex items-center gap-4">
               <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-[#FAF7F1]/10 border border-[#FAF7F1]/25 overflow-hidden flex items-center justify-center shrink-0">
-                {toko?.foto_toko ? <img src={toko.foto_toko} alt={toko.nama_toko} className="w-full h-full object-cover" /> : <Store size={29.5} />}
+                {toko?.foto_toko ? <img src={toko.foto_toko} alt={toko.nama_toko} className="w-full h-full object-cover" /> : <Store size={28.5} />}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-bold text-lg md:text-2xl leading-tight truncate">{toko?.nama_toko}</div>
-                <div className="text-sm text-[#FAF7F1]/80 flex items-center gap-1.5 mt-0.5"><CheckCircle size={15.5} /> Toko warga Ciburial · {produk.length} produk</div>
+                <div className="text-sm text-[#FAF7F1]/80 flex items-center gap-1.5 mt-0.5"><CheckCircle size={14.5} /> Toko warga Ciburial · {produk.length} produk</div>
               </div>
               <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); setTab("produk"); }}
                 className="hidden sm:flex items-center gap-2 bg-[var(--warna-aksen)] text-white font-bold text-sm px-4 py-3 rounded-xl shrink-0">
-                <Plus size={17.5} /> Tambah Produk
+                <Plus size={16.5} /> Tambah Produk
               </button>
             </div>
 
@@ -421,7 +421,7 @@ export default function SellerDashboard() {
                 { label: "Stok menipis", nilai: String(stokMenipis.length), ket: stokMenipis.length ? "Stok 5 atau kurang, segera isi" : "Semua stok aman" },
               ].map(k => (
                 <div key={k.label} className="bg-[var(--warna-permukaan)] border border-[var(--bo)] rounded-2xl p-4 md:p-5 min-w-0">
-                  <div className="text-[12.5px] font-bold text-[var(--ts)] uppercase">{k.label}</div>
+                  <div className="text-[11.5px] font-bold text-[var(--ts)] uppercase">{k.label}</div>
                   <div className="text-xl md:text-2xl font-black text-[var(--tp)] mt-1.5 leading-none">{k.nilai}</div>
                   <div className="text-xs text-[var(--ts)] mt-1.5">{k.ket}</div>
                 </div>
@@ -435,28 +435,28 @@ export default function SellerDashboard() {
                 <div className="divide-y divide-[var(--bo)]">
                   {perluProses.length > 0 && (
                     <button onClick={() => { setFilterPesanan("dibayar"); setTab("pesanan"); }} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
-                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><ShoppingBag size={18.5} /></span>
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><ShoppingBag size={17.5} /></span>
                       <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{perluProses.length} pesanan sudah dibayar, menunggu diproses</span>
                       <span className="text-sm font-bold text-[var(--fo)]">Proses</span>
                     </button>
                   )}
                   {perluResi.length > 0 && (
                     <button onClick={() => { setFilterPesanan("diproses"); setTab("pesanan"); }} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
-                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Package size={18.5} /></span>
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Package size={17.5} /></span>
                       <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{perluResi.length} pesanan ekspedisi belum ada nomor resi</span>
                       <span className="text-sm font-bold text-[var(--fo)]">Isi resi</span>
                     </button>
                   )}
                   {stokMenipis.length > 0 && (
                     <button onClick={() => setTab("produk")} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
-                      <span className="w-9 h-9 rounded-xl bg-[var(--rb)] text-[var(--rt)] flex items-center justify-center shrink-0"><Package size={18.5} /></span>
+                      <span className="w-9 h-9 rounded-xl bg-[var(--rb)] text-[var(--rt)] flex items-center justify-center shrink-0"><Package size={17.5} /></span>
                       <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{stokMenipis.map(p => p.nama).slice(0, 2).join(", ")}{stokMenipis.length > 2 ? ` dan ${stokMenipis.length - 2} lainnya` : ""} stoknya menipis</span>
                       <span className="text-sm font-bold text-[var(--fo)]">Cek stok</span>
                     </button>
                   )}
                   {beratBelumDiisi.length > 0 && (
                     <button onClick={() => setTab("produk")} className="w-full flex items-center gap-3 py-3 text-left min-h-[44px]">
-                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Settings size={18.5} /></span>
+                      <span className="w-9 h-9 rounded-xl bg-[var(--gb)] text-[var(--fo)] flex items-center justify-center shrink-0"><Settings size={17.5} /></span>
                       <span className="flex-1 text-sm font-semibold text-[var(--tp)]">{beratBelumDiisi.length} produk beratnya belum diisi, ongkir dihitung 500 gram</span>
                       <span className="text-sm font-bold text-[var(--fo)]">Lengkapi</span>
                     </button>
@@ -475,9 +475,9 @@ export default function SellerDashboard() {
                 <div className="flex items-end gap-2 h-32">
                   {tujuhHari.map((h, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                      <div className="text-[11.5px] font-bold text-[var(--ts)]">{h.total > 0 ? `${Math.round(h.total / 1000)}rb` : ""}</div>
+                      <div className="text-[10.5px] font-bold text-[var(--ts)]">{h.total > 0 ? `${Math.round(h.total / 1000)}rb` : ""}</div>
                       <div className="w-full max-w-9 rounded-t-lg bg-[var(--warna-aksi)]" style={{ height: `${Math.max(4, (h.total / maksHarian) * 72)}%`, opacity: h.total > 0 ? 1 : 0.18 }} />
-                      <div className="text-[12.5px] font-semibold text-[var(--ts)] capitalize">{h.label}</div>
+                      <div className="text-[11.5px] font-semibold text-[var(--ts)] capitalize">{h.label}</div>
                     </div>
                   ))}
                 </div>
@@ -521,7 +521,7 @@ export default function SellerDashboard() {
                       </span>
                       <span className="text-right shrink-0">
                         <span className="block text-sm font-black text-[var(--fo)]">{rupiah(Number(ord.total_bayar ?? ord.total_harga) || 0)}</span>
-                        <span className="block text-[12.5px] font-bold text-[var(--ts)]">{labelStatusOrd(ord)}</span>
+                        <span className="block text-[11.5px] font-bold text-[var(--ts)]">{labelStatusOrd(ord)}</span>
                       </span>
                     </button>
                   ))}
@@ -544,15 +544,15 @@ export default function SellerDashboard() {
                 onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }}
                 className="btn-heroic py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-sm font-bold shadow-xl shadow-[var(--fo)]/20 w-full md:w-auto"
               >
-                <Plus size={19.5} strokeWidth={2.5} /> Tambah Produk
+                <Plus size={18.5} strokeWidth={2.5} /> Tambah Produk
               </button>
             </div>
 
             {showFormProduk && (
               <div className="card-heroic p-6 md:p-8 rounded-[24px] mb-10 bg-[var(--warna-permukaan)] border-2 border-[var(--accent)]/30 relative shadow-2xl shadow-[var(--fo)]/10">
-                <button onClick={() => setShowFormProduk(false)} className="absolute top-5 right-5 p-2 bg-[var(--gb)] text-[var(--fo)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors"><X size={21.5}/></button>
+                <button onClick={() => setShowFormProduk(false)} className="absolute top-5 right-5 p-2 bg-[var(--gb)] text-[var(--fo)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors"><X size={20.5}/></button>
                 <h3 className="fnt text-2xl font-bold text-[var(--fo)] mb-6 flex items-center gap-3">
-                  {formProduk.id ? <Edit2 size={25.5} className="text-[var(--accent)]"/> : <Plus size={25.5} className="text-[var(--accent)]"/>} 
+                  {formProduk.id ? <Edit2 size={24.5} className="text-[var(--accent)]"/> : <Plus size={24.5} className="text-[var(--accent)]"/>} 
                   {formProduk.id ? "Edit Produk" : "Tambah Produk Baru"}
                 </h3>
                 
@@ -610,16 +610,16 @@ export default function SellerDashboard() {
                             onClick={() => removeFoto(idx)}
                             className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white"
                           >
-                            <Trash2 size={21.5} />
+                            <Trash2 size={20.5} />
                           </button>
-                          {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-[var(--warna-utama-pekat)]/85 text-[9.5px] text-white font-black uppercase text-center py-1">Cover</span>}
+                          {idx === 0 && <span className="absolute bottom-0 left-0 right-0 bg-[var(--warna-utama-pekat)]/85 text-[8.5px] text-white font-black uppercase text-center py-1">Cover</span>}
                         </div>
                       ))}
                       
                       {formProduk.fotos.length < 5 && (
                         <label className={`w-24 h-24 rounded-xl border-2 border-dashed border-[var(--accent)]/50 bg-[var(--gb)]/30 hover:bg-[var(--gb)] cursor-pointer flex flex-col items-center justify-center text-[var(--accent)] transition-colors ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                          {uploading ? <Loader2 className="animate-spin mb-1" size={25.5} /> : <Plus size={25.5} className="mb-1" />}
-                          <span className="text-[11.5px] font-bold uppercase">{uploading ? 'Upload...' : 'Tambah'}</span>
+                          {uploading ? <Loader2 className="animate-spin mb-1" size={24.5} /> : <Plus size={24.5} className="mb-1" />}
+                          <span className="text-[10.5px] font-bold uppercase">{uploading ? 'Upload...' : 'Tambah'}</span>
                           <input 
                             type="file" 
                             accept="image/*" 
@@ -640,7 +640,7 @@ export default function SellerDashboard() {
                     Batal
                   </button>
                   <button onClick={simpanProduk} disabled={uploading} className="flex-1 btn-heroic py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 shadow-xl shadow-[var(--fo)]/20 disabled:opacity-70">
-                    <CheckCircle size={21.5}/> Simpan Produk
+                    <CheckCircle size={20.5}/> Simpan Produk
                   </button>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export default function SellerDashboard() {
               {produk.length === 0 && !showFormProduk && (
                 <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px]">
                   <div className="w-20 h-20 bg-[var(--gb)] rounded-full flex items-center justify-center text-[var(--accent)] mb-4">
-                    <Package size={33.5} strokeWidth={1.5} />
+                    <Package size={32.5} strokeWidth={1.5} />
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Toko Masih Kosong</h3>
                   <p className="text-[var(--ts)] mb-6 max-w-sm">Belum ada produk. Mulai isi etalase tokomu.</p>
@@ -670,7 +670,7 @@ export default function SellerDashboard() {
                         <img src={photos[0]} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={p.nama} />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-[var(--bo)]">
-                          <ImageIcon size={49.5} strokeWidth={1}/>
+                          <ImageIcon size={48.5} strokeWidth={1}/>
                         </div>
                       )}
                       <div className="absolute top-3 right-3 bg-[var(--warna-permukaan)] px-2.5 py-1 rounded-lg text-xs font-black text-[var(--fo)] shadow-sm">
@@ -694,13 +694,13 @@ export default function SellerDashboard() {
                           }} 
                           className="flex items-center justify-center gap-2 py-2.5 bg-[var(--gb)] text-[var(--fo)] font-bold rounded-xl hover:bg-[var(--accent)] hover:text-white transition-colors text-sm"
                         >
-                          <Edit2 size={15.5}/> Edit
+                          <Edit2 size={14.5}/> Edit
                         </button>
                         <button 
                           onClick={() => hapusProduk(p.id)} 
                           className="flex items-center justify-center gap-2 py-2.5 bg-[var(--rb)] text-[var(--rt)] font-bold rounded-xl hover:bg-[#F9ECE8] transition-colors text-sm"
                         >
-                          <Trash2 size={15.5}/> Hapus
+                          <Trash2 size={14.5}/> Hapus
                         </button>
                       </div>
                     </div>
@@ -736,7 +736,7 @@ export default function SellerDashboard() {
               {pesanan.length === 0 ? (
                 <div className="py-20 flex flex-col items-center justify-center text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px]">
                   <div className="w-20 h-20 bg-[var(--gb)] rounded-full flex items-center justify-center text-[var(--accent)] mb-4">
-                    <ShoppingBag size={33.5} strokeWidth={1.5} />
+                    <ShoppingBag size={32.5} strokeWidth={1.5} />
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Belum Ada Pesanan</h3>
                   <p className="text-[var(--ts)] max-w-sm">Tokomu belum menerima pesanan baru. Jangan lupa bagikan link tokomu ke warga!</p>
@@ -761,7 +761,7 @@ export default function SellerDashboard() {
                         </span>
                       </div>
                       <div className="text-[var(--ts)] text-sm font-medium flex items-center gap-1.5">
-                        <Clock size={17.5}/> {new Date(ord.created_at).toLocaleDateString("id-ID", {day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+                        <Clock size={16.5}/> {new Date(ord.created_at).toLocaleDateString("id-ID", {day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}
                       </div>
                     </div>
                     <div className="lg:text-right bg-[var(--cr)]/50 p-4 rounded-xl border border-[var(--bo)] w-full lg:w-auto">
@@ -781,7 +781,7 @@ export default function SellerDashboard() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                       <div className="text-xs font-black text-[var(--ts)] uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <Package size={15.5}/> Rincian Item:
+                        <Package size={14.5}/> Rincian Item:
                       </div>
                       <div className="bg-[var(--cr)]/50 rounded-xl border border-[var(--bo)] p-1">
                         {(ord.items || []).map((it:any, idx:number) => (
@@ -809,7 +809,7 @@ export default function SellerDashboard() {
                       
                       {ord.catatan && (
                         <div>
-                          <div className="text-[11.5px] font-black text-[var(--ts)] uppercase tracking-wider mb-1">Catatan Pembeli:</div>
+                          <div className="text-[10.5px] font-black text-[var(--ts)] uppercase tracking-wider mb-1">Catatan Pembeli:</div>
                           <div className="text-sm text-[var(--tp)] bg-white p-3 rounded-lg border border-[var(--bo)] shadow-inner italic">"{ord.catatan}"</div>
                         </div>
                       )}
@@ -838,12 +838,12 @@ export default function SellerDashboard() {
                       )}
                       {ord.status === 'diproses' && (
                         <button onClick={() => updateStatusPesanan(ord.id, 'dikirim')} className="bg-[var(--fo)] text-white py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 hover:bg-[var(--fm)] transition-colors flex-1 sm:flex-none flex items-center justify-center gap-2">
-                          <Package size={19.5}/> {ord.metode_kirim === 'ambil_sendiri' ? 'Siap Diambil di Pos' : 'Kirim Pesanan'}
+                          <Package size={18.5}/> {ord.metode_kirim === 'ambil_sendiri' ? 'Siap Diambil di Pos' : 'Kirim Pesanan'}
                         </button>
                       )}
                       {ord.status === 'dikirim' && (
                         <button onClick={() => updateStatusPesanan(ord.id, 'selesai')} className="bg-[var(--fo)] text-white py-3 px-6 rounded-xl text-sm font-bold shadow-xl shadow-[var(--fo)]/20 hover:bg-[var(--fm)] transition-colors flex-1 sm:flex-none flex items-center justify-center gap-2">
-                          <CheckCircle size={19.5}/> Tandai Selesai
+                          <CheckCircle size={18.5}/> Tandai Selesai
                         </button>
                       )}
                       {(ord.status === 'pending' || ord.status === 'dibayar') && (
@@ -874,13 +874,13 @@ export default function SellerDashboard() {
                       <img src={formToko.foto_toko} className="w-full h-full object-cover" alt="Foto Toko" />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center text-[var(--ts)] bg-[var(--gb)]">
-                        <Store size={33.5} className="mb-1 text-[var(--accent)]" />
+                        <Store size={32.5} className="mb-1 text-[var(--accent)]" />
                       </div>
                     )}
                     <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
-                      {uploading ? <Loader2 className="animate-spin" size={25.5} /> : (
+                      {uploading ? <Loader2 className="animate-spin" size={24.5} /> : (
                         <>
-                          <Upload size={25.5} className="mb-1" />
+                          <Upload size={24.5} className="mb-1" />
                           <span className="text-xs font-bold">Ubah Foto</span>
                         </>
                       )}
@@ -918,7 +918,7 @@ export default function SellerDashboard() {
                       disabled={savingToko}
                       className="btn-heroic w-full md:w-auto px-8 py-3.5 rounded-xl flex items-center justify-center gap-2 font-bold shadow-lg"
                     >
-                      {savingToko ? <Loader2 size={19.5} className="animate-spin" /> : <CheckCircle size={19.5} />}
+                      {savingToko ? <Loader2 size={18.5} className="animate-spin" /> : <CheckCircle size={18.5} />}
                       Simpan Pengaturan
                     </button>
                   </div>
@@ -994,7 +994,7 @@ export default function SellerDashboard() {
                   disabled={simpanPasswordLoading || passwordSqlAktif === false}
                   className="btn-heroic w-full md:w-auto px-8 py-3.5 rounded-xl flex items-center justify-center gap-2 font-bold shadow-lg disabled:opacity-50 min-h-[44px]"
                 >
-                  {simpanPasswordLoading ? <Loader2 size={19.5} className="animate-spin" /> : <CheckCircle size={19.5} />}
+                  {simpanPasswordLoading ? <Loader2 size={18.5} className="animate-spin" /> : <CheckCircle size={18.5} />}
                   {passwordTerpasang ? "Reset Password" : "Simpan Password"}
                 </button>
               </div>
@@ -1006,16 +1006,16 @@ export default function SellerDashboard() {
       {/* Navigasi bawah HP ala Seller Center */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[var(--warna-permukaan)] border-t border-[var(--bo)] grid grid-cols-4" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} aria-label="Navigasi penjual">
         {[
-          { id: "dashboard", icon: <Wallet size={21.5} />, label: "Beranda", badge: 0 },
-          { id: "pesanan", icon: <ShoppingBag size={21.5} />, label: "Pesanan", badge: perluProses.length + perluResi.length },
-          { id: "produk", icon: <Package size={21.5} />, label: "Produk", badge: stokMenipis.length },
-          { id: "pengaturan", icon: <Settings size={21.5} />, label: "Toko", badge: 0 },
+          { id: "dashboard", icon: <Wallet size={20.5} />, label: "Beranda", badge: 0 },
+          { id: "pesanan", icon: <ShoppingBag size={20.5} />, label: "Pesanan", badge: perluProses.length + perluResi.length },
+          { id: "produk", icon: <Package size={20.5} />, label: "Produk", badge: stokMenipis.length },
+          { id: "pengaturan", icon: <Settings size={20.5} />, label: "Toko", badge: 0 },
         ].map(item => (
           <button key={item.id} onClick={() => setTab(item.id as any)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[56px] text-[12.5px] font-bold ${tab === item.id ? "text-[var(--fo)]" : "text-[var(--ts)]"}`}>
+            className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[56px] text-[11.5px] font-bold ${tab === item.id ? "text-[var(--fo)]" : "text-[var(--ts)]"}`}>
             {item.icon}
             {item.label}
-            {item.badge > 0 && <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-5 h-5 px-1 rounded-full bg-[var(--warna-aksen)] text-white text-[11.5px] font-black flex items-center justify-center">{item.badge}</span>}
+            {item.badge > 0 && <span className="absolute top-1.5 right-[calc(50%-22px)] min-w-5 h-5 px-1 rounded-full bg-[var(--warna-aksen)] text-white text-[10.5px] font-black flex items-center justify-center">{item.badge}</span>}
           </button>
         ))}
       </nav>

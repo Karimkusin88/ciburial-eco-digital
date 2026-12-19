@@ -96,9 +96,9 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
       <header className="bg-[var(--cr)] border-b border-[rgba(45,90,64,0.12)] px-5 py-4 sticky top-0 z-10">
         <div className="max-w-[700px] mx-auto flex items-center gap-3">
           <Link href="/marketplace" className="text-[#4E5B52] hover:text-[var(--fo)] transition-colors">
-            <ArrowLeft size={21.5} />
+            <ArrowLeft size={20.5} />
           </Link>
-          <h1 className="font-extrabold text-[19.5px] text-[var(--tp)] m-0">Beri Ulasan Produk</h1>
+          <h1 className="font-extrabold text-[18.5px] text-[var(--tp)] m-0">Beri Ulasan Produk</h1>
         </div>
       </header>
 
@@ -126,14 +126,14 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
             <button
               type="submit"
               disabled={memverifikasi}
-              className="btn-heroic w-full px-6 py-3 rounded-xl text-white font-bold text-[16.5px] disabled:opacity-70"
+              className="btn-heroic w-full px-6 py-3 rounded-xl text-white font-bold text-[15.5px] disabled:opacity-70"
             >
               {memverifikasi ? "Memverifikasi..." : "Verifikasi & Lanjut"}
             </button>
           </form>
         ) : terkirim ? (
           <div className="card-heroic p-6 rounded-2xl text-center">
-            <CheckCircle size={41.5} className="mx-auto mb-3 text-[var(--fo)]" />
+            <CheckCircle size={40.5} className="mx-auto mb-3 text-[var(--fo)]" />
             <h2 className="text-lg font-bold text-[#1C3A2B] mb-2">Terima kasih!</h2>
             <p className="text-sm text-[#4E5B52] mb-4">Ulasanmu sudah tersimpan.</p>
             <Link href="/marketplace" className="btn-heroic inline-block px-6 py-2 rounded-lg text-white font-bold no-underline text-sm">
@@ -145,7 +145,7 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
             <div className="flex flex-col gap-4">
               {order.items.map((item) => (
                 <div key={item.id} className="card-heroic p-5 rounded-xl bg-white border border-[rgba(46,125,79,0.1)]">
-                  <div className="font-bold text-[#1C3A2B] text-[16.5px] mb-1">{item.nama}</div>
+                  <div className="font-bold text-[#1C3A2B] text-[15.5px] mb-1">{item.nama}</div>
                   <div className="text-xs text-[#4E5B52] mb-4">Qty: {item.qty}</div>
                   <div className="flex gap-2 mb-4">
                     {[1, 2, 3, 4, 5].map((star) => {
@@ -161,7 +161,7 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
                           }
                           className="bg-transparent border-none p-0 cursor-pointer outline-none hover:scale-110 transition-transform"
                         >
-                          <Star size={33.5} fill={star <= current ? "#E4B95C" : "transparent"} color={star <= current ? "#E4B95C" : "#E3DCCF"} strokeWidth={1.5} />
+                          <Star size={32.5} fill={star <= current ? "#E4B95C" : "transparent"} color={star <= current ? "#E4B95C" : "#E3DCCF"} strokeWidth={1.5} />
                         </button>
                       );
                     })}
@@ -185,9 +185,9 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
               <button
                 onClick={submitReviews}
                 disabled={submitting}
-                className="btn-heroic px-8 py-3 rounded-xl text-white font-bold text-[16.5px] flex items-center gap-2 disabled:opacity-70"
+                className="btn-heroic px-8 py-3 rounded-xl text-white font-bold text-[15.5px] flex items-center gap-2 disabled:opacity-70"
               >
-                {submitting ? "Menyimpan..." : <><CheckCircle size={19.5} /> Kirim Ulasan</>}
+                {submitting ? "Menyimpan..." : <><CheckCircle size={18.5} /> Kirim Ulasan</>}
               </button>
             </div>
           </>

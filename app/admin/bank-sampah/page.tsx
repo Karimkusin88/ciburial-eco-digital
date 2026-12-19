@@ -34,18 +34,18 @@ interface Riwayat {
 
 const inp: React.CSSProperties = {
   width: "100%", minHeight: 44, padding: "10px 12px", borderRadius: 10,
-  border: "1.5px solid rgba(45,90,64,0.25)", fontSize: 15.5, background: "#fafaf8",
+  border: "1.5px solid rgba(45,90,64,0.25)", fontSize: 14.5, background: "#fafaf8",
   outline: "none", boxSizing: "border-box",
 };
 const btn: React.CSSProperties = {
-  minHeight: 44, padding: "10px 16px", borderRadius: 10, fontSize: 14.5,
+  minHeight: 44, padding: "10px 16px", borderRadius: 10, fontSize: 13.5,
   fontWeight: 700, cursor: "pointer", border: "1.5px solid rgba(45,90,64,0.25)",
   background: "transparent", color: "#2d5a40",
 };
 const btnUtama: React.CSSProperties = { ...btn, background: "#2d5a40", color: "white", border: "none" };
 const btnBahaya: React.CSSProperties = { ...btn, background: "rgba(220,53,69,0.08)", color: "#9C3226", border: "1px solid rgba(220,53,69,0.35)" };
 const chip = (aktif: boolean): React.CSSProperties => ({
-  minHeight: 44, padding: "10px 14px", borderRadius: 22, fontSize: 13.5, fontWeight: 700,
+  minHeight: 44, padding: "10px 14px", borderRadius: 22, fontSize: 12.5, fontWeight: 700,
   border: "1.5px solid rgba(45,90,64,0.25)", cursor: "pointer",
   background: aktif ? "#2d5a40" : "transparent", color: aktif ? "white" : "#4a5d4e",
 });
@@ -398,17 +398,17 @@ export default function AdminBankSampahPage() {
         <div role="status" style={{
           position: "fixed", top: 16, left: "50%", transform: "translateX(-50%)",
           background: toast.ok ? "#2d5a40" : "#9C3226", color: "white", padding: "12px 18px",
-          borderRadius: 12, zIndex: 999, fontSize: 15.5, maxWidth: "92vw", textAlign: "center",
+          borderRadius: 12, zIndex: 999, fontSize: 14.5, maxWidth: "92vw", textAlign: "center",
           boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
         }}>{toast.msg}</div>
       )}
 
       <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "12px 16px", position: "sticky", top: 0, zIndex: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <a href="/admin" style={{ color: "#4a5d4e", textDecoration: "none", fontSize: 14.5, minHeight: 44, display: "inline-flex", alignItems: "center" }}>← Admin</a>
+          <a href="/admin" style={{ color: "#4a5d4e", textDecoration: "none", fontSize: 13.5, minHeight: 44, display: "inline-flex", alignItems: "center" }}>← Admin</a>
           <div style={{ flex: 1, minWidth: 160 }}>
-            <div style={{ fontWeight: 800, fontSize: 17.5, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 8 }}><KarungSetoran size={29.5} /> Bank Sampah Digital</div>
-            <div style={{ fontSize: 12.5, color: "#5f7a63", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <div style={{ fontWeight: 800, fontSize: 16.5, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 8 }}><KarungSetoran size={28.5} /> Bank Sampah Digital</div>
+            <div style={{ fontSize: 11.5, color: "#5f7a63", textTransform: "uppercase", letterSpacing: "0.06em" }}>
               {anggotaList.length} warga · saldo resmi per orang
             </div>
           </div>
@@ -417,7 +417,7 @@ export default function AdminBankSampahPage() {
           {(["setor", "saldo", "tukar", "kelola", "peringkat"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)} style={chip(tab === t)}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-                {{ setor: <KarungSetoran size={22.5} />, saldo: <KartuEktp size={22.5} />, tukar: <HadiahKampung size={22.5} />, kelola: <Settings size={20.5} />, peringkat: <Trophy size={20.5} /> }[t]}
+                {{ setor: <KarungSetoran size={21.5} />, saldo: <KartuEktp size={21.5} />, tukar: <HadiahKampung size={21.5} />, kelola: <Settings size={19.5} />, peringkat: <Trophy size={19.5} /> }[t]}
                 {{ setor: "Setor", saldo: "Saldo", tukar: `Tukar${pending ? ` (${pending})` : ""}`, kelola: "Kelola", peringkat: "Top" }[t]}
               </span>
             </button>
@@ -436,7 +436,7 @@ export default function AdminBankSampahPage() {
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 16 }}>
               <section className="card-heroic">
-                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><TimbanganKampung size={27.5} /> Input Setor Sampah</h3>
+                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><TimbanganKampung size={26.5} /> Input Setor Sampah</h3>
                 <label className="form-label-heroic">Warga / KK *</label>
                 <select value={form.kk_id} style={{ ...inp, marginBottom: 12 }}
                   onChange={(e) => setForm({ ...form, kk_id: e.target.value, anggota_id: kepalaKK(e.target.value)?.id ?? "" })}>
@@ -466,10 +466,10 @@ export default function AdminBankSampahPage() {
                   onChange={(e) => setForm({ ...form, berat_kg: e.target.value })} placeholder="2.5"
                   style={{ ...inp, marginBottom: 14 }} />
                 {previewPoin !== null && (
-                  <div style={{ background: "rgba(45,90,64,0.06)", border: "1px solid rgba(45,90,64,0.15)", borderRadius: 12, padding: "10px 14px", marginBottom: 14, textAlign: "center", fontSize: 14.5, color: "#2d5a40" }}>
+                  <div style={{ background: "rgba(45,90,64,0.06)", border: "1px solid rgba(45,90,64,0.15)", borderRadius: 12, padding: "10px 14px", marginBottom: 14, textAlign: "center", fontSize: 13.5, color: "#2d5a40" }}>
                     <strong>+{previewPoin} poin</strong> untuk {anggotaById.get(form.anggota_id)?.nama ?? kepalaKK(form.kk_id)?.nama ?? "kepala keluarga"}
                     {previewPoin === 0 && (
-                      <div style={{ marginTop: 6, fontSize: 13.5, lineHeight: 1.6 }}>
+                      <div style={{ marginTop: 6, fontSize: 12.5, lineHeight: 1.6 }}>
                         Poin dihitung berat × tarif lalu dibulatkan; hasil di bawah 0,5 poin
                         menjadi 0. Setorannya tetap tercatat — poin baru masuk bila hasil
                         hitungnya mencapai 0,5 poin ke atas.
@@ -483,27 +483,27 @@ export default function AdminBankSampahPage() {
               </section>
 
               <section className="card-heroic">
-                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><KoinSimpul size={26.5} /> Tabel Poin Sampah</h3>
+                <h3 style={{ margin: "0 0 14px", color: "#1a2e1f", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><KoinSimpul size={25.5} /> Tabel Poin Sampah</h3>
                 {Object.entries(jenisByKat).map(([kat, items]) => (
                   <div key={kat} style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 700, color: "#5f7a63", textTransform: "uppercase", marginBottom: 6 }}>{kat}</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: "#5f7a63", textTransform: "uppercase", marginBottom: 6 }}>{kat}</div>
                     {items.map((j) => (
-                      <div key={j.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "8px 10px", borderRadius: 8, background: "#fafaf8", marginBottom: 4, fontSize: 14.5 }}>
+                      <div key={j.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "8px 10px", borderRadius: 8, background: "#fafaf8", marginBottom: 4, fontSize: 13.5 }}>
                         <span>{j.nama}</span><strong style={{ color: "#2d5a40" }}>{j.poin_per_kg} poin/kg</strong>
                       </div>
                     ))}
                   </div>
                 ))}
-                {jenisAktif.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 14.5 }}>Belum ada jenis sampah aktif. Tambahkan di tab Kelola.</p>}
+                {jenisAktif.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 13.5 }}>Belum ada jenis sampah aktif. Tambahkan di tab Kelola.</p>}
               </section>
             </div>
 
             <section className="card-heroic" style={{ marginTop: 16 }}>
-              <h3 style={{ margin: "0 0 6px", color: "#1a2e1f", fontSize: 16.5 }}>🧾 Daftar Setoran Terakhir</h3>
-              <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "#5f7a63" }}>
+              <h3 style={{ margin: "0 0 6px", color: "#1a2e1f", fontSize: 15.5 }}>🧾 Daftar Setoran Terakhir</h3>
+              <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "#5f7a63" }}>
                 Edit/hapus menyesuaikan poin selisihnya sebagai koreksi tercatat. Menampilkan {setorTampil.length} dari {setoran.length} setoran termuat.
               </p>
-              {setorTampil.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 14.5 }}>Belum ada setoran yang cocok.</p>}
+              {setorTampil.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 13.5 }}>Belum ada setoran yang cocok.</p>}
               {setorTampil.map((s) => {
                 const penerima = anggotaById.get(penerimaDariCatatan(s));
                 const sedangEdit = editSetor?.id === s.id;
@@ -511,15 +511,15 @@ export default function AdminBankSampahPage() {
                   <div key={s.id} style={{ borderTop: "1px solid rgba(45,90,64,0.1)", padding: "12px 2px" }}>
                     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                       <div style={{ flex: 1, minWidth: 180 }}>
-                        <div style={{ fontWeight: 700, fontSize: 15.5 }}>{s.keluarga?.kepala_keluarga ?? "KK"}</div>
-                        <div style={{ fontSize: 13.5, color: "#5f7a63" }}>
+                        <div style={{ fontWeight: 700, fontSize: 14.5 }}>{s.keluarga?.kepala_keluarga ?? "KK"}</div>
+                        <div style={{ fontSize: 12.5, color: "#5f7a63" }}>
                           {tgl(s.tanggal)} · {s.jenis_sampah?.nama ?? "Sampah"} · {s.berat_kg} kg
                           {penerima ? ` · poin ke ${penerima.nama}` : " · poin ke kepala keluarga"}
                         </div>
                       </div>
                       <strong style={{ color: "#2d5a40" }}>+{s.poin_didapat} poin</strong>
                       {Number(s.poin_didapat) === 0 && (
-                        <span style={{ fontSize: 12.5, color: "#5f7a63", flexBasis: "100%" }}>
+                        <span style={{ fontSize: 11.5, color: "#5f7a63", flexBasis: "100%" }}>
                           0 poin karena berat × tarif di bawah 0,5 poin lalu dibulatkan ke bawah; setoran tetap tercatat.
                         </span>
                       )}
@@ -552,7 +552,7 @@ export default function AdminBankSampahPage() {
                             aria-describedby={`penerima-bantu-${s.id}`}>
                             {anggotaKK(s.kk_id).map((a) => <option key={a.id} value={a.id}>{a.nama} ({a.hubungan})</option>)}
                           </select>
-                          <p id={`penerima-bantu-${s.id}`} style={{ margin: "6px 0 0", fontSize: 13.5, color: "#5f7a63", lineHeight: 1.5 }}>
+                          <p id={`penerima-bantu-${s.id}`} style={{ margin: "6px 0 0", fontSize: 12.5, color: "#5f7a63", lineHeight: 1.5 }}>
                             Penerima boleh diganti: poin lama ditarik dari penerima awal dan
                             poin hasil edit diberikan ke penerima baru, dua-duanya tercatat di riwayat.
                           </p>
@@ -574,9 +574,9 @@ export default function AdminBankSampahPage() {
         {tab === "saldo" && (
           <>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 6px", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><KartuEktp size={28.5} /> Saldo Poin per Warga</h3>
-              <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "#5f7a63" }}>Klik nama untuk riwayat, koreksi manual, dan reset.</p>
-              {saldoOrang.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 14.5 }}>Tidak ada warga yang cocok.</p>}
+              <h3 style={{ margin: "0 0 6px", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><KartuEktp size={27.5} /> Saldo Poin per Warga</h3>
+              <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#5f7a63" }}>Klik nama untuk riwayat, koreksi manual, dan reset.</p>
+              {saldoOrang.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 13.5 }}>Tidak ada warga yang cocok.</p>}
               {saldoOrang.map((a, i) => {
                 const kk = kkById.get(a.kk_id);
                 const turunan = totalPerKK.get(a.kk_id) ?? 0;
@@ -591,15 +591,15 @@ export default function AdminBankSampahPage() {
                   }}>
                     <span style={{ fontWeight: 800, color: "#2d5a40", width: 34 }}>#{i + 1}</span>
                     <span style={{ flex: 1, minWidth: 140 }}>
-                      <span style={{ display: "block", fontWeight: 700, fontSize: 15.5 }}>{a.nama}</span>
-                      <span style={{ display: "block", fontSize: 13.5, color: "#5f7a63" }}>
+                      <span style={{ display: "block", fontWeight: 700, fontSize: 14.5 }}>{a.nama}</span>
+                      <span style={{ display: "block", fontSize: 12.5, color: "#5f7a63" }}>
                         {a.hubungan} · KK {kk?.kepala_keluarga ?? "—"} RT {kk?.rt ?? "—"} · total KK {turunan} poin
                         {selisihKK !== 0 ? ` · ⚠️ saldo KK tersimpan selisih ${selisihKK}` : ""}
                       </span>
                     </span>
                     <span style={{ textAlign: "right" }}>
-                      <strong style={{ fontSize: 19.5, color: (a.saldo_poin || 0) < 0 ? "#9C3226" : "#2d5a40" }}>{a.saldo_poin || 0}</strong>
-                      <span style={{ display: "block", fontSize: 11.5, color: "#5f7a63" }}>POIN</span>
+                      <strong style={{ fontSize: 18.5, color: (a.saldo_poin || 0) < 0 ? "#9C3226" : "#2d5a40" }}>{a.saldo_poin || 0}</strong>
+                      <span style={{ display: "block", fontSize: 10.5, color: "#5f7a63" }}>POIN</span>
                     </span>
                   </button>
                 );
@@ -609,11 +609,11 @@ export default function AdminBankSampahPage() {
             {terpilih && (
               <section className="card-heroic" style={{ marginTop: 16 }} aria-label={`Detail poin ${terpilih.nama}`}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-                  <h3 style={{ margin: 0, fontSize: 17.5 }}>{terpilih.nama} · {terpilih.saldo_poin || 0} poin</h3>
+                  <h3 style={{ margin: 0, fontSize: 16.5 }}>{terpilih.nama} · {terpilih.saldo_poin || 0} poin</h3>
                   <button style={btn} onClick={() => { setTerpilih(null); setRiwayat([]); }}>Tutup</button>
                 </div>
 
-                <h4 style={{ margin: "18px 0 8px", fontSize: 15.5 }}>Koreksi poin manual</h4>
+                <h4 style={{ margin: "18px 0 8px", fontSize: 14.5 }}>Koreksi poin manual</h4>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,180px),1fr))", gap: 10 }}>
                   <select style={inp} value={koreksi.arah} aria-label="Arah koreksi"
                     onChange={(e) => setKoreksi({ ...koreksi, arah: e.target.value })}>
@@ -628,13 +628,13 @@ export default function AdminBankSampahPage() {
                     {sibuk === "koreksi" ? "Menyimpan…" : "Simpan koreksi"}
                   </button>
                 </div>
-                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 14.5, marginTop: 6 }}>
+                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 13.5, marginTop: 6 }}>
                   <input type="checkbox" checked={koreksi.izinkanMinus} style={{ width: 20, height: 20 }}
                     onChange={(e) => setKoreksi({ ...koreksi, izinkanMinus: e.target.checked })} />
                   Izinkan saldo menjadi minus (hanya bila memang disengaja)
                 </label>
 
-                <h4 style={{ margin: "14px 0 8px", fontSize: 15.5 }}>Reset saldo warga ini</h4>
+                <h4 style={{ margin: "14px 0 8px", fontSize: 14.5 }}>Reset saldo warga ini</h4>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 10 }}>
                   <input style={inp} placeholder="Alasan reset (wajib)" value={resetAlasan}
                     onChange={(e) => setResetAlasan(e.target.value)} />
@@ -643,7 +643,7 @@ export default function AdminBankSampahPage() {
                   </button>
                 </div>
 
-                <h4 style={{ margin: "20px 0 8px", fontSize: 15.5 }}>Riwayat poin</h4>
+                <h4 style={{ margin: "20px 0 8px", fontSize: 14.5 }}>Riwayat poin</h4>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
                   <button style={chip(filterSumber === "semua")} onClick={() => setFilterSumber("semua")}>Semua sumber</button>
                   {sumberAda.map((s) => (
@@ -652,29 +652,29 @@ export default function AdminBankSampahPage() {
                     </button>
                   ))}
                 </div>
-                {riwayatTampil.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 14.5 }}>Belum ada riwayat untuk saringan ini.</p>}
+                {riwayatTampil.length === 0 && <p style={{ color: "#7a8a7c", fontSize: 13.5 }}>Belum ada riwayat untuk saringan ini.</p>}
                 {riwayatTampil.map((r) => {
                   const n = jumlahBertanda(r);
                   return (
                     <div key={r.id} style={{ display: "flex", gap: 10, padding: "10px 2px", borderTop: "1px solid rgba(45,90,64,0.08)", flexWrap: "wrap" }}>
                       <div style={{ flex: 1, minWidth: 200 }}>
-                        <div style={{ fontSize: 14.5, fontWeight: 600 }}>{r.keterangan || SUMBER_LABEL[r.sumber] || r.sumber}</div>
-                        <div style={{ fontSize: 13.5, color: "#5f7a63" }}>{tgl(r.created_at)} · {SUMBER_LABEL[r.sumber] ?? r.sumber}</div>
+                        <div style={{ fontSize: 13.5, fontWeight: 600 }}>{r.keterangan || SUMBER_LABEL[r.sumber] || r.sumber}</div>
+                        <div style={{ fontSize: 12.5, color: "#5f7a63" }}>{tgl(r.created_at)} · {SUMBER_LABEL[r.sumber] ?? r.sumber}</div>
                       </div>
                       <div style={{ textAlign: "right" }}>
                         <strong style={{ color: n >= 0 ? "#2d5a40" : "#9C3226" }}>{n > 0 ? "+" : ""}{n}</strong>
-                        <div style={{ fontSize: 12.5, color: "#5f7a63" }}>saldo {berjalan.get(r.id) ?? "—"}</div>
+                        <div style={{ fontSize: 11.5, color: "#5f7a63" }}>saldo {berjalan.get(r.id) ?? "—"}</div>
                       </div>
                     </div>
                   );
                 })}
-                {riwayat.length >= 500 && <p style={{ fontSize: 13.5, color: "#5f7a63" }}>Hanya 500 riwayat terakhir yang dimuat; saldo berjalan dihitung dari saldo resmi sekarang.</p>}
+                {riwayat.length >= 500 && <p style={{ fontSize: 12.5, color: "#5f7a63" }}>Hanya 500 riwayat terakhir yang dimuat; saldo berjalan dihitung dari saldo resmi sekarang.</p>}
               </section>
             )}
 
             <section className="card-heroic" style={{ marginTop: 16, border: "1px solid rgba(220,53,69,0.35)" }}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 16.5, color: "#9C3226" }}>⚠️ Reset poin semua warga</h3>
-              <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "#5f7a63" }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 15.5, color: "#9C3226" }}>⚠️ Reset poin semua warga</h3>
+              <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "#5f7a63" }}>
                 Semua saldo menjadi 0, tiap warga tercatat transaksi reset. Ketik ulang konfirmasinya.
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 10 }}>
@@ -692,7 +692,7 @@ export default function AdminBankSampahPage() {
 
         {tab === "tukar" && (
           <>
-            <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "#5f7a63", lineHeight: 1.6 }}>
+            <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "#5f7a63", lineHeight: 1.6 }}>
               Permintaan warga langsung memotong poinnya dan memesan stok (stok katalog berkurang 1).
               Setujui bila hadiah siap diserahkan; tolak bila tidak bisa dipenuhi — poin warga dan stok
               yang dipesan dikembalikan. Angka stok pada tiap baris adalah stok bebas di luar pesanan yang menunggu.
@@ -703,7 +703,7 @@ export default function AdminBankSampahPage() {
               ))}
             </div>
             {tukarTampil.length === 0 && (
-              <div className="card-heroic" style={{ color: "#5f7a63", fontSize: 15.5 }}>
+              <div className="card-heroic" style={{ color: "#5f7a63", fontSize: 14.5 }}>
                 Tidak ada penukaran pada saringan ini.
               </div>
             )}
@@ -714,15 +714,15 @@ export default function AdminBankSampahPage() {
                 <article key={p.id} style={{ background: "white", borderRadius: 14, padding: 16, marginBottom: 10, border: "1px solid rgba(45,90,64,0.12)" }}>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                     <div style={{ flex: 1, minWidth: 190 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15.5 }}>{namaWarga}</div>
-                      <div style={{ fontSize: 14.5, color: "#4a5d4e" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><HadiahKampung size={21.5} /> {p.katalog_hadiah?.nama ?? "Hadiah"} · {p.poin_dipakai} poin</span>
+                      <div style={{ fontWeight: 700, fontSize: 14.5 }}>{namaWarga}</div>
+                      <div style={{ fontSize: 13.5, color: "#4a5d4e" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><HadiahKampung size={20.5} /> {p.katalog_hadiah?.nama ?? "Hadiah"} · {p.poin_dipakai} poin</span>
                         {hadiah ? ` · stok bebas ${hadiah.stok}` : ""}
                       </div>
-                      <div style={{ fontSize: 13.5, color: "#7a8a7c" }}>{tgl(p.tgl_request)} · KK {p.keluarga?.kepala_keluarga ?? "—"}</div>
+                      <div style={{ fontSize: 12.5, color: "#7a8a7c" }}>{tgl(p.tgl_request)} · KK {p.keluarga?.kepala_keluarga ?? "—"}</div>
                     </div>
                     <span style={{
-                      fontSize: 13.5, fontWeight: 700, padding: "6px 10px", borderRadius: 999,
+                      fontSize: 12.5, fontWeight: 700, padding: "6px 10px", borderRadius: 999,
                       background: p.status === "pending" ? "#F7EEDD" : p.status === "selesai" ? "#d9ead3" : "#F9ECE8",
                       color: p.status === "pending" ? "#7a5b00" : p.status === "selesai" ? "#2d5a40" : "#9C3226",
                     }}>
@@ -744,7 +744,7 @@ export default function AdminBankSampahPage() {
         {tab === "kelola" && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: 16 }}>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 12px", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><Recycle size={25.5} /> Jenis Sampah & Tarif</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><Recycle size={24.5} /> Jenis Sampah & Tarif</h3>
               <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
                 <input style={inp} placeholder="Nama, mis. Botol plastik" value={formJenis.nama}
                   onChange={(e) => setFormJenis({ ...formJenis, nama: e.target.value })} />
@@ -752,7 +752,7 @@ export default function AdminBankSampahPage() {
                   onChange={(e) => setFormJenis({ ...formJenis, kategori: e.target.value })} />
                 <input style={inp} type="number" inputMode="numeric" min="0" placeholder="Tarif poin per kg"
                   value={formJenis.poin_per_kg} onChange={(e) => setFormJenis({ ...formJenis, poin_per_kg: e.target.value })} />
-                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 14.5 }}>
+                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 13.5 }}>
                   <input type="checkbox" checked={formJenis.aktif} style={{ width: 20, height: 20 }}
                     onChange={(e) => setFormJenis({ ...formJenis, aktif: e.target.checked })} /> Aktif
                 </label>
@@ -767,8 +767,8 @@ export default function AdminBankSampahPage() {
               </div>
               {jenisList.map((j) => (
                 <div key={j.id} style={{ borderTop: "1px solid rgba(45,90,64,0.1)", padding: "10px 2px", opacity: j.aktif === false ? 0.55 : 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 15.5 }}>{j.nama}{j.aktif === false ? " (nonaktif)" : ""}</div>
-                  <div style={{ fontSize: 13.5, color: "#5f7a63", marginBottom: 8 }}>{j.kategori} · {j.poin_per_kg} poin/kg</div>
+                  <div style={{ fontWeight: 700, fontSize: 14.5 }}>{j.nama}{j.aktif === false ? " (nonaktif)" : ""}</div>
+                  <div style={{ fontSize: 12.5, color: "#5f7a63", marginBottom: 8 }}>{j.kategori} · {j.poin_per_kg} poin/kg</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button style={btn} onClick={() => setFormJenis({
                       id: j.id, nama: j.nama, kategori: j.kategori,
@@ -784,7 +784,7 @@ export default function AdminBankSampahPage() {
             </section>
 
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 12px", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={27.5} /> Katalog Hadiah</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={26.5} /> Katalog Hadiah</h3>
               <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
                 <input style={inp} placeholder="Nama hadiah" value={formHadiah.nama}
                   onChange={(e) => setFormHadiah({ ...formHadiah, nama: e.target.value })} />
@@ -794,7 +794,7 @@ export default function AdminBankSampahPage() {
                   value={formHadiah.poin_dibutuhkan} onChange={(e) => setFormHadiah({ ...formHadiah, poin_dibutuhkan: e.target.value })} />
                 <input style={inp} type="number" inputMode="numeric" min="0" placeholder="Stok"
                   value={formHadiah.stok} onChange={(e) => setFormHadiah({ ...formHadiah, stok: e.target.value })} />
-                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 14.5 }}>
+                <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, fontSize: 13.5 }}>
                   <input type="checkbox" checked={formHadiah.aktif} style={{ width: 20, height: 20 }}
                     onChange={(e) => setFormHadiah({ ...formHadiah, aktif: e.target.checked })} /> Aktif
                 </label>
@@ -809,8 +809,8 @@ export default function AdminBankSampahPage() {
               </div>
               {hadiahList.map((h) => (
                 <div key={h.id} style={{ borderTop: "1px solid rgba(45,90,64,0.1)", padding: "10px 2px", opacity: h.aktif === false ? 0.55 : 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 15.5 }}>{h.nama}{h.aktif === false ? " (nonaktif)" : ""}</div>
-                  <div style={{ fontSize: 13.5, color: "#5f7a63", marginBottom: 8 }}>
+                  <div style={{ fontWeight: 700, fontSize: 14.5 }}>{h.nama}{h.aktif === false ? " (nonaktif)" : ""}</div>
+                  <div style={{ fontSize: 12.5, color: "#5f7a63", marginBottom: 8 }}>
                     {h.kategori} · {h.poin_dibutuhkan} poin · stok {h.stok}{h.stok <= 0 ? " ⚠️ habis" : ""}
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -832,8 +832,8 @@ export default function AdminBankSampahPage() {
         {tab === "peringkat" && (
           <>
             <section className="card-heroic">
-              <h3 style={{ margin: "0 0 4px", fontSize: 17.5, display: "flex", alignItems: "center", gap: 8 }}><Trophy size={26.5} /> Peringkat Penabung Sampah (per KK, urut kg)</h3>
-              <p style={{ margin: "0 0 14px", color: "#5f7a63", fontSize: 13.5 }}>
+              <h3 style={{ margin: "0 0 4px", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><Trophy size={25.5} /> Peringkat Penabung Sampah (per KK, urut kg)</h3>
+              <p style={{ margin: "0 0 14px", color: "#5f7a63", fontSize: 12.5 }}>
                 Diurutkan dari total kg sampah yang disetor tiap KK. Poin KK (jumlah saldo semua anggota) hanya keterangan tambahan.
               </p>
               {peringkatKK.slice(0, 10).map((s, i) => (
@@ -841,34 +841,34 @@ export default function AdminBankSampahPage() {
                   display: "flex", alignItems: "center", gap: 12, padding: "12px 10px", borderRadius: 12,
                   background: i < 3 ? "rgba(45,90,64,0.05)" : "transparent", marginBottom: 6,
                 }}>
-                  <div style={{ fontSize: i < 3 ? 23.5 : 16.5, width: 34, textAlign: "center", fontWeight: 800, color: "#5f7a63" }}>
+                  <div style={{ fontSize: i < 3 ? 22.5 : 15.5, width: 34, textAlign: "center", fontWeight: 800, color: "#5f7a63" }}>
                     {i < 3 ? MEDAL[i] : `#${i + 1}`}
                   </div>
                   <div style={{ flex: 1, minWidth: 140 }}>
-                    <div style={{ fontWeight: 700, fontSize: 15.5 }}>{s.keluarga?.kepala_keluarga ?? kkById.get(s.kk_id)?.kepala_keluarga ?? "KK"}</div>
-                    <div style={{ fontSize: 13.5, color: "#5f7a63" }}>RT {s.keluarga?.rt ?? "—"} · {totalPerKK.get(s.kk_id) ?? s.total_poin} poin KK</div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>{s.keluarga?.kepala_keluarga ?? kkById.get(s.kk_id)?.kepala_keluarga ?? "KK"}</div>
+                    <div style={{ fontSize: 12.5, color: "#5f7a63" }}>RT {s.keluarga?.rt ?? "—"} · {totalPerKK.get(s.kk_id) ?? s.total_poin} poin KK</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <strong style={{ fontSize: 20.5, color: "#2d5a40" }}>{Number(s.total_setor_kg || 0).toFixed(1)}</strong>
-                    <div style={{ fontSize: 11.5, color: "#5f7a63" }}>KG DISETOR</div>
+                    <strong style={{ fontSize: 19.5, color: "#2d5a40" }}>{Number(s.total_setor_kg || 0).toFixed(1)}</strong>
+                    <div style={{ fontSize: 10.5, color: "#5f7a63" }}>KG DISETOR</div>
                   </div>
                 </div>
               ))}
               <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(45,90,64,0.06)", borderRadius: 12, display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 14.5, color: "#2d5a40", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 7 }}><KarungSetoran size={23.5} /> Total Sampah Terkelola</span>
-                <strong style={{ fontSize: 14.5, color: "#2d5a40" }}>
+                <span style={{ fontSize: 13.5, color: "#2d5a40", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 7 }}><KarungSetoran size={22.5} /> Total Sampah Terkelola</span>
+                <strong style={{ fontSize: 13.5, color: "#2d5a40" }}>
                   {saldoKK.reduce((a, s) => a + Number(s.total_setor_kg || 0), 0).toFixed(1)} kg
                 </strong>
               </div>
             </section>
-            <h3 style={{ margin: "18px 0 12px", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={27.5} /> Katalog Hadiah Aktif</h3>
+            <h3 style={{ margin: "18px 0 12px", fontSize: 15.5, display: "flex", alignItems: "center", gap: 8 }}><HadiahKampung size={26.5} /> Katalog Hadiah Aktif</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,180px),1fr))", gap: 10 }}>
               {hadiahAktif.map((h) => (
                 <div key={h.id} style={{ background: "white", borderRadius: 14, padding: 14, border: "1px solid rgba(45,90,64,0.12)" }}>
-                  <div style={{ marginBottom: 6 }}>{/beras/i.test(h.nama) ? <BerasKampung size={35.5} /> : /gula/i.test(h.nama) ? <GulaKampung size={35.5} /> : /minyak/i.test(h.nama) ? <MinyakKampung size={35.5} /> : /paket/i.test(h.nama) ? <PaketSembako size={35.5} /> : h.kategori === "pulsa" ? <PulsaKampung size={35.5} /> : h.kategori === "uang" ? <UangTunai size={35.5} /> : h.kategori === "sembako" ? <SembakoKampung size={35.5} /> : <HadiahKampung size={35.5} />}</div>
-                  <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 4 }}>{h.nama}</div>
-                  <div style={{ fontWeight: 900, fontSize: 17.5, color: "#2d5a40" }}>{h.poin_dibutuhkan} <span style={{ fontSize: 12.5, fontWeight: 400 }}>poin</span></div>
-                  <div style={{ fontSize: 12.5, color: "#7a8a7c", marginTop: 2 }}>Stok: {h.stok}</div>
+                  <div style={{ marginBottom: 6 }}>{/beras/i.test(h.nama) ? <BerasKampung size={34.5} /> : /gula/i.test(h.nama) ? <GulaKampung size={34.5} /> : /minyak/i.test(h.nama) ? <MinyakKampung size={34.5} /> : /paket/i.test(h.nama) ? <PaketSembako size={34.5} /> : h.kategori === "pulsa" ? <PulsaKampung size={34.5} /> : h.kategori === "uang" ? <UangTunai size={34.5} /> : h.kategori === "sembako" ? <SembakoKampung size={34.5} /> : <HadiahKampung size={34.5} />}</div>
+                  <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 4 }}>{h.nama}</div>
+                  <div style={{ fontWeight: 900, fontSize: 16.5, color: "#2d5a40" }}>{h.poin_dibutuhkan} <span style={{ fontSize: 11.5, fontWeight: 400 }}>poin</span></div>
+                  <div style={{ fontSize: 11.5, color: "#7a8a7c", marginTop: 2 }}>Stok: {h.stok}</div>
                 </div>
               ))}
             </div>

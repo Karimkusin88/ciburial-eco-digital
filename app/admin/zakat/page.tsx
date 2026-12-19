@@ -33,9 +33,9 @@ const TAHUN_INI = Number(hariWib().slice(0, 4));
 const fmtRp = (n: number) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
 const fmtKg = (n: number) => (Number(n) || 0).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " kg";
 
-const LS = { fontSize: 12.5, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
-const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 17.5, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
-const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 15.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
+const LS = { fontSize: 11.5, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
+const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 16.5, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
+const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 14.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
 const BTN_LEMBUT = { ...BTN, background: "var(--warna-permukaan)", color: "var(--warna-utama)", border: "1.5px solid var(--warna-garis)" } as const;
 const BTN_BAHAYA = { ...BTN, background: "var(--warna-bahaya-latar)", color: "var(--warna-bahaya)", border: "1.5px solid var(--warna-garis)" } as const;
 const KARTU = { background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, padding: 18, boxShadow: "var(--bayangan-kartu)" } as const;
@@ -166,12 +166,12 @@ export default function AdminZakatPage() {
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--warna-latar, #FAF7F1)", color: "var(--warna-teks)", fontFamily: "inherit" }}>
-      {toast.msg && <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 15.5, fontWeight: 700, width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>{toast.msg}</div>}
+      {toast.msg && <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 14.5, fontWeight: 700, width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>{toast.msg}</div>}
       <header style={{ background: "var(--warna-utama-pekat)", color: "#FFFDF8", padding: "22px 20px 44px", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: -28 }}>
         <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: "0.12em", opacity: 0.75 }}>ADMIN ZAKAT · CIBURIAL ECO DIGITAL</div>
-          <h1 style={{ margin: "6px 0 4px", fontSize: 27.5 }}>Zakat {p.musim || tahun}</h1>
-          <div style={{ fontSize: 15.5, opacity: 0.85 }}>Fitrah, mal, pembagian asnaf, dan stok dalam satu catatan. Terpisah dari dana dukungan.</div>
+          <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: "0.12em", opacity: 0.75 }}>ADMIN ZAKAT · CIBURIAL ECO DIGITAL</div>
+          <h1 style={{ margin: "6px 0 4px", fontSize: 26.5 }}>Zakat {p.musim || tahun}</h1>
+          <div style={{ fontSize: 14.5, opacity: 0.85 }}>Fitrah, mal, pembagian asnaf, dan stok dalam satu catatan. Terpisah dari dana dukungan.</div>
         </div>
       </header>
 
@@ -187,7 +187,7 @@ export default function AdminZakatPage() {
             <select value={tahun} onChange={(e) => setTahun(Number(e.target.value))} style={IS}>
               {[TAHUN_INI + 1, TAHUN_INI, TAHUN_INI - 1, TAHUN_INI - 2].map((t) => <option key={t} value={t}>{t}</option>)}
             </select></label>
-          <div style={{ fontSize: 14.5, lineHeight: 1.6, flex: "1 1 260px" }}>
+          <div style={{ fontSize: 13.5, lineHeight: 1.6, flex: "1 1 260px" }}>
             Kewajiban {fmtKg(p.kewajibanKgPerJiwa || 2.5)} atau {fmtRp(p.kewajibanUangPerJiwa || 40000)} per jiwa.
             Jatah dasar {fmtKg(p.jatahKgPerJiwa || 2)} per jiwa, bobot asnaf dan pro-rata stok berlaku.
             {!data?.sqlSiap && <b> SQL zakat lengkap belum dijalankan, pengaturan dan zakat mal belum tersimpan.</b>}
@@ -218,14 +218,14 @@ export default function AdminZakatPage() {
                 ["Saldo infaq", fmtRp(ringkas.saldoInfaq)],
                 ["Sisa uang zakat", fmtRp(ringkas.sisaUang)],
               ].map(([l, v]) => (
-                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 23.5, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
+                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22.5, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
               ))}
             </div>
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>Pembagian per asnaf</h3>
-              <p style={{ fontSize: 15.5, lineHeight: 1.7 }}>Faktor pro-rata stok saat ini <b>{Math.round((ringkas.faktorProRata || 0) * 100)}%</b>. Selisih kewajiban dan jatah dasar menjadi cadangan amil/operasional penyaluran serta sisa stok yang tetap terlihat di rekap.</p>
+              <p style={{ fontSize: 14.5, lineHeight: 1.7 }}>Faktor pro-rata stok saat ini <b>{Math.round((ringkas.faktorProRata || 0) * 100)}%</b>. Selisih kewajiban dan jatah dasar menjadi cadangan amil/operasional penyaluran serta sisa stok yang tetap terlihat di rekap.</p>
               {(ringkas.perAsnaf ?? []).map((a: any) => (
-                <div key={a.kategori} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 15.5 }}>
+                <div key={a.kategori} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 14.5 }}>
                   <span>{a.label}</span><b>{a.kk} KK · {a.jiwa} jiwa · bobot {a.bobot}</b>
                 </div>
               ))}
@@ -238,7 +238,7 @@ export default function AdminZakatPage() {
               </div>
               {setoran.filter((z) => cocok(namaKk(z.kk_id))).map((z) => (
                 <div key={z.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
-                  <div><b>{namaKk(z.kk_id)}</b><div style={{ fontSize: 13.5, opacity: 0.7 }}>RT {rtKk(z.kk_id)} · {z.tgl_bayar} · {z.sumber || "manual"}</div></div>
+                  <div><b>{namaKk(z.kk_id)}</b><div style={{ fontSize: 12.5, opacity: 0.7 }}>RT {rtKk(z.kk_id)} · {z.tgl_bayar} · {z.sumber || "manual"}</div></div>
                   <b>{z.jenis === "beras" ? fmtKg(z.nominal_kg) : fmtRp(z.nominal_uang)}{z.infaq_uang > 0 ? ` + infaq ${fmtRp(z.infaq_uang)}` : ""}</b>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button style={BTN_LEMBUT} onClick={() => { setForm({ ...z, nominal_kg: z.nominal_kg || "", nominal_uang: z.nominal_uang || "", infaq_uang: z.infaq_uang || "" }); setTab("setoran"); }}>Ubah</button>
@@ -269,7 +269,7 @@ export default function AdminZakatPage() {
                 <label><span style={LS}>Infaq tambahan (Rp)</span><input type="number" min="0" value={form.infaq_uang} onChange={(e) => setForm({ ...form, infaq_uang: e.target.value })} style={IS} /></label>
                 <label><span style={LS}>Tanggal bayar</span><input type="date" value={form.tgl_bayar} onChange={(e) => setForm({ ...form, tgl_bayar: e.target.value })} style={IS} /></label>
               </div>
-              <p style={{ fontSize: 14.5, lineHeight: 1.6 }}>
+              <p style={{ fontSize: 13.5, lineHeight: 1.6 }}>
                 {form.kk_id ? <>Kewajiban {form.jumlah_jiwa} jiwa: <b>{fmtKg((Number(form.jumlah_jiwa) || 0) * (p.kewajibanKgPerJiwa || 2.5))}</b> atau <b>{fmtRp((Number(form.jumlah_jiwa) || 0) * (p.kewajibanUangPerJiwa || 40000))}</b>
                   {porsiKk(form.kk_id) >= 1 ? ", keluarga ini sudah lunas" : porsiKk(form.kk_id) > 0 ? `, sudah terbayar ${Math.round(porsiKk(form.kk_id) * 100)}% jadi yang terisi sisa kewajibannya` : ", terisi otomatis di atas"}. </> : null}
                 Ubah manual bila yang diterima sebagian atau lebih. Kwitansi WA pribadi terkirim ke keluarga.
@@ -285,7 +285,7 @@ export default function AdminZakatPage() {
               <h3 style={{ marginTop: 0 }}>Muzakki belum lunas ({belumLunas.length})</h3>
               {belumLunas.map((k) => (
                 <button key={k.id} onClick={() => pilihKkSetoran(k.id, true)}
-                  style={{ display: "flex", width: "100%", justifyContent: "space-between", padding: "12px 0", border: "none", borderTop: "1px solid var(--warna-garis)", background: "transparent", color: "inherit", cursor: "pointer", fontSize: 15.5, textAlign: "left" }}>
+                  style={{ display: "flex", width: "100%", justifyContent: "space-between", padding: "12px 0", border: "none", borderTop: "1px solid var(--warna-garis)", background: "transparent", color: "inherit", cursor: "pointer", fontSize: 14.5, textAlign: "left" }}>
                   <span><b>{k.kepala_keluarga}</b><br /><small>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</small></span>
                   <b>{Math.round(porsiKk(k.id) * 100)}%</b>
                 </button>
@@ -329,7 +329,7 @@ export default function AdminZakatPage() {
                     placeholder={TANPA_KK.includes(serah.jalur) ? "Kenapa penyerahan ini dicatat" : "Mis. anaknya rajin bantu masjid, jadi panitia"} style={IS} /></label>
                 <label><span style={LS}>Nama amil</span><input value={serah.amil_nama} onChange={(e) => setSerah({ ...serah, amil_nama: e.target.value })} style={IS} /></label>
               </div>
-              <p style={{ fontSize: 14.5, lineHeight: 1.6 }}>
+              <p style={{ fontSize: 13.5, lineHeight: 1.6 }}>
                 {serah.kk_id ? (() => { const j = jatahSerah(serah.kk_id); return <>
                   {j.jiwa} jiwa{j.kategori ? ` · ${labelAsnaf(j.kategori)} bobot ${j.bobot}` : ""}: jatah terisi otomatis{" "}
                   <b>{serah.tipe === "zakat_beras" ? `${fmtKg(j.berasKg)} beras` : serah.tipe === "santunan_uang" ? `${fmtRp(j.santunanRp)} santunan (${j.yatim} anak yatim)` : `${fmtRp(j.uangRp)} uang`}</b>
@@ -354,7 +354,7 @@ export default function AdminZakatPage() {
               <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari kepala keluarga" style={{ ...IS, marginBottom: 12 }} />
               {kk.filter((k) => cocok(k.kepala_keluarga)).map((k) => (
                 <div key={k.id} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)" }}>
-                  <div><b>{k.kepala_keluarga}</b><div style={{ fontSize: 13.5, opacity: 0.7 }}>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</div></div>
+                  <div><b>{k.kepala_keluarga}</b><div style={{ fontSize: 12.5, opacity: 0.7 }}>RT {k.rt} · {jiwaPerKk.get(k.id) || 1} jiwa</div></div>
                   <select aria-label={`Golongan ${k.kepala_keluarga}`} value={k.golongan_zakat || "netral"}
                     onChange={(e) => aksi({ aksi: "kategori", kk_id: k.id, golongan: e.target.value, kategori: k.kategori_mustahiq || "miskin" })} style={IS}>
                     <option value="muzakki">Muzakki</option><option value="mustahiq">Mustahiq</option>
@@ -416,7 +416,7 @@ export default function AdminZakatPage() {
             <div style={KARTU}>
               <h3 style={{ marginTop: 0 }}>Riwayat zakat mal</h3>
               {mal.map((m) => (
-                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 15.5 }}>
+                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 14.5 }}>
                   <span><b>{m.nama}</b><br /><small>{m.jenis} · {m.tgl_bayar} · {m.metode}</small></span><b>{fmtRp(m.nominal)}</b>
                 </div>
               ))}
@@ -429,7 +429,7 @@ export default function AdminZakatPage() {
           <div style={{ display: "grid", gap: 16 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
               {[["Infaq terkumpul", fmtRp(ringkas.infaqMasuk)], ["Infaq tersalurkan", fmtRp(ringkas.infaqKeluar)], ["Saldo infaq", fmtRp(ringkas.saldoInfaq)]].map(([l, v]) => (
-                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 23.5, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
+                <div key={l} style={KARTU}><div style={LS}>{l}</div><div style={{ fontSize: 22.5, fontWeight: 900, color: "var(--warna-utama)" }}>{v}</div></div>
               ))}
             </div>
             {!data?.infaqSqlSiap && <div style={KARTU}><b>Penyimpanan infaq belum siap.</b> Hubungi Admin Utama supaya menu ini bisa menyimpan.</div>}
@@ -460,7 +460,7 @@ export default function AdminZakatPage() {
                     }}>{formInfaq.arah === "masuk" ? "Simpan infaq masuk" : "Simpan penyaluran"}</button>
                     {formInfaq.id && <button style={BTN_LEMBUT} onClick={() => setFormInfaq(formInfaqKosong)}>Batal ubah</button>}
                   </div>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0 }}>Saldo infaq terpisah dari uang zakat dan dijaga server. Ringkasan publik di halaman Zakat hanya total terkumpul, tersalurkan, dan sisa, tanpa nama penerima.</p>
+                  <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>Saldo infaq terpisah dari uang zakat dan dijaga server. Ringkasan publik di halaman Zakat hanya total terkumpul, tersalurkan, dan sisa, tanpa nama penerima.</p>
                 </div>
               </div>
               <div style={KARTU}>
@@ -468,7 +468,7 @@ export default function AdminZakatPage() {
                 {infaqRows.map((r) => (
                   <div key={r.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                     <div><b>{r.nama}</b>
-                      <div style={{ fontSize: 13.5, opacity: 0.7 }}>{r.arah === "masuk" ? "Masuk" : "Penyaluran"} · {r.tgl} · {r.metode}{r.peruntukan ? ` · ${r.peruntukan}` : ""}{r.penyalur ? ` · penyalur ${r.penyalur}` : ""}</div></div>
+                      <div style={{ fontSize: 12.5, opacity: 0.7 }}>{r.arah === "masuk" ? "Masuk" : "Penyaluran"} · {r.tgl} · {r.metode}{r.peruntukan ? ` · ${r.peruntukan}` : ""}{r.penyalur ? ` · penyalur ${r.penyalur}` : ""}</div></div>
                     <b style={{ color: r.arah === "masuk" ? "var(--warna-utama)" : "var(--warna-bahaya)" }}>{r.arah === "masuk" ? "+" : "−"}{fmtRp(r.nominal)}</b>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button style={BTN_LEMBUT} onClick={() => setFormInfaq({ ...formInfaqKosong, ...r, kk_id: r.kk_id || "", peruntukan: r.peruntukan || "", penyalur: r.penyalur || "", catatan: r.catatan || "" })}>Ubah</button>
@@ -488,7 +488,7 @@ export default function AdminZakatPage() {
             {ambil.map((a) => (
               <div key={a.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "12px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap", opacity: a.status === "dibatalkan" ? 0.55 : 1 }}>
                 <div><b>{a.kk_id ? namaKk(a.kk_id) : labelJalur(a)}</b>
-                  <div style={{ fontSize: 13.5, opacity: 0.75 }}>
+                  <div style={{ fontSize: 12.5, opacity: 0.75 }}>
                     {a.tipe === "zakat_beras" ? "Beras zakat" : a.tipe === "santunan_uang" ? "Santunan yatim" : "Uang zakat"}
                     {a.kategori_asnaf ? ` · ${labelAsnaf(a.kategori_asnaf)}` : ""}
                     {` · jalur ${labelJalur(a)}`}{a.alasan ? ` (${a.alasan})` : ""}
@@ -540,7 +540,7 @@ export default function AdminZakatPage() {
             {!!data.audit?.length && <>
               <h3>Audit terakhir</h3>
               {data.audit.slice(0, 20).map((a: any) => (
-                <div key={a.id} style={{ fontSize: 14.5, padding: "8px 0", borderTop: "1px solid var(--warna-garis)" }}>
+                <div key={a.id} style={{ fontSize: 13.5, padding: "8px 0", borderTop: "1px solid var(--warna-garis)" }}>
                   {new Date(a.created_at).toLocaleString("id-ID")} · {a.aksi} · {a.oleh}
                 </div>
               ))}
@@ -572,8 +572,8 @@ export default function AdminZakatPage() {
                     onFocus={(e) => e.target.select()} onChange={(e) => setAtur({ ...atur, bobotAsnaf: { ...atur.bobotAsnaf, [v]: e.target.value } })} style={IS} /></label>
               ))}
             </div>
-            <p style={{ fontSize: 14.5, lineHeight: 1.7 }}>Harga emas bawaan Rp2.483.000 per gram (Antam Logam Mulia, 16 Desember 2026); ubah bila harga terbaru berbeda.</p>
-            <p style={{ fontSize: 14.5, lineHeight: 1.7 }}>Pengingat WA muzakki terkirim H-3, H-1, dan hari terakhir penerimaan. Mustahiq diingatkan H-1 dan hari pembagian.</p>
+            <p style={{ fontSize: 13.5, lineHeight: 1.7 }}>Harga emas bawaan Rp2.483.000 per gram (Antam Logam Mulia, 16 Desember 2026); ubah bila harga terbaru berbeda.</p>
+            <p style={{ fontSize: 13.5, lineHeight: 1.7 }}>Pengingat WA muzakki terkirim H-3, H-1, dan hari terakhir penerimaan. Mustahiq diingatkan H-1 dan hari pembagian.</p>
             <button disabled={sibuk} style={BTN} onClick={() => aksi({ aksi: "pengaturan", pengaturan: atur })}>Simpan pengaturan</button>
           </div>
         )}

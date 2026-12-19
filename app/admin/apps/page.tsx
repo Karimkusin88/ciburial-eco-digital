@@ -20,10 +20,10 @@ export default function PasangAdminPage() {
       className="admin-page"
       style={{ maxWidth: 860, margin: "0 auto", padding: "clamp(24px,5vw,44px) 18px 96px" }}
     >
-      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+      <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
         Pasang Admin
       </p>
-      <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "calc(clamp(28px,5vw,42px) + 1.5px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
+      <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "calc(clamp(28px,5vw,42px) + 0.5px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
         Lima portal, lima aplikasi
       </h1>
       <p style={{ margin: "0 0 14px", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
@@ -34,7 +34,7 @@ export default function PasangAdminPage() {
       </p>
       <div
         className="admin-kartu"
-        style={{ marginBottom: 22, padding: "16px 18px", lineHeight: 1.65, fontSize: 15.5, color: "var(--warna-teks-lembut)" }}
+        style={{ marginBottom: 22, padding: "16px 18px", lineHeight: 1.65, fontSize: 14.5, color: "var(--warna-teks-lembut)" }}
       >
         <strong style={{ color: "var(--warna-utama)" }}>Hapus aplikasi lama dulu.</strong>{" "}
         Bila ikon admin lama masih ada di layar utama, hapus ikon itu sebelum
@@ -64,11 +64,11 @@ export default function PasangAdminPage() {
                 style={{ borderRadius: 12, flexShrink: 0 }}
               />
               <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 16.5, fontWeight: 800, color: "var(--warna-utama)" }}>
+                <span style={{ fontSize: 15.5, fontWeight: 800, color: "var(--warna-utama)" }}>
                   {NAMA_PWA_PORTAL[portal]}
                   <BadgeMerah jumlah={totalBadge(badge, isi.map((t) => t.href))} />
                 </span>
-                <span style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>
+                <span style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)" }}>
                   {LABEL_PERAN[portal]} — buka lalu tekan Pasang
                 </span>
               </span>

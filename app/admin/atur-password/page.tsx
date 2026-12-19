@@ -56,7 +56,7 @@ export default function AturPasswordPage() {
 
   const input: React.CSSProperties = {
     width: "100%", minHeight: 48, padding: "13px 14px", borderRadius: 12,
-    border: "1px solid var(--warna-garis)", fontSize: 16.5, marginBottom: 12,
+    border: "1px solid var(--warna-garis)", fontSize: 15.5, marginBottom: 12,
     boxSizing: "border-box", background: "var(--warna-permukaan)",
     color: "var(--warna-teks)", fontFamily: "inherit",
   };
@@ -66,26 +66,26 @@ export default function AturPasswordPage() {
       <div style={{ width: "100%", maxWidth: 400, background: "var(--warna-permukaan)",
         border: "1px solid var(--warna-garis)", borderRadius: "var(--radius-kartu)",
         padding: "36px 32px", boxShadow: "var(--bayangan-kartu)", color: "var(--warna-teks)" }}>
-        <div style={{ fontSize: 13.5, fontWeight: 800, letterSpacing: ".08em", color: "var(--warna-utama-sedang)", marginBottom: 10 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: ".08em", color: "var(--warna-utama-sedang)", marginBottom: 10 }}>
           PANEL ADMIN CIBURIAL
         </div>
-        <h1 style={{ margin: "0 0 8px", fontSize: 25.5, fontWeight: 800, color: "var(--warna-utama)" }}>Atur password admin</h1>
+        <h1 style={{ margin: "0 0 8px", fontSize: 24.5, fontWeight: 800, color: "var(--warna-utama)" }}>Atur password admin</h1>
         {!siap ? (
-          <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>Memeriksa tautan undangan…</p>
+          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>Memeriksa tautan undangan…</p>
         ) : tautanRusak ? (
           <>
-            <p style={{ margin: "0 0 16px", fontSize: 15.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
+            <p style={{ margin: "0 0 16px", fontSize: 14.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
               Tautan ini tidak bisa dipakai untuk mengatur password — mungkin sudah
               kedaluwarsa, sudah pernah dibuka, atau bukan tautan undangan.
               Minta undangan baru ke pengelola, lalu buka tautan terbarunya sekali saja.
             </p>
-            <a href="/admin/login" style={{ fontSize: 15.5, fontWeight: 800, color: "var(--warna-aksi)", display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+            <a href="/admin/login" style={{ fontSize: 14.5, fontWeight: 800, color: "var(--warna-aksi)", display: "inline-flex", alignItems: "center", minHeight: 44 }}>
               Ke halaman masuk admin
             </a>
           </>
         ) : (
           <>
-            <p style={{ margin: "0 0 24px", fontSize: 15.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
+            <p style={{ margin: "0 0 24px", fontSize: 14.5, lineHeight: 1.7, color: "var(--warna-teks-lembut)" }}>
               Buat password untuk akun adminmu, minimal 8 karakter. Setelah tersimpan,
               kamu akan diarahkan ke halaman masuk.
             </p>
@@ -96,9 +96,9 @@ export default function AturPasswordPage() {
               <input style={input} type="password" required autoComplete="new-password"
                 placeholder="Ulangi password baru" value={konfirmasi}
                 onChange={(e) => setKonfirmasi(e.target.value)} />
-              {err && <p role="alert" style={{ color: "var(--warna-bahaya)", fontSize: 14.5, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
+              {err && <p role="alert" style={{ color: "var(--warna-bahaya)", fontSize: 13.5, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
               <button type="submit" disabled={loading} style={{ width: "100%", minHeight: 48, padding: "14px", border: 0,
-                borderRadius: 12, background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 16.5, fontWeight: 800,
+                borderRadius: 12, background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 15.5, fontWeight: 800,
                 cursor: loading ? "wait" : "pointer" }}>
                 {loading ? "Menyimpan…" : "Simpan password"}
               </button>

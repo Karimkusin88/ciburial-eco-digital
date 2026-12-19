@@ -68,32 +68,32 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
 
   const items: CommandItem[] = useMemo(() => [
     // Empat pintu utama
-    { id: "home", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Beranda", "Home"), subtitle: teks(bahasa, "Kampung Ciburial Eco Digital", "Kampung Ciburial Eco Digital"), icon: <Home size={17.5} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama ciburial" },
-    { id: "layanan", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Layanan", "Services"), subtitle: teks(bahasa, "Semua layanan warga", "All resident services"), icon: <LayoutGrid size={17.5} strokeWidth={1.7} />, action: () => go("/layanan"), keywords: "layanan warga services smart hub" },
-    { id: "marketplace", group: teks(bahasa, "Utama", "Main"), title: "Marketplace", subtitle: teks(bahasa, "Produk warga", "Resident products"), icon: <ShoppingBag size={17.5} strokeWidth={1.7} />, action: () => go("/marketplace") },
-    { id: "transparansi", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Transparansi", "Transparency"), subtitle: teks(bahasa, "Dana dan laporan terbuka", "Open funds and reports"), icon: <Wallet size={17.5} strokeWidth={1.7} />, action: () => go("/transparansi") },
+    { id: "home", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Beranda", "Home"), subtitle: teks(bahasa, "Kampung Ciburial Eco Digital", "Kampung Ciburial Eco Digital"), icon: <Home size={16.5} strokeWidth={1.7} />, action: () => go("/"), keywords: "tentang hero utama ciburial" },
+    { id: "layanan", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Layanan", "Services"), subtitle: teks(bahasa, "Semua layanan warga", "All resident services"), icon: <LayoutGrid size={16.5} strokeWidth={1.7} />, action: () => go("/layanan"), keywords: "layanan warga services smart hub" },
+    { id: "marketplace", group: teks(bahasa, "Utama", "Main"), title: "Marketplace", subtitle: teks(bahasa, "Produk warga", "Resident products"), icon: <ShoppingBag size={16.5} strokeWidth={1.7} />, action: () => go("/marketplace") },
+    { id: "transparansi", group: teks(bahasa, "Utama", "Main"), title: teks(bahasa, "Transparansi", "Transparency"), subtitle: teks(bahasa, "Dana dan laporan terbuka", "Open funds and reports"), icon: <Wallet size={16.5} strokeWidth={1.7} />, action: () => go("/transparansi") },
 
     // Layanan warga
-    { id: "voting", group: teks(bahasa, "Semua layanan", "All services"), title: "E-Voting", subtitle: teks(bahasa, "Musyawarah digital", "Digital deliberation"), icon: <Vote size={17.5} strokeWidth={1.7} />, action: () => go("/voting") },
-    { id: "posyandu", group: teks(bahasa, "Semua layanan", "All services"), title: "Posyandu", subtitle: teks(bahasa, "Gizi dan kesehatan balita", "Toddler nutrition and health"), icon: <Stethoscope size={17.5} strokeWidth={1.7} />, action: () => go("/posyandu") },
-    { id: "ronda", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Ronda", "Night Patrol"), subtitle: teks(bahasa, "Jadwal dan kehadiran regu", "Roster and attendance"), icon: <ShieldCheck size={17.5} strokeWidth={1.7} />, action: () => go("/ronda") },
-    { id: "zakat", group: teks(bahasa, "Semua layanan", "All services"), title: "Zakat", subtitle: teks(bahasa, "Kewajiban dan hak", "Obligation and rights"), icon: <HandHeart size={17.5} strokeWidth={1.7} />, action: () => go("/zakat") },
-    { id: "pengaduan", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Pengaduan", "Resident Reports"), subtitle: teks(bahasa, "Lapor masalah kampung", "Report a village issue"), icon: <Megaphone size={17.5} strokeWidth={1.7} />, action: () => go("/pengaduan") },
-    { id: "tukar-poin", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Tukar Poin", "Point Exchange"), subtitle: teks(bahasa, "Poin Warga", "Resident points"), icon: <HandCoins size={17.5} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
-    { id: "bank-sampah", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Bank Sampah", "Waste Bank"), subtitle: teks(bahasa, "Setoran dan poin warga", "Deposits and resident points"), icon: <Recycle size={17.5} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
-    { id: "learning", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Ruang Belajar", "Learning Space"), subtitle: teks(bahasa, "Buku, video, dan contoh surat warga", "Books, videos, and sample resident letters"), icon: <BookOpen size={17.5} strokeWidth={1.7} />, action: () => go("/learning-hub") },
-    { id: "kalender", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Kalender", "Calendar"), subtitle: teks(bahasa, "Agenda dan jadwal kampung", "Village agenda and schedule"), icon: <CalendarDays size={17.5} strokeWidth={1.7} />, action: () => go("/kalender") },
+    { id: "voting", group: teks(bahasa, "Semua layanan", "All services"), title: "E-Voting", subtitle: teks(bahasa, "Musyawarah digital", "Digital deliberation"), icon: <Vote size={16.5} strokeWidth={1.7} />, action: () => go("/voting") },
+    { id: "posyandu", group: teks(bahasa, "Semua layanan", "All services"), title: "Posyandu", subtitle: teks(bahasa, "Gizi dan kesehatan balita", "Toddler nutrition and health"), icon: <Stethoscope size={16.5} strokeWidth={1.7} />, action: () => go("/posyandu") },
+    { id: "ronda", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Ronda", "Night Patrol"), subtitle: teks(bahasa, "Jadwal dan kehadiran regu", "Roster and attendance"), icon: <ShieldCheck size={16.5} strokeWidth={1.7} />, action: () => go("/ronda") },
+    { id: "zakat", group: teks(bahasa, "Semua layanan", "All services"), title: "Zakat", subtitle: teks(bahasa, "Kewajiban dan hak", "Obligation and rights"), icon: <HandHeart size={16.5} strokeWidth={1.7} />, action: () => go("/zakat") },
+    { id: "pengaduan", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Pengaduan", "Resident Reports"), subtitle: teks(bahasa, "Lapor masalah kampung", "Report a village issue"), icon: <Megaphone size={16.5} strokeWidth={1.7} />, action: () => go("/pengaduan") },
+    { id: "tukar-poin", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Tukar Poin", "Point Exchange"), subtitle: teks(bahasa, "Poin Warga", "Resident points"), icon: <HandCoins size={16.5} strokeWidth={1.7} />, action: () => go("/tukar-poin") },
+    { id: "bank-sampah", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Bank Sampah", "Waste Bank"), subtitle: teks(bahasa, "Setoran dan poin warga", "Deposits and resident points"), icon: <Recycle size={16.5} strokeWidth={1.7} />, action: () => go("/bank-sampah") },
+    { id: "learning", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Ruang Belajar", "Learning Space"), subtitle: teks(bahasa, "Buku, video, dan contoh surat warga", "Books, videos, and sample resident letters"), icon: <BookOpen size={16.5} strokeWidth={1.7} />, action: () => go("/learning-hub") },
+    { id: "kalender", group: teks(bahasa, "Semua layanan", "All services"), title: teks(bahasa, "Kalender", "Calendar"), subtitle: teks(bahasa, "Agenda dan jadwal kampung", "Village agenda and schedule"), icon: <CalendarDays size={16.5} strokeWidth={1.7} />, action: () => go("/kalender") },
 
     // Ciburial
-    { id: "kegiatan", group: "Ciburial", title: teks(bahasa, "Galeri", "Gallery"), subtitle: teks(bahasa, "Foto kegiatan warga", "Resident activity photos"), icon: <ImageIcon size={17.5} strokeWidth={1.7} />, action: () => go("/galeri") },
-    { id: "proposal", group: "Ciburial", title: "Proposal", subtitle: teks(bahasa, "Program dan RAB", "Programs and budget"), icon: <FileText size={17.5} strokeWidth={1.7} />, action: () => go("/proposal") },
-    { id: "tentang", group: "Ciburial", title: teks(bahasa, "Tentang", "About"), subtitle: teks(bahasa, "Profil Kampung Ciburial", "Kampung Ciburial profile"), icon: <Info size={17.5} strokeWidth={1.7} />, action: () => go("/tentang") },
-    { id: "info-harian", group: "Ciburial", title: "Info", subtitle: teks(bahasa, "Berita terkini", "Latest news"), icon: <Newspaper size={17.5} strokeWidth={1.7} />, action: () => go("/info-harian"), keywords: "berita news rss info harian" },
-    { id: "ai", group: "Ciburial", title: "Ciburial AI", subtitle: teks(bahasa, "Asisten Ciburial", "Ciburial assistant"), icon: <Bot size={17.5} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant ai" },
+    { id: "kegiatan", group: "Ciburial", title: teks(bahasa, "Galeri", "Gallery"), subtitle: teks(bahasa, "Foto kegiatan warga", "Resident activity photos"), icon: <ImageIcon size={16.5} strokeWidth={1.7} />, action: () => go("/galeri") },
+    { id: "proposal", group: "Ciburial", title: "Proposal", subtitle: teks(bahasa, "Program dan RAB", "Programs and budget"), icon: <FileText size={16.5} strokeWidth={1.7} />, action: () => go("/proposal") },
+    { id: "tentang", group: "Ciburial", title: teks(bahasa, "Tentang", "About"), subtitle: teks(bahasa, "Profil Kampung Ciburial", "Kampung Ciburial profile"), icon: <Info size={16.5} strokeWidth={1.7} />, action: () => go("/tentang") },
+    { id: "info-harian", group: "Ciburial", title: "Info", subtitle: teks(bahasa, "Berita terkini", "Latest news"), icon: <Newspaper size={16.5} strokeWidth={1.7} />, action: () => go("/info-harian"), keywords: "berita news rss info harian" },
+    { id: "ai", group: "Ciburial", title: "Ciburial AI", subtitle: teks(bahasa, "Asisten Ciburial", "Ciburial assistant"), icon: <Bot size={16.5} strokeWidth={1.7} />, action: () => go("/ai"), keywords: "chatbot assistant ai" },
 
     // Pesanan
-    { id: "cek-pesanan", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Cek Pesanan", "Check Order"), subtitle: teks(bahasa, "Status pesanan marketplace", "Marketplace order status"), icon: <Package size={17.5} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
-    { id: "riwayat-pembelian", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Riwayat Pembelian", "Purchase History"), subtitle: teks(bahasa, "Semua pesananmu, masuk pakai nomor WA + OTP", "All your orders, sign in with WhatsApp number + OTP"), icon: <History size={17.5} strokeWidth={1.7} />, action: () => go("/riwayat-pembelian"), keywords: "riwayat pembelian pesanan saya history" },
+    { id: "cek-pesanan", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Cek Pesanan", "Check Order"), subtitle: teks(bahasa, "Status pesanan marketplace", "Marketplace order status"), icon: <Package size={16.5} strokeWidth={1.7} />, action: () => go("/cek-pesanan") },
+    { id: "riwayat-pembelian", group: teks(bahasa, "Pesanan", "Orders"), title: teks(bahasa, "Riwayat Pembelian", "Purchase History"), subtitle: teks(bahasa, "Semua pesananmu, masuk pakai nomor WA + OTP", "All your orders, sign in with WhatsApp number + OTP"), icon: <History size={16.5} strokeWidth={1.7} />, action: () => go("/riwayat-pembelian"), keywords: "riwayat pembelian pesanan saya history" },
   ], [go, bahasa]);
 
   const filtered = useMemo(() => {
@@ -172,7 +172,7 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
       >
         {/* Input */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid var(--warna-garis)" }}>
-          <Search size={19.5} strokeWidth={1.7} color="var(--warna-aksi)" />
+          <Search size={18.5} strokeWidth={1.7} color="var(--warna-aksi)" />
           <input
             ref={inputRef}
             value={q}
@@ -182,12 +182,12 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
             style={{
               flex: 1, border: "none", outline: "none",
               background: "transparent", color: "var(--warna-teks)",
-              fontSize: 16.5, fontWeight: 500,
+              fontSize: 15.5, fontWeight: 500,
               fontFamily: "inherit",
             }}
           />
           <kbd style={{
-            fontSize: 11.5, fontWeight: 700, letterSpacing: ".08em",
+            fontSize: 10.5, fontWeight: 700, letterSpacing: ".08em",
             padding: "3px 7px", borderRadius: 6,
             background: "var(--warna-permukaan-lembut)", color: "var(--warna-teks-samar)",
             border: "1px solid var(--warna-garis)",
@@ -198,15 +198,15 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
         <div ref={listRef} style={{ maxHeight: "min(60vh, 420px)", overflowY: "auto", padding: "8px 0" }}>
           {flat.length === 0 ? (
             <div style={{ padding: "36px 20px", textAlign: "center" }}>
-              <Sparkles size={23.5} strokeWidth={1.5} color="var(--warna-teks-samar)" />
-              <div style={{ marginTop: 10, fontSize: 14.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>
+              <Sparkles size={22.5} strokeWidth={1.5} color="var(--warna-teks-samar)" />
+              <div style={{ marginTop: 10, fontSize: 13.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>
                 {teks(bahasa, "Tidak ada hasil untuk", "No results for")} <strong style={{ color: "var(--warna-teks)" }}>"{q}"</strong>
               </div>
             </div>
           ) : grouped.map(([group, list]) => (
             <div key={group} style={{ marginBottom: 4 }}>
               <div style={{
-                fontSize: 10.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase",
+                fontSize: 9.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase",
                 color: "var(--warna-teks-samar)", padding: "8px 18px 4px",
               }}>{group}</div>
               {list.map((it) => {
@@ -236,14 +236,14 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
                       transition: "all .2s",
                     }}>{it.icon}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 14.5, fontWeight: 600, color: "var(--warna-teks)", lineHeight: 1.3 }}>{it.title}</span>
+                      <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "var(--warna-teks)", lineHeight: 1.3 }}>{it.title}</span>
                       {it.subtitle && (
-                        <span style={{ display: "block", fontSize: 12.5, color: "var(--warna-teks-samar)", marginTop: 2, lineHeight: 1.3 }}>{it.subtitle}</span>
+                        <span style={{ display: "block", fontSize: 11.5, color: "var(--warna-teks-samar)", marginTop: 2, lineHeight: 1.3 }}>{it.subtitle}</span>
                       )}
                     </span>
                     {isActive && (
                       <kbd style={{
-                        fontSize: 11.5, fontWeight: 700,
+                        fontSize: 10.5, fontWeight: 700,
                         padding: "3px 7px", borderRadius: 6,
                         background: "var(--warna-permukaan)", color: "var(--warna-aksi)",
                         border: "1px solid var(--warna-garis)",
@@ -260,11 +260,11 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
           padding: "10px 18px", borderTop: "1px solid var(--warna-garis)",
-          background: "var(--warna-latar)", fontSize: 12, color: "var(--warna-teks-samar)",
+          background: "var(--warna-latar)", fontSize: 11, color: "var(--warna-teks-samar)",
           letterSpacing: ".04em",
         }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <ImageIcon size={13.5} strokeWidth={1.7} />
+            <ImageIcon size={12.5} strokeWidth={1.7} />
             <strong style={{ color: "var(--warna-teks-lembut)", fontWeight: 700 }}>Ciburial</strong> Command
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
@@ -283,6 +283,6 @@ export default function CommandPalette({ awalTerbuka = false }: { awalTerbuka?: 
 }
 
 const kbdS: React.CSSProperties = {
-  fontSize: 11.5, fontWeight: 700, padding: "1px 5px", margin: "0 2px",
+  fontSize: 10.5, fontWeight: 700, padding: "1px 5px", margin: "0 2px",
   borderRadius: 4, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", color: "var(--warna-teks-lembut)",
 };

@@ -39,12 +39,12 @@ const formKosong = { nama_pelapor: "", no_wa_pelapor: "", kategori: "infrastrukt
 
 const gayaInput: React.CSSProperties = {
   width: "100%", minHeight: 44, padding: "10px 14px", borderRadius: 12,
-  border: "1px solid var(--warna-garis)", fontSize: 15.5,
+  border: "1px solid var(--warna-garis)", fontSize: 14.5,
   background: "var(--warna-permukaan)", color: "var(--warna-teks)",
   outline: "none", boxSizing: "border-box", fontFamily: "inherit",
 };
 const gayaLabel: React.CSSProperties = {
-  fontSize: 14.5, fontWeight: 700, color: "var(--warna-teks-lembut)",
+  fontSize: 13.5, fontWeight: 700, color: "var(--warna-teks-lembut)",
   display: "block", marginBottom: 6,
 };
 const gayaKartu: React.CSSProperties = {
@@ -141,16 +141,16 @@ export default function PengaduanPage() {
     return (
       <article key={p.id} style={{ ...gayaKartu, padding: "clamp(14px, 3vw, 18px)" }}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-          <h3 style={{ margin: 0, fontSize: 16.5, color: "var(--warna-teks)", lineHeight: 1.4 }}>{p.judul}</h3>
+          <h3 style={{ margin: 0, fontSize: 15.5, color: "var(--warna-teks)", lineHeight: 1.4 }}>{p.judul}</h3>
           <span className={`chip-status ${status.kelas}`} style={{ flexShrink: 0 }}>{status.label}</span>
         </div>
-        <div style={{ fontSize: 13.5, color: "var(--warna-teks-samar)", margin: "6px 0 8px" }}>
+        <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", margin: "6px 0 8px" }}>
           {LABEL_KATEGORI[p.kategori] ?? p.kategori} ·{" "}
           {new Date(p.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} ·{" "}
           Kode {p.kode_lacak}
         </div>
         {isi && (
-          <p style={{ margin: 0, fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+          <p style={{ margin: 0, fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
             {panjang && !tampilPenuh ? isi.slice(0, 180) + "…" : isi}
           </p>
         )}
@@ -161,15 +161,15 @@ export default function PengaduanPage() {
               if (baru.has(p.id)) baru.delete(p.id); else baru.add(p.id);
               return baru;
             })}
-            style={{ minHeight: 44, padding: "0 4px", background: "none", border: "none", cursor: "pointer", fontSize: 14.5, fontWeight: 700, color: "var(--warna-aksi)" }}
+            style={{ minHeight: 44, padding: "0 4px", background: "none", border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 700, color: "var(--warna-aksi)" }}
           >
             {tampilPenuh ? "Tutup" : "Baca selengkapnya"}
           </button>
         )}
         {p.tanggapan?.trim() && (
           <div style={{ marginTop: 10, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", borderRadius: 12, padding: "10px 12px" }}>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: "var(--warna-sukses)", marginBottom: 4 }}>Tanggapan admin kampung</div>
-            <p style={{ margin: 0, fontSize: 15.5, color: "var(--warna-teks)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{p.tanggapan}</p>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--warna-sukses)", marginBottom: 4 }}>Tanggapan admin kampung</div>
+            <p style={{ margin: 0, fontSize: 14.5, color: "var(--warna-teks)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{p.tanggapan}</p>
           </div>
         )}
       </article>
@@ -184,17 +184,17 @@ export default function PengaduanPage() {
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <a href="/" style={{ color: "var(--warna-teks-lembut)", textDecoration: "none", fontSize: 14.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 4, minHeight: 44 }}>
-            <ArrowLeft size={16.5} /> Beranda
+          <a href="/" style={{ color: "var(--warna-teks-lembut)", textDecoration: "none", fontSize: 13.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 4, minHeight: 44 }}>
+            <ArrowLeft size={15.5} /> Beranda
           </a>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 17.5, color: "var(--warna-utama)" }}>Pengaduan &amp; Usulan Warga</div>
+            <div style={{ fontWeight: 800, fontSize: 16.5, color: "var(--warna-utama)" }}>Pengaduan &amp; Usulan Warga</div>
           </div>
         </div>
         <div style={{ display: "flex", gap: 6 }}>
           {([["form", "Buat laporan"], ["list", "Laporan warga"]] as const).map(([nilai, label]) => (
             <button key={nilai} onClick={() => setTab(nilai)} style={{
-              minHeight: 44, padding: "6px 16px", borderRadius: 999, fontSize: 14.5, fontWeight: 700,
+              minHeight: 44, padding: "6px 16px", borderRadius: 999, fontSize: 13.5, fontWeight: 700,
               border: "1px solid var(--warna-garis)", cursor: "pointer",
               background: tab === nilai ? "var(--warna-utama-pekat)" : "var(--warna-permukaan)",
               color: tab === nilai ? "#FAF7F1" : "var(--warna-teks-lembut)",
@@ -207,30 +207,30 @@ export default function PengaduanPage() {
         {tab === "form" && (
           kodeTerkirim ? (
             <div style={{ ...gayaKartu, padding: "clamp(24px, 5vw, 36px)", textAlign: "center" }}>
-              <h2 style={{ color: "var(--warna-utama)", margin: "0 0 8px", fontSize: 21.5 }}>Laporanmu sudah masuk</h2>
+              <h2 style={{ color: "var(--warna-utama)", margin: "0 0 8px", fontSize: 20.5 }}>Laporanmu sudah masuk</h2>
               <p style={{ color: "var(--warna-teks-lembut)", margin: "0 0 18px", lineHeight: 1.6 }}>
                 Simpan kode ini untuk melihat perkembangannya di tab Laporan warga.
               </p>
               <div style={{
-                display: "inline-block", fontSize: 23.5, fontWeight: 800, letterSpacing: "0.06em",
+                display: "inline-block", fontSize: 22.5, fontWeight: 800, letterSpacing: "0.06em",
                 color: "var(--warna-utama)", background: "var(--warna-permukaan-lembut)",
                 border: "1px dashed var(--warna-aksen)", borderRadius: 12, padding: "12px 22px", marginBottom: 22,
               }}>{kodeTerkirim}</div>
               <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
                 <button onClick={() => { setKodeTerkirim(""); setForm(formKosong); }}
-                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks)", fontSize: 15.5, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks)", fontSize: 14.5, fontWeight: 700, cursor: "pointer" }}>
                   Buat laporan lain
                 </button>
                 <button onClick={() => setTab("list")}
-                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 15.5, fontWeight: 700, cursor: "pointer" }}>
+                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 14.5, fontWeight: 700, cursor: "pointer" }}>
                   Lihat laporan warga
                 </button>
               </div>
             </div>
           ) : (
             <div style={{ ...gayaKartu, padding: "clamp(16px, 4vw, 24px)" }}>
-              <h2 style={{ margin: "0 0 6px", color: "var(--warna-utama)", fontSize: 19.5 }}>Ada yang perlu diperbaiki di kampung?</h2>
-              <p style={{ margin: "0 0 20px", color: "var(--warna-teks-lembut)", fontSize: 15.5, lineHeight: 1.6 }}>
+              <h2 style={{ margin: "0 0 6px", color: "var(--warna-utama)", fontSize: 18.5 }}>Ada yang perlu diperbaiki di kampung?</h2>
+              <p style={{ margin: "0 0 20px", color: "var(--warna-teks-lembut)", fontSize: 14.5, lineHeight: 1.6 }}>
                 Lampu jalan mati, jalan berlubang, sampah menumpuk, atau usulan untuk kampung —
                 tulis di sini. Laporan dibaca admin dulu sebelum tayang di daftar publik.
                 Nama dan nomor WhatsApp boleh dikosongkan; kalau diisi, hanya admin
@@ -244,7 +244,7 @@ export default function PengaduanPage() {
                     <button key={k.nilai} onClick={() => setForm({ ...form, kategori: k.nilai })}
                       aria-pressed={form.kategori === k.nilai}
                       style={{
-                        minHeight: 44, padding: "7px 14px", borderRadius: 999, fontSize: 14.5, fontWeight: 600,
+                        minHeight: 44, padding: "7px 14px", borderRadius: 999, fontSize: 13.5, fontWeight: 600,
                         border: "1px solid var(--warna-garis)", cursor: "pointer",
                         background: form.kategori === k.nilai ? "var(--warna-utama-pekat)" : "var(--warna-permukaan)",
                         color: form.kategori === k.nilai ? "#FAF7F1" : "var(--warna-teks-lembut)",
@@ -267,7 +267,7 @@ export default function PengaduanPage() {
                 <textarea id="pg-isi" style={{ ...gayaInput, resize: "vertical", lineHeight: 1.6 }} rows={5} maxLength={2000}
                   placeholder="Di mana letaknya, sejak kapan, dan seberapa mengganggu. Contoh: sudah tiga malam lampu di gang RT 02 mati, jalan gelap kalau pulang pengajian."
                   value={form.deskripsi} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} />
-                <div style={{ fontSize: 13.5, color: "var(--warna-teks-samar)", textAlign: "right", marginTop: 4 }}>
+                <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", textAlign: "right", marginTop: 4 }}>
                   {form.deskripsi.length}/2000 huruf
                 </div>
               </div>
@@ -288,14 +288,14 @@ export default function PengaduanPage() {
               </div>
 
               {gagalKirim && (
-                <div role="alert" style={{ background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", borderRadius: 12, padding: "12px 16px", marginBottom: 14, fontSize: 15.5, lineHeight: 1.55 }}>
+                <div role="alert" style={{ background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", borderRadius: 12, padding: "12px 16px", marginBottom: 14, fontSize: 14.5, lineHeight: 1.55 }}>
                   {gagalKirim}
                 </div>
               )}
               <button onClick={kirim} disabled={mengirim}
                 style={{
                   width: "100%", minHeight: 48, background: "var(--warna-aksi)", color: "#FFFDF8",
-                  border: "none", borderRadius: 12, fontSize: 16.5, fontWeight: 700,
+                  border: "none", borderRadius: 12, fontSize: 15.5, fontWeight: 700,
                   cursor: mengirim ? "wait" : "pointer", opacity: mengirim ? 0.7 : 1,
                 }}>
                 {mengirim ? "Mengirim…" : gagalKirim ? "Coba kirim lagi" : "Kirim laporan"}
@@ -314,23 +314,23 @@ export default function PengaduanPage() {
                   value={kodeCari} onChange={(e) => setKodeCari(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") lacak(); }} />
                 <button onClick={lacak} disabled={melacak}
-                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 15.5, fontWeight: 700, cursor: melacak ? "wait" : "pointer" }}>
+                  style={{ minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 14.5, fontWeight: 700, cursor: melacak ? "wait" : "pointer" }}>
                   {melacak ? "Memeriksa…" : "Lihat status"}
                 </button>
               </div>
-              {pesanLacak && <p role="alert" style={{ margin: "10px 0 0", fontSize: 15.5, color: "var(--warna-bahaya)", lineHeight: 1.55 }}>{pesanLacak}</p>}
+              {pesanLacak && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--warna-bahaya)", lineHeight: 1.55 }}>{pesanLacak}</p>}
             </div>
 
             {hasilLacak && kartuLaporan(hasilLacak)}
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 6 }}>
-              <h2 style={{ margin: 0, fontSize: 17.5, color: "var(--warna-utama)" }}>Laporan terbaru warga</h2>
+              <h2 style={{ margin: 0, fontSize: 16.5, color: "var(--warna-utama)" }}>Laporan terbaru warga</h2>
               <button onClick={() => ambilDaftar(0, true)} disabled={memuatDaftar}
-                style={{ minHeight: 44, padding: "0 14px", borderRadius: 999, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks-lembut)", fontSize: 14.5, fontWeight: 700, cursor: memuatDaftar ? "wait" : "pointer", display: "flex", alignItems: "center", gap: 6 }}>
-                <RefreshCw size={15.5} /> {memuatDaftar ? "Memuat…" : "Muat ulang"}
+                style={{ minHeight: 44, padding: "0 14px", borderRadius: 999, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks-lembut)", fontSize: 13.5, fontWeight: 700, cursor: memuatDaftar ? "wait" : "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+                <RefreshCw size={14.5} /> {memuatDaftar ? "Memuat…" : "Muat ulang"}
               </button>
             </div>
-            <p style={{ margin: 0, fontSize: 14.5, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
+            <p style={{ margin: 0, fontSize: 13.5, color: "var(--warna-teks-samar)", lineHeight: 1.55 }}>
               Yang tayang di sini hanya laporan yang sudah dibaca admin kampung.
             </p>
 
@@ -348,7 +348,7 @@ export default function PengaduanPage() {
                 {list.map(kartuLaporan)}
                 {masihAda && (
                   <button onClick={() => ambilDaftar(offsetBerikutnya, false)} disabled={memuatDaftar}
-                    style={{ minHeight: 48, borderRadius: 12, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks)", fontSize: 15.5, fontWeight: 700, cursor: memuatDaftar ? "wait" : "pointer" }}>
+                    style={{ minHeight: 48, borderRadius: 12, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks)", fontSize: 14.5, fontWeight: 700, cursor: memuatDaftar ? "wait" : "pointer" }}>
                     {memuatDaftar ? "Memuat…" : "Muat laporan yang lebih lama"}
                   </button>
                 )}

@@ -164,8 +164,8 @@ export default function AdminPengaduanPage() {
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px 48px" }}>
-        <h1 style={{ fontSize: 27.5, fontWeight: 800, color: "#1a2e1f", margin: "0 0 4px" }}>📢 Pengaduan Warga</h1>
-        <p style={{ color: "#4E5B52", fontSize: 15.5, margin: "0 0 20px" }}>
+        <h1 style={{ fontSize: 26.5, fontWeight: 800, color: "#1a2e1f", margin: "0 0 4px" }}>📢 Pengaduan Warga</h1>
+        <p style={{ color: "#4E5B52", fontSize: 14.5, margin: "0 0 20px" }}>
           Laporan baru tidak langsung tayang. Baca dulu di sini, lalu tayangkan yang layak;
           yang berisi fitnah atau nomor orang lain biar tertahan. Nama pelapor hanya terlihat di halaman admin ini.
         </p>
@@ -180,7 +180,7 @@ export default function AdminPengaduanPage() {
                 minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
                 border: `2px solid ${filter === s.v ? "#2d5a40" : "rgba(45,90,64,0.2)"}`,
                 background: filter === s.v ? "#2d5a40" : "white",
-                color: filter === s.v ? "white" : "#33503d", fontWeight: 700, fontSize: 14.5,
+                color: filter === s.v ? "white" : "#33503d", fontWeight: 700, fontSize: 13.5,
               }}>{s.label} ({jumlah})</button>
             );
           })}
@@ -189,7 +189,7 @@ export default function AdminPengaduanPage() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
           <button onClick={eksporCsv} disabled={tampil.length === 0} style={{
             minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: tampil.length ? "pointer" : "not-allowed",
-            border: "2px solid rgba(45,90,64,0.25)", background: "white", color: "#33503d", fontWeight: 700, fontSize: 14.5,
+            border: "2px solid rgba(45,90,64,0.25)", background: "white", color: "#33503d", fontWeight: 700, fontSize: 13.5,
             opacity: tampil.length ? 1 : 0.5,
           }}>Unduh CSV ({tampil.length} laporan tampil)</button>
         </div>
@@ -202,26 +202,26 @@ export default function AdminPengaduanPage() {
         />
 
         {kolomModerasiAda === false && (
-          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 15.5, lineHeight: 1.6 }}>
+          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14.5, lineHeight: 1.6 }}>
             Moderasi laporan belum siap, jadi laporan masih tayang seperti sebelumnya.
             Hubungi Admin Utama untuk menyiapkan penyimpanannya,
             lalu muat ulang halaman ini.
           </div>
         )}
         {kolomTanggapanAda === false && (
-          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 15.5, lineHeight: 1.6 }}>
+          <div role="alert" style={{ background: "#fdf6e3", border: "1px solid #e3cf8f", color: "#6b5510", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14.5, lineHeight: 1.6 }}>
             Tanggapan admin belum bisa disimpan/ditampilkan ke warga.
             Hubungi Admin Utama untuk menyiapkan penyimpanannya.
             lalu muat ulang halaman ini.
           </div>
         )}
         {pesan && (
-          <div role="status" style={{ background: "#eef6f0", border: "1px solid #b9d8c2", color: "#2d5a40", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 15.5 }}>
+          <div role="status" style={{ background: "#eef6f0", border: "1px solid #b9d8c2", color: "#2d5a40", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14.5 }}>
             {pesan}
           </div>
         )}
         {gagal && (
-          <div role="alert" style={{ background: "#fdf0f0", border: "1px solid #e5b4b4", color: "#8b2020", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 15.5 }}>
+          <div role="alert" style={{ background: "#fdf0f0", border: "1px solid #e5b4b4", color: "#8b2020", borderRadius: 12, padding: "12px 16px", marginBottom: 16, fontSize: 14.5 }}>
             {gagal}
           </div>
         )}
@@ -236,22 +236,22 @@ export default function AdminPengaduanPage() {
           {tampil.map((p) => (
             <article key={p.id} className="card-heroic" style={{ padding: 20 }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 8 }}>
-                <span style={{ fontSize: 12.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: "rgba(45,90,64,0.1)", color: "#2d5a40", textTransform: "capitalize" }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: "rgba(45,90,64,0.1)", color: "#2d5a40", textTransform: "capitalize" }}>
                   {p.kategori}
                 </span>
-                <span style={{ fontSize: 12.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: `${STATUS_WARNA[p.status] || "#4E5B52"}18`, color: STATUS_WARNA[p.status] || "#4E5B52" }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: `${STATUS_WARNA[p.status] || "#4E5B52"}18`, color: STATUS_WARNA[p.status] || "#4E5B52" }}>
                   {STATUS_LABEL[p.status] || p.status}
                 </span>
-                <span style={{ fontSize: 12.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: p.tampil_publik ? "rgba(45,90,64,0.12)" : "rgba(184,148,63,0.18)", color: p.tampil_publik ? "#2d5a40" : "#8a6d1f" }}>
+                <span style={{ fontSize: 11.5, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: p.tampil_publik ? "rgba(45,90,64,0.12)" : "rgba(184,148,63,0.18)", color: p.tampil_publik ? "#2d5a40" : "#8a6d1f" }}>
                   {p.tampil_publik ? "Tayang publik" : "Belum tayang"}
                 </span>
-                <span style={{ fontSize: 13.5, color: "#93a596" }}>
+                <span style={{ fontSize: 12.5, color: "#93a596" }}>
                   {new Date(p.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                 </span>
               </div>
-              <h2 style={{ fontSize: 18.5, fontWeight: 800, color: "#1a2e1f", margin: "0 0 6px" }}>{p.judul}</h2>
-              <p style={{ fontSize: 15.5, lineHeight: 1.65, color: "#41544a", margin: "0 0 12px", whiteSpace: "pre-wrap" }}>{p.deskripsi}</p>
-              <div style={{ fontSize: 14.5, color: "#4E5B52", marginBottom: 14 }}>
+              <h2 style={{ fontSize: 17.5, fontWeight: 800, color: "#1a2e1f", margin: "0 0 6px" }}>{p.judul}</h2>
+              <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "#41544a", margin: "0 0 12px", whiteSpace: "pre-wrap" }}>{p.deskripsi}</p>
+              <div style={{ fontSize: 13.5, color: "#4E5B52", marginBottom: 14 }}>
                 Pelapor: <strong>{p.nama_pelapor?.trim() ? p.nama_pelapor : "Anonim"}</strong>
                 {p.no_wa_pelapor?.trim() && (
                   <> · <a href={`https://wa.me/${p.no_wa_pelapor.replace(/[^0-9]/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer" style={{ color: "#2d5a40", fontWeight: 700 }}>Balas lewat WhatsApp</a></>
@@ -260,17 +260,17 @@ export default function AdminPengaduanPage() {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
                 {p.tampil_publik ? (
                   <button onClick={() => ubahTayang(p, false)} disabled={memoderasi === p.id || kolomModerasiAda === false}
-                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "1px solid rgba(139,32,32,0.35)", background: "white", color: "#8b2020", fontWeight: 700, fontSize: 15.5, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer", opacity: kolomModerasiAda === false ? 0.5 : 1 }}>
+                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "1px solid rgba(139,32,32,0.35)", background: "white", color: "#8b2020", fontWeight: 700, fontSize: 14.5, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer", opacity: kolomModerasiAda === false ? 0.5 : 1 }}>
                     {memoderasi === p.id ? "Menyimpan…" : "Sembunyikan dari publik"}
                   </button>
                 ) : (
                   <button onClick={() => ubahTayang(p, true)} disabled={memoderasi === p.id || kolomModerasiAda === false}
-                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "none", background: kolomModerasiAda === false ? "#b9c4ba" : "#2d5a40", color: "white", fontWeight: 700, fontSize: 15.5, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer" }}>
+                    style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: "none", background: kolomModerasiAda === false ? "#b9c4ba" : "#2d5a40", color: "white", fontWeight: 700, fontSize: 14.5, cursor: kolomModerasiAda === false ? "not-allowed" : "pointer" }}>
                     {memoderasi === p.id ? "Menyimpan…" : kolomModerasiAda === false ? "Belum bisa tayang (SQL belum jalan)" : "Tayangkan ke publik"}
                   </button>
                 )}
               </div>
-              <label style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 14.5, fontWeight: 700, color: "#33503d" }}>
+              <label style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 13.5, fontWeight: 700, color: "#33503d" }}>
                 Status:
                 <select
                   value={p.status} disabled={menyimpan === p.id}
@@ -285,7 +285,7 @@ export default function AdminPengaduanPage() {
                 {menyimpan === p.id && <span style={{ color: "#7a9a7e" }}>Menyimpan…</span>}
               </label>
               <div style={{ marginTop: 16 }}>
-                <label htmlFor={`tanggapan-${p.id}`} style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#33503d", marginBottom: 6 }}>
+                <label htmlFor={`tanggapan-${p.id}`} style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "#33503d", marginBottom: 6 }}>
                   Tanggapan untuk warga <span style={{ fontWeight: 400, color: "#7a9a7e" }}>(tampil di daftar publik setelah laporan ditayangkan, tanpa nama pelapor)</span>
                 </label>
                 <textarea
@@ -293,7 +293,7 @@ export default function AdminPengaduanPage() {
                   value={draftTanggapan[p.id] ?? p.tanggapan ?? ""}
                   onChange={(e) => setDraftTanggapan((d) => ({ ...d, [p.id]: e.target.value }))}
                   placeholder="Contoh: Terima kasih laporannya. Lampu jalan akan diperbaiki minggu ini oleh tim kampung."
-                  style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", boxSizing: "border-box", fontFamily: "inherit", fontSize: 15.5, resize: "vertical" }}
+                  style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(45,90,64,0.25)", boxSizing: "border-box", fontFamily: "inherit", fontSize: 14.5, resize: "vertical" }}
                 />
                 <button
                   onClick={() => simpanTanggapan(p)}
@@ -301,7 +301,7 @@ export default function AdminPengaduanPage() {
                   style={{
                     marginTop: 8, minHeight: 44, padding: "0 20px", borderRadius: 12, border: "none",
                     background: kolomTanggapanAda === false ? "#b9c4ba" : "#2d5a40", color: "white",
-                    fontWeight: 700, fontSize: 15.5,
+                    fontWeight: 700, fontSize: 14.5,
                     cursor: kolomTanggapanAda === false ? "not-allowed" : "pointer",
                   }}
                 >

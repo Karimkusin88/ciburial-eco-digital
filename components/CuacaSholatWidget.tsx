@@ -189,29 +189,29 @@ export default function CuacaSholatWidget() {
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  {/* Cuaca */}
  <div style={{ background: "linear-gradient(135deg, #2d5a40 0%, #4a8c5c 100%)", borderRadius: 20, padding: 20, color: "white" }}>
- <div style={{ fontSize: 12.5, opacity: 0.7, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>
- <MapPin size={13.5} style={{display:"inline", marginRight:4, verticalAlign:"text-bottom"}} /> {KOTA}
+ <div style={{ fontSize: 11.5, opacity: 0.7, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>
+ <MapPin size={12.5} style={{display:"inline", marginRight:4, verticalAlign:"text-bottom"}} /> {KOTA}
  </div>
  {loading ? (
- <div style={{ opacity: 0.5, fontSize: 15.5 }}>Memuat cuaca…</div>
+ <div style={{ opacity: 0.5, fontSize: 14.5 }}>Memuat cuaca…</div>
  ) : cuacaGagal || !cuaca ? (
- <div style={{ fontSize: 15.5, lineHeight: 1.6, opacity: 0.9 }}>
+ <div style={{ fontSize: 14.5, lineHeight: 1.6, opacity: 0.9 }}>
  Cuaca sedang tidak bisa dimuat dari layanan cuaca. Coba lagi nanti; jadwal sholat di samping tetap bisa dipakai.
  </div>
  ) : cuaca && (
  <>
  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
- <div style={{ fontSize: 43.5 }}>{cuaca.icon}</div>
+ <div style={{ fontSize: 42.5 }}>{cuaca.icon}</div>
  <div>
- <div style={{ fontSize: 33.5, fontWeight: 900, lineHeight: 1 }}>{cuaca.suhu}°C</div>
- <div style={{ fontSize: 14.5, opacity: 0.85 }}>{cuaca.deskripsi}</div>
+ <div style={{ fontSize: 32.5, fontWeight: 900, lineHeight: 1 }}>{cuaca.suhu}°C</div>
+ <div style={{ fontSize: 13.5, opacity: 0.85 }}>{cuaca.deskripsi}</div>
  </div>
  </div>
- <div style={{ display: "flex", gap: 16, fontSize: 12.5, opacity: 0.75 }}>
- <span><Droplets size={13.5} style={{display:"inline", marginRight:4}} /> {cuaca.kelembaban === null ? "—" : `${cuaca.kelembaban}%`}</span>
- <span><Wind size={13.5} style={{display:"inline", marginRight:4}} /> {cuaca.angin} km/j</span>
+ <div style={{ display: "flex", gap: 16, fontSize: 11.5, opacity: 0.75 }}>
+ <span><Droplets size={12.5} style={{display:"inline", marginRight:4}} /> {cuaca.kelembaban === null ? "—" : `${cuaca.kelembaban}%`}</span>
+ <span><Wind size={12.5} style={{display:"inline", marginRight:4}} /> {cuaca.angin} km/j</span>
  </div>
- <div style={{ marginTop: 10, fontSize: 12.5, opacity: 0.6 }}>
+ <div style={{ marginTop: 10, fontSize: 11.5, opacity: 0.6 }}>
  {HARI_ID[now.getDay()]}, {now.getDate()} {BULAN_ID[now.getMonth()]} {now.getFullYear()}
  </div>
  </>
@@ -221,9 +221,9 @@ export default function CuacaSholatWidget() {
  {/* Jadwal Sholat */}
  <div style={{ background: "#f8faf9", borderRadius: 20, padding: 20, border: "1px solid rgba(45,90,64,0.08)" }}>
  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
- <div style={{ fontSize: 14.5, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={15.5} style={{display:"inline", marginRight:6}} /> Jadwal Sholat <span style={{ fontWeight: 500, color: "#4E5B52", fontSize: 12.5 }}>(perkiraan hitung)</span></div>
+ <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1a2e1f" }}><Landmark size={14.5} style={{display:"inline", marginRight:6}} /> Jadwal Sholat <span style={{ fontWeight: 500, color: "#4E5B52", fontSize: 11.5 }}>(perkiraan hitung)</span></div>
  {next && (
- <div style={{ background: "rgba(45,90,64,0.1)", borderRadius: 20, padding: "2px 8px", fontSize: 11.5, color: "#2d5a40", fontWeight: 700 }}>
+ <div style={{ background: "rgba(45,90,64,0.1)", borderRadius: 20, padding: "2px 8px", fontSize: 10.5, color: "#2d5a40", fontWeight: 700 }}>
  {next.nama} {next.waktu}
  </div>
  )}
@@ -231,20 +231,20 @@ export default function CuacaSholatWidget() {
  {sholat && (
  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
  {[
- { nama: "Subuh", waktu: sholat.subuh, icon: <Moon size={15.5} /> },
- { nama: "Dzuhur", waktu: sholat.dzuhur, icon: <Sun size={15.5} /> },
+ { nama: "Subuh", waktu: sholat.subuh, icon: <Moon size={14.5} /> },
+ { nama: "Dzuhur", waktu: sholat.dzuhur, icon: <Sun size={14.5} /> },
  { nama: "Ashar", waktu: sholat.ashar, icon: <CloudSun /> },
- { nama: "Maghrib", waktu: sholat.maghrib, icon: <Sunset size={15.5} /> },
- { nama: "Isya", waktu: sholat.isya, icon: <Star size={15.5} /> },
+ { nama: "Maghrib", waktu: sholat.maghrib, icon: <Sunset size={14.5} /> },
+ { nama: "Isya", waktu: sholat.isya, icon: <Star size={14.5} /> },
  ].map(s => {
  const isNext = next?.nama === s.nama;
  return (
  <div key={s.nama} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 8, background: isNext ? "rgba(45,90,64,0.08)" : "transparent", border: isNext ? "1px solid rgba(45,90,64,0.1)" : "1px solid transparent" }}>
  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
- <span style={{ fontSize: 14.5 }}>{s.icon}</span>
- <span style={{ fontSize: 13.5, fontWeight: isNext ? 700 : 500, color: isNext ? "#2d5a40" : "#1a2e1f" }}>{s.nama}</span>
+ <span style={{ fontSize: 13.5 }}>{s.icon}</span>
+ <span style={{ fontSize: 12.5, fontWeight: isNext ? 700 : 500, color: isNext ? "#2d5a40" : "#1a2e1f" }}>{s.nama}</span>
  </div>
- <span style={{ fontSize: 13.5, fontWeight: 700, color: isNext ? "#2d5a40" : "#4E5B52" }}>{s.waktu}</span>
+ <span style={{ fontSize: 12.5, fontWeight: 700, color: isNext ? "#2d5a40" : "#4E5B52" }}>{s.waktu}</span>
  </div>
  );
  })}
@@ -270,14 +270,14 @@ export default function CuacaSholatWidget() {
  <span className="text-xl font-bold">X</span>
  ) : (
  <div className="flex flex-col items-center">
- <span className="text-xl group-hover:scale-125 transition-transform"><Landmark size={21.5} strokeWidth={1.5} /></span>
- <span className="text-[9.5px] font-black uppercase tracking-tighter mt-[-2px] opacity-80">Info</span>
+ <span className="text-xl group-hover:scale-125 transition-transform"><Landmark size={20.5} strokeWidth={1.5} /></span>
+ <span className="text-[8.5px] font-black uppercase tracking-tighter mt-[-2px] opacity-80">Info</span>
  </div>
  )}
  
  {/* Tooltip on hover */}
  {!isOpen && (
- <div className="absolute right-full mr-4 bg-[var(--fo)] text-white px-3 py-1.5 rounded-lg text-[11.5px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-white/10 uppercase tracking-widest">
+ <div className="absolute right-full mr-4 bg-[var(--fo)] text-white px-3 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-white/10 uppercase tracking-widest">
  Cuaca & Sholat
  </div>
  )}

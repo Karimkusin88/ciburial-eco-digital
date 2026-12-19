@@ -79,13 +79,13 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
   };
 
   const labelStyle: React.CSSProperties = {
-    display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: ".06em",
+    display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em",
     textTransform: "uppercase", color: "#147A42", marginBottom: 6,
   };
   const inputStyle: React.CSSProperties = {
     width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12,
     border: "1.5px solid #E6DCC8", background: "#FFFDF8", color: "#17251D",
-    fontSize: 17.5, outline: "none",
+    fontSize: 16.5, outline: "none",
   };
 
   return (
@@ -101,7 +101,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
         autoComplete="name"
         style={inputStyle}
       />
-      <p style={{ fontSize: 12.5, color: "#71806F", margin: "6px 0 14px" }}>
+      <p style={{ fontSize: 11.5, color: "#71806F", margin: "6px 0 14px" }}>
         Nama dicatat di buku kas Transparansi.
       </p>
 
@@ -122,7 +122,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
             type="button"
             onClick={() => setNominal(String(n))}
             style={{
-              padding: "7px 12px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700,
+              padding: "7px 12px", borderRadius: 99, cursor: "pointer", fontSize: 12.5, fontWeight: 700,
               border: nominalAngka === n ? "1.5px solid #178A4C" : "1.5px solid #E6DCC8",
               background: nominalAngka === n ? "#E4F2E6" : "#FFFDF8",
               color: nominalAngka === n ? "#0E4D2E" : "#5C4A38",
@@ -132,7 +132,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
           </button>
         ))}
       </div>
-      <p style={{ fontSize: 12.5, color: "#71806F", margin: "6px 0 14px" }}>
+      <p style={{ fontSize: 11.5, color: "#71806F", margin: "6px 0 14px" }}>
         Minimal Rp{DONASI_MINIMUM.toLocaleString("id-ID")}. Bayar via QRIS, e-wallet, atau virtual account di popup Midtrans.
       </p>
 
@@ -140,7 +140,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
         <div
           role="alert"
           style={{
-            fontSize: 13.5, lineHeight: 1.6, borderRadius: 10, padding: "10px 12px", marginBottom: 12,
+            fontSize: 12.5, lineHeight: 1.6, borderRadius: 10, padding: "10px 12px", marginBottom: 12,
             color: pesan.jenis === "error" ? "#8C2F1B" : "#0E4D2E",
             background: pesan.jenis === "error" ? "#FAE9E2" : "#E4F2E6",
             border: `1px solid ${pesan.jenis === "error" ? "#F3D9CC" : "#BFE6CC"}`,
@@ -157,7 +157,7 @@ export default function FormDonasiMidtrans({ onPaymentSuccess }: Props) {
         style={{
           width: "100%", padding: "14px 20px", borderRadius: 12, border: "none",
           background: memuat ? "#7FC79B" : "#178A4C", color: "white",
-          fontSize: 15.5, fontWeight: 800, letterSpacing: ".02em",
+          fontSize: 14.5, fontWeight: 800, letterSpacing: ".02em",
           cursor: memuat ? "wait" : "pointer",
         }}
       >

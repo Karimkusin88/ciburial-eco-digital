@@ -64,7 +64,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
     <>
       <div className="admin-nav-top">
         <div className="admin-nav-brand">
-          <span className="admin-nav-logo" aria-hidden>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo-ciburial-putih.svg" alt="" width={24} height={24} style={{ display: "block" }} /></span>
+          <span className="admin-nav-logo" aria-hidden>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo-ciburial-putih.svg" alt="" width={23} height={23} style={{ display: "block" }} /></span>
           <span>
             <strong>Admin Ciburial</strong>
             <small>{labelPeran} — {email}</small>
@@ -87,7 +87,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
       <nav className="admin-nav-menu" aria-label="Menu admin">
         <Link href={dalam("/admin")} className={`admin-nav-item${aktif("/admin") ? " aktif" : ""}`}
           aria-current={aktif("/admin") ? "page" : undefined}>
-          <span aria-hidden style={{ display: "inline-flex" }}><Home size={18.5} /></span> Hari Ini
+          <span aria-hidden style={{ display: "inline-flex" }}><Home size={17.5} /></span> Hari Ini
           <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
         </Link>
         {portal.map((p) => {
@@ -112,7 +112,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
       <nav className="admin-nav-bawah" aria-label="Menu admin HP">
         <Link href={dalam("/admin")} className={`admin-nav-bawah-item${aktif("/admin") ? " aktif" : ""}`}
           aria-current={aktif("/admin") ? "page" : undefined}>
-          <Home size={20.5} aria-hidden /> Hari Ini
+          <Home size={19.5} aria-hidden /> Hari Ini
           <BadgeMerah jumlah={totalBadge(badge, tugas.map((t) => t.href))} label="Total perlu ditangani" />
         </Link>
         {sering.map((t) => (
@@ -124,7 +124,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
         ))}
         <button type="button" className="admin-nav-bawah-item" aria-expanded={menuBuka}
           onClick={() => setMenuBuka((v) => !v)}>
-          <LayoutGrid size={20.5} aria-hidden /> Menu
+          <LayoutGrid size={19.5} aria-hidden /> Menu
           <BadgeMerah jumlah={totalBadge(badge, sisa.map((t) => t.href))} />
         </button>
       </nav>
@@ -137,7 +137,7 @@ export default function AdminNav({ email, peran }: { email: string; peran: Admin
               <strong>Tugas saya</strong>
               <button type="button" className="admin-menu-tutup" aria-label="Tutup menu"
                 onClick={() => setMenuBuka(false)}>
-                <X size={21.5} aria-hidden />
+                <X size={20.5} aria-hidden />
               </button>
             </div>
             {portal.map((p) => {

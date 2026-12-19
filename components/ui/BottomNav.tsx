@@ -32,10 +32,10 @@ export default function BottomNav() {
     </span>
   );
   const items: Item[] = [
-    { key: "home", label: teks(bahasa, "Beranda", "Home"), href: "/", icon: <Home size={21.5} strokeWidth={1.7} /> },
-    { key: "layanan", label: teks(bahasa, "Layanan", "Services"), href: "/layanan", icon: <LayoutGrid size={22.5} strokeWidth={1.7} />, special: true },
-    { key: "market", label: "Marketplace", href: "/marketplace", icon: <ShoppingBag size={21.5} strokeWidth={1.7} /> },
-    { key: "transparansi", label: teks(bahasa, "Transparansi", "Transparency"), href: "/transparansi", icon: <Wallet size={21.5} strokeWidth={1.7} /> },
+    { key: "home", label: teks(bahasa, "Beranda", "Home"), href: "/", icon: <Home size={20.5} strokeWidth={1.7} /> },
+    { key: "layanan", label: teks(bahasa, "Layanan", "Services"), href: "/layanan", icon: <LayoutGrid size={21.5} strokeWidth={1.7} />, special: true },
+    { key: "market", label: "Marketplace", href: "/marketplace", icon: <ShoppingBag size={20.5} strokeWidth={1.7} /> },
+    { key: "transparansi", label: teks(bahasa, "Transparansi", "Transparency"), href: "/transparansi", icon: <Wallet size={20.5} strokeWidth={1.7} /> },
     { key: "menu", label: teks(bahasa, "Menu", "Menu"), icon: ikonMenu },
   ];
 
@@ -104,7 +104,7 @@ export default function BottomNav() {
                 >
                   {it.icon}
                 </span>
-                <span style={{ fontSize: 11, letterSpacing: ".015em", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 10, letterSpacing: ".015em", whiteSpace: "nowrap" }}>
                   {it.label}
                 </span>
                 {active && !it.special && (

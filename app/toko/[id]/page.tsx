@@ -54,7 +54,7 @@ export default function PublicTokoPage() {
   if (!toko) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F1ECE1] gap-3 px-6">
-        <Store size={49.5} className="text-[#E3DCCF]" />
+        <Store size={48.5} className="text-[#E3DCCF]" />
         <h2 className="font-bold text-lg text-[#16211B]">Toko Tidak Ditemukan</h2>
         <button onClick={() => router.push("/")} className="text-sm text-[var(--fo)] font-semibold">
           ← Kembali ke Beranda
@@ -75,10 +75,10 @@ export default function PublicTokoPage() {
             onClick={() => router.back()}
             className="text-[#4E5B52] p-1.5 hover:bg-[#F1ECE1] rounded-md transition-colors"
           >
-            <ArrowLeft size={23.5} />
+            <ArrowLeft size={22.5} />
           </button>
 
-          <span className="flex-1 font-bold text-[17.5px] text-[#16211B] truncate text-center">
+          <span className="flex-1 font-bold text-[16.5px] text-[#16211B] truncate text-center">
             {toko.nama_toko}
           </span>
 
@@ -100,18 +100,18 @@ export default function PublicTokoPage() {
                   <img src={toko.foto_toko} className="w-full h-full object-cover" alt={toko.nama_toko} />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--fo)] to-[var(--accent)]">
-                    <Store size={29.5} className="text-white" />
+                    <Store size={28.5} className="text-white" />
                   </div>
                 )}
               </div>
 
               <div className="flex-1 min-w-0">
-                <h1 className="font-extrabold text-[19.5px] text-[#16211B] leading-tight mb-1 flex items-center gap-1.5 flex-wrap">
+                <h1 className="font-extrabold text-[18.5px] text-[#16211B] leading-tight mb-1 flex items-center gap-1.5 flex-wrap">
                   {toko.nama_toko}
-                  {toko.status === "aktif" && <CheckCircle size={16.5} className="text-[var(--accent)] shrink-0" />}
+                  {toko.status === "aktif" && <CheckCircle size={15.5} className="text-[var(--accent)] shrink-0" />}
                 </h1>
-                <div className="flex items-center gap-1 text-[14.5px] text-[#FAF7F1]0">
-                  <MapPin size={13.5} className="shrink-0" />
+                <div className="flex items-center gap-1 text-[13.5px] text-[#FAF7F1]0">
+                  <MapPin size={12.5} className="shrink-0" />
                   <span>Kampung Ciburial, Garut</span>
                 </div>
               </div>
@@ -119,13 +119,13 @@ export default function PublicTokoPage() {
 
             {/* Stats badges */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[14.5px] font-semibold px-3 py-1 rounded-full">
-                <Package size={13.5} className="text-[var(--fo)]" />
+              <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[13.5px] font-semibold px-3 py-1 rounded-full">
+                <Package size={12.5} className="text-[var(--fo)]" />
                 {produk.length} Produk
               </span>
               {totalTerjual > 0 && (
-                <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[14.5px] font-semibold px-3 py-1 rounded-full">
-                  <ShoppingBag size={13.5} className="text-[var(--fo)]" />
+                <span className="inline-flex items-center gap-1.5 border border-[#E3DCCF] text-[#4E5B52] text-[13.5px] font-semibold px-3 py-1 rounded-full">
+                  <ShoppingBag size={12.5} className="text-[var(--fo)]" />
                   {totalTerjual} Terjual
                 </span>
               )}
@@ -135,7 +135,7 @@ export default function PublicTokoPage() {
           {/* Deskripsi */}
           {toko.deskripsi && (
             <div className="px-4 pb-5 border-t border-[#F1ECE1] pt-4">
-              <p className="text-[15.5px] text-[#4E5B52] leading-relaxed">{toko.deskripsi}</p>
+              <p className="text-[14.5px] text-[#4E5B52] leading-relaxed">{toko.deskripsi}</p>
             </div>
           )}
         </div>
@@ -143,17 +143,17 @@ export default function PublicTokoPage() {
         {/* PRODUK SECTION */}
         <div className="px-4 pt-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-extrabold text-[18.5px] text-[#16211B]">Semua Produk</h2>
-            <span className="text-[13.5px] font-semibold text-[#FAF7F1]0 bg-[#F1ECE1] border border-[#E3DCCF] px-2.5 py-1 rounded-full">
+            <h2 className="font-extrabold text-[17.5px] text-[#16211B]">Semua Produk</h2>
+            <span className="text-[12.5px] font-semibold text-[#FAF7F1]0 bg-[#F1ECE1] border border-[#E3DCCF] px-2.5 py-1 rounded-full">
               {produk.length} item
             </span>
           </div>
 
           {produk.length === 0 ? (
             <div className="bg-white border border-[#E3DCCF] rounded-xl py-16 flex flex-col items-center justify-center text-center">
-              <Package size={41.5} className="text-[#E3DCCF] mb-3" />
+              <Package size={40.5} className="text-[#E3DCCF] mb-3" />
               <h4 className="font-bold text-[#16211B] mb-1">Etalase Masih Kosong</h4>
-              <p className="text-[14.5px] text-[#FAF7F1]0">Penjual belum menambahkan produk.</p>
+              <p className="text-[13.5px] text-[#FAF7F1]0">Penjual belum menambahkan produk.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
@@ -178,23 +178,23 @@ export default function PublicTokoPage() {
                     )}
                     {p.terjual > 0 && (
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent px-2 py-2">
-                        <span className="text-white text-[11.5px] font-bold">{p.terjual} terjual</span>
+                        <span className="text-white text-[10.5px] font-bold">{p.terjual} terjual</span>
                       </div>
                     )}
                   </div>
 
                   {/* Info */}
                   <div className="p-3">
-                    <p className="text-[14.5px] text-[#16211B] line-clamp-2 leading-snug mb-2 font-medium">
+                    <p className="text-[13.5px] text-[#16211B] line-clamp-2 leading-snug mb-2 font-medium">
                       {p.nama}
                     </p>
-                    <p className="text-[16.5px] font-extrabold text-[#16211B]">
+                    <p className="text-[15.5px] font-extrabold text-[#16211B]">
                       Rp {p.harga.toLocaleString("id-ID")}
                     </p>
                     {p.rating_avg > 0 && (
                       <div className="flex items-center gap-1 mt-1.5">
-                        <Star size={12.5} className="text-yellow-400 fill-yellow-400" />
-                        <span className="text-[12.5px] text-[#FAF7F1]0">{p.rating_avg} ({p.rating_count})</span>
+                        <Star size={11.5} className="text-yellow-400 fill-yellow-400" />
+                        <span className="text-[11.5px] text-[#FAF7F1]0">{p.rating_avg} ({p.rating_count})</span>
                       </div>
                     )}
                   </div>

@@ -172,7 +172,7 @@ export default function Home({ initialTab = "tentang" }: { initialTab?: TabType 
       <Navbar tab={tab} checkout={checkout} scrolled={scrolled} onNavigate={go} />
 
       {dataGagal && (
-        <p role={dataGagal ? "alert" : "status"} style={{ margin: 0, padding: "10px 20px", textAlign: "center", fontSize: 14.5, fontWeight: 600, background: dataGagal ? "var(--warna-peringatan-latar)" : "var(--warna-permukaan-lembut)", color: dataGagal ? "var(--warna-peringatan)" : "var(--warna-teks-lembut)" }}>
+        <p role={dataGagal ? "alert" : "status"} style={{ margin: 0, padding: "10px 20px", textAlign: "center", fontSize: 13.5, fontWeight: 600, background: dataGagal ? "var(--warna-peringatan-latar)" : "var(--warna-permukaan-lembut)", color: dataGagal ? "var(--warna-peringatan)" : "var(--warna-teks-lembut)" }}>
 {teks(bahasa, "Sebagian data gagal dimuat. Yang tampil hanya data yang berhasil diambil; coba muat ulang halaman.", "Some data failed to load. Only successfully loaded data is shown; please reload the page.")}
         </p>
       )}

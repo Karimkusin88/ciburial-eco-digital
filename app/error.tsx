@@ -19,17 +19,17 @@ export default function GlobalError({
       padding: "24px",
     }}>
       <div style={{ textAlign: "center", maxWidth: 440 }}>
-        <div style={{ fontSize: 57.5, marginBottom: 16 }}><AlertTriangle size={57.5} /></div>
+        <div style={{ fontSize: 56.5, marginBottom: 16 }}><AlertTriangle size={56.5} /></div>
         <h1 style={{
           fontFamily: "'Cormorant Garamond', serif",
-          fontSize: 37.5,
+          fontSize: 36.5,
           fontWeight: 300,
           color: "#1C3A2B",
           letterSpacing: "-.02em",
           marginBottom: 10,
         }}>Terjadi Kesalahan</h1>
         <p style={{
-          fontSize: 14.5,
+          fontSize: 13.5,
           color: "#9A8C85",
           lineHeight: 1.7,
           marginBottom: 28,
@@ -43,7 +43,7 @@ export default function GlobalError({
             color: "#fff",
             border: "none",
             borderRadius: 99,
-            fontSize: 13.5,
+            fontSize: 12.5,
             fontWeight: 700,
             letterSpacing: ".1em",
             textTransform: "uppercase",
@@ -57,7 +57,7 @@ export default function GlobalError({
             color: "#5A4A40",
             border: "1px solid #E5E0D8",
             borderRadius: 99,
-            fontSize: 13.5,
+            fontSize: 12.5,
             fontWeight: 700,
             letterSpacing: ".1em",
             textTransform: "uppercase",

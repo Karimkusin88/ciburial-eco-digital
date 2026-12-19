@@ -106,7 +106,7 @@ function nomorWaInternasional(phone: unknown): string {
 }
 
 const tombol: React.CSSProperties = {
-  minHeight: 44, padding: "10px 14px", borderRadius: 10, fontSize: 14.5,
+  minHeight: 44, padding: "10px 14px", borderRadius: 10, fontSize: 13.5,
   fontWeight: 700, cursor: "pointer",
 };
 
@@ -246,7 +246,7 @@ export default function AdminOrdersPage() {
   if (loading) {
     return (
       <div className="admin-page heroic-bg" style={{ minHeight: "100vh" }}>
-        <p style={{ fontSize: 19.5, padding: 24 }}>Memuat pesanan…</p>
+        <p style={{ fontSize: 18.5, padding: 24 }}>Memuat pesanan…</p>
       </div>
     );
   }
@@ -254,16 +254,16 @@ export default function AdminOrdersPage() {
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 16px 96px" }}>
-        <h1 style={{ margin: "8px 0 4px", color: "#1C3A2B", fontSize: 29.5, fontWeight: 800 }}>
+        <h1 style={{ margin: "8px 0 4px", color: "#1C3A2B", fontSize: 28.5, fontWeight: 800 }}>
           Kelola Pesanan
         </h1>
-        <p style={{ margin: "0 0 20px", fontSize: 15.5, color: "#4E5B52" }}>
+        <p style={{ margin: "0 0 20px", fontSize: 14.5, color: "#4E5B52" }}>
           Pesanan toko warga. Ketuk Detail untuk melihat barang, alamat, dan catatan pembeli.
         </p>
 
         {galatMuat && orders.length === 0 && (
           <p role="alert" style={{ background: "#FDECEA", color: "#8B2020", borderRadius: 12,
-            padding: "14px 16px", fontSize: 15.5, fontWeight: 700 }}>{galatMuat}</p>
+            padding: "14px 16px", fontSize: 14.5, fontWeight: 700 }}>{galatMuat}</p>
         )}
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -271,7 +271,7 @@ export default function AdminOrdersPage() {
             placeholder="Cari nomor pesanan, nama pembeli, nomor WhatsApp, atau resi…"
             aria-label="Cari pesanan"
             style={{ flex: "1 1 260px", minHeight: 48, padding: "12px 14px", borderRadius: 12,
-              border: "1px solid rgba(46,125,79,.25)", boxSizing: "border-box", fontSize: 17.5 }} />
+              border: "1px solid rgba(46,125,79,.25)", boxSizing: "border-box", fontSize: 16.5 }} />
           <button type="button" onClick={unduhCsv} disabled={filtered.length === 0}
             style={{ ...tombol, minHeight: 48, background: filtered.length ? "#1C3A2B" : "#9db3a4",
               color: "#fff", border: "none", cursor: filtered.length ? "pointer" : "not-allowed" }}>
@@ -303,8 +303,8 @@ export default function AdminOrdersPage() {
             { label: "Selesai", val: orders.filter((o) => o.status === "selesai").length, icon: "" },
           ].map((stat) => (
             <div key={stat.label} style={{ background: "white", borderRadius: 14, padding: 16, border: "1.5px solid rgba(46,125,79,.12)" }}>
-              <div style={{ fontSize: 14.5, color: "#4E5B52", marginBottom: 4 }}>{stat.label}</div>
-              <div style={{ fontSize: 25.5, fontWeight: 800, color: "#1C3A2B" }}>{stat.val}</div>
+              <div style={{ fontSize: 13.5, color: "#4E5B52", marginBottom: 4 }}>{stat.label}</div>
+              <div style={{ fontSize: 24.5, fontWeight: 800, color: "#1C3A2B" }}>{stat.val}</div>
             </div>
           ))}
         </div>
@@ -313,7 +313,7 @@ export default function AdminOrdersPage() {
         <div className="card-heroic">
           {filtered.length === 0 ? (
             <div style={{ padding: 48, textAlign: "center" }}>
-              <div style={{ fontSize: 17.5, color: "#4E5B52" }}>
+              <div style={{ fontSize: 16.5, color: "#4E5B52" }}>
                 {orders.length === 0 ? "Belum ada pesanan" : "Tidak ada pesanan yang cocok"}
               </div>
             </div>
@@ -323,7 +323,7 @@ export default function AdminOrdersPage() {
                 <thead>
                   <tr style={{ background: "rgba(46,125,79,.05)", borderBottom: "2px solid rgba(46,125,79,.15)" }}>
                     {["Nomor Pesanan", "Pembeli", "Total", "Status", "Resi", "Aksi"].map((h) => (
-                      <th key={h} style={{ padding: "12px 14px", textAlign: "left", fontSize: 13.5,
+                      <th key={h} style={{ padding: "12px 14px", textAlign: "left", fontSize: 12.5,
                         fontWeight: 800, color: "#4E5B52", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         {h}
                       </th>
@@ -341,19 +341,19 @@ export default function AdminOrdersPage() {
                     return (
                       <Fragment key={order.id}>
                         <tr style={{ borderBottom: "1px solid rgba(46,125,79,.08)" }}>
-                          <td style={{ padding: "12px 14px", fontSize: 14.5, fontFamily: "monospace", fontWeight: 700, color: "#2E7D4F" }}>
+                          <td style={{ padding: "12px 14px", fontSize: 13.5, fontFamily: "monospace", fontWeight: 700, color: "#2E7D4F" }}>
                             {teks(order.order_id) || "—"}
-                            <div style={{ fontSize: 12.5, fontFamily: "inherit", color: "#8a7f76", marginTop: 2 }}>
+                            <div style={{ fontSize: 11.5, fontFamily: "inherit", color: "#8a7f76", marginTop: 2 }}>
                               {tanggal(order.created_at)}
                             </div>
                           </td>
                           <td style={{ padding: "12px 14px" }}>
-                            <div style={{ fontSize: 15.5, fontWeight: 600, color: "#1C3A2B" }}>
+                            <div style={{ fontSize: 14.5, fontWeight: 600, color: "#1C3A2B" }}>
                               {teks(order.nama_pembeli) || "Tanpa nama"}
                             </div>
-                            <div style={{ fontSize: 13.5, color: "#8a7f76" }}>{teks(order.no_wa) || "—"}</div>
+                            <div style={{ fontSize: 12.5, color: "#8a7f76" }}>{teks(order.no_wa) || "—"}</div>
                           </td>
-                          <td style={{ padding: "12px 14px", fontSize: 15.5, fontWeight: 700, color: "#1C3A2B", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "12px 14px", fontSize: 14.5, fontWeight: 700, color: "#1C3A2B", whiteSpace: "nowrap" }}>
                             {fRp(order.total_bayar)}
                           </td>
                           <td style={{ padding: "12px 14px" }}>
@@ -362,7 +362,7 @@ export default function AdminOrdersPage() {
                                 aria-label="Status pesanan"
                                 onChange={(e) => setStatusInput(e.target.value)}
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
-                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 15.5, fontWeight: 600 }}>
+                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 14.5, fontWeight: 600 }}>
                                 {STATUS_OPTIONS.map((s) => (
                                   <option key={s.v} value={s.v}>
                                     {s.v === "dikirim" ? labelStatusPesanan("dikirim", order.metode_kirim) : s.l}
@@ -371,7 +371,7 @@ export default function AdminOrdersPage() {
                               </select>
                             ) : (
                               <span style={{ display: "inline-block", padding: "6px 12px", borderRadius: 8,
-                                background: `${warna}15`, color: warna, fontSize: 14.5, fontWeight: 700,
+                                background: `${warna}15`, color: warna, fontSize: 13.5, fontWeight: 700,
                                 border: `1.5px solid ${warna}40`, whiteSpace: "nowrap" }}>
                                 {labelStatus(order)}
                               </span>
@@ -384,10 +384,10 @@ export default function AdminOrdersPage() {
                                 onChange={(e) => setResiInput(e.target.value)}
                                 placeholder="Isi nomor resi…"
                                 style={{ minHeight: 44, padding: "8px 10px", borderRadius: 8,
-                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 15.5,
+                                  border: "1.5px solid rgba(46,125,79,.25)", fontSize: 14.5,
                                   width: 150, boxSizing: "border-box" }} />
                             ) : (
-                              <span style={{ fontSize: 14.5, fontFamily: "monospace", fontWeight: 600,
+                              <span style={{ fontSize: 13.5, fontFamily: "monospace", fontWeight: 600,
                                 color: order.no_resi ? "#2E7D4F" : "#8a7f76" }}>
                                 {teks(order.no_resi) || "—"}
                               </span>
@@ -445,17 +445,17 @@ export default function AdminOrdersPage() {
                               <div style={{ display: "grid", gap: 16,
                                 gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))" }}>
                                 <section>
-                                  <h2 style={{ fontSize: 14.5, margin: "0 0 8px", color: "#4E5B52",
+                                  <h2 style={{ fontSize: 13.5, margin: "0 0 8px", color: "#4E5B52",
                                     textTransform: "uppercase", letterSpacing: ".06em" }}>Barang</h2>
                                   {barang.length === 0 ? (
-                                    <p style={{ margin: 0, fontSize: 15.5, color: "#4E5B52" }}>
+                                    <p style={{ margin: 0, fontSize: 14.5, color: "#4E5B52" }}>
                                       Rincian barang tidak tercatat.
                                     </p>
                                   ) : (
                                     <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
                                       {barang.map((b, i) => (
                                         <li key={i} style={{ display: "flex", justifyContent: "space-between",
-                                          gap: 12, fontSize: 15.5, color: "#1C3A2B" }}>
+                                          gap: 12, fontSize: 14.5, color: "#1C3A2B" }}>
                                           <span>{b.nama} <strong>×{b.qty}</strong></span>
                                           <span style={{ whiteSpace: "nowrap" }}>
                                             {b.harga == null ? "—" : fRp(b.harga * b.qty)}
@@ -464,7 +464,7 @@ export default function AdminOrdersPage() {
                                       ))}
                                     </ul>
                                   )}
-                                  <dl style={{ margin: "12px 0 0", fontSize: 15.5, color: "#1C3A2B", display: "grid", gap: 4 }}>
+                                  <dl style={{ margin: "12px 0 0", fontSize: 14.5, color: "#1C3A2B", display: "grid", gap: 4 }}>
                                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                                       <dt>Total harga</dt><dd style={{ margin: 0 }}>{fRp(order.total_harga)}</dd>
                                     </div>
@@ -476,8 +476,8 @@ export default function AdminOrdersPage() {
                                     </div>
                                   </dl>
                                 </section>
-                                <section style={{ fontSize: 15.5, color: "#1C3A2B", lineHeight: 1.65 }}>
-                                  <h2 style={{ fontSize: 14.5, margin: "0 0 8px", color: "#4E5B52",
+                                <section style={{ fontSize: 14.5, color: "#1C3A2B", lineHeight: 1.65 }}>
+                                  <h2 style={{ fontSize: 13.5, margin: "0 0 8px", color: "#4E5B52",
                                     textTransform: "uppercase", letterSpacing: ".06em" }}>Pembeli &amp; Pengiriman</h2>
                                   <div><strong>{teks(order.nama_pembeli) || "Tanpa nama"}</strong></div>
                                   <div>
@@ -519,11 +519,11 @@ export default function AdminOrdersPage() {
             maxWidth: 520, margin: "0 auto", display: "flex", alignItems: "center", gap: 12,
             background: toast.jenis === "sukses" ? "#1C3A2B" : "#8B2020", color: "#fff",
             borderRadius: 14, padding: "10px 10px 10px 18px",
-            boxShadow: "0 16px 40px rgba(0,0,0,.25)", fontSize: 15.5, fontWeight: 700 }}>
+            boxShadow: "0 16px 40px rgba(0,0,0,.25)", fontSize: 14.5, fontWeight: 700 }}>
           <span style={{ flex: 1 }}>{""}{toast.pesan}</span>
           <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setToast(null)}
             style={{ minWidth: 44, minHeight: 44, border: "none", borderRadius: 10,
-              background: "rgba(255,255,255,.15)", color: "#fff", fontSize: 17.5, cursor: "pointer" }}>
+              background: "rgba(255,255,255,.15)", color: "#fff", fontSize: 16.5, cursor: "pointer" }}>
             ✕
           </button>
         </div>

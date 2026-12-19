@@ -60,7 +60,7 @@ function CiburialLogo({ size = 35.5 }: { size?: number }) {
       <rect x="5" y="11" width="24" height="24" rx="7" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
       
       {/* AI Text */}
-      <text x="17" y="29.5" fill="#FFFFFF" fontSize="15" fontWeight="900" fontFamily="system-ui, sans-serif" textAnchor="middle" letterSpacing="0.08em">AI</text>
+      <text x="17" y="29.5" fill="#FFFFFF" fontSize="14" fontWeight="900" fontFamily="system-ui, sans-serif" textAnchor="middle" letterSpacing="0.08em">AI</text>
       
       {/* Main Gold Sparkle (Top Right) */}
       <path d="M 33 2 Q 33 10 41 10 Q 33 10 33 18 Q 33 10 25 10 Q 33 10 33 2 Z" fill="url(#star-grad-1)" />
@@ -79,7 +79,7 @@ function CiburialLogoBig() {
     <div style={{ position: "relative", width: 72, height: 72, display: "flex", alignItems: "center", justifyContent: "center" }}>
       
       <div style={{ position: "relative", zIndex: 1 }}>
-        <CiburialLogo size={73.5} />
+        <CiburialLogo size={72.5} />
       </div>
     </div>
   );
@@ -273,14 +273,14 @@ export default function AIPage() {
         boxShadow: "none"
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <CiburialLogo size={31.5} />
+          <CiburialLogo size={30.5} />
           <div>
             <div style={{
-              fontWeight: 700, fontSize: 18.5, color: "var(--warna-utama)",
+              fontWeight: 700, fontSize: 17.5, color: "var(--warna-utama)",
               lineHeight: 1.2, letterSpacing: "-0.02em"
             }}>Ciburial AI</div>
             <div style={{
-              fontSize: "calc(clamp(8px,2vw,10px) + 1.5px)", color: "#4E5B52",
+              fontSize: "calc(clamp(8px,2vw,10px) + 0.5px)", color: "#4E5B52",
               letterSpacing: "0.1em", fontWeight: 700,
               lineHeight: 1.2,
             }}>Tanya soal kampung & layanan</div>
@@ -292,12 +292,12 @@ export default function AIPage() {
               background: "white",
               border: "1.5px solid rgba(184,71,47,0.2)",
               borderRadius: 99, padding: "5px 12px", display: "flex", alignItems: "center", gap: 5,
-              color: "#B8472F", cursor: "pointer", fontSize: "calc(clamp(10px,2.5vw,12px) + 1.5px)", fontWeight: 700, transition: "all 0.2s"
+              color: "#B8472F", cursor: "pointer", fontSize: "calc(clamp(10px,2.5vw,12px) + 0.5px)", fontWeight: 700, transition: "all 0.2s"
             }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(184,71,47,0.05)" }}
             onMouseLeave={e => { e.currentTarget.style.background = "white" }}
             >
-              <Trash2 size={14.5} /> Hapus
+              <Trash2 size={13.5} /> Hapus
             </button>
           )}
         </div>
@@ -326,17 +326,17 @@ export default function AIPage() {
               <CiburialLogoBig />
               <div>
                 <h1 className="fnt" style={{
-                  fontSize: "calc(clamp(32px, 8vw, 44px) + 1.5px)",
+                  fontSize: "calc(clamp(32px, 8vw, 44px) + 0.5px)",
                   fontWeight: 500, color: "var(--warna-utama)",
                   letterSpacing: "-0.03em", lineHeight: 1.1, margin: "0 0 8px 0"
                 }}>Ciburial AI</h1>
-                <div style={{ fontSize: 15.5, color: "var(--warna-aksen)", fontStyle: "italic", fontWeight: 600 }}>Tanya soal kampung &amp; layanan</div>
+                <div style={{ fontSize: 14.5, color: "var(--warna-aksen)", fontStyle: "italic", fontWeight: 600 }}>Tanya soal kampung &amp; layanan</div>
               </div>
             </div>
 
             <p style={{
               color: "#5A4A40", margin: 0,
-              fontSize: "calc(clamp(13px,3.5vw,16px) + 1.5px)", maxWidth: 440, lineHeight: 1.7, fontWeight: 500
+              fontSize: "calc(clamp(13px,3.5vw,16px) + 0.5px)", maxWidth: 440, lineHeight: 1.7, fontWeight: 500
             }}>
               Tanya soal kampung, layanan, dukungan PJU, bank sampah, atau belajar. Kalau datanya belum ada di website, saya bilang terus terang.
             </p>
@@ -351,7 +351,7 @@ export default function AIPage() {
                   border: "1.5px solid rgba(46,125,79,0.15)",
                   borderRadius: 99, padding: "8px 16px",
                   color: "#1C3A2B", cursor: "pointer",
-                  fontSize: "calc(clamp(11px,2.8vw,13px) + 1.5px)", fontWeight: 600,
+                  fontSize: "calc(clamp(11px,2.8vw,13px) + 0.5px)", fontWeight: 600,
                   transition: "all 0.3s cubic-bezier(.22,1,.36,1)",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.03)",
                 }}
@@ -382,17 +382,17 @@ export default function AIPage() {
                 background: "rgba(46,125,79,0.06)",
                 border: "1.5px solid rgba(46,125,79,0.15)",
                 borderRadius: 99, padding: "8px 18px",
-                fontSize: 13.5, color: "#2E7D4F", fontWeight: 700
+                fontSize: 12.5, color: "#2E7D4F", fontWeight: 700
               }}>
-                <Mic size={15.5} /> Tap ikon mic untuk input suara (Bahasa Indonesia)
+                <Mic size={14.5} /> Tap ikon mic untuk input suara (Bahasa Indonesia)
               </div>
             )}
 
             <p style={{
-              fontSize: 13.5, color: "#9A8C85", fontWeight: 600,
+              fontSize: 12.5, color: "#9A8C85", fontWeight: 600,
               margin: 0, letterSpacing: "0.02em", display: "flex", alignItems: "center", gap: 6, justifyContent: "center"
             }}>
-              <Lock size={15.5} /> Percakapan tidak disimpan di server kami
+              <Lock size={14.5} /> Percakapan tidak disimpan di server kami
             </p>
           </div>
         )}
@@ -410,7 +410,7 @@ export default function AIPage() {
                 flexShrink: 0, marginRight: 10,
                 alignSelf: "flex-start", marginTop: 4,
               }}>
-                <CiburialLogo size={37.5} />
+                <CiburialLogo size={36.5} />
               </div>
             )}
             <div style={{
@@ -420,7 +420,7 @@ export default function AIPage() {
                 ? "24px 24px 6px 24px"
                 : "24px 24px 24px 6px",
               padding: "clamp(10px,3vw,16px) clamp(14px,4vw,24px)",
-              fontSize: "calc(clamp(13px,3.5vw,15px) + 1.5px)", lineHeight: 1.7,
+              fontSize: "calc(clamp(13px,3.5vw,15px) + 0.5px)", lineHeight: 1.7,
               color: msg.role === "user" ? "white" : "#1C3A2B",
               border: msg.role === "assistant" ? "1.5px solid rgba(46,125,79,0.1)" : "none",
               boxShadow: "none",
@@ -460,7 +460,7 @@ export default function AIPage() {
             display: "flex", alignItems: "flex-start",
             gap: 16, marginBottom: 24,
           }}>
-            <CiburialLogo size={37.5} />
+            <CiburialLogo size={36.5} />
             <div style={{
               background: "white",
               border: "1.5px solid rgba(46,125,79,0.1)",
@@ -489,11 +489,11 @@ export default function AIPage() {
             background: "rgba(184,71,47,0.06)",
             border: "1.5px solid rgba(184,71,47,0.2)",
             borderRadius: 16, padding: "16px 20px",
-            color: "#B8472F", fontSize: 15.5, fontWeight: 600,
+            color: "#B8472F", fontSize: 14.5, fontWeight: 600,
             marginBottom: 24, display: "flex", alignItems: "center", gap: 8,
             justifyContent: "center", maxWidth: 500, margin: "0 auto"
           }}>
-            <AlertCircle size={19.5} strokeWidth={2} /> {error}
+            <AlertCircle size={18.5} strokeWidth={2} /> {error}
           </div>
         )}
 
@@ -521,9 +521,9 @@ export default function AIPage() {
               alt="Preview"
               style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, flexShrink: 0 }}
             />
-            <div style={{ flex: 1, fontSize: 14.5, color: "#1C3A2B", fontWeight: 600 }}>
+            <div style={{ flex: 1, fontSize: 13.5, color: "#1C3A2B", fontWeight: 600 }}>
               Foto siap dikirim
-              <div style={{ fontSize: 12.5, color: "#4E5B52", fontWeight: 500, marginTop: 2 }}>
+              <div style={{ fontSize: 11.5, color: "#4E5B52", fontWeight: 500, marginTop: 2 }}>
                 Tambahkan pertanyaan tentang foto ini (opsional)
               </div>
             </div>
@@ -537,7 +537,7 @@ export default function AIPage() {
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <X size={17.5} strokeWidth={2} />
+              <X size={16.5} strokeWidth={2} />
             </button>
           </div>
         )}
@@ -558,10 +558,10 @@ export default function AIPage() {
               animation: "pulse-glow-red 1.5s infinite",
               boxShadow: "0 0 12px rgba(178,58,42,0.4)"
             }}/>
-            <span style={{ fontSize: 14.5, color: "#B23A2A", fontWeight: 700 }}>
+            <span style={{ fontSize: 13.5, color: "#B23A2A", fontWeight: 700 }}>
               Mendengarkan suaramu...
             </span>
-            <span style={{ fontSize: 13.5, color: "#9A8C85", marginLeft: "auto", fontWeight: 600 }}>
+            <span style={{ fontSize: 12.5, color: "#9A8C85", marginLeft: "auto", fontWeight: 600 }}>
               Tap mic lagi untuk stop
             </span>
           </div>
@@ -622,7 +622,7 @@ export default function AIPage() {
               e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.04)";
             }}
           >
-            <ImagePlus size={21.5} strokeWidth={2} />
+            <ImagePlus size={20.5} strokeWidth={2} />
           </button>
 
           {/* Camera capture */}
@@ -651,7 +651,7 @@ export default function AIPage() {
               e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.04)";
             }}
           >
-            <Camera size={21.5} strokeWidth={2} />
+            <Camera size={20.5} strokeWidth={2} />
           </button>
 
           {/* Voice button */}
@@ -684,7 +684,7 @@ export default function AIPage() {
                 }
               }}
             >
-              {listening ? <Square size={19.5} fill="currentColor" /> : <Mic size={21.5} strokeWidth={2} />}
+              {listening ? <Square size={18.5} fill="currentColor" /> : <Mic size={20.5} strokeWidth={2} />}
             </button>
           )}
 
@@ -708,7 +708,7 @@ export default function AIPage() {
               style={{
                 width: "100%", background: "none",
                 border: "none", outline: "none",
-                color: "#1C3A2B", fontSize: 17.5,
+                color: "#1C3A2B", fontSize: 16.5,
                 resize: "none", fontFamily: "inherit",
                 lineHeight: 1.6, maxHeight: 150,
                 overflowY: "auto", fontWeight: 500
@@ -756,12 +756,12 @@ export default function AIPage() {
               }
             }}
           >
-            <Send size={21.5} strokeWidth={2.5} style={{ marginLeft: 2 }} />
+            <Send size={20.5} strokeWidth={2.5} style={{ marginLeft: 2 }} />
           </button>
         </div>
 
         <p style={{
-          textAlign: "center", fontSize: "calc(clamp(10px,2.5vw,12px) + 1.5px)", fontWeight: 600,
+          textAlign: "center", fontSize: "calc(clamp(10px,2.5vw,12px) + 0.5px)", fontWeight: 600,
           color: "#9A8C85", margin: "12px 0 0", letterSpacing: "0.02em"
         }}>
           Jawaban AI bisa keliru. Untuk angka uang dan jadwal, cek halaman Transparansi dan Kalender.
@@ -796,7 +796,7 @@ export default function AIPage() {
         .md-content pre code {
           background: none !important;
           padding: 0 !important;
-          font-size: 15px;
+          font-size: 14px;
           color: #1C3A2B;
           font-family: 'Consolas', 'Monaco', monospace;
           font-weight: 600;

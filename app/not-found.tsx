@@ -13,10 +13,10 @@ export default function NotFound() {
       padding: "24px",
     }}>
       <div style={{ textAlign: "center", maxWidth: 440 }}>
-        <div style={{ fontSize: 73.5, marginBottom: 16 }}><Leaf size={73.5} /></div>
+        <div style={{ fontSize: 72.5, marginBottom: 16 }}><Leaf size={72.5} /></div>
         <h1 style={{
           fontFamily: "'Cormorant Garamond', serif",
-          fontSize: "calc(clamp(48px, 10vw, 80px) + 1.5px)",
+          fontSize: "calc(clamp(48px, 10vw, 80px) + 0.5px)",
           fontWeight: 300,
           color: "#1C3A2B",
           lineHeight: 1,
@@ -24,13 +24,13 @@ export default function NotFound() {
           marginBottom: 10,
         }}>404</h1>
         <p style={{
-          fontSize: 17.5,
+          fontSize: 16.5,
           fontWeight: 600,
           color: "#5A4A40",
           marginBottom: 8,
         }}>Halaman tidak ditemukan</p>
         <p style={{
-          fontSize: 14.5,
+          fontSize: 13.5,
           color: "#9A8C85",
           lineHeight: 1.7,
           marginBottom: 32,
@@ -44,7 +44,7 @@ export default function NotFound() {
           background: "#1C3A2B",
           color: "#fff",
           borderRadius: 99,
-          fontSize: 13.5,
+          fontSize: 12.5,
           fontWeight: 700,
           letterSpacing: ".1em",
           textTransform: "uppercase",

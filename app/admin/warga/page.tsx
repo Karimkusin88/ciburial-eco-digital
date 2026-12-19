@@ -57,17 +57,17 @@ function isBalita(tgl:string){if(!tgl)return false;const bulan=(new Date().getFu
 const SC:Record<string,string>={tetap:"#2d5a40",pendatang:"#b8943f",perantau:"#1C3A2B"};
 const GC:Record<string,string>={muzakki:"#2d5a40",mustahiq:"#b8943f",amil:"#1C3A2B",netral:"#9a8c85"};
 const HI:Record<string,React.ReactNode>={
-  kepala:<User size={21.5}/>,
-  istri:<UserCheck size={21.5}/>,
-  anak:<Smile size={21.5}/>,
-  cucu:<Baby size={21.5}/>,
-  orang_tua:<User size={21.5}/>,
-  mertua:<UserCheck size={21.5}/>,
-  saudara:<Users size={21.5}/>,
-  lainnya:<UserPlus size={21.5}/>
+  kepala:<User size={20.5}/>,
+  istri:<UserCheck size={20.5}/>,
+  anak:<Smile size={20.5}/>,
+  cucu:<Baby size={20.5}/>,
+  orang_tua:<User size={20.5}/>,
+  mertua:<UserCheck size={20.5}/>,
+  saudara:<Users size={20.5}/>,
+  lainnya:<UserPlus size={20.5}/>
 };
-const LS={fontSize:12.5,fontWeight:700 as const,color:"#4E5B52",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
-const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:14.5,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
+const LS={fontSize:11.5,fontWeight:700 as const,color:"#4E5B52",letterSpacing:"0.06em",textTransform:"uppercase" as const,display:"block",marginBottom:4};
+const IS={width:"100%",padding:"9px 12px",borderRadius:10,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:13.5,background:"#fafaf8",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit"};
 
 
 // Ekspor CSV dari data termuat: unduhCsv lib/angka (anti formula-injection).
@@ -304,32 +304,32 @@ export default function AdminWargaPage(){
 
   return(
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#B23A2A",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:15.5,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",maxWidth:"85vw",textAlign:"center"}}>{toast.msg}</div>}
+      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"#2d5a40":"#B23A2A",color:"white",padding:"10px 20px",borderRadius:12,zIndex:999,fontSize:14.5,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",maxWidth:"85vw",textAlign:"center"}}>{toast.msg}</div>}
 
       <header style={{background:"#f5f0e8",borderBottom:"1px solid rgba(45,90,64,0.12)",padding:"14px 20px",position:"sticky",top:0,zIndex:10,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
           <div>
-            <div style={{fontWeight:800,fontSize:16.5,color:"#1a2e1f",display:"flex",alignItems:"center",gap:6}}><Users size={19.5}/> Data Warga</div>
-            <div style={{fontSize:11.5,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.08em"}}>{kkList.length} KK · {Object.values(anggotaMap).flat().length} Jiwa</div>
+            <div style={{fontWeight:800,fontSize:15.5,color:"#1a2e1f",display:"flex",alignItems:"center",gap:6}}><Users size={18.5}/> Data Warga</div>
+            <div style={{fontSize:10.5,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.08em"}}>{kkList.length} KK · {Object.values(anggotaMap).flat().length} Jiwa</div>
           </div>
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           {/* Tombol sinkronisasi — tampil jika ada KK yang belum punya kepala di anggota_kk */}
           {kkList.some(k=>!(anggotaMap[k.id]||[]).some(a=>a.hubungan==="kepala"))&&(
             <button onClick={sinkronisasiKepala} disabled={loading}
-              style={{background:"#b8943f",color:"white",border:"none",borderRadius:10,padding:"8px 14px",fontSize:13.5,fontWeight:700,cursor:loading?"not-allowed":"pointer",display:"flex",alignItems:"center",gap:6}}>
-              <RefreshCcw size={15.5} className={loading?"animate-spin":""} /> Sinkronisasi Kepala KK
-              <span style={{background:"rgba(255,255,255,0.25)",borderRadius:99,padding:"1px 7px",fontSize:12.5}}>
+              style={{background:"#b8943f",color:"white",border:"none",borderRadius:10,padding:"8px 14px",fontSize:12.5,fontWeight:700,cursor:loading?"not-allowed":"pointer",display:"flex",alignItems:"center",gap:6}}>
+              <RefreshCcw size={14.5} className={loading?"animate-spin":""} /> Sinkronisasi Kepala KK
+              <span style={{background:"rgba(255,255,255,0.25)",borderRadius:99,padding:"1px 7px",fontSize:11.5}}>
                 {kkList.filter(k=>!(anggotaMap[k.id]||[]).some(a=>a.hubungan==="kepala")).length}
               </span>
             </button>
           )}
           <button onClick={()=>unduhCsv("warga-ciburial.csv",[["Nama Kepala Keluarga","RT","Jumlah Anggota","Saldo Poin KK"],...kkList.map(k=>[k.kepala_keluarga,k.rt,(anggotaMap[k.id]||[]).length,(anggotaMap[k.id]||[]).reduce((s,a)=>s+(a.saldo_poin||0),0)])])}
-            style={{background:"white",color:"#2d5a40",border:"1.5px solid rgba(45,90,64,0.3)",borderRadius:10,padding:"0 14px",minHeight:44,fontSize:14.5,fontWeight:700,cursor:"pointer"}}>
+            style={{background:"white",color:"#2d5a40",border:"1.5px solid rgba(45,90,64,0.3)",borderRadius:10,padding:"0 14px",minHeight:44,fontSize:13.5,fontWeight:700,cursor:"pointer"}}>
             ⬇ Unduh CSV
           </button>
-          <button onClick={()=>{setFormKK(emptyKK);setEditKKId(null);setShowFormKK(!showFormKK);setActiveKK(null);}} style={{background:"#2d5a40",color:"white",border:"none",borderRadius:10,padding:"8px 16px",fontSize:14.5,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
-            {showFormKK ? <><X size={17.5}/> Tutup</> : <><Plus size={17.5}/> Tambah KK</>}
+          <button onClick={()=>{setFormKK(emptyKK);setEditKKId(null);setShowFormKK(!showFormKK);setActiveKK(null);}} style={{background:"#2d5a40",color:"white",border:"none",borderRadius:10,padding:"8px 16px",fontSize:13.5,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
+            {showFormKK ? <><X size={16.5}/> Tutup</> : <><Plus size={16.5}/> Tambah KK</>}
           </button>
         </div>
       </header>
@@ -339,7 +339,7 @@ export default function AdminWargaPage(){
         {/* Form KK */}
         {showFormKK&&(
           <div className="card-heroic">
-            <h3 style={{margin:"0 0 16px",color:"#1a2e1f",fontSize:16.5,display:"flex",alignItems:"center",gap:8}}>{editKKId ? <><Edit2 size={17.5}/> Ubah KK</> : <><Plus size={17.5}/> Tambah KK Baru</>}</h3>
+            <h3 style={{margin:"0 0 16px",color:"#1a2e1f",fontSize:15.5,display:"flex",alignItems:"center",gap:8}}>{editKKId ? <><Edit2 size={16.5}/> Ubah KK</> : <><Plus size={16.5}/> Tambah KK Baru</>}</h3>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
               {[{label:"No. KK *",key:"no_kk",ph:"3204xxxxxxxxxxxx"},{label:"Kepala Keluarga *",key:"kepala_keluarga",ph:"Nama lengkap"},{label:"No. WhatsApp",key:"no_wa",ph:"08xxxxxxxxxx"},{label:"Kartu NFC KK (baru)",key:"nfc_id",ph:editKKId?"Isi hanya bila mengganti kartu":"ID kartu, boleh kosong"}].map(f=>(
                 <div key={f.key}><label style={LS}>{f.label}</label><input value={(formKK as any)[f.key]} onChange={e=>setFormKK({...formKK,[f.key]:e.target.value})} placeholder={f.ph} style={IS}/></div>
@@ -352,22 +352,22 @@ export default function AdminWargaPage(){
               <div><label style={LS}>Golongan Zakat</label><select value={formKK.golongan_zakat} onChange={e=>setFormKK({...formKK,golongan_zakat:e.target.value})} style={IS}>{GOLONGAN_ZAKAT.map(g=><option key={g.v} value={g.v}>{g.l}</option>)}</select></div>
               {/* Auto-suggest hint */}
               {formKK.pekerjaan_kepala&&["pns","tni_polri","wiraswasta"].includes(formKK.pekerjaan_kepala)&&formKK.golongan_zakat==="netral"&&(
-                <div style={{gridColumn:"1/-1",padding:"8px 12px",background:"rgba(45,90,64,0.07)",borderRadius:10,fontSize:13.5,color:"#2d5a40",display:"flex",alignItems:"center",gap:8}}>
-                  <Info size={17.5} /> <div><strong>Saran:</strong> Pekerjaan {PEKERJAAN.find(p=>p.v===formKK.pekerjaan_kepala)?.l} biasanya termasuk <strong>Muzakki</strong> (wajib bayar zakat).</div>
+                <div style={{gridColumn:"1/-1",padding:"8px 12px",background:"rgba(45,90,64,0.07)",borderRadius:10,fontSize:12.5,color:"#2d5a40",display:"flex",alignItems:"center",gap:8}}>
+                  <Info size={16.5} /> <div><strong>Saran:</strong> Pekerjaan {PEKERJAAN.find(p=>p.v===formKK.pekerjaan_kepala)?.l} biasanya termasuk <strong>Muzakki</strong> (wajib bayar zakat).</div>
                 </div>
               )}
               {formKK.pekerjaan_kepala&&["buruh","petani","tidak_bekerja","nelayan","guru_honorer"].includes(formKK.pekerjaan_kepala)&&formKK.golongan_zakat==="netral"&&(
-                <div style={{gridColumn:"1/-1",padding:"8px 12px",background:"rgba(184,148,63,0.08)",borderRadius:10,fontSize:13.5,color:"#b8943f",display:"flex",alignItems:"center",gap:8}}>
-                  <Info size={17.5} /> <div><strong>Saran:</strong> Pekerjaan {PEKERJAAN.find(p=>p.v===formKK.pekerjaan_kepala)?.l} perlu dikaji — kemungkinan termasuk <strong>Mustahiq</strong>.</div>
+                <div style={{gridColumn:"1/-1",padding:"8px 12px",background:"rgba(184,148,63,0.08)",borderRadius:10,fontSize:12.5,color:"#b8943f",display:"flex",alignItems:"center",gap:8}}>
+                  <Info size={16.5} /> <div><strong>Saran:</strong> Pekerjaan {PEKERJAAN.find(p=>p.v===formKK.pekerjaan_kepala)?.l} perlu dikaji — kemungkinan termasuk <strong>Mustahiq</strong>.</div>
                 </div>
               )}
               {formKK.golongan_zakat==="mustahiq"&&<div><label style={LS}>Kategori Mustahiq</label><select value={formKK.kategori_mustahiq} onChange={e=>setFormKK({...formKK,kategori_mustahiq:e.target.value})} style={IS}><option value="">-- Pilih --</option>{KATEGORI_MUSTAHIQ.map(k=><option key={k.v} value={k.v}>{k.l}</option>)}</select></div>}
             </div>
-            <p style={{fontSize:13.5,color:"#4E5B52",margin:"12px 0 0",lineHeight:1.55}}>
+            <p style={{fontSize:12.5,color:"#4E5B52",margin:"12px 0 0",lineHeight:1.55}}>
               ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
             </p>
             {editKKId&&(
-              <label style={{display:"flex",alignItems:"center",gap:8,fontSize:14.5,color:"#9C3226",marginTop:6,minHeight:44}}>
+              <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13.5,color:"#9C3226",marginTop:6,minHeight:44}}>
                 <input type="checkbox" checked={formKK.nfc_lepas}
                   onChange={e=>setFormKK({...formKK,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formKK.nfc_id})}/>
                 Lepas kartu dari KK ini
@@ -375,9 +375,9 @@ export default function AdminWargaPage(){
             )}
             <div style={{display:"flex",gap:10,marginTop:16}}>
               <button onClick={simpanKK} disabled={loading} className="btn-heroic" style={{display:"flex",alignItems:"center",gap:8}}>
-                <Save size={19.5}/> {loading ? "Menyimpan..." : editKKId ? "Simpan Perubahan" : "Simpan"}
+                <Save size={18.5}/> {loading ? "Menyimpan..." : editKKId ? "Simpan Perubahan" : "Simpan"}
               </button>
-              <button onClick={()=>{setShowFormKK(false);setFormKK(emptyKK);setEditKKId(null);}} style={{padding:"10px 20px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:15.5,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
+              <button onClick={()=>{setShowFormKK(false);setFormKK(emptyKK);setEditKKId(null);}} style={{padding:"10px 20px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14.5,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
             </div>
           </div>
         )}
@@ -385,22 +385,22 @@ export default function AdminWargaPage(){
         {/* Stats */}
         <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}>
           {[
-            {i:<Home size={21.5}/>,v:kkList.length,l:"Total KK",c:"#2d5a40"},
-            {i:<Users size={21.5}/>,v:Object.values(anggotaMap).flat().length,l:"Total Jiwa",c:"#2d5a40"},
-            {i:<CheckCircle size={21.5}/>,v:kkList.filter(k=>k.golongan_zakat==="muzakki").length,l:"Muzakki",c:"#2d5a40"},
-            {i:<Heart size={21.5}/>,v:kkList.filter(k=>k.golongan_zakat==="mustahiq").length,l:"Mustahiq",c:"#b8943f"}
+            {i:<Home size={20.5}/>,v:kkList.length,l:"Total KK",c:"#2d5a40"},
+            {i:<Users size={20.5}/>,v:Object.values(anggotaMap).flat().length,l:"Total Jiwa",c:"#2d5a40"},
+            {i:<CheckCircle size={20.5}/>,v:kkList.filter(k=>k.golongan_zakat==="muzakki").length,l:"Muzakki",c:"#2d5a40"},
+            {i:<Heart size={20.5}/>,v:kkList.filter(k=>k.golongan_zakat==="mustahiq").length,l:"Mustahiq",c:"#b8943f"}
           ].map(s=>(
             <div key={s.l} style={{background:"white",borderRadius:14,padding:"14px 16px",border:"1px solid rgba(45,90,64,0.1)",boxShadow:"0 1px 6px rgba(0,0,0,0.04)"}}>
               <div style={{color: s.c, marginBottom:4}}>{s.i}</div>
-              <div style={{fontSize:23.5,fontWeight:900,color:s.c}}>{s.v}</div>
-              <div style={{fontSize:12.5,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.06em"}}>{s.l}</div>
+              <div style={{fontSize:22.5,fontWeight:900,color:s.c}}>{s.v}</div>
+              <div style={{fontSize:11.5,color:"#7a9a7e",textTransform:"uppercase",letterSpacing:"0.06em"}}>{s.l}</div>
             </div>
           ))}
         </div>
 
         {/* Search */}
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Cari nama, No.KK, atau RT..."
-          style={{width:"100%",padding:"11px 16px",borderRadius:12,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:15.5,background:"white",outline:"none",marginBottom:16,boxSizing:"border-box"}}/>
+          style={{width:"100%",padding:"11px 16px",borderRadius:12,border:"1.5px solid rgba(45,90,64,0.2)",fontSize:14.5,background:"white",outline:"none",marginBottom:16,boxSizing:"border-box"}}/>
 
         <div style={{display:"grid",gridTemplateColumns:activeKK?"1fr 1.4fr":"1fr",gap:16}}>
 
@@ -414,21 +414,21 @@ export default function AdminWargaPage(){
               return(
                 <div key={kk.id} onClick={()=>setActiveKK(kk.id===activeKK?null:kk.id)}
                   style={{padding:"14px 18px",borderBottom:i<filtered.length-1?"1px solid rgba(45,90,64,0.07)":"none",cursor:"pointer",background:activeKK===kk.id?"rgba(45,90,64,0.05)":"transparent",display:"flex",alignItems:"center",gap:12}}>
-                  <div style={{width:40,height:40,borderRadius:12,background:"rgba(45,90,64,0.08)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:19.5,flexShrink:0,color:"#2d5a40"}}><Home size={21.5}/></div>
+                  <div style={{width:40,height:40,borderRadius:12,background:"rgba(45,90,64,0.08)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18.5,flexShrink:0,color:"#2d5a40"}}><Home size={20.5}/></div>
                   <div style={{flex:1}}>
-                    <div style={{fontWeight:700,fontSize:15.5,color:"#1a2e1f"}}>{kk.kepala_keluarga}</div>
-                    <div style={{fontSize:13.5,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4}}>
-                      RT {kk.rt||"—"} · {jml} jiwa {kk.no_wa&&<Smartphone size={13.5}/>} {(kk.nfc_id_hash||kk.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={13.5}/> kartu terdaftar</span>}
+                    <div style={{fontWeight:700,fontSize:14.5,color:"#1a2e1f"}}>{kk.kepala_keluarga}</div>
+                    <div style={{fontSize:12.5,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4}}>
+                      RT {kk.rt||"—"} · {jml} jiwa {kk.no_wa&&<Smartphone size={12.5}/>} {(kk.nfc_id_hash||kk.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={12.5}/> kartu terdaftar</span>}
                     </div>
-                    {kk.pekerjaan_kepala&&kk.pekerjaan_kepala!=="tidak_bekerja"&&<div style={{fontSize:12.5,color:"#a8b5a9"}}>{PEKERJAAN.find(p=>p.v===kk.pekerjaan_kepala)?.l||kk.pekerjaan_kepala}</div>}
+                    {kk.pekerjaan_kepala&&kk.pekerjaan_kepala!=="tidak_bekerja"&&<div style={{fontSize:11.5,color:"#a8b5a9"}}>{PEKERJAAN.find(p=>p.v===kk.pekerjaan_kepala)?.l||kk.pekerjaan_kepala}</div>}
                   </div>
                   <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>
-                    <div style={{background:SC[kk.status]+"15",color:SC[kk.status],border:`1px solid ${SC[kk.status]}30`,borderRadius:20,padding:"2px 8px",fontSize:11.5,fontWeight:600}}>{kk.status}</div>
-                    {kk.golongan_zakat!=="netral"&&<div style={{background:gc+"15",color:gc,border:`1px solid ${gc}30`,borderRadius:20,padding:"2px 8px",fontSize:11.5,fontWeight:600}}>{kk.golongan_zakat}</div>}
+                    <div style={{background:SC[kk.status]+"15",color:SC[kk.status],border:`1px solid ${SC[kk.status]}30`,borderRadius:20,padding:"2px 8px",fontSize:10.5,fontWeight:600}}>{kk.status}</div>
+                    {kk.golongan_zakat!=="netral"&&<div style={{background:gc+"15",color:gc,border:`1px solid ${gc}30`,borderRadius:20,padding:"2px 8px",fontSize:10.5,fontWeight:600}}>{kk.golongan_zakat}</div>}
                   </div>
                   <div style={{display:"flex",gap:4}}>
-                    <button onClick={e=>{e.stopPropagation();editKK(kk);}} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:14.5,color:"#2d5a40"}}><Edit2 size={15.5}/></button>
-                    <button onClick={e=>{e.stopPropagation();hapusKK(kk.id);}} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:14.5,color:"#B23A2A"}}><Trash2 size={15.5}/></button>
+                    <button onClick={e=>{e.stopPropagation();editKK(kk);}} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:13.5,color:"#2d5a40"}}><Edit2 size={14.5}/></button>
+                    <button onClick={e=>{e.stopPropagation();hapusKK(kk.id);}} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"6px 8px",cursor:"pointer",fontSize:13.5,color:"#B23A2A"}}><Trash2 size={14.5}/></button>
                   </div>
                 </div>
               );
@@ -441,16 +441,16 @@ export default function AdminWargaPage(){
               <div style={{background:"#2d5a40",borderRadius:16,padding:"16px 20px",marginBottom:12,color:"white"}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                   <div>
-                    <div style={{fontSize:12.5,opacity:0.7,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Kepala Keluarga</div>
-                    <div style={{fontWeight:800,fontSize:19.5}}>{activeKKData.kepala_keluarga}</div>
-                    <div style={{fontSize:13.5,opacity:0.75,marginTop:4}}>RT {activeKKData.rt} · {activeKKData.no_kk}</div>
-                    {activeKKData.no_wa&&<div style={{fontSize:13.5,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><Smartphone size={13.5}/> {activeKKData.no_wa}</div>}
-                    {(activeKKData.nfc_id_hash||activeKKData.nfc_id)&&<div style={{fontSize:13.5,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><CreditCard size={13.5}/> Kartu KK terdaftar</div>}
-                    <div style={{fontSize:12.5,opacity:0.6,marginTop:4,display:"flex",alignItems:"center",gap:6}}><Heart size={13.5}/> {GOLONGAN_ZAKAT.find(g=>g.v===activeKKData.golongan_zakat)?.l||"—"}</div>
+                    <div style={{fontSize:11.5,opacity:0.7,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:4}}>Kepala Keluarga</div>
+                    <div style={{fontWeight:800,fontSize:18.5}}>{activeKKData.kepala_keluarga}</div>
+                    <div style={{fontSize:12.5,opacity:0.75,marginTop:4}}>RT {activeKKData.rt} · {activeKKData.no_kk}</div>
+                    {activeKKData.no_wa&&<div style={{fontSize:12.5,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><Smartphone size={12.5}/> {activeKKData.no_wa}</div>}
+                    {(activeKKData.nfc_id_hash||activeKKData.nfc_id)&&<div style={{fontSize:12.5,opacity:0.75,display:"flex",alignItems:"center",gap:6}}><CreditCard size={12.5}/> Kartu KK terdaftar</div>}
+                    <div style={{fontSize:11.5,opacity:0.6,marginTop:4,display:"flex",alignItems:"center",gap:6}}><Heart size={12.5}/> {GOLONGAN_ZAKAT.find(g=>g.v===activeKKData.golongan_zakat)?.l||"—"}</div>
                   </div>
                   <button onClick={()=>{setFormAnggota({...emptyAnggota,kk_id:activeKK});setEditAnggotaId(null);setShowFormAnggota(!showFormAnggota);}}
-                    style={{background:"rgba(255,255,255,0.2)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:10,padding:"8px 14px",color:"white",cursor:"pointer",fontSize:14.5,fontWeight:600,display:"flex",alignItems:"center",gap:6}}>
-                    {showFormAnggota ? <><X size={15.5}/> Batal</> : <><Plus size={15.5}/> Tambah Anggota</>}
+                    style={{background:"rgba(255,255,255,0.2)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:10,padding:"8px 14px",color:"white",cursor:"pointer",fontSize:13.5,fontWeight:600,display:"flex",alignItems:"center",gap:6}}>
+                    {showFormAnggota ? <><X size={14.5}/> Batal</> : <><Plus size={14.5}/> Tambah Anggota</>}
                   </button>
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function AdminWargaPage(){
               {/* Form Anggota */}
               {showFormAnggota&&(
                 <div className="card-heroic">
-                  <h4 style={{margin:"0 0 14px",color:"#1a2e1f",fontSize:15.5}}>{editAnggotaId?"✏️ Ubah Anggota":"➕ Tambah Anggota"}</h4>
+                  <h4 style={{margin:"0 0 14px",color:"#1a2e1f",fontSize:14.5}}>{editAnggotaId?"✏️ Ubah Anggota":"➕ Tambah Anggota"}</h4>
                   <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
                     <div style={{gridColumn:"1/-1"}}><label style={LS}>Nama Lengkap *</label><input value={formAnggota.nama} onChange={e=>setFormAnggota({...formAnggota,nama:e.target.value})} placeholder="Nama lengkap" style={IS}/></div>
                     <div><label style={LS}>NIK</label><input value={formAnggota.nik} onChange={e=>setFormAnggota({...formAnggota,nik:e.target.value})} placeholder="3204xxxxxxxxxxxxxxxx" style={IS}/></div>
@@ -469,24 +469,24 @@ export default function AdminWargaPage(){
                     <div><label style={LS}>Pekerjaan</label><select value={formAnggota.pekerjaan} onChange={e=>setFormAnggota({...formAnggota,pekerjaan:e.target.value})} style={IS}>{PEKERJAAN.map(p=><option key={p.v} value={p.v}>{p.l}</option>)}</select></div>
                     <div><label style={LS}>Kartu NFC anggota (baru)</label><input value={formAnggota.nfc_id} onChange={e=>setFormAnggota({...formAnggota,nfc_id:e.target.value,nfc_lepas:false})} placeholder={editAnggotaId?"Isi hanya bila mengganti kartu":"ID kartu, boleh kosong"} style={IS}/></div>
                   </div>
-                  <p style={{fontSize:13.5,color:"#4E5B52",margin:"10px 0 0",lineHeight:1.55}}>
+                  <p style={{fontSize:12.5,color:"#4E5B52",margin:"10px 0 0",lineHeight:1.55}}>
                     ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan. Kosongkan bila kartu tidak diganti.
                   </p>
                   {editAnggotaId&&(
-                    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:14.5,color:"#9C3226",marginTop:6,minHeight:44}}>
+                    <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13.5,color:"#9C3226",marginTop:6,minHeight:44}}>
                       <input type="checkbox" checked={formAnggota.nfc_lepas}
                         onChange={e=>setFormAnggota({...formAnggota,nfc_lepas:e.target.checked,nfc_id:e.target.checked?"":formAnggota.nfc_id})}/>
                       Lepas kartu dari anggota ini
                     </label>
                   )}
                   {formAnggota.tgl_lahir&&isBalita(formAnggota.tgl_lahir)&&formAnggota.hubungan==="anak"&&(
-                    <div style={{marginTop:10,padding:"10px 14px",background:"rgba(45,90,64,0.08)",borderRadius:10,fontSize:14.5,color:"#2d5a40"}}>
+                    <div style={{marginTop:10,padding:"10px 14px",background:"rgba(45,90,64,0.08)",borderRadius:10,fontSize:13.5,color:"#2d5a40"}}>
                       👶 <strong>Balita terdeteksi!</strong> Otomatis didaftarkan ke Posyandu.
                     </div>
                   )}
                   <div style={{display:"flex",gap:10,marginTop:14}}>
                     <button onClick={simpanAnggota} disabled={loading} className="btn-heroic">{loading?"Menyimpan...":editAnggotaId?"💾 Simpan Perubahan":"💾 Simpan"}</button>
-                    <button onClick={()=>{setShowFormAnggota(false);setFormAnggota(emptyAnggota);setEditAnggotaId(null);}} style={{padding:"10px 16px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:15.5,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
+                    <button onClick={()=>{setShowFormAnggota(false);setFormAnggota(emptyAnggota);setEditAnggotaId(null);}} style={{padding:"10px 16px",background:"transparent",border:"1.5px solid rgba(45,90,64,0.2)",borderRadius:10,fontSize:14.5,color:"#4E5B52",cursor:"pointer"}}>Batal</button>
                   </div>
                 </div>
               )}
@@ -494,30 +494,30 @@ export default function AdminWargaPage(){
               {/* List Anggota */}
               <div className="card-heroic">
                 <div style={{padding:"12px 16px",borderBottom:"1px solid rgba(45,90,64,0.08)"}}>
-                  <span style={{fontSize:13.5,fontWeight:700,color:"#4E5B52",textTransform:"uppercase",letterSpacing:"0.06em"}}>Anggota ({activeAnggota.length} jiwa)</span>
+                  <span style={{fontSize:12.5,fontWeight:700,color:"#4E5B52",textTransform:"uppercase",letterSpacing:"0.06em"}}>Anggota ({activeAnggota.length} jiwa)</span>
                 </div>
                 {activeAnggota.length===0?(
-                  <div style={{padding:24,textAlign:"center",color:"#a8b5a9",fontSize:14.5}}>Belum ada anggota. Klik "+ Tambah Anggota"</div>
+                  <div style={{padding:24,textAlign:"center",color:"#a8b5a9",fontSize:13.5}}>Belum ada anggota. Klik "+ Tambah Anggota"</div>
                 ):activeAnggota.map((a,i)=>{
                   const balita=a.tgl_lahir&&isBalita(a.tgl_lahir);
                   return(
                     <div key={a.id} style={{padding:"12px 16px",borderBottom:i<activeAnggota.length-1?"1px solid rgba(45,90,64,0.07)":"none",display:"flex",alignItems:"center",gap:10}}>
-                      <div style={{color:"#2d5a40", flexShrink:0}}>{HI[a.hubungan]||<User size={21.5}/>}</div>
+                      <div style={{color:"#2d5a40", flexShrink:0}}>{HI[a.hubungan]||<User size={20.5}/>}</div>
                       <div style={{flex:1}}>
-                        <div style={{fontWeight:700,fontSize:15.5,color:"#1a2e1f",display:"flex",alignItems:"center",gap:6}}>
+                        <div style={{fontWeight:700,fontSize:14.5,color:"#1a2e1f",display:"flex",alignItems:"center",gap:6}}>
                           {a.nama}
-                          {balita&&<span style={{fontSize:11.5,background:"rgba(45,90,64,0.1)",color:"#2d5a40",borderRadius:10,padding:"1px 6px",fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Baby size={11.5}/> BALITA</span>}
+                          {balita&&<span style={{fontSize:10.5,background:"rgba(45,90,64,0.1)",color:"#2d5a40",borderRadius:10,padding:"1px 6px",fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Baby size={10.5}/> BALITA</span>}
                         </div>
-                        <div style={{fontSize:12.5,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
+                        <div style={{fontSize:11.5,color:"#7a9a7e",marginTop:2,display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}>
                           {a.hubungan} · {a.tgl_lahir?hitungUmur(a.tgl_lahir):"—"}
                           {a.pekerjaan&&a.pekerjaan!=="tidak_bekerja"&&` · ${PEKERJAAN.find(p=>p.v===a.pekerjaan)?.l||a.pekerjaan}`}
-                          {(a.nfc_id_hash||a.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={13.5}/> kartu terdaftar</span>}
+                          {(a.nfc_id_hash||a.nfc_id)&&<span style={{display:"inline-flex",alignItems:"center",gap:3}}><CreditCard size={12.5}/> kartu terdaftar</span>}
                         </div>
-                        <div style={{fontSize:12.5,color:"#2d5a40",fontWeight:600,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Coins size={13.5}/> {a.saldo_poin||0} poin</div>
+                        <div style={{fontSize:11.5,color:"#2d5a40",fontWeight:600,marginTop:2,display:"flex",alignItems:"center",gap:4}}><Coins size={12.5}/> {a.saldo_poin||0} poin</div>
                       </div>
                       <div style={{display:"flex",gap:4}}>
-                        <button onClick={()=>editAnggota(a)} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:13.5,color:"#2d5a40"}}><Edit2 size={13.5}/></button>
-                        <button onClick={()=>hapusAnggota(a)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:13.5,color:"#B23A2A"}}><Trash2 size={13.5}/></button>
+                        <button onClick={()=>editAnggota(a)} style={{background:"rgba(45,90,64,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12.5,color:"#2d5a40"}}><Edit2 size={12.5}/></button>
+                        <button onClick={()=>hapusAnggota(a)} style={{background:"rgba(220,53,69,0.08)",border:"none",borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:12.5,color:"#B23A2A"}}><Trash2 size={12.5}/></button>
                       </div>
                     </div>
                   );

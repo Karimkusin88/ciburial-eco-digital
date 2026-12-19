@@ -53,7 +53,7 @@ const inputStyle: React.CSSProperties = {
   padding: "12px 16px",
   borderRadius: 12,
   border: "1.5px solid var(--warna-garis)",
-  fontSize: 17.5,
+  fontSize: 16.5,
   outline: "none",
   boxSizing: "border-box",
   background: "var(--warna-permukaan)",
@@ -69,7 +69,7 @@ const tombolUtama: React.CSSProperties = {
   background: "var(--warna-aksi)",
   color: "#FFFDF8",
   border: "none",
-  fontSize: 16.5,
+  fontSize: 15.5,
   fontWeight: 700,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -84,7 +84,7 @@ function HitungMundurBayar({ createdAt }: { createdAt: string }) {
     return () => clearInterval(id);
   }, [createdAt]);
   return (
-    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "var(--warna-peringatan-latar)", color: "var(--warna-peringatan)", fontSize: 14.5, fontWeight: 700, textAlign: "center" }}>
+    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "var(--warna-peringatan-latar)", color: "var(--warna-peringatan)", fontSize: 13.5, fontWeight: 700, textAlign: "center" }}>
       {sisa > 0
         ? `Selesaikan pembayaran dalam ${formatSisaBayar(sisa)} — lewat batas ${BATAS_BAYAR_MENIT} menit pesanan batal otomatis.`
         : "Batas pembayaran sudah lewat, pesanan dibatalkan otomatis. Muat ulang halaman ini."}
@@ -249,10 +249,10 @@ export default function RiwayatPembelianPage() {
     <div className="latar-terrazzo" style={{ minHeight: "100vh", paddingTop: 40, paddingBottom: 110 }}>
       <div style={{ maxWidth: 700, margin: "0 auto", padding: "0 20px" }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <h1 className="fnt" style={{ margin: "0 0 8px", color: "var(--warna-utama)", fontSize: "calc(clamp(28px,5vw,40px) + 1.5px)", fontWeight: 560, letterSpacing: "-.02em" }}>
+          <h1 className="fnt" style={{ margin: "0 0 8px", color: "var(--warna-utama)", fontSize: "calc(clamp(28px,5vw,40px) + 0.5px)", fontWeight: 560, letterSpacing: "-.02em" }}>
             Riwayat Pembelian
           </h1>
-          <p style={{ margin: 0, color: "var(--warna-teks-lembut)", fontSize: 15.5, lineHeight: 1.6 }}>
+          <p style={{ margin: 0, color: "var(--warna-teks-lembut)", fontSize: 14.5, lineHeight: 1.6 }}>
             {tahap === "riwayat"
               ? `Pesanan dari nomor WhatsApp ${waTersamar}.`
               : "Masuk pakai nomor WhatsApp yang dipakai saat memesan, tanpa akun dan tanpa password."}
@@ -260,23 +260,23 @@ export default function RiwayatPembelianPage() {
         </div>
 
         {error && (
-          <div role="alert" style={{ padding: 12, marginBottom: 16, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-bahaya)", borderRadius: 10, color: "var(--warna-bahaya)", fontSize: 14.5, fontWeight: 600, lineHeight: 1.6 }}>
+          <div role="alert" style={{ padding: 12, marginBottom: 16, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-bahaya)", borderRadius: 10, color: "var(--warna-bahaya)", fontSize: 13.5, fontWeight: 600, lineHeight: 1.6 }}>
             {error}
           </div>
         )}
         {info && tahap !== "riwayat" && (
-          <div role="status" style={{ padding: 12, marginBottom: 16, background: "var(--warna-info-latar)", border: "1px solid var(--warna-info)", borderRadius: 10, color: "var(--warna-info)", fontSize: 14.5, fontWeight: 600, lineHeight: 1.6 }}>
+          <div role="status" style={{ padding: 12, marginBottom: 16, background: "var(--warna-info-latar)", border: "1px solid var(--warna-info)", borderRadius: 10, color: "var(--warna-info)", fontSize: 13.5, fontWeight: 600, lineHeight: 1.6 }}>
             {info}
           </div>
         )}
 
         {tahap === "memuat" && (
-          <p style={{ textAlign: "center", color: "var(--warna-teks-lembut)", fontSize: 15.5 }}>Memuat…</p>
+          <p style={{ textAlign: "center", color: "var(--warna-teks-lembut)", fontSize: 14.5 }}>Memuat…</p>
         )}
 
         {tahap === "nomor" && (
           <form onSubmit={kirimOtp} style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440, margin: "0 auto" }}>
-            <label htmlFor="wa-riwayat" style={{ fontSize: 14.5, fontWeight: 700, color: "var(--warna-utama)" }}>
+            <label htmlFor="wa-riwayat" style={{ fontSize: 13.5, fontWeight: 700, color: "var(--warna-utama)" }}>
               Nomor WhatsApp saat memesan
             </label>
             <input
@@ -292,7 +292,7 @@ export default function RiwayatPembelianPage() {
             <button type="submit" disabled={sibuk} style={{ ...tombolUtama, opacity: sibuk ? 0.6 : 1 }}>
               {sibuk ? "Mengirim kode…" : "Kirim Kode OTP ke WhatsApp"}
             </button>
-            <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--warna-teks-samar)", lineHeight: 1.65, textAlign: "center" }}>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.65, textAlign: "center" }}>
               Kode 6 digit dikirim ke nomor itu dan berlaku 5 menit. Riwayat hanya bisa
               dilihat pemilik nomor. Lupa nomor pesanan tidak apa-apa, semua pesananmu tampil di sini.
             </p>
@@ -301,7 +301,7 @@ export default function RiwayatPembelianPage() {
 
         {tahap === "otp" && (
           <form onSubmit={verifikasi} style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440, margin: "0 auto" }}>
-            <label htmlFor="otp-riwayat" style={{ fontSize: 14.5, fontWeight: 700, color: "var(--warna-utama)" }}>
+            <label htmlFor="otp-riwayat" style={{ fontSize: 13.5, fontWeight: 700, color: "var(--warna-utama)" }}>
               Kode OTP dari WhatsApp
             </label>
             <input
@@ -313,7 +313,7 @@ export default function RiwayatPembelianPage() {
               value={otp}
               onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }}
               placeholder="6 digit"
-              style={{ ...inputStyle, textAlign: "center", fontSize: 25.5, fontWeight: 800, letterSpacing: "0.35em" }}
+              style={{ ...inputStyle, textAlign: "center", fontSize: 24.5, fontWeight: 800, letterSpacing: "0.35em" }}
             />
             <button type="submit" disabled={sibuk} style={{ ...tombolUtama, opacity: sibuk ? 0.6 : 1 }}>
               {sibuk ? "Memeriksa…" : "Lihat Riwayat Pembelian"}
@@ -322,7 +322,7 @@ export default function RiwayatPembelianPage() {
               <button
                 type="button"
                 onClick={() => { setTahap("nomor"); setError(""); setInfo(""); }}
-                style={{ minHeight: 44, padding: "0 6px", background: "none", border: "none", color: "var(--warna-aksi)", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                style={{ minHeight: 44, padding: "0 6px", background: "none", border: "none", color: "var(--warna-aksi)", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
               >
                 Ganti nomor
               </button>
@@ -330,7 +330,7 @@ export default function RiwayatPembelianPage() {
                 type="button"
                 disabled={sibuk || hitungMundur > 0}
                 onClick={() => void kirimOtp()}
-                style={{ minHeight: 44, padding: "0 6px", background: "none", border: "none", color: hitungMundur > 0 ? "var(--warna-teks-samar)" : "var(--warna-aksi)", fontSize: 15, fontWeight: 700, cursor: hitungMundur > 0 ? "default" : "pointer", fontFamily: "inherit" }}
+                style={{ minHeight: 44, padding: "0 6px", background: "none", border: "none", color: hitungMundur > 0 ? "var(--warna-teks-samar)" : "var(--warna-aksi)", fontSize: 14, fontWeight: 700, cursor: hitungMundur > 0 ? "default" : "pointer", fontFamily: "inherit" }}
               >
                 {hitungMundur > 0 ? `Kirim ulang (${hitungMundur} dtk)` : "Kirim ulang kode"}
               </button>
@@ -342,10 +342,10 @@ export default function RiwayatPembelianPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {pesanan.length === 0 ? (
               <div style={{ background: "var(--warna-permukaan)", border: "1.5px solid var(--warna-garis)", borderRadius: 16, padding: 28, textAlign: "center" }}>
-                <p style={{ margin: "0 0 6px", fontSize: 17.5, fontWeight: 800, color: "var(--warna-utama)" }}>
+                <p style={{ margin: "0 0 6px", fontSize: 16.5, fontWeight: 800, color: "var(--warna-utama)" }}>
                   Belum ada pesanan
                 </p>
-                <p style={{ margin: 0, fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
+                <p style={{ margin: 0, fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
                   Nomor ini belum pernah dipakai memesan di Marketplace Ciburial.
                 </p>
               </div>
@@ -357,23 +357,23 @@ export default function RiwayatPembelianPage() {
                   <article key={o.order_id} style={{ background: "var(--warna-permukaan)", border: "1.5px solid var(--warna-garis)", borderRadius: 16, padding: 20 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
                       <div>
-                        <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 15.5, color: "var(--warna-utama)", wordBreak: "break-all" }}>
+                        <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 14.5, color: "var(--warna-utama)", wordBreak: "break-all" }}>
                           {o.order_id}
                         </div>
-                        <div style={{ fontSize: 14, color: "var(--warna-teks-samar)", marginTop: 3 }}>
+                        <div style={{ fontSize: 13, color: "var(--warna-teks-samar)", marginTop: 3 }}>
                           {new Date(o.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                           {" • "}
                           {new Date(o.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB
                         </div>
                       </div>
-                      <span style={{ flex: "0 0 auto", padding: "5px 12px", borderRadius: 99, background: st.latar, color: st.warna, fontSize: 13.5, fontWeight: 800 }}>
+                      <span style={{ flex: "0 0 auto", padding: "5px 12px", borderRadius: 99, background: st.latar, color: st.warna, fontSize: 12.5, fontWeight: 800 }}>
                         {labelSt}
                       </span>
                     </div>
 
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
                       {o.items.map((it) => (
-                        <div key={it.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15 }}>
+                        <div key={it.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14 }}>
                           <span style={{ color: "var(--warna-teks)" }}>
                             <strong>{it.nama}</strong>
                             <span style={{ color: "var(--warna-teks-samar)" }}> ×{it.qty} · {fRp(it.harga)}</span>
@@ -385,7 +385,7 @@ export default function RiwayatPembelianPage() {
                       ))}
                     </div>
 
-                    <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 12, fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.8 }}>
+                    <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 12, fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.8 }}>
                       <div style={{ display: "flex", justifyContent: "space-between" }}>
                         <span>Subtotal</span><span>{fRp(o.total_harga)}</span>
                       </div>
@@ -397,15 +397,15 @@ export default function RiwayatPembelianPage() {
                         </span>
                         <span>{o.ongkos_kirim === 0 ? "Gratis" : fRp(o.ongkos_kirim)}</span>
                       </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 800, color: "var(--warna-utama)", marginTop: 4 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 800, color: "var(--warna-utama)", marginTop: 4 }}>
                         <span>Total</span><span>{fRp(o.total_bayar)}</span>
                       </div>
                       {o.no_resi && o.status !== "pending" && o.status !== "dibatalkan" && (
                         <div style={{ marginTop: 10, padding: 12, background: "var(--warna-sukses-latar)", borderRadius: 10 }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--warna-teks-lembut)" }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--warna-teks-lembut)" }}>
                             No. Resi{o.ekspedisi ? ` ${o.ekspedisi}` : ""}
                           </span>
-                          <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 17.5, color: "var(--warna-sukses)", wordBreak: "break-all" }}>
+                          <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 16.5, color: "var(--warna-sukses)", wordBreak: "break-all" }}>
                             {o.no_resi}
                           </div>
                         </div>
@@ -429,13 +429,13 @@ export default function RiwayatPembelianPage() {
             )}
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <a href="/cek-pesanan" style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-aksi)" }}>
+              <a href="/cek-pesanan" style={{ fontSize: 14, fontWeight: 700, color: "var(--warna-aksi)" }}>
                 Lacak satu pesanan pakai nomor pesanan
               </a>
               <button
                 type="button"
                 onClick={() => void keluar()}
-                style={{ minHeight: 44, padding: "0 16px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                style={{ minHeight: 44, padding: "0 16px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
               >
                 Keluar
               </button>

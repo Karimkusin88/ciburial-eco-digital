@@ -12,11 +12,11 @@ interface Riwayat {
 
 const IS: React.CSSProperties = {
   width: "100%", padding: "14px 16px", borderRadius: 14, border: "2px solid #E3DCCF",
-  fontSize: 17.5, background: "white", outline: "none", boxSizing: "border-box",
+  fontSize: 16.5, background: "white", outline: "none", boxSizing: "border-box",
   fontFamily: "inherit", color: "#16211B", fontWeight: 600,
 };
 const LS: React.CSSProperties = {
-  fontSize: 13.5, fontWeight: 800, color: "#6E7A70", letterSpacing: ".08em",
+  fontSize: 12.5, fontWeight: 800, color: "#6E7A70", letterSpacing: ".08em",
   display: "block", marginBottom: 8, textTransform: "uppercase",
 };
 
@@ -98,25 +98,25 @@ export default function AdminDaruratPage() {
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2E7D4F" : "#B42318", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 15.5, fontWeight: 700, maxWidth: "92vw", textAlign: "center" }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2E7D4F" : "#B42318", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 14.5, fontWeight: 700, maxWidth: "92vw", textAlign: "center" }}>
           {toast.msg}
         </div>
       )}
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 16px 48px" }}>
-        <h1 style={{ margin: "0 0 8px", fontSize: 31.5, fontWeight: 900, color: "#B42318" }}>🚨 Tombol Darurat</h1>
-        <p style={{ margin: "0 0 24px", color: "#4E5B52", fontSize: 16.5, lineHeight: 1.6, fontWeight: 600 }}>
+        <h1 style={{ margin: "0 0 8px", fontSize: 30.5, fontWeight: 900, color: "#B42318" }}>🚨 Tombol Darurat</h1>
+        <p style={{ margin: "0 0 24px", color: "#4E5B52", fontSize: 15.5, lineHeight: 1.6, fontWeight: 600 }}>
           Ketik kejadiannya, warga langsung dapat siaran WhatsApp untuk berkumpul. Ini satu-satunya siaran massal; pengingat dan laporan layanan selalu pribadi per warga.
           Nomor diambil dari data warga{jumlahNomor !== null ? <> — saat ini <b>{jumlahNomor} nomor unik</b> siap menerima</> : ""}.
           Setiap siaran tercatat siapa yang mengirim dan kapan.
         </p>
 
         {!fonnteSiap && (
-          <div style={{ background: "#F9ECE8", border: "2px solid #E8A294", borderRadius: 16, padding: 16, marginBottom: 20, color: "#8B2020", fontWeight: 700, fontSize: 15.5 }}>
+          <div style={{ background: "#F9ECE8", border: "2px solid #E8A294", borderRadius: 16, padding: 16, marginBottom: 20, color: "#8B2020", fontWeight: 700, fontSize: 14.5 }}>
             Fonnte belum terpasang (FONNTE_API_KEY kosong di Vercel), siaran belum bisa dikirim.
           </div>
         )}
         {!logSiap && (
-          <div style={{ background: "#F7EEDD", border: "2px solid #E8D9B0", borderRadius: 16, padding: 16, marginBottom: 20, color: "#66543F", fontWeight: 700, fontSize: 15.5 }}>
+          <div style={{ background: "#F7EEDD", border: "2px solid #E8D9B0", borderRadius: 16, padding: 16, marginBottom: 20, color: "#66543F", fontWeight: 700, fontSize: 14.5 }}>
             Penyimpanan catatan belum siap. Hubungi Admin Utama agar siaran dan pengingat tercatat rapi.
           </div>
         )}
@@ -134,7 +134,7 @@ export default function AdminDaruratPage() {
             <label style={LS}>Pesan tambahan (boleh kosong)</label>
             <textarea value={tambahan} onChange={(e) => setTambahan(e.target.value)} rows={3} placeholder="Mis. Bawa ember dan karung basah. Anak-anak menjauh dari lokasi." style={{ ...IS, resize: "none" }} />
           </div>
-          <div style={{ background: "#FAF7F1", borderRadius: 14, padding: 16, marginBottom: 16, fontSize: 15.5, color: "#4E5B52", lineHeight: 1.6 }}>
+          <div style={{ background: "#FAF7F1", borderRadius: 14, padding: 16, marginBottom: 16, fontSize: 14.5, color: "#4E5B52", lineHeight: 1.6 }}>
             <b>Pratinjau pesan:</b><br />
             🚨 DARURAT — Ciburial 🚨<br />
             <b>{kejadian.trim() || "(kejadian)"}</b>{lokasi.trim() ? <><br />Lokasi: {lokasi.trim()}</> : null}<br />
@@ -150,7 +150,7 @@ export default function AdminDaruratPage() {
             style={{
               width: "100%", minHeight: 56, borderRadius: 16, border: "none",
               background: konfirmasi === "KIRIM DARURAT" && kejadian.trim() ? "#B42318" : "#D8CFC2",
-              color: "white", fontSize: 18.5, fontWeight: 900,
+              color: "white", fontSize: 17.5, fontWeight: 900,
               cursor: mengirim ? "wait" : "pointer",
             }}
           >
@@ -159,25 +159,25 @@ export default function AdminDaruratPage() {
         </div>
 
         <div style={{ background: "white", borderRadius: 24, padding: "clamp(20px,4vw,32px)", border: "1px solid #E3DCCF", marginTop: 24 }}>
-          <h2 style={{ margin: "0 0 8px", fontSize: 20.5, fontWeight: 900, color: "#16211B" }}>Pengingat WA Warga</h2>
-          <p style={{ margin: "0 0 16px", color: "#4E5B52", fontSize: 15.5, lineHeight: 1.6, fontWeight: 600 }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: 19.5, fontWeight: 900, color: "#16211B" }}>Pengingat WA Warga</h2>
+          <p style={{ margin: "0 0 16px", color: "#4E5B52", fontSize: 14.5, lineHeight: 1.6, fontWeight: 600 }}>
             Pengingat Posyandu, imunisasi, Ronda, Zakat, dan E-Voting berjalan otomatis tiap pagi
             dari nomor WA data warga. Tombol ini menjalankannya sekarang juga; pengingat yang sama
             tidak terkirim dua kali.
           </p>
-          <button onClick={jalankanPengingat} disabled={mengirim} style={{ minHeight: 48, padding: "0 22px", borderRadius: 14, border: "none", background: "#2E7D4F", color: "white", fontSize: 16.5, fontWeight: 800, cursor: "pointer" }}>
+          <button onClick={jalankanPengingat} disabled={mengirim} style={{ minHeight: 48, padding: "0 22px", borderRadius: 14, border: "none", background: "#2E7D4F", color: "white", fontSize: 15.5, fontWeight: 800, cursor: "pointer" }}>
             Jalankan Pengingat Hari Ini
           </button>
         </div>
 
         <div style={{ marginTop: 28 }}>
-          <h2 style={{ margin: "0 0 14px", fontSize: 20.5, fontWeight: 900, color: "#16211B" }}>Riwayat Siaran Darurat</h2>
+          <h2 style={{ margin: "0 0 14px", fontSize: 19.5, fontWeight: 900, color: "#16211B" }}>Riwayat Siaran Darurat</h2>
           {riwayat.length === 0 ? (
-            <p style={{ color: "#6E7A70", fontWeight: 600, fontSize: 15.5 }}>Belum ada siaran darurat tercatat.</p>
+            <p style={{ color: "#6E7A70", fontWeight: 600, fontSize: 14.5 }}>Belum ada siaran darurat tercatat.</p>
           ) : riwayat.map((r) => (
             <div key={r.id} style={{ background: "white", borderRadius: 16, padding: "14px 18px", border: "1px solid #E3DCCF", marginBottom: 10 }}>
               <div style={{ fontWeight: 900, color: "#16211B" }}>{r.kejadian}{r.lokasi ? ` — ${r.lokasi}` : ""}</div>
-              <div style={{ fontSize: 14.5, color: "#6E7A70", fontWeight: 600, marginTop: 4 }}>
+              <div style={{ fontSize: 13.5, color: "#6E7A70", fontWeight: 600, marginTop: 4 }}>
                 {new Date(r.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB · oleh {r.dikirim_oleh} ·
                 terkirim {r.jumlah_terkirim}/{r.jumlah_tujuan}{r.jumlah_gagal ? ` (${r.jumlah_gagal} gagal)` : ""}
               </div>

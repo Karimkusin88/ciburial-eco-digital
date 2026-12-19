@@ -41,9 +41,9 @@ function halamanOffline() {
 <title>${nama} — Perlu Internet</title>
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#FAF6EC;color:#173D29;
 display:grid;place-items:center;min-height:100dvh;padding:24px;box-sizing:border-box}
-main{max-width:420px;text-align:center}h1{font-size:27.5px}p{line-height:1.65;color:#5C6B5F}
+main{max-width:420px;text-align:center}h1{font-size:26.5px}p{line-height:1.65;color:#5C6B5F}
 button{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#123524;
-color:#FAF7F1;font-weight:800;font-size:16.5px;cursor:pointer}</style></head>
+color:#FAF7F1;font-weight:800;font-size:15.5px;cursor:pointer}</style></head>
 <body><main><h1>Perlu internet</h1>
 <p>Data admin Ciburial tidak disimpan di HP demi keamanan warga dan keuangan.
 Sambungkan internet, lalu coba lagi.</p>

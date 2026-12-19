@@ -128,13 +128,13 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                     <div className="hero-content hero-kiva-teks">
                         <h1 className="fnt hero-title" style={{
                             fontWeight: 430, lineHeight: 1.04, color: "#FFFDF8", letterSpacing: "-.01em",
-                            marginBottom: 2, fontSize: "calc(clamp(42px,5.4vw,64px) + 1.5px)",
+                            marginBottom: 2, fontSize: "calc(clamp(42px,5.4vw,64px) + 0.5px)",
                         }}>
                             Ciburial
                         </h1>
                         <h2 className="fnt hero-sub" style={{
                             fontWeight: 430, fontStyle: "italic", color: "#DFF3E4", letterSpacing: "-.01em",
-                            marginBottom: 0, fontSize: "calc(clamp(23px,3vw,34px) + 1.5px)", lineHeight: 1.12,
+                            marginBottom: 0, fontSize: "calc(clamp(23px,3vw,34px) + 0.5px)", lineHeight: 1.12,
                         }}>
                             Eco Digital
                         </h2>
@@ -160,7 +160,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             <button className="hero-cta-btn"
                                 onClick={() => document.getElementById("content-start")?.scrollIntoView({ behavior: "smooth" })}
                                 style={{
-                                    minHeight: 48, padding: "13px 30px", fontSize: 16.5, fontWeight: 700, border: "none",
+                                    minHeight: 48, padding: "13px 30px", fontSize: 15.5, fontWeight: 700, border: "none",
                                     borderRadius: 99, background: "var(--warna-hijau-kiva-gelap)", color: "#FFFDF8",
                                     cursor: "pointer", boxShadow: "0 8px 22px rgba(8,61,35,.35)",
                                     transition: "transform .25s ease, background .25s ease",
@@ -173,7 +173,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             <button className="hero-cta-btn hero-cta-story"
                                 onClick={() => setShowStory(true)}
                                 style={{
-                                    minHeight: 38, padding: "8px 18px", fontSize: 14.5, fontWeight: 700,
+                                    minHeight: 38, padding: "8px 18px", fontSize: 13.5, fontWeight: 700,
                                     border: "1.5px solid rgba(255,253,248,.7)", borderRadius: 99,
                                     background: "transparent", color: "#FFFDF8", cursor: "pointer",
                                     display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "center",
@@ -182,7 +182,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.background = "rgba(255,253,248,.14)"; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.background = "transparent"; }}
                             >
-                                <BookOpen size={14.5} /> Story
+                                <BookOpen size={13.5} /> Story
                             </button>
                         </div>
                     </div>

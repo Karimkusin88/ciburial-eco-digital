@@ -93,10 +93,10 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 <div style={{ maxWidth: 1100, margin: "0 auto" }}>
                     <div>
                         <Reveal>
-                            <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+                            <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
                                 {teks(bahasa, "Layanan Warga", "Resident Services")}
                             </p>
-                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "calc(clamp(32px,5vw,48px) + 1.5px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "calc(clamp(32px,5vw,48px) + 0.5px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
                                 {teks(bahasa, "Empat layanan di depan", "Four services up front")}
                             </h2>
                         </Reveal>
@@ -127,8 +127,8 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                     <span aria-hidden="true" style={{ width: 48, height: 48, display: "grid", placeItems: "center", marginBottom: 13, borderRadius: i % 2 ? "42% 58% 46% 54%" : "56% 44% 58% 42%", background: "var(--warna-permukaan-lembut)" }}>
                                         <IkonArt jenis={item.icon} ukuran={34} />
                                     </span>
-                                    <strong style={{ display: "block", fontSize: 17.5, lineHeight: 1.25, color: "var(--warna-utama)" }}>{teks(bahasa, item.title, item.titleEn)}</strong>
-                                    <span style={{ display: "block", marginTop: 5, fontSize: 14.5, lineHeight: 1.45, color: "var(--warna-teks-lembut)" }}>{teks(bahasa, item.desc, item.descEn)}</span>
+                                    <strong style={{ display: "block", fontSize: 16.5, lineHeight: 1.25, color: "var(--warna-utama)" }}>{teks(bahasa, item.title, item.titleEn)}</strong>
+                                    <span style={{ display: "block", marginTop: 5, fontSize: 13.5, lineHeight: 1.45, color: "var(--warna-teks-lembut)" }}>{teks(bahasa, item.desc, item.descEn)}</span>
                                 </a>
                             ))}
                         </div>
@@ -143,8 +143,8 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                     <div style={{ marginTop: "clamp(42px,7vw,68px)" }}>
                         <Reveal>
-                            <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>Marketplace</p>
-                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "calc(clamp(32px,5vw,48px) + 1.5px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+                            <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>Marketplace</p>
+                            <h2 className="fnt" style={{ margin: "7px 0 20px", fontSize: "calc(clamp(32px,5vw,48px) + 0.5px)", fontWeight: 550, lineHeight: 1.08, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
                                 {teks(bahasa, "Hasil warga Ciburial", "Made by Ciburial residents")}
                             </h2>
                         </Reveal>
@@ -168,7 +168,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                         background: kategori.latar,
                                         color: "var(--warna-utama)",
                                         fontFamily: "inherit",
-                                        fontSize: 16.5,
+                                        fontSize: 15.5,
                                         fontWeight: 800,
                                         lineHeight: 1.3,
                                         textAlign: "left",
@@ -207,15 +207,15 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         <div style={{ borderRadius: 28, overflow: "hidden", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))" }}>
                             <div className="donasi-panel-dark latar-hijau-kiva" style={{ padding: "clamp(32px, 6vw, 60px) clamp(24px, 5vw, 52px)" }}>
                                 <div className="dl" />
-                                <h2 className="fnt" style={{ fontSize: "calc(clamp(26px, 4.5vw, 40px) + 1.5px)", fontWeight: 560, color: "#FFFDF8", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 12 }}>Dukung Ciburial</h2>
-                                <p style={{ fontSize: 15.5, lineHeight: 1.7, color: "rgba(255,253,248,.88)", margin: "0 0 24px", maxWidth: 520 }}>Dukungan dipakai untuk program kampung. Setiap dukungan yang masuk tercatat di buku kas Transparansi.</p>
+                                <h2 className="fnt" style={{ fontSize: "calc(clamp(26px, 4.5vw, 40px) + 0.5px)", fontWeight: 560, color: "#FFFDF8", lineHeight: 1.2, letterSpacing: "-.02em", marginBottom: 12 }}>Dukung Ciburial</h2>
+                                <p style={{ fontSize: 14.5, lineHeight: 1.7, color: "rgba(255,253,248,.88)", margin: "0 0 24px", maxWidth: 520 }}>Dukungan dipakai untuk program kampung. Setiap dukungan yang masuk tercatat di buku kas Transparansi.</p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                                     {[
-                                        { id: "midtrans", icon: <QrCode size={27.5} strokeWidth={1.5} />, l: "QRIS & E-Wallet" },
-                                        { id: "bank", icon: <Landmark size={25.5} strokeWidth={1.5} />, l: "Transfer Bank", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
-                                        { id: "evm", icon: <Crypto size={25.5} strokeWidth={1.5} />, l: "Crypto (EVM)", rek: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
-                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="/logo-paypal-simbol.png" alt="PayPal" width={23} height={27} style={{ objectFit: "contain" }} />, l: "PayPal" }
+                                        { id: "midtrans", icon: <QrCode size={26.5} strokeWidth={1.5} />, l: "QRIS & E-Wallet" },
+                                        { id: "bank", icon: <Landmark size={24.5} strokeWidth={1.5} />, l: "Transfer Bank", rek: SEABANK_REKENING, an: "Ubay Rahmat H", ket: "SeaBank (901)" },
+                                        { id: "evm", icon: <Crypto size={24.5} strokeWidth={1.5} />, l: "Crypto (EVM)", rek: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb", an: "EVM Wallet", ket: "ETH, BSC, Polygon, dll" },
+                                        { id: "paypal", icon: <img loading="lazy" decoding="async" src="/logo-paypal-simbol.png" alt="PayPal" width={22} height={26} style={{ objectFit: "contain" }} />, l: "PayPal" }
                                     ].map((m, i) => {
                                         const isExp = expandedDonation === m.id;
                                         return (
@@ -226,11 +226,11 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                                     onMouseEnter={e => { if (!isExp) e.currentTarget.style.background = "rgba(255,255,255,.12)"; }}
                                                     onMouseLeave={e => { if (!isExp) e.currentTarget.style.background = "rgba(255,255,255,.06)"; }}
                                                 >
-                                                    <span style={{ fontSize: 29.5 }}>{m.icon}</span>
+                                                    <span style={{ fontSize: 28.5 }}>{m.icon}</span>
                                                     <div style={{ flex: 1 }}>
-                                                        <div style={{ fontSize: 15.5, fontWeight: 800, color: "var(--cr)" }}>{m.l}</div>
+                                                        <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--cr)" }}>{m.l}</div>
                                                     </div>
-                                                    <span style={{ fontSize: 13.5, color: "var(--cr)", transform: isExp ? "rotate(180deg)" : "rotate(0)", transition: "transform .3s" }}>▼</span>
+                                                    <span style={{ fontSize: 12.5, color: "var(--cr)", transform: isExp ? "rotate(180deg)" : "rotate(0)", transition: "transform .3s" }}>▼</span>
                                                 </div>
 
                                                 {/* Inline Details */}
@@ -243,12 +243,12 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                                 {isExp && m.rek && (
                                                     <div style={{ background: "white", padding: "clamp(16px, 4vw, 20px)", color: "#000" }}>
                                                         <div style={{ background: "#F3EDDD", padding: "clamp(12px, 3vw, 16px)", borderRadius: 12, border: "1px solid #E6DCC8" }}>
-                                                            <div style={{ fontSize: 10.5, fontWeight: 800, color: "#147A42", marginBottom: 4 }}>{m.id === "bank" ? "NOMOR REKENING" : "WALLET ADDRESS"}</div>
-                                                            <div style={{ fontSize: m.id === "bank" ? 23.5 : 12.5, fontWeight: 900, fontFamily: "monospace", wordBreak: "break-all", color: "#000" }}>{m.rek}</div>
-                                                            <div style={{ fontSize: 10.5, fontWeight: 800, color: "#71806F", marginTop: 10, marginBottom: 2 }}>{m.id === "bank" ? "ATAS NAMA" : "NETWORK"}</div>
-                                                            <div style={{ fontSize: 15.5, fontWeight: 700, color: "#000" }}>{m.an}</div>
+                                                            <div style={{ fontSize: 9.5, fontWeight: 800, color: "#147A42", marginBottom: 4 }}>{m.id === "bank" ? "NOMOR REKENING" : "WALLET ADDRESS"}</div>
+                                                            <div style={{ fontSize: m.id === "bank" ? 22.5 : 11.5, fontWeight: 900, fontFamily: "monospace", wordBreak: "break-all", color: "#000" }}>{m.rek}</div>
+                                                            <div style={{ fontSize: 9.5, fontWeight: 800, color: "#71806F", marginTop: 10, marginBottom: 2 }}>{m.id === "bank" ? "ATAS NAMA" : "NETWORK"}</div>
+                                                            <div style={{ fontSize: 14.5, fontWeight: 700, color: "#000" }}>{m.an}</div>
                                                         </div>
-                                                        <div style={{ marginTop: 12, fontSize: 12.5, color: "#0E4D2E", background: "#E4F2E6", padding: "8px 12px", borderRadius: 8, border: "1px solid #BFE6CC", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                                        <div style={{ marginTop: 12, fontSize: 11.5, color: "#0E4D2E", background: "#E4F2E6", padding: "8px 12px", borderRadius: 8, border: "1px solid #BFE6CC", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                                             <span> {m.ket}</span>
                                                             <button
                                                                 onClick={(e) => {
@@ -256,7 +256,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                                                     navigator.clipboard.writeText(m.rek!);
                                                                     alert(" Copied!");
                                                                 }}
-                                                                style={{ background: "#178A4C", border: "none", color: "white", padding: "4px 10px", borderRadius: 6, fontSize: 11.5, fontWeight: 700, cursor: "pointer" }}
+                                                                style={{ background: "#178A4C", border: "none", color: "white", padding: "4px 10px", borderRadius: 6, fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}
                                                             >
                                                                 SALIN
                                                             </button>
@@ -268,7 +268,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                     })}
                                 </div>
                                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-                                    <button onClick={() => onNavigate("transparansi")} style={{ padding: "11px 22px", borderRadius: 99, fontSize: 12.5, fontWeight: 700, letterSpacing: ".09em", textTransform: "uppercase", border: "1.5px solid rgba(127,199,155,.4)", background: "rgba(127,199,155,.15)", color: "var(--cr)", cursor: "pointer", transition: "all .2s" }}
+                                    <button onClick={() => onNavigate("transparansi")} style={{ padding: "11px 22px", borderRadius: 99, fontSize: 11.5, fontWeight: 700, letterSpacing: ".09em", textTransform: "uppercase", border: "1.5px solid rgba(127,199,155,.4)", background: "rgba(127,199,155,.15)", color: "var(--cr)", cursor: "pointer", transition: "all .2s" }}
                                         onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,199,155,.25)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(127,199,155,.6)"; }}
                                         onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,199,155,.15)"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(127,199,155,.4)"; }}
                                     >
@@ -277,14 +277,14 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 </div>
                             </div>
                             <div className="donasi-panel-light" style={{ background: "linear-gradient(135deg,rgba(23,138,76,.05) 0%,rgba(127,199,155,.05) 100%)", padding: "clamp(24px, 5vw, 44px) clamp(24px, 5vw, 52px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                                <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#178A4C", marginBottom: 12 }}>Doa untuk Donatur</div>
-                                <p dir="rtl" className="fnt" style={{ fontSize: "calc(clamp(16px,3.5vw,22px) + 1.5px)", lineHeight: 1.8, color: "#1C3A2B", fontWeight: 400, marginBottom: 12 }}>
+                                <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#178A4C", marginBottom: 12 }}>Doa untuk Donatur</div>
+                                <p dir="rtl" className="fnt" style={{ fontSize: "calc(clamp(16px,3.5vw,22px) + 0.5px)", lineHeight: 1.8, color: "#1C3A2B", fontWeight: 400, marginBottom: 12 }}>
                                     رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
                                 </p>
-                                <p style={{ fontSize: 14, fontStyle: "italic", lineHeight: 1.7, color: "#5C4A38", marginBottom: 8 }}>
+                                <p style={{ fontSize: 13, fontStyle: "italic", lineHeight: 1.7, color: "#5C4A38", marginBottom: 8 }}>
                                     &quot;Ya Tuhan kami, berilah mereka kebaikan di dunia dan di akhirat, serta lindungilah dari siksa neraka.&quot;
                                 </p>
-                                <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#178A4C", opacity: .65 }}>QS. Al-Baqarah: 201</span>
+                                <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#178A4C", opacity: .65 }}>QS. Al-Baqarah: 201</span>
                             </div>
                         </div>
                     </Reveal>
@@ -296,7 +296,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 <div style={{ maxWidth: 1320, margin: "0 auto" }}>
                     <div className="dlc" style={{ marginBottom: "clamp(32px, 5vw, 48px)" }} />
                     <div style={{ textAlign: "center", marginBottom: "clamp(32px, 6vw, 56px)" }}>
-                        <h2 className="fnt" style={{ fontSize: "calc(clamp(32px, 5vw, 56px) + 1.5px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 0 }}>
+                        <h2 className="fnt" style={{ fontSize: "calc(clamp(32px, 5vw, 56px) + 0.5px)", fontWeight: 560, color: "var(--warna-utama)", lineHeight: 1.15, letterSpacing: "-.02em", marginBottom: 0 }}>
                             Lokasi <span style={{ color: "var(--accent)" }}>Ciburial</span>
                         </h2>
                     </div>
@@ -354,7 +354,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         {/* Close Button */}
                         <button
                             onClick={() => setSelectedDonationMethod(null)}
-                            style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: "50%", background: "#E4F2E6", border: "1px solid #E4F2E6", color: "#0E4D2E", fontSize: 15.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold" }}
+                            style={{ position: "absolute", top: 12, right: 12, width: 28, height: 28, borderRadius: "50%", background: "#E4F2E6", border: "1px solid #E4F2E6", color: "#0E4D2E", fontSize: 14.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold" }}
                         >
                             X
                         </button>
@@ -363,32 +363,32 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         {selectedDonationMethod === "bank" ? (
                             <div style={{ textAlign: "left" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                                    <span style={{ fontSize: 33.5 }}><Landmark size={33.5} strokeWidth={1.5} /></span>
+                                    <span style={{ fontSize: 32.5 }}><Landmark size={32.5} strokeWidth={1.5} /></span>
                                     <div>
-                                        <h3 style={{ fontSize: 19.5, fontWeight: 800, color: "#1C3A2B", margin: 0 }}>Transfer Bank</h3>
+                                        <h3 style={{ fontSize: 18.5, fontWeight: 800, color: "#1C3A2B", margin: 0 }}>Transfer Bank</h3>
                                     </div>
                                 </div>
 
                                 <div style={{ background: "#FFFDF8", border: "1.5px solid #E6DCC8", borderRadius: 12, padding: 16, marginBottom: 16 }}>
-                                    <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#147A42", marginBottom: 6 }}>Nomor Rekening (SeaBank)</div>
-                                    <div style={{ fontSize: 19.5, fontWeight: 800, color: "#17251D", fontFamily: "monospace", letterSpacing: "1.5px" }}>{SEABANK_REKENING}</div>
+                                    <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#147A42", marginBottom: 6 }}>Nomor Rekening (SeaBank)</div>
+                                    <div style={{ fontSize: 18.5, fontWeight: 800, color: "#17251D", fontFamily: "monospace", letterSpacing: "1.5px" }}>{SEABANK_REKENING}</div>
 
                                     <div style={{ height: "1px", background: "#E6DCC8", margin: "12px 0" }}></div>
 
-                                    <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#71806F", marginBottom: 4 }}>Atas Nama</div>
-                                    <div style={{ fontSize: 15.5, fontWeight: 700, color: "#17251D" }}>Ubay Rahmat H</div>
+                                    <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#71806F", marginBottom: 4 }}>Atas Nama</div>
+                                    <div style={{ fontSize: 14.5, fontWeight: 700, color: "#17251D" }}>Ubay Rahmat H</div>
                                 </div>
 
-                                <div style={{ fontSize: 12.5, color: "#0E4D2E", background: "#E4F2E6", border: "1px solid #BFE6CC", borderRadius: 8, padding: 10, display: "flex", gap: 8, alignItems: "center" }}>
-                                    <span><Lightbulb size={17.5} strokeWidth={1.5} /></span>
+                                <div style={{ fontSize: 11.5, color: "#0E4D2E", background: "#E4F2E6", border: "1px solid #BFE6CC", borderRadius: 8, padding: 10, display: "flex", gap: 8, alignItems: "center" }}>
+                                    <span><Lightbulb size={16.5} strokeWidth={1.5} /></span>
                                     <span>SeaBank (Kode: 901) • Transfer sesama/e-wallet gratis.</span>
                                 </div>
                             </div>
                         ) : (
                             <div style={{ padding: "clamp(16px, 4vw, 20px)", textAlign: "center", color: "#6B4A3A", background: "#FAE9E2", borderRadius: 12, border: "1px solid #F3D9CC" }}>
-                                <div style={{ fontSize: 15.5, fontWeight: 700, marginBottom: 8 }}><AlertCircle size={15.5} style={{ display: "inline", marginRight: 4 }} /> Invalid Method</div>
-                                <div style={{ fontSize: 12.5, color: "#9A7A68" }}>Method: <code style={{ background: "#FAE9E2", padding: "2px 6px", borderRadius: 4 }}>{selectedDonationMethod}</code></div>
-                                <div style={{ fontSize: 11.5, marginTop: 8, color: "#A58B6D" }}>Expected: "bank"</div>
+                                <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 8 }}><AlertCircle size={14.5} style={{ display: "inline", marginRight: 4 }} /> Invalid Method</div>
+                                <div style={{ fontSize: 11.5, color: "#9A7A68" }}>Method: <code style={{ background: "#FAE9E2", padding: "2px 6px", borderRadius: 4 }}>{selectedDonationMethod}</code></div>
+                                <div style={{ fontSize: 10.5, marginTop: 8, color: "#A58B6D" }}>Expected: "bank"</div>
                             </div>
                         )}
                     </div>
@@ -417,23 +417,23 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
-                            <div className="story-photo" style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "calc(clamp(30px, 8vw, 50px) + 1.5px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
-                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:41.5px;"><svg xmlns="http://www.w3.org/2000/svg" width="41.5" height="41.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
+                            <div className="story-photo" style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "calc(clamp(30px, 8vw, 50px) + 0.5px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
+                                <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:40.5px;"><svg xmlns="http://www.w3.org/2000/svg" width="40.5" height="40.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
                             </div>
                         </div>
 
                         {/* Body */}
                         <div style={{ position: "relative", zIndex: 1, padding: "clamp(42px, 10vw, 52px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
-                            <button aria-label="Tutup Story" onClick={tutupStory} style={{ position: "absolute", zIndex: 3, top: 18, right: "clamp(22px, 6vw, 42px)", minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "transparent", border: "1px solid rgba(23,61,41,.45)", color: "#173D29", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 16.5, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#178A4C"; e.currentTarget.style.borderColor = "rgba(23,138,76,.82)"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#173D29"; e.currentTarget.style.borderColor = "rgba(23,61,41,.45)"; }}>[ x ]</button>
+                            <button aria-label="Tutup Story" onClick={tutupStory} style={{ position: "absolute", zIndex: 3, top: 18, right: "clamp(22px, 6vw, 42px)", minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "transparent", border: "1px solid rgba(23,61,41,.45)", color: "#173D29", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15.5, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#178A4C"; e.currentTarget.style.borderColor = "rgba(23,138,76,.82)"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#173D29"; e.currentTarget.style.borderColor = "rgba(23,61,41,.45)"; }}>[ x ]</button>
                             <div className="story-name" style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
-                                    <div style={{ fontSize: "calc(clamp(18px, 4.8vw, 21px) + 1.5px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
-                                    <div style={{ position: "relative", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "calc(clamp(14px, 3.9vw, 16px) + 1.5px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>
+                                    <div style={{ fontSize: "calc(clamp(18px, 4.8vw, 21px) + 0.5px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
+                                    <div style={{ position: "relative", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "calc(clamp(14px, 3.9vw, 16px) + 0.5px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>
                                         <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>{storyLabel}</span>
                                         <span aria-hidden="true" style={{ visibility: "hidden" }}>{storyLabel}</span>
                                         <span aria-hidden="true" style={{ position: "absolute", left: 0, top: 0 }}>{storyLabel.slice(0, labelChars)}</span>
                                     </div>
-                                    <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "calc(clamp(11px, 3.1vw, 13px) + 1.5px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
+                                    <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "calc(clamp(11px, 3.1vw, 13px) + 0.5px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
                                 </div>
                             </div>
 
@@ -470,8 +470,8 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
  .story-sentence:nth-child(1) { animation-delay: .55s; }
  .story-sentence:nth-child(2) { animation-delay: .8s; }
  .story-sentence:nth-child(3) { animation-delay: 1.05s; }
- .story-philosophy { font-size: calc(clamp(21px, 5.7vw, 26px) + 1.5px) !important; line-height: 1.58 !important; }
- .story-closing { font-size: calc(clamp(18px, 5vw, 25px) + 1.5px) !important; line-height: 1.45 !important; }
+ .story-philosophy { font-size: calc(clamp(21px, 5.7vw, 26px) + 0.5px) !important; line-height: 1.58 !important; }
+ .story-closing { font-size: calc(clamp(18px, 5vw, 25px) + 0.5px) !important; line-height: 1.45 !important; }
  .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #178A4C; opacity: 0; }
  .story-cursor-typing { opacity: 1; }
  .story-cursor-blink { opacity: 1; animation: storyCursorBlink 1.1s steps(1, end) infinite; }

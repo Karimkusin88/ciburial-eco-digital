@@ -21,10 +21,10 @@ export default function PortalClient({
       className="admin-page"
       style={{ maxWidth: 860, margin: "0 auto", padding: "clamp(24px,5vw,44px) 18px 96px" }}
     >
-      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+      <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
         {label}
       </p>
-      <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "calc(clamp(28px,5vw,42px) + 1.5px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
+      <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "calc(clamp(28px,5vw,42px) + 0.5px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
         {namaPwa}
       </h1>
       <p style={{ margin: "0 0 18px", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
@@ -34,7 +34,7 @@ export default function PortalClient({
       </p>
       <div style={{ marginBottom: 24 }}>
         <TombolPasangAdmin nama={namaPwa} />
-        <p style={{ margin: "12px 0 0", maxWidth: 560, fontSize: 14.5, lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
+        <p style={{ margin: "12px 0 0", maxWidth: 560, fontSize: 13.5, lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
           Pernah memasang aplikasi admin lama? Hapus dulu ikon lama itu dari
           layar utama, lalu pasang portal ini dari halaman ini. Tanpa itu
           Chrome bisa mengira aplikasi ini sudah terpasang.
@@ -51,10 +51,10 @@ export default function PortalClient({
               border: "1px solid var(--warna-garis)", textDecoration: "none",
             }}
           >
-            <span style={{ fontSize: 16.5, fontWeight: 800, color: "var(--warna-utama)" }}>
+            <span style={{ fontSize: 15.5, fontWeight: 800, color: "var(--warna-utama)" }}>
               {t.label}<BadgeMerah jumlah={badge[t.href] ?? 0} />
             </span>
-            <span style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>{t.desc}</span>
+            <span style={{ fontSize: 12.5, color: "var(--warna-teks-lembut)" }}>{t.desc}</span>
           </a>
         ))}
       </nav>

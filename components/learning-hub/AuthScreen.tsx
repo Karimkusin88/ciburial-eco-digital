@@ -53,15 +53,15 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
   if (mode === "email-login" || mode === "email-register") return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "clamp(20px, 4vw, 32px) 20px", position: "relative", zIndex: 1 }}>
       <div className="lh-card" style={{ padding: "clamp(24px, 5vw, 40px) clamp(20px, 4vw, 36px)", maxWidth: 420, width: "100%", textAlign: "center", animation: "fadeInUp .5s ease both" }}>
-        <div style={{ color: "var(--warna-utama)", marginBottom: 12, display: "flex", justifyContent: "center" }}><Lock size={45.5} /></div>
-        <h2 className="fnt" style={{ fontSize: 25.5, fontWeight: 600, color: "var(--warna-utama)", marginBottom: 10 }}>Masuk Email Sedang Ditutup</h2>
-        <p style={{ fontSize: 15.5, color: "var(--warna-teks-samar)", lineHeight: 1.7 }}>
+        <div style={{ color: "var(--warna-utama)", marginBottom: 12, display: "flex", justifyContent: "center" }}><Lock size={44.5} /></div>
+        <h2 className="fnt" style={{ fontSize: 24.5, fontWeight: 600, color: "var(--warna-utama)", marginBottom: 10 }}>Masuk Email Sedang Ditutup</h2>
+        <p style={{ fontSize: 14.5, color: "var(--warna-teks-samar)", lineHeight: 1.7 }}>
           Demi keamanan, masuk dengan email dan password kami matikan sementara
           sampai sistem akun yang aman siap. Warga Ciburial tetap bisa masuk
           dengan menempelkan e-KTP. Pengguna umum, mohon tunggu kabar berikutnya
           dari pengelola Ruang Belajar.
         </p>
-        <button onClick={() => setMode("landing")} className="lh-btn lh-btn-primary" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "24px auto 0", padding: "12px 28px" }}><ArrowLeft size={17.5}/> Kembali</button>
+        <button onClick={() => setMode("landing")} className="lh-btn lh-btn-primary" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "24px auto 0", padding: "12px 28px" }}><ArrowLeft size={16.5}/> Kembali</button>
       </div>
     </div>
   );
@@ -71,13 +71,13 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "clamp(24px, 5vw, 40px) 20px", position: "relative", zIndex: 1 }}>
       {/* Hero */}
       <div style={{ textAlign: "center", marginBottom: 40, animation: "fadeInUp .6s ease both" }}>
-        <div style={{ marginBottom: 16, fontSize: 12.5, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-utama-lembut)" }}>
+        <div style={{ marginBottom: 16, fontSize: 11.5, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-utama-lembut)" }}>
           Ruang Belajar Warga Ciburial
         </div>
-        <h1 className="fnt lh-hero-title" style={{ fontSize: "calc(clamp(40px,8vw,64px) + 1.5px)", fontWeight: 300, letterSpacing: "-.03em", color: "var(--warna-utama)", lineHeight: 1.1, marginBottom: 12 }}>
+        <h1 className="fnt lh-hero-title" style={{ fontSize: "calc(clamp(40px,8vw,64px) + 0.5px)", fontWeight: 300, letterSpacing: "-.03em", color: "var(--warna-utama)", lineHeight: 1.1, marginBottom: 12 }}>
           Ruang Belajar
         </h1>
-        <p style={{ fontSize: "calc(clamp(14px,2vw,17px) + 1.5px)", color: "var(--warna-teks-samar)", maxWidth: 480, margin: "0 auto", lineHeight: 1.7 }}>
+        <p style={{ fontSize: "calc(clamp(14px,2vw,17px) + 0.5px)", color: "var(--warna-teks-samar)", maxWidth: 480, margin: "0 auto", lineHeight: 1.7 }}>
           Akses perpustakaan digital, lab komputer, video pelatihan, dan materi belajar lainnya untuk warga Ciburial.
         </p>
       </div>
@@ -87,38 +87,38 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
 
         {/* Warga Ciburial — NFC */}
         <div className="lh-card" style={{ flex: 1, padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 28px)", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 700, color: "var(--warna-sukses)" }}><Home size={15.5}/> Warga Ciburial</div>
-          <h3 className="fnt" style={{ fontSize: 23.5, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk dengan e-KTP</h3>
-          <p style={{ fontSize: 14.5, color: "var(--warna-teks-samar)", lineHeight: 1.6, maxWidth: 260 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: "var(--warna-sukses)" }}><Home size={14.5}/> Warga Ciburial</div>
+          <h3 className="fnt" style={{ fontSize: 22.5, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk dengan e-KTP</h3>
+          <p style={{ fontSize: 13.5, color: "var(--warna-teks-samar)", lineHeight: 1.6, maxWidth: 260 }}>
             Tempelkan e-KTP di HP untuk masuk langsung — khusus warga Kampung Ciburial.
           </p>
 
           <AnimasiTempelKartu scanning={scanning} label="Ruang Belajar" />
           <button onClick={scanning ? stopNFC : startNFC} className="lh-btn lh-btn-primary" style={{ padding: "12px 28px" }}>{scanning ? "Berhenti Memindai" : "Aktifkan Pemindai e-KTP"}</button>
-          <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", opacity: .6, display: "flex", alignItems: "center", gap: 4 }}><Info size={11.5}/> HP Android · NFC aktif</div>
+          <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", opacity: .6, display: "flex", alignItems: "center", gap: 4 }}><Info size={10.5}/> HP Android · NFC aktif</div>
         </div>
 
         {/* Divider */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
           <div style={{ width: 1, flex: 1, background: "linear-gradient(to bottom, transparent, var(--warna-garis), transparent)" }} />
-          <span style={{ fontSize: 13.5, color: "var(--warna-teks-samar)", fontWeight: 600, padding: "6px 12px", background: "var(--warna-latar)", borderRadius: 8 }}>atau</span>
+          <span style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", fontWeight: 600, padding: "6px 12px", background: "var(--warna-latar)", borderRadius: 8 }}>atau</span>
           <div style={{ width: 1, flex: 1, background: "linear-gradient(to bottom, transparent, var(--warna-garis), transparent)" }} />
         </div>
 
         {/* User Luar — Email */}
         <div className="lh-card" style={{ flex: 1, padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 28px)", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 700, color: "var(--warna-tanah)" }}><Globe size={15.5}/> Pengguna Umum</div>
-          <h3 className="fnt" style={{ fontSize: 23.5, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk / Daftar</h3>
-          <p style={{ fontSize: 14.5, color: "var(--warna-teks-samar)", lineHeight: 1.6, maxWidth: 260 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: "var(--warna-tanah)" }}><Globe size={14.5}/> Pengguna Umum</div>
+          <h3 className="fnt" style={{ fontSize: 22.5, fontWeight: 600, color: "var(--warna-utama)" }}>Masuk / Daftar</h3>
+          <p style={{ fontSize: 13.5, color: "var(--warna-teks-samar)", lineHeight: 1.6, maxWidth: 260 }}>
             Gunakan email dan password untuk mengakses materi pembelajaran digital.
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", marginTop: 4 }}>
             <button onClick={() => setMode("email-login")} className="lh-btn lh-btn-primary" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <Mail size={19.5} /> Masuk dengan Email
+              <Mail size={18.5} /> Masuk dengan Email
             </button>
             <button onClick={() => setMode("email-register")} className="lh-btn lh-btn-outline" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <UserPlus size={19.5} /> Buat Akun Baru
+              <UserPlus size={18.5} /> Buat Akun Baru
             </button>
           </div>
         </div>
@@ -126,7 +126,7 @@ export function AuthScreen({ onLogin, showToast }: AuthProps) {
 
       {/* Footer */}
       <div style={{ marginTop: 48, textAlign: "center", animation: "fadeInUp .6s ease .3s both" }}>
-        <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", opacity: .4, letterSpacing: ".12em", fontWeight: 600 }}>CIBURIAL ECO DIGITAL · RUANG BELAJAR</div>
+        <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", opacity: .4, letterSpacing: ".12em", fontWeight: 600 }}>CIBURIAL ECO DIGITAL · RUANG BELAJAR</div>
       </div>
     </div>
   );

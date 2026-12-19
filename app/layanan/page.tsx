@@ -61,7 +61,7 @@ export default function LayananPage() {
         }}
       >
         <div style={{ maxWidth: 1100, margin: "0 auto", height: 60, padding: "0 clamp(14px,4vw,28px)", display: "flex", alignItems: "center", gap: 18 }}>
-          <Link href="/" className="fnt" style={{ marginRight: "auto", color: "var(--warna-utama-pekat)", fontSize: 21.5, fontWeight: 600, letterSpacing: "-.02em", textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
+          <Link href="/" className="fnt" style={{ marginRight: "auto", color: "var(--warna-utama-pekat)", fontSize: 20.5, fontWeight: 600, letterSpacing: "-.02em", textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
             Ciburial
           </Link>
           <nav className="layanan-nav-desktop" aria-label={teks(bahasa, "Navigasi utama", "Main navigation")} style={{ display: "none", alignItems: "center", gap: 4 }}>
@@ -79,20 +79,20 @@ export default function LayananPage() {
             aria-label={teks(bahasa, "Buka pencarian", "Open search")}
             style={{ width: 34, height: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 99, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks-lembut)", cursor: "pointer", flexShrink: 0 }}
           >
-            <Search size={16.5} strokeWidth={1.7} />
+            <Search size={15.5} strokeWidth={1.7} />
           </button>
           <TombolBahasa />
         </div>
       </header>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "clamp(34px,6vw,72px) clamp(16px,4vw,28px) clamp(42px,7vw,84px)" }}>
-        <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+        <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
           {teks(bahasa, "Layanan Warga", "Resident Services")}
         </p>
-        <h1 className="fnt" style={{ margin: "8px 0 0", maxWidth: 720, fontSize: "calc(clamp(40px,8vw,68px) + 1.5px)", lineHeight: 1.04, fontWeight: 550, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
+        <h1 className="fnt" style={{ margin: "8px 0 0", maxWidth: 720, fontSize: "calc(clamp(40px,8vw,68px) + 0.5px)", lineHeight: 1.04, fontWeight: 550, letterSpacing: "-.025em", color: "var(--warna-utama)" }}>
           {teks(bahasa, "Layanan untuk warga", "Services for residents")}
         </h1>
-        <p style={{ margin: "16px 0 0", maxWidth: 620, fontSize: "calc(clamp(14px,2.6vw,17px) + 1.5px)", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
+        <p style={{ margin: "16px 0 0", maxWidth: 620, fontSize: "calc(clamp(14px,2.6vw,17px) + 0.5px)", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
           {teks(bahasa, "Layanannya banyak, jadi kami kelompokkan. Buka saja yang dibutuhkan.", "There are quite a few services, so we have grouped them. Just open the one you need.")}
         </p>
 
@@ -101,7 +101,7 @@ export default function LayananPage() {
             <section key={kelompok.judul} aria-labelledby={`layanan-${kelompok.judul}`}>
               <h2
                 id={`layanan-${kelompok.judul}`}
-                style={{ margin: "0 0 12px", fontSize: 12.5, fontWeight: 800, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-teks-samar)" }}
+                style={{ margin: "0 0 12px", fontSize: 11.5, fontWeight: 800, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-teks-samar)" }}
               >
                 {teks(bahasa, kelompok.judul, kelompok.judulEn)}
               </h2>
@@ -147,13 +147,13 @@ export default function LayananPage() {
                         color: "var(--warna-utama-sedang)",
                       }}
                     >
-                      {item.ikon === "kalender" ? <CalendarDays size={25.5} strokeWidth={1.6} /> : <IkonArt jenis={item.ikon} ukuran={32} />}
+                      {item.ikon === "kalender" ? <CalendarDays size={24.5} strokeWidth={1.6} /> : <IkonArt jenis={item.ikon} ukuran={32} />}
                     </span>
                     <span style={{ minWidth: 0 }}>
-                      <strong style={{ display: "block", fontSize: 17.5, lineHeight: 1.25, color: "var(--warna-utama)" }}>
+                      <strong style={{ display: "block", fontSize: 16.5, lineHeight: 1.25, color: "var(--warna-utama)" }}>
                         {teks(bahasa, item.judul, item.judulEn)}
                       </strong>
-                      <span style={{ display: "block", marginTop: 3, fontSize: 14.5, lineHeight: 1.45, color: "var(--warna-teks-lembut)" }}>
+                      <span style={{ display: "block", marginTop: 3, fontSize: 13.5, lineHeight: 1.45, color: "var(--warna-teks-lembut)" }}>
                         {teks(bahasa, item.desc, item.descEn)}
                       </span>
                     </span>
@@ -186,7 +186,7 @@ function gayaMenu(active: boolean): React.CSSProperties {
     borderRadius: 99,
     background: active ? "var(--warna-utama-pekat)" : "transparent",
     color: active ? "#FAF7F1" : "var(--warna-teks-lembut)",
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: 700,
     letterSpacing: ".08em",
     textTransform: "uppercase",

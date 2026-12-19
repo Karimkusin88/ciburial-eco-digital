@@ -84,9 +84,9 @@ function unduhCsv(namaBerkas: string, baris: (string | number)[][]) {
   URL.revokeObjectURL(url);
 }
 
-const LS = { fontSize: 12.5, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
-const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 17.5, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
-const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 15.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
+const LS = { fontSize: 11.5, fontWeight: 800 as const, color: "var(--warna-teks-lembut)", letterSpacing: "0.08em", textTransform: "uppercase" as const, display: "block", marginBottom: 6 };
+const IS = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", fontSize: 16.5, background: "var(--warna-permukaan)", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit", color: "var(--warna-teks)", fontWeight: 600, minHeight: 48 };
+const BTN = { minHeight: 44, padding: "0 16px", borderRadius: 12, border: "none", background: "var(--warna-aksi)", color: "white", fontSize: 14.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" } as const;
 const BTN_LEMBUT = { ...BTN, background: "var(--warna-permukaan)", color: "var(--warna-utama)", border: "1.5px solid var(--warna-garis)" } as const;
 const BTN_BAHAYA = { ...BTN, background: "var(--warna-bahaya-latar)", color: "var(--warna-bahaya)", border: "1.5px solid var(--warna-garis)" } as const;
 const KARTU = { background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", borderRadius: 18, padding: 18, boxShadow: "var(--bayangan-kartu)" } as const;
@@ -99,7 +99,7 @@ function ChipStatus({ status }: { status: string }) {
     : status === "terjadwal" ? "var(--warna-permukaan-lembut)"
     : status === "alpa" ? "var(--warna-bahaya-latar)" : "var(--warna-peringatan-latar)";
   return (
-    <span style={{ fontSize: 13.5, fontWeight: 800, color: warna, background: latar, padding: "4px 10px", borderRadius: 99, whiteSpace: "nowrap" }}>
+    <span style={{ fontSize: 12.5, fontWeight: 800, color: warna, background: latar, padding: "4px 10px", borderRadius: 99, whiteSpace: "nowrap" }}>
       {LABEL_STATUS[status] ?? status}
     </span>
   );
@@ -326,7 +326,7 @@ export default function AdminRondaPage() {
         <option value="">— Pilih warga ronda —</option>
         {wargaTersaring.map((a) => <option key={a.id} value={a.id}>{labelWarga(a)}</option>)}
       </select>
-      <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
         Hanya kepala KK dan anak laki-laki di atas 20 tahun, kakek-kakek di atas 60 tahun tidak dimasukkan. Anak yang tanggal lahir/jenis kelaminnya belum ada di data warga tidak tampil.
       </div>
     </div>
@@ -352,7 +352,7 @@ export default function AdminRondaPage() {
           <option value="">— Pilih warga ronda —</option>
           {opsi.map((a) => <option key={a.id} value={a.id}>{labelWarga(a)}</option>)}
         </select>
-        <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
           {wargaBelumRegu.length === 0
             ? "Semua warga layak sudah masuk regu. Keluarkan dulu dari regunya bila mau dipindah hari."
             : "Hanya kepala KK dan anak laki-laki di atas 20 tahun yang belum masuk regu mana pun; kakek-kakek di atas 60 tahun tidak dimasukkan."}
@@ -393,15 +393,15 @@ export default function AdminRondaPage() {
   return (
     <div className="admin-page" style={{ minHeight: "100vh", background: "var(--warna-latar)", color: "var(--warna-teks)" }}>
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 15.5, fontWeight: 700, boxShadow: "0 10px 25px rgba(23,61,41,0.3)", width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)", color: "white", padding: "12px 24px", borderRadius: 99, zIndex: 999, fontSize: 14.5, fontWeight: 700, boxShadow: "0 10px 25px rgba(23,61,41,0.3)", width: "max-content", maxWidth: "calc(100vw - 32px)", textAlign: "center", lineHeight: 1.45 }}>
           {toast.msg}
         </div>
       )}
 
       <header style={{ background: "var(--warna-utama-pekat)", color: "#FFFDF8", padding: "22px 20px 44px", borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: -28 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: "0.14em", color: "var(--warna-aksi-terang)", marginBottom: 6 }}>ADMIN RONDA · CIBURIAL ECO DIGITAL</div>
-        <h1 style={{ margin: "0 0 6px", fontSize: 27.5, fontWeight: 800 }}>Ronda</h1>
-        <p style={{ margin: 0, color: "rgba(255,253,248,0.85)", fontSize: 15.5, maxWidth: 560, lineHeight: 1.55 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", color: "var(--warna-aksi-terang)", marginBottom: 6 }}>ADMIN RONDA · CIBURIAL ECO DIGITAL</div>
+        <h1 style={{ margin: "0 0 6px", fontSize: 26.5, fontWeight: 800 }}>Ronda</h1>
+        <p style={{ margin: 0, color: "rgba(255,253,248,0.85)", fontSize: 14.5, maxWidth: 560, lineHeight: 1.55 }}>
           Regu Senin–Minggu, petugas terjadwal per malam, izin/tukar/kontribusi, laporan kejadian, dan siaran keamanan. Poin Ronda sedang dipause, khusus Bank Sampah.
         </p>
       </header>
@@ -417,7 +417,7 @@ export default function AdminRondaPage() {
               style={tab === t ? { background: "var(--warna-aksi)", color: "white", borderColor: "var(--warna-aksi)" } : {}}>
               {label}
               {t === "laporan" && laporan.filter((l) => l.status === "baru").length > 0 && (
-                <span style={{ background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 12.5, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, marginLeft: 6 }}>
+                <span style={{ background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 11.5, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, marginLeft: 6 }}>
                   {laporan.filter((l) => l.status === "baru").length}
                 </span>
               )}
@@ -426,7 +426,7 @@ export default function AdminRondaPage() {
         </div>
 
         {sqlBelumAda && (
-          <div style={{ background: "var(--warna-peringatan-latar)", border: "1px solid var(--warna-garis)", borderRadius: 16, padding: "14px 16px", marginBottom: 16, fontSize: 15.5, lineHeight: 1.6 }}>
+          <div style={{ background: "var(--warna-peringatan-latar)", border: "1px solid var(--warna-garis)", borderRadius: 16, padding: "14px 16px", marginBottom: 16, fontSize: 14.5, lineHeight: 1.6 }}>
             <strong>Penyimpanan Ronda lengkap belum siap.</strong> Hubungi Admin Utama agar regu, petugas terjadwal, laporan, dan siaran keamanan aktif. Sampai itu, tap e-KTP masih diterima tanpa daftar petugas.
           </div>
         )}
@@ -437,7 +437,7 @@ export default function AdminRondaPage() {
             <div style={KARTU}>
               {pilihJadwalEl}
               {jadwalAktif && (
-                <div style={{ marginTop: 14, fontSize: 15.5, lineHeight: 1.65 }}>
+                <div style={{ marginTop: 14, fontSize: 14.5, lineHeight: 1.65 }}>
                   <strong>{jadwalAktif.regu_nama ?? "Regu belum diatur"}</strong> · {fmtTgl(jadwalAktif.tanggal)} pukul {String(jadwalAktif.jam_mulai).slice(0, 5)}–{String(jadwalAktif.jam_selesai).slice(0, 5)} WIB.
                   <br />
                   Petugas {petugasAktif.length} orang: {ringkasAktif.hadir} hadir, {ringkasAktif.terjadwal} belum absen
@@ -460,18 +460,18 @@ export default function AdminRondaPage() {
                   Isi regu harian jadwal mendatang
                 </button>
               </div>
-              <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+              <p style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
                 Pengingat WA hanya ke petugas terjadwal malam itu, bukan semua warga. Pengingat tugas otomatis pagi hari-H, susulan belum hadir pukul 21.30, ringkasan pagi ke ketua regu.
               </p>
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Petugas malam ini</h3>
-              <p style={{ margin: "0 0 14px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Petugas malam ini</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                 Hanya nama di daftar ini yang bisa tap e-KTP. Berhalangan bisa dicatat izin, sakit, tukar jadwal dengan pengganti, atau kontribusi uang yang masuk Transparansi.
               </p>
               {petugasAktif.length === 0 ? (
-                <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+                <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                   Belum ada petugas untuk jadwal ini. Isi regu di tab Regu, lalu terapkan regu harinya, atau tambah petugas manual di bawah.
                 </p>
               ) : petugasAktif.map((p) => {
@@ -481,8 +481,8 @@ export default function AdminRondaPage() {
                   <div key={p.id} style={{ borderTop: "1px solid var(--warna-garis)", padding: "12px 0" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                       <div style={{ flex: 1, minWidth: 160 }}>
-                        <div style={{ fontWeight: 800, fontSize: 16.5 }}>{p.nama}</div>
-                        <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.5 }}>
+                        <div style={{ fontWeight: 800, fontSize: 15.5 }}>{p.nama}</div>
+                        <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.5 }}>
                           {p.regu_nama ?? ""}
                           {p.status === "tukar" && p.pengganti_nama ? ` · diganti ${p.pengganti_nama}` : ""}
                           {p.status === "kontribusi" && p.kontribusi_rp ? ` · ${fmtRp(p.kontribusi_rp)}` : ""}
@@ -527,7 +527,7 @@ export default function AdminRondaPage() {
                             <input type="number" min={1000} step={1000} value={f.kontribusi} style={IS}
                               placeholder="Contoh: 10000"
                               onChange={(e) => setStatusForm({ ...statusForm, [p.id]: { ...f, kontribusi: e.target.value } })} />
-                            <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
+                            <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 6, lineHeight: 1.5 }}>
                               Tercatat masuk buku kas Transparansi sebagai Kontribusi Ronda.
                             </div>
                           </div>
@@ -551,7 +551,7 @@ export default function AdminRondaPage() {
               })}
 
               <div style={{ borderTop: "1px solid var(--warna-garis)", paddingTop: 16, marginTop: 8 }}>
-                <h4 style={{ margin: "0 0 10px", fontSize: 16.5 }}>Tambah petugas manual</h4>
+                <h4 style={{ margin: "0 0 10px", fontSize: 15.5 }}>Tambah petugas manual</h4>
                 {pilihWargaEl}
                 <button disabled={sibuk || !pilihWarga || !activeJadwal} style={{ ...BTN, marginTop: 12 }}
                   onClick={async () => {
@@ -563,14 +563,14 @@ export default function AdminRondaPage() {
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Sudah absen ({absensiAktif.length})</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Sudah absen ({absensiAktif.length})</h3>
               {absensiAktif.length === 0 ? (
-                <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen untuk jadwal ini.</p>
+                <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen untuk jadwal ini.</p>
               ) : absensiAktif.map((a) => (
                 <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                   <div style={{ flex: 1, minWidth: 160 }}>
                     <div style={{ fontWeight: 800 }}>{a.nama}</div>
-                    <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>
+                    <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)" }}>
                       {a.metode === "nfc" ? "e-KTP" : "Manual admin"} · {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB{a.telat ? " · telat" : ""}
                     </div>
                   </div>
@@ -585,8 +585,8 @@ export default function AdminRondaPage() {
         {tab === "regu" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Regu Senin–Minggu</h3>
-              <p style={{ margin: "0 0 14px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Regu Senin–Minggu</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                 Tujuh regu mengikuti hari: Senin malam Regu Senin, Selasa malam Regu Selasa, dan seterusnya sampai Minggu. Isinya hanya kepala KK dan anak laki-laki di atas 20 tahun, kakek-kakek di atas 60 tahun tidak dimasukkan ({wargaLayak.length} warga layak dari data warga). Generate otomatis menyusun ulang semuanya ke tujuh regu, tidak ada yang kelewat, jumlah tiap regu seimbang dan tiap regu campuran anak muda dan orang tua. Atau buat regunya saja lalu isi manual per regu di bawah. Ketua regu menerima ringkasan pagi lewat WA pribadi.
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -603,11 +603,11 @@ export default function AdminRondaPage() {
                   Terapkan ke jadwal mendatang
                 </button>
               </div>
-              <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+              <p style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
                 Generate juga mengeluarkan anggota regu lama yang tidak layak (istri, anak 20 tahun ke bawah, dan sebagainya) atau dobel di dua regu. Petugas malam yang sudah terjadwal tidak berubah.
               </p>
               {wargaLayak.length < 14 && (
-                <p style={{ fontSize: 14.5, color: "var(--warna-peringatan)", lineHeight: 1.6, margin: "10px 0 0", fontWeight: 700 }}>
+                <p style={{ fontSize: 13.5, color: "var(--warna-peringatan)", lineHeight: 1.6, margin: "10px 0 0", fontWeight: 700 }}>
                   Baru {wargaLayak.length} warga layak ronda di data warga, jadi generate membaginya rata ke tujuh regu
                   ({HARI_REGU.map((_, i) => Math.floor(wargaLayak.length / 7) + (i < wargaLayak.length % 7 ? 1 : 0)).join("-")} orang per regu Senin–Minggu).
                   Lengkapi data warga (kepala KK dan anak laki-laki di atas 20 tahun beserta tanggal lahirnya) di admin Warga, lalu generate lagi supaya tiap regu lebih ramai.
@@ -616,7 +616,7 @@ export default function AdminRondaPage() {
             </div>
 
             {regu.length === 0 && (
-              <div style={KARTU}><p style={{ margin: 0, fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>Belum ada regu. Tekan Generate regu Senin–Minggu di atas, isi otomatis atau manual.</p></div>
+              <div style={KARTU}><p style={{ margin: 0, fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>Belum ada regu. Tekan Generate regu Senin–Minggu di atas, isi otomatis atau manual.</p></div>
             )}
             {[...regu].sort((a, b) => {
               const ia = HARI_REGU.findIndex((h) => a.nama.toLowerCase().includes(h.toLowerCase()));
@@ -627,7 +627,7 @@ export default function AdminRondaPage() {
               return (
                 <div key={r.id} style={KARTU}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-                    <h3 style={{ margin: 0, fontSize: 18.5, flex: 1 }}>{r.nama} <span style={{ color: "var(--warna-teks-lembut)", fontSize: 14.5, fontWeight: 600 }}>({anggota.length} orang)</span></h3>
+                    <h3 style={{ margin: 0, fontSize: 17.5, flex: 1 }}>{r.nama} <span style={{ color: "var(--warna-teks-lembut)", fontSize: 13.5, fontWeight: 600 }}>({anggota.length} orang)</span></h3>
                     <button disabled={sibuk} style={BTN_LEMBUT}
                       onClick={() => aksiRonda({ aksi: "ubah_regu", id: r.id, aktif: !r.aktif })}>
                       {r.aktif ? "Nonaktifkan" : "Aktifkan"}
@@ -637,13 +637,13 @@ export default function AdminRondaPage() {
                       Hapus regu
                     </button>
                   </div>
-                  {!r.aktif && <p style={{ fontSize: 14.5, color: "var(--warna-peringatan)", margin: "0 0 10px" }}>Regu nonaktif, tidak ikut giliran jadwal baru.</p>}
+                  {!r.aktif && <p style={{ fontSize: 13.5, color: "var(--warna-peringatan)", margin: "0 0 10px" }}>Regu nonaktif, tidak ikut giliran jadwal baru.</p>}
                   {anggota.length === 0 ? (
-                    <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada anggota.</p>
+                    <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada anggota.</p>
                   ) : anggota.map((a) => (
                     <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                       <div style={{ flex: 1, minWidth: 160, fontWeight: 700 }}>
-                        {a.nama}{a.ketua && <span style={{ color: "var(--warna-aksi)", fontSize: 14, fontWeight: 800 }}> · Ketua regu</span>}
+                        {a.nama}{a.ketua && <span style={{ color: "var(--warna-aksi)", fontSize: 13, fontWeight: 800 }}> · Ketua regu</span>}
                       </div>
                       {!a.ketua && (
                         <button disabled={sibuk} style={BTN_LEMBUT}
@@ -670,7 +670,7 @@ export default function AdminRondaPage() {
         {tab === "jadwal" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 14px", fontSize: 19.5 }}>Buat jadwal ronda</h3>
+              <h3 style={{ margin: "0 0 14px", fontSize: 18.5 }}>Buat jadwal ronda</h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(200px,100%),1fr))", gap: 12 }}>
                 <div>
                   <label style={LS}>Tanggal</label>
@@ -708,13 +708,13 @@ export default function AdminRondaPage() {
                   Isi petugas jadwal mendatang
                 </button>
               </div>
-              <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+              <p style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
                 Absensi dibuka 30 menit sebelum jam mulai dan ditutup 1 jam sesudah jam selesai, jadi tap lewat tengah malam tetap masuk jadwal malam itu.
               </p>
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Daftar jadwal</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Daftar jadwal</h3>
               {[...jadwal].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 60).map((j) => {
                 const pt = petugas.filter((p) => p.jadwal_id === j.id);
                 const hadir = pt.filter((p) => p.status === "hadir").length;
@@ -722,7 +722,7 @@ export default function AdminRondaPage() {
                   <div key={j.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                     <div style={{ flex: 1, minWidth: 200 }}>
                       <div style={{ fontWeight: 800 }}>{fmtTgl(j.tanggal)}{j.regu_nama ? ` · ${j.regu_nama}` : ""}</div>
-                      <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>
+                      <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)" }}>
                         {String(j.jam_mulai).slice(0, 5)}–{String(j.jam_selesai).slice(0, 5)} WIB · {pt.length} petugas · {hadir} hadir
                         {pt.length === 0 && " · belum ada petugas"}
                       </div>
@@ -740,7 +740,7 @@ export default function AdminRondaPage() {
                   </div>
                 );
               })}
-              {jadwal.length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal ronda.</p>}
+              {jadwal.length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal ronda.</p>}
             </div>
           </div>
         )}
@@ -749,13 +749,13 @@ export default function AdminRondaPage() {
         {tab === "pindai" && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 16 }}>
             <div style={{ ...KARTU, textAlign: "center" }}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Pindai e-KTP petugas</h3>
-              <p style={{ margin: "0 0 16px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Pindai e-KTP petugas</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                 Hanya petugas terjadwal malam itu yang diterima. Yang tidak terjadwal ditolak otomatis.
               </p>
               <div style={{ textAlign: "left", marginBottom: 16 }}>{pilihJadwalEl}</div>
               <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
-              <div style={{ fontSize: 14.5, fontWeight: 600, color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)", margin: "14px 0", textAlign: "center" }}>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: scanning ? "var(--warna-aksi)" : "var(--warna-teks-samar)", margin: "14px 0", textAlign: "center" }}>
                 {scanning ? "Tempelkan e-KTP ke belakang HP…" : "Pemindai NFC belum aktif"}
               </div>
               {lastScan && (
@@ -770,8 +770,8 @@ export default function AdminRondaPage() {
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Catat manual (lupa e-KTP)</h3>
-              <p style={{ margin: "0 0 14px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Catat manual (lupa e-KTP)</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
                 Untuk petugas yang lupa membawa e-KTP atau pengganti tukar jadwal. Statusnya langsung tercatat hadir malam itu, termasuk jadwal semalam lewat tengah malam.
               </p>
               <div style={{ marginBottom: 14 }}>{pilihJadwalEl}</div>
@@ -780,19 +780,19 @@ export default function AdminRondaPage() {
                 onClick={async () => { await catatManual(pilihWarga); setPilihWarga(""); }}>
                 Catat hadir manual
               </button>
-              <h4 style={{ margin: "22px 0 10px", fontSize: 16.5 }}>Sudah absen jadwal ini ({absensiAktif.length})</h4>
+              <h4 style={{ margin: "22px 0 10px", fontSize: 15.5 }}>Sudah absen jadwal ini ({absensiAktif.length})</h4>
               {absensiAktif.map((a) => (
                 <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                   <div style={{ flex: 1, minWidth: 140, fontWeight: 700 }}>
                     {a.nama}
-                    <span style={{ fontWeight: 600, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+                    <span style={{ fontWeight: 600, color: "var(--warna-teks-lembut)", fontSize: 13 }}>
                       {" "}· {a.metode === "nfc" ? "e-KTP" : "Manual"}{a.telat ? " · telat" : ""}
                     </span>
                   </div>
                   <button disabled={sibuk} style={BTN_BAHAYA} onClick={() => hapusAbsensi(a.id, a.nama)}>Hapus</button>
                 </div>
               ))}
-              {absensiAktif.length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen.</p>}
+              {absensiAktif.length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada yang absen.</p>}
             </div>
           </div>
         )}
@@ -801,7 +801,7 @@ export default function AdminRondaPage() {
         {tab === "laporan" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 14px", fontSize: 19.5 }}>Catat laporan kejadian</h3>
+              <h3 style={{ margin: "0 0 14px", fontSize: 18.5 }}>Catat laporan kejadian</h3>
               <div style={{ marginBottom: 14 }}>{pilihJadwalEl}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(220px,100%),1fr))", gap: 12 }}>
                 <div>
@@ -831,26 +831,26 @@ export default function AdminRondaPage() {
                 }}>
                 Simpan laporan
               </button>
-              <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
+              <p style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6, margin: "12px 0 0" }}>
                 Petugas juga bisa melapor sendiri dari halaman Ronda sesudah absen e-KTP. Laporan malam itu ikut ringkasan pagi ke ketua regu.
               </p>
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Laporan masuk ({laporan.length})</h3>
-              {laporan.length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada laporan kejadian.</p>}
+              <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Laporan masuk ({laporan.length})</h3>
+              {laporan.length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada laporan kejadian.</p>}
               {laporan.slice(0, 60).map((l) => {
                 const j = jadwal.find((x) => x.id === l.jadwal_id);
                 return (
                   <div key={l.id} style={{ padding: "12px 0", borderTop: "1px solid var(--warna-garis)" }}>
                     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                       <strong style={{ flex: 1, minWidth: 180 }}>{LABEL_JENIS[l.jenis] ?? l.jenis}</strong>
-                      <span style={{ fontSize: 13.5, fontWeight: 800, color: l.status === "selesai" ? "var(--warna-sukses)" : l.status === "baru" ? "var(--warna-bahaya)" : "var(--warna-peringatan)" }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 800, color: l.status === "selesai" ? "var(--warna-sukses)" : l.status === "baru" ? "var(--warna-bahaya)" : "var(--warna-peringatan)" }}>
                         {l.status === "baru" ? "Baru" : l.status === "ditindaklanjuti" ? "Ditindaklanjuti" : "Selesai"}
                       </span>
                     </div>
-                    <div style={{ fontSize: 15.5, lineHeight: 1.6, marginTop: 4 }}>{l.isi}</div>
-                    <div style={{ fontSize: 14, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
+                    <div style={{ fontSize: 14.5, lineHeight: 1.6, marginTop: 4 }}>{l.isi}</div>
+                    <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", marginTop: 4 }}>
                       {j ? fmtTgl(j.tanggal) : ""}{l.lokasi ? ` · ${l.lokasi}` : ""}{l.nama ? ` · dilaporkan ${l.nama}` : ""}
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
@@ -882,11 +882,11 @@ export default function AdminRondaPage() {
         {tab === "keamanan" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Siaran keamanan menjelang malam</h3>
-              <p style={{ margin: "0 0 16px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Siaran keamanan menjelang malam</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
                 Pengingat keamanan rumah sendiri untuk semua warga, terkirim WA pukul 18.30 WIB pada hari pilihan admin. Ini terpisah dari WA pribadi petugas terjadwal dan dari tombol darurat. Matikan atau kurangi harinya kapan pun agar warga tidak terganggu tiap hari.
               </p>
-              <label style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 800, fontSize: 16.5, marginBottom: 16, cursor: "pointer" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 800, fontSize: 15.5, marginBottom: 16, cursor: "pointer" }}>
                 <input type="checkbox" checked={keamanan.aktif} style={{ width: 22, height: 22 }}
                   onChange={(e) => setKeamanan({ ...keamanan, aktif: e.target.checked })} />
                 Siaran keamanan terjadwal aktif
@@ -923,8 +923,8 @@ export default function AdminRondaPage() {
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 19.5 }}>Kirim siaran keamanan sekarang</h3>
-              <p style={{ margin: "0 0 14px", fontSize: 15, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18.5 }}>Kirim siaran keamanan sekarang</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.65 }}>
                 Tombol siaran manual ke semua nomor WA warga dengan isi pesan di atas. Pakai seperlunya saja, misalnya menjelang libur panjang. Ketik KIRIM KEAMANAN untuk memastikan.
               </p>
               <input value={konfirmasiKeamanan} onChange={(e) => setKonfirmasiKeamanan(e.target.value)}
@@ -944,10 +944,10 @@ export default function AdminRondaPage() {
             </div>
 
             <div style={KARTU}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Riwayat siaran keamanan</h3>
-              {logKeamanan.length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum pernah terkirim.</p>}
+              <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Riwayat siaran keamanan</h3>
+              {logKeamanan.length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum pernah terkirim.</p>}
               {logKeamanan.map((l) => (
-                <div key={l.id} style={{ padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 15, lineHeight: 1.6 }}>
+                <div key={l.id} style={{ padding: "10px 0", borderTop: "1px solid var(--warna-garis)", fontSize: 14, lineHeight: 1.6 }}>
                   <strong>{fmtTgl(l.tanggal)}</strong> · {l.sumber === "jadwal" ? "Terjadwal 18.30" : "Manual admin"} · terkirim {l.jumlah_terkirim}/{l.jumlah_tujuan} nomor
                   {l.jumlah_gagal > 0 && ` · ${l.jumlah_gagal} gagal`}
                 </div>
@@ -1045,20 +1045,20 @@ export default function AdminRondaPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 12, marginTop: 18 }}>
                   {kartuAngka.map(([label, nilai]) => (
                     <div key={label} style={{ background: "var(--warna-permukaan-lembut)", borderRadius: 14, padding: "14px 16px" }}>
-                      <div style={{ fontSize: 23.5, fontWeight: 900, color: "var(--warna-utama)" }}>{nilai}</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: "var(--warna-teks-lembut)", marginTop: 2 }}>{label}</div>
+                      <div style={{ fontSize: 22.5, fontWeight: 900, color: "var(--warna-utama)" }}>{nilai}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warna-teks-lembut)", marginTop: 2 }}>{label}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div style={KARTU}>
-                <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Per regu</h3>
-                {[...perRegu.entries()].length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal bulan ini.</p>}
+                <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Per regu</h3>
+                {[...perRegu.entries()].length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada jadwal bulan ini.</p>}
                 {[...perRegu.entries()].map(([nama, r]) => (
                   <div key={nama} style={{ display: "flex", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                     <strong style={{ flex: 1, minWidth: 140 }}>{nama}</strong>
-                    <span style={{ fontSize: 15, color: "var(--warna-teks-lembut)" }}>
+                    <span style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>
                       {r.malam} malam · {r.hadir}/{r.petugas} petugas hadir
                     </span>
                   </div>
@@ -1066,12 +1066,12 @@ export default function AdminRondaPage() {
               </div>
 
               <div style={KARTU}>
-                <h3 style={{ margin: "0 0 12px", fontSize: 19.5 }}>Per orang, paling rajin dulu</h3>
-                {orangUrut.length === 0 && <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)" }}>Belum ada petugas bulan ini.</p>}
+                <h3 style={{ margin: "0 0 12px", fontSize: 18.5 }}>Per orang, paling rajin dulu</h3>
+                {orangUrut.length === 0 && <p style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>Belum ada petugas bulan ini.</p>}
                 {orangUrut.map((r) => (
                   <div key={r.nama} style={{ display: "flex", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warna-garis)", flexWrap: "wrap" }}>
                     <strong style={{ flex: 1, minWidth: 140 }}>{r.nama}</strong>
-                    <span style={{ fontSize: 15, color: "var(--warna-teks-lembut)" }}>
+                    <span style={{ fontSize: 14, color: "var(--warna-teks-lembut)" }}>
                       hadir {r.hadir}/{r.terjadwal}
                       {r.izinSakit > 0 && ` · izin/sakit ${r.izinSakit}`}
                       {r.tukar > 0 && ` · tukar ${r.tukar}`}

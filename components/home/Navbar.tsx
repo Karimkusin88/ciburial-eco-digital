@@ -33,7 +33,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
 
   const menuStyle = (active = false): React.CSSProperties => ({
     padding: "8px 13px",
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: 700,
     letterSpacing: ".08em",
     textTransform: "uppercase",
@@ -57,7 +57,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
     width: "100%",
     textAlign: "left",
     padding: "9px 0",
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: 700,
     letterSpacing: ".05em",
     textTransform: "uppercase",
@@ -74,7 +74,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
     <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", minHeight: "60px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "transparent" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <button onClick={() => go("tentang")} aria-label={teks(bahasa, "Beranda Ciburial", "Ciburial home")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", flexShrink: 0, display: "inline-flex", alignItems: "center", padding: 0 }}>
-          <span className="fnt" style={{ fontSize: 21.5, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</span>
+          <span className="fnt" style={{ fontSize: 20.5, fontWeight: 600, color: "var(--warna-utama-pekat)", lineHeight: 1, letterSpacing: "-.02em" }}>Ciburial</span>
         </button>
 
         {/* Desktop: Ciburial menampung halaman kampung; pintu lain
@@ -89,54 +89,54 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
               style={menuStyle(tab === "kegiatan" || tab === "proposal" || ciburialOpen)}
             >
               Ciburial
-              <span style={{ fontSize: 10.5, transition: "transform .25s", transform: ciburialOpen ? "rotate(180deg)" : "rotate(0)" }}>▾</span>
+              <span style={{ fontSize: 9.5, transition: "transform .25s", transform: ciburialOpen ? "rotate(180deg)" : "rotate(0)" }}>▾</span>
             </button>
             <div className={`drop-menu ${ciburialOpen ? "open" : ""}`} role="menu">
               <a href="/tentang" className="drop-item" role="menuitem">
-                <Info size={19.5} strokeWidth={1.5} />
+                <Info size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>{teks(bahasa, "Tentang", "About")}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Profil Kampung Ciburial", "Kampung Ciburial profile")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Profil Kampung Ciburial", "Kampung Ciburial profile")}</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/galeri" className="drop-item" role="menuitem">
-                <ImageIcon size={19.5} strokeWidth={1.5} />
+                <ImageIcon size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>{teks(bahasa, "Galeri", "Gallery")}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Foto kegiatan warga", "Resident activity photos")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Foto kegiatan warga", "Resident activity photos")}</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/proposal" className="drop-item" role="menuitem">
-                <FileText size={19.5} strokeWidth={1.5} />
+                <FileText size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Proposal</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Program dan RAB", "Programs and budget")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Program dan RAB", "Programs and budget")}</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/info-harian" className="drop-item" role="menuitem">
-                <Newspaper size={19.5} strokeWidth={1.5} />
+                <Newspaper size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Info</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Berita terkait kampung", "Village-related news")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Berita terkait kampung", "Village-related news")}</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/learning-hub" className="drop-item" role="menuitem">
-                <BookOpen size={19.5} strokeWidth={1.5} />
+                <BookOpen size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>{teks(bahasa, "Ruang Belajar", "Learning Space")}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Buku dan video warga", "Books and videos for residents")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Buku dan video warga", "Books and videos for residents")}</div>
                 </div>
               </a>
               <div style={{ height: 1, background: "var(--warna-garis)", margin: "4px 0" }} />
               <a href="/ai" className="drop-item" role="menuitem">
-                <Bot size={19.5} strokeWidth={1.5} />
+                <Bot size={18.5} strokeWidth={1.5} />
                 <div>
                   <div style={{ fontWeight: 700, color: "var(--tp)" }}>Ciburial AI</div>
-                  <div style={{ fontSize: 11.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Tanya soal kampung", "Ask about the village")}</div>
+                  <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", fontWeight: 500 }}>{teks(bahasa, "Tanya soal kampung", "Ask about the village")}</div>
                 </div>
               </a>
             </div>
@@ -179,7 +179,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
               flexShrink: 0,
             }}
           >
-            <Search size={16.5} strokeWidth={1.7} />
+            <Search size={15.5} strokeWidth={1.7} />
           </button>
           <span style={{ marginLeft: 6 }}><TombolBahasa /></span>
         </div>
@@ -195,20 +195,20 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
       </div>
 
       <div className={`mob nav-mobile-menu md:hidden ${mobOpen ? "op" : ""}`} style={{ position: "absolute", top: 60, left: 0, right: 0, visibility: mobOpen ? "visible" : "hidden", background: "var(--cw)", borderTop: "1px solid var(--warna-garis)", padding: "6px clamp(12px, 4vw, 20px) 14px", maxHeight: "76vh", overflowY: "auto" }}>
-        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-teks-samar)", padding: "8px 0 2px" }}>Ciburial</div>
-        <a href="/tentang" style={mobileItem}><Info size={17.5} strokeWidth={1.5} />{teks(bahasa, "Tentang", "About")}</a>
-        <a href="/galeri" style={mobileItem}><ImageIcon size={17.5} strokeWidth={1.5} />{teks(bahasa, "Galeri", "Gallery")}</a>
-        <a href="/proposal" style={mobileItem}><FileText size={17.5} strokeWidth={1.5} />Proposal</a>
-        <a href="/info-harian" style={mobileItem}><Newspaper size={17.5} strokeWidth={1.5} />Info</a>
-        <a href="/learning-hub" style={mobileItem}><BookOpen size={17.5} strokeWidth={1.5} />{teks(bahasa, "Ruang Belajar", "Learning Space")}</a>
-        <a href="/ai" style={mobileItem}><Bot size={17.5} strokeWidth={1.5} />Ciburial AI</a>
-        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-teks-samar)", padding: "14px 0 2px" }}>{teks(bahasa, "Pintu utama", "Main doors")}</div>
+        <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-teks-samar)", padding: "8px 0 2px" }}>Ciburial</div>
+        <a href="/tentang" style={mobileItem}><Info size={16.5} strokeWidth={1.5} />{teks(bahasa, "Tentang", "About")}</a>
+        <a href="/galeri" style={mobileItem}><ImageIcon size={16.5} strokeWidth={1.5} />{teks(bahasa, "Galeri", "Gallery")}</a>
+        <a href="/proposal" style={mobileItem}><FileText size={16.5} strokeWidth={1.5} />Proposal</a>
+        <a href="/info-harian" style={mobileItem}><Newspaper size={16.5} strokeWidth={1.5} />Info</a>
+        <a href="/learning-hub" style={mobileItem}><BookOpen size={16.5} strokeWidth={1.5} />{teks(bahasa, "Ruang Belajar", "Learning Space")}</a>
+        <a href="/ai" style={mobileItem}><Bot size={16.5} strokeWidth={1.5} />Ciburial AI</a>
+        <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-teks-samar)", padding: "14px 0 2px" }}>{teks(bahasa, "Pintu utama", "Main doors")}</div>
         <a href="/layanan" style={mobileItem}>{teks(bahasa, "Layanan", "Services")}</a>
         <a href="/marketplace" style={mobileItem}>Marketplace</a>
         <a href="/transparansi" style={mobileItem}>{teks(bahasa, "Transparansi", "Transparency")}</a>
         <button type="button" onClick={dukung} style={{ ...mobileItem, color: "var(--warna-utama-pekat)" }}>{teks(bahasa, "Dukung Ciburial", "Support Ciburial")}</button>
         <button type="button" onClick={() => { setMobOpen(false); openPalette(); }} style={{ ...mobileItem, borderBottom: "none" }}>
-          <Search size={17.5} strokeWidth={1.5} />{teks(bahasa, "Cari", "Search")}
+          <Search size={16.5} strokeWidth={1.5} />{teks(bahasa, "Cari", "Search")}
         </button>
       </div>
     </nav>

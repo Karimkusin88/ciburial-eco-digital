@@ -22,7 +22,7 @@ export default function LearningHubPage() {
           position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)",
           background: toast.ok ? "var(--warna-utama-pekat)" : "var(--warna-bahaya)",
           color: "#fff", padding: "12px 28px", borderRadius: 12, zIndex: 9999,
-          fontSize: 14.5, fontWeight: 600, letterSpacing: ".02em",
+          fontSize: 13.5, fontWeight: 600, letterSpacing: ".02em",
           animation: "fadeInUp 0.3s ease", maxWidth: "90vw", textAlign: "center",
           boxShadow: "var(--bayangan-angkat)",
         }}>{toast.msg}</div>
