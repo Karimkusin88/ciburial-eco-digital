@@ -37,7 +37,7 @@ function AlurSirkular() {
        Animasi menyelesaikan 1 putaran penuh dulu, baru foto
        dan label bawah berganti ke hasil berikutnya. */
     const simpul = [
-        { label: teks(bahasa, "Ada yang membantu", "Someone helps"), ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
+        { label: teks(bahasa, "Donatur", "Donor"), ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
         { label: teks(bahasa, "Uangnya dicatat di buku kas", "The money is recorded in the cash book"), ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
         { label: teks(bahasa, "Catatannya bisa dibuka siapa saja", "Anyone can open the record"), ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
@@ -62,7 +62,7 @@ function AlurSirkular() {
         { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2", bentuk: "M30.36 36.78 A21.7 21.7 0 0 1 37.54 28.23 L37.00 26.70 L41.20 28.00 L40.70 32.20 L39.49 31.02 A18.3 18.3 0 0 0 33.44 38.22 A1.7 1.7 0 0 1 30.36 36.78 Z" },
     ];
     return (
-        <div className="sirkular" role="img" aria-label={teks(bahasa, "Alur bantuan kampung: ada yang membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja", "Kampung support flow: someone helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record")}>
+        <div className="sirkular" role="img" aria-label={teks(bahasa, "Alur bantuan kampung: donatur membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja", "Kampung support flow: a donor helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record")}>
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                     {panah.map((p, i) => (
