@@ -37,15 +37,15 @@ function AlurSirkular() {
        Animasi menyelesaikan 1 putaran penuh dulu, baru foto
        dan label bawah berganti ke hasil berikutnya. */
     const simpul = [
-        { label: teks(bahasa, "Donatur Berkontribusi", "Donors Contribute"), ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
-        { label: teks(bahasa, "Pengelolaan transparan dan terukur", "Transparent, measurable management"), ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
-        { label: teks(bahasa, "Laporan terbuka", "Open reports"), ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
+        { label: teks(bahasa, "Ada yang membantu", "Someone helps"), ikon: "poin", labelX: "50%", labelY: "10%", ikonX: "50%", ikonY: "28%", lebar: "36%" },
+        { label: teks(bahasa, "Uangnya dicatat di buku kas", "The money is recorded in the cash book"), ikon: "kas", labelX: "85%", labelY: "45%", ikonX: "66%", ikonY: "45%", lebar: "28%" },
+        { label: teks(bahasa, "Catatannya bisa dibuka siapa saja", "Anyone can open the record"), ikon: "hati", labelX: "15%", labelY: "45%", ikonX: "34%", ikonY: "45%", lebar: "28%" },
     ];
     const fotoDiagram = useFotoDiagram();
     const hasil = [
-        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: PJU", "The community benefits: street lighting"), foto: fotoDiagram[0] },
-        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: drainase", "The community benefits: drainage"), foto: fotoDiagram[1] },
-        { label: teks(bahasa, "Masyarakat merasakan manfaatnya: pengolahan sampah", "The community benefits: waste processing"), foto: fotoDiagram[2] },
+        { label: teks(bahasa, "Jalan kampung jadi terang: PJU", "The kampung road lights up: PJU"), foto: fotoDiagram[0] },
+        { label: teks(bahasa, "Saluran air diperbaiki: drainase", "The water channel is repaired: drainage"), foto: fotoDiagram[1] },
+        { label: teks(bahasa, "Sampah ditimbang di bank sampah", "Waste is weighed at the waste bank"), foto: fotoDiagram[2] },
     ];
     /* Panah = busur cincin radius 20 berpusat (50,46), celah di
        tiap simpul, kepala panah segitiga searah garis singgung.
@@ -62,7 +62,7 @@ function AlurSirkular() {
         { d: "M31.9 37.5 A20 20 0 0 1 38.5 29.6", mata: "41.2,28.0 37.0,26.7 40.7,32.2", bentuk: "M30.36 36.78 A21.7 21.7 0 0 1 37.54 28.23 L37.00 26.70 L41.20 28.00 L40.70 32.20 L39.49 31.02 A18.3 18.3 0 0 0 33.44 38.22 A1.7 1.7 0 0 1 30.36 36.78 Z" },
     ];
     return (
-        <div className="sirkular" role="img" aria-label={teks(bahasa, "Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka", "Village support flow: Donors Contribute, Transparent measurable management, The community benefits through street lighting, drainage, and waste processing, Open reports")}>
+        <div className="sirkular" role="img" aria-label={teks(bahasa, "Alur bantuan kampung: ada yang membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja", "Kampung support flow: someone helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record")}>
             <svg className="sirkular-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
                     {panah.map((p, i) => (
@@ -155,7 +155,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             fontWeight: 500,
                             color: "#FFFDF8", marginBottom: 0,
                         }}>
-                            {teks(bahasa, "Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.", "Technology, environment, and collaboration in one integrated system. Designed with standards, run with integrity.")}
+                            {teks(bahasa, "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil kebun, dan mengurus layanan kampung.", "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell garden produce, and manage kampung services.")}
                         </p>
 
                         <div className="hero-cta-baris mt-8" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

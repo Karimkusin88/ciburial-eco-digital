@@ -11,17 +11,17 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "Some data failed to load. Only successfully loaded data is shown; please reload the page.",
 
   /* ── components/home/TentangTab.tsx (hero + diagram) ── */
-  "Donatur Berkontribusi": "Donors Contribute",
-  "Pengelolaan transparan dan terukur": "Transparent, measurable management",
-  "Laporan terbuka": "Open reports",
-  "Masyarakat merasakan manfaatnya: PJU": "The community benefits: street lighting",
-  "Masyarakat merasakan manfaatnya: drainase": "The community benefits: drainage",
-  "Masyarakat merasakan manfaatnya: pengolahan sampah": "The community benefits: waste processing",
-  "Alur bantuan kampung: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya berupa PJU, drainase, dan pengolahan sampah, Laporan terbuka":
-    "Village support flow: Donors Contribute, Transparent measurable management, The community benefits through street lighting, drainage, and waste processing, Open reports",
+  "Ada yang membantu": "Someone helps",
+  "Uangnya dicatat di buku kas": "The money is recorded in the cash book",
+  "Catatannya bisa dibuka siapa saja": "Anyone can open the record",
+  "Jalan kampung jadi terang: PJU": "The kampung road lights up: PJU",
+  "Saluran air diperbaiki: drainase": "The water channel is repaired: drainage",
+  "Sampah ditimbang di bank sampah": "Waste is weighed at the waste bank",
+  "Alur bantuan kampung: ada yang membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja":
+    "Kampung support flow: someone helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record",
   "Transparan. Terukur. Berdampak.": "Transparent. Measurable. Impactful.",
-  "Teknologi, lingkungan, dan kolaborasi dalam satu sistem terpadu. Dirancang dengan standar, dijalankan dengan integritas.":
-    "Technology, environment, and collaboration in one integrated system. Designed with standards, run with integrity.",
+  "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil kebun, dan mengurus layanan kampung.":
+    "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell garden produce, and manage kampung services.",
   "Jelajahi": "Explore",
 
   /* ── components/home/TentangBawah.tsx (Smart Hub) ── */
@@ -67,20 +67,18 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "SeaBank (Code: 901) • Free transfers between SeaBank accounts/e-wallets.",
 
   /* ── TentangBawah (lokasi + story) ── */
-  "Lokasi": "Location",
-  "Kampung Kami": "Our Village",
-  "Kunjungi kami di Ciburial Eco Digital dan lihat langsung perkembangan inovasi digital dan lingkungan yang sedang kami bangun secara gotong royong.":
-    "Visit us at Ciburial Eco Digital and see firsthand the digital and environmental innovations we are building together through mutual cooperation.",
+  "Kampung Ciburial": "Kampung Ciburial",
+  "di peta": "on the map",
+  "Kampung Ciburial, RW 08 Desa Hanjuang, Bungbulang, Garut. Masjid Al Husain pusat ibadah warga; kegiatan kampung berjalan di Balai Warga.":
+    "Kampung Ciburial, RW 08 Hanjuang Village, Bungbulang, Garut. Al Husain Mosque is the center of residents' worship; kampung activities take place at the Balai Warga (community hall).",
   "Peta Lokasi Ciburial Eco Digital": "Map of Ciburial Eco Digital's Location",
-  "Dari Pelosok Garut Menuju Masa Depan": "From a Remote Corner of Garut Toward the Future",
-  "Semua berawal dari satu pertanyaan sederhana: kenapa potensi lokal yang begitu besar justru tertinggal oleh perkembangan zaman?":
-    "It all began with one simple question: why is such great local potential being left behind by the changing times?",
-  "Kami tidak menunggu jawaban. Kami mulai membangun.":
-    "We didn't wait for an answer. We started building.",
-  "hadir sebagai jembatan antara kearifan lokal dan teknologi modern — membawa sistem yang transparan, terstruktur, dan berdampak nyata bagi masyarakat.":
-    "stands as a bridge between local wisdom and modern technology — bringing a system that is transparent, structured, and truly impactful for the community.",
-  "Kami percaya masa depan tidak hanya milik kota besar. Masa depan bisa dibangun dari kampung — oleh mereka yang berani memulai.":
-    "We believe the future does not belong only to big cities. The future can be built from a kampung — by those who dare to begin.",
+  "Cerita awalnya": "How it started",
+  "Kenapa website ini dibuat": "Why this website was made",
+  "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
+    "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
+  "Yang mengurus tetap warga sendiri. Ketua pelaksana program dipilih lewat voting warga; nama yang masih kosong di halaman Tentang memang belum terisi.":
+    "Residents themselves run it. The program chair is chosen by resident vote; the names still blank on the About page really are not filled in yet.",
+  "yang membangun website ini": "who built this website",
 
   /* ── components/home/TransparansiTab.tsx ── */
   "Butuh min. 2 bulan data untuk chart": "At least 2 months of data are needed for the chart",
@@ -162,47 +160,40 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "di Tempat. Dengan hormat,": "in Place. With respect,",
   "Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program":
     "Praise and gratitude to Almighty God for all His abundant blessings. With this letter, we at Irmas Al Husain Ciburial would like to present the program proposal",
-  "Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem kampung yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.":
-    "This program is a grassroots, community self-help initiative to build a kampung ecosystem that is self-reliant, smart, and environmentally friendly. It combines organic natural wealth with digital technology literacy to create food security, environmental safety, and better human resources for the younger generation.",
-  "Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.":
-    "Given the scale of this movement, we open the door to collaboration and respectfully request your support to realize this Kampung Plan.",
+  "Ciburial Eco Digital adalah program warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut, yang diurus bersama IRMAS Al Husain. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.":
+    "Ciburial Eco Digital is a program of the residents of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut, run together with IRMAS Al Husain. The first stage we are working on is installing 20 street lights (PJU); the details are in Chapter VI. The work is done by kampung youth themselves; the support we ask for is for buying the materials. Every contribution that comes in is recorded openly on the Transparency page of our website.",
   "Ketua Irmas Al Husain Ciburial": "Chair of Irmas Al Husain Ciburial",
   "Tanda Tangan & Stempel": "Signature & Stamp",
   "Ketua DKM Ciburial": "Chair of the Ciburial Mosque Board (DKM)",
   "Mengetahui / Menyetujui": "Acknowledged / Approved",
   "Ketua RW Kp. Ciburial": "Head of the Ciburial Hamlet Community Unit (RW)",
   "Bab I — Latar Belakang": "Chapter I — Background",
-  "Dunia bergerak sangat cepat menuju era digital, namun masyarakat desa seringkali hanya menjadi penonton. Di Kampung Ciburial, kami menolak tertinggal. Kami memiliki kekayaan alam yang melimpah — pertanian organik, peternakan komunal — namun potensinya kerap tidak maksimal akibat minimnya infrastruktur dan panjangnya rantai distribusi.":
-    "The world is moving very fast toward the digital era, yet village communities often remain mere spectators. In Kampung Ciburial, we refuse to be left behind. We have abundant natural wealth — organic farming, communal livestock — but its potential often goes unrealized due to minimal infrastructure and long distribution chains.",
-  "Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama":
-    "Therefore, through the mutual-cooperation spirit of the youth and IRMAS Al Husain, an initiative was born called",
-  ". Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata memakai teknologi tepat guna untuk kampung.":
-    ". This is not merely a physical program such as installing street lights or internet. It is a concrete step to use appropriate technology for the village.",
-  "Hasil bumi warga ingin dijual lebih langsung, sampah dikelola jadi tabungan dan pupuk, dan anak-anak punya ruang belajar yang layak di kampung sendiri. Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.":
-    "Residents' produce should be sold more directly, waste managed into savings and fertilizer, and children given a proper learning space in their own village. The goal is simple: residents can progress without having to leave the village and the values they uphold together.",
+  "Kampung Ciburial ada di RW 08 Desa Hanjuang, Bungbulang, Garut. Warga bertani dan beternak, tapi hasil kebun belum terjual langsung dan jalan kampung belum terang semua — itu sebabnya tahap pertama program ini adalah PJU.":
+    "Kampung Ciburial is in RW 08, Hanjuang Village, Bungbulang, Garut. Residents farm and raise livestock, but garden produce is not yet sold directly and not all kampung roads are lit — that is why the first stage of this program is street lighting (PJU).",
+  "IRMAS Al Husain dan pemuda kampung membuat Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.":
+    "IRMAS Al Husain and kampung youth built Ciburial Eco Digital to handle these one by one: residents' goods are sold in the Marketplace, waste is weighed at the waste bank, children learn in the Learning Space, and program money is recorded openly in Transparency.",
+  "Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.":
+    "The goal is simple: residents can get ahead without having to leave the kampung and the values they hold together.",
   "Bab II — Tujuan Program": "Chapter II — Program Objectives",
-  "Program Warga": "Resident Programs",
-  "Menginisiasi program sosial keagamaan warga yang modern, mandiri, dan transparan.":
-    "Initiating modern, self-reliant, and transparent religious and social programs for residents.",
-  "Keamanan & Kenyamanan Lingkungan": "Neighborhood Safety & Comfort",
-  "Menerangi akses jalan warga menuju masjid dengan PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV.":
-    "Lighting residents' road access to the mosque with street lights (PJU) and creating a safe neighborhood through CCTV monitoring.",
-  "Peningkatan SDM Generasi Muda": "Developing the Younger Generation's Human Resources",
-  "Menyediakan fasilitas belajar interaktif untuk mencetak generasi penerus yang kompeten dan melek teknologi.":
-    "Providing interactive learning facilities to produce a competent, tech-literate next generation.",
-  "Kemandirian Ekonomi & Ketahanan Pangan": "Economic Self-Reliance & Food Security",
-  "Sistem perdagangan sirkular dari warga untuk warga, memadukan pertanian dan peternakan modern dengan pemesanan digital.":
-    "A circular trading system from residents for residents, combining modern farming and livestock with digital ordering.",
+  "Program warga": "Resident programs",
+  "Kegiatan keagamaan dan sosial warga dicatat dan diumumkan lewat website, supaya jadwalnya tidak hanya beredar dari mulut ke mulut.":
+    "Residents' religious and social activities are recorded and announced on the website, so schedules do not only spread by word of mouth.",
+  "Jalan ke masjid terang": "A lit road to the mosque",
+  "Memasang PJU di jalan yang dilalui warga menuju Masjid Al Husain. Tahap 1 sebanyak 20 titik.":
+    "Installing street lights (PJU) on the road residents take to Al Husain Mosque. Stage 1 is 20 points.",
+  "Anak-anak belajar": "Children learning",
+  "Ruang Belajar dan perpustakaan kampung untuk anak dan pemuda: buku, video pelajaran, dan komputer.":
+    "A Learning Space and kampung library for children and youth: books, lesson videos, and computers.",
+  "Hasil warga terjual": "Residents' goods sold",
+  "Hasil kebun dan barang warga dijual di Marketplace Ciburial, diantar kurir kampung atau ekspedisi.":
+    "Garden produce and residents' goods are sold in the Ciburial Marketplace, delivered by kampung courier or shipping service.",
   "Bab III — Visi & Misi": "Chapter III — Vision & Mission",
-  "SDM Unggul": "Excellent Human Resources",
-  "Lab & Perpustakaan sebagai inkubator pemuda Ciburial.":
-    "A Lab & Library as an incubator for Ciburial's youth.",
-  "Pertanian Warga": "Resident Farming",
-  "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang.":
-    "A local marketplace for organic vegetables, livestock products, and recycled goods.",
-  "Tata Kelola Transparan": "Transparent Governance",
-  "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital kampung terintegrasi.":
-    "Support Funds flow open in real time through an integrated kampung digital dashboard.",
+  "Anak dan pemuda Ciburial punya tempat belajar di kampung sendiri.":
+    "Ciburial's children and youth have a place to learn in their own kampung.",
+  "Hasil kebun, ternak, dan produk warga bisa dijual langsung lewat Marketplace.":
+    "Garden produce, livestock, and residents' products can be sold directly through the Marketplace.",
+  "Uang program dicatat di buku kas yang bisa dibuka siapa saja di halaman Transparansi.":
+    "Program money is recorded in a cash book anyone can open on the Transparency page.",
   "Bab IV — Program Kerja Unggulan (5 Program)": "Chapter IV — Featured Work Programs (5 Programs)",
   "Serambi Belajar Ciburial & Balai Warga": "Ciburial Learning Veranda & Community Hall",
   "Ruang interaksi ramah lingkungan untuk pengajian pemuda, perpustakaan kampung, dan Kelas Teknologi.":

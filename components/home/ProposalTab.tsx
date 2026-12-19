@@ -7,7 +7,7 @@ import FormDonasiMidtrans from "./FormDonasiMidtrans";
 import FormDonasiPayPal from "./FormDonasiPayPal";
 import { useBahasa } from "@/lib/bahasa";
 import { DOMAIN_TAMPIL } from "@/lib/domain";
-import { FileText, BookOpen, Target, Lightbulb, Leaf, BarChart2, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
+import { FileText, BookOpen, Target, Lightbulb, PenTool, Landmark, Wheat, Zap, ShoppingCart, Coins, Crypto, Heart, Smartphone, Search, MapPin, Globe } from "@/components/ui/IkonTangan";
 
 interface ProposalTabProps {
   transaksi: Transaksi[];
@@ -30,8 +30,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
           </div>
           <p style={{ marginBottom: 14 }}>Kepada Yth, <strong>[Instansi / Perusahaan / Donatur]</strong> di Tempat. Dengan hormat,</p>
           <p style={{ marginBottom: 14 }}>Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala limpahan rahmat-Nya. Bersama surat ini, kami dari Irmas Al Husain Ciburial bermaksud menyampaikan proposal program <strong>"Ciburial Eco Digital"</strong>.</p>
-          <p style={{ marginBottom: 14 }}>Program ini adalah inisiatif swadaya masyarakat akar rumput untuk membangun ekosistem kampung yang mandiri, cerdas, dan ramah lingkungan. Memadukan kekayaan alam organik dengan literasi teknologi digital untuk menciptakan ketahanan pangan, keamanan lingkungan, dan peningkatan SDM generasi muda.</p>
-          <p style={{ marginBottom: 28 }}>Mengingat besarnya skala pergerakan ini, kami membuka ruang kolaborasi dan memohon dukungan dari Bapak/Ibu/Saudara guna merealisasikan Rencana Kampung ini.</p>
+          <p style={{ marginBottom: 28 }}>Ciburial Eco Digital adalah program warga Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut, yang diurus bersama IRMAS Al Husain. Tahap pertama yang sedang kami kerjakan adalah pemasangan 20 titik PJU; rinciannya ada di Bab VI. Pengerjaannya swadaya oleh pemuda kampung, dukungan yang kami mohon adalah untuk belanja materialnya. Setiap dukungan yang masuk tercatat terbuka di halaman Transparansi website kami.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 180px),1fr))", gap: "clamp(8px, 2vw, 12px)" }}>
             {[
               { role: "Ketua Irmas Al Husain Ciburial", name: "— Soon —", label: "Tanda Tangan & Stempel" },
@@ -54,9 +53,9 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       title: "Bab I — Latar Belakang", icon: <BookOpen size={20} strokeWidth={1.5} color="currentColor" />,
       content: (
         <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
-          <p style={{ marginBottom: 16 }}>Dunia bergerak sangat cepat menuju era digital, namun masyarakat desa seringkali hanya menjadi penonton. Di Kampung Ciburial, kami menolak tertinggal. Kami memiliki kekayaan alam yang melimpah — pertanian organik, peternakan komunal — namun potensinya kerap tidak maksimal akibat minimnya infrastruktur dan panjangnya rantai distribusi.</p>
-          <p style={{ marginBottom: 16 }}>Oleh karena itu, melalui semangat gotong royong pemuda dan IRMAS Al Husain, lahir sebuah inisiatif bernama <strong>"Ciburial Eco Digital"</strong>. Ini bukan sekadar program fisik seperti pemasangan lampu jalan atau internet. Ini adalah langkah nyata memakai teknologi tepat guna untuk kampung.</p>
-          <p>Hasil bumi warga ingin dijual lebih langsung, sampah dikelola jadi tabungan dan pupuk, dan anak-anak punya ruang belajar yang layak di kampung sendiri. Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.</p>
+          <p style={{ marginBottom: 16 }}>Kampung Ciburial ada di RW 08 Desa Hanjuang, Bungbulang, Garut. Warga bertani dan beternak, tapi hasil kebun belum terjual langsung dan jalan kampung belum terang semua — itu sebabnya tahap pertama program ini adalah PJU.</p>
+          <p style={{ marginBottom: 16 }}>IRMAS Al Husain dan pemuda kampung membuat Ciburial Eco Digital untuk mengurus itu satu per satu: hasil warga dijual di Marketplace, sampah ditimbang di bank sampah, anak-anak belajar di Ruang Belajar, dan uang program dicatat terbuka di Transparansi.</p>
+          <p>Tujuannya sederhana: warga bisa maju tanpa harus meninggalkan kampung dan nilai yang dijaga bersama.</p>
         </div>
       )
     },
@@ -65,10 +64,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
       content: (
         <div style={{ display: "flex", flexDirection: "column", gap: "clamp(8px, 2vw, 10px)" }}>
           {[
-            { n: "01", t: "Program Warga", d: "Menginisiasi program sosial keagamaan warga yang modern, mandiri, dan transparan." },
-            { n: "02", t: "Keamanan & Kenyamanan Lingkungan", d: "Menerangi akses jalan warga menuju masjid dengan PJU serta mewujudkan lingkungan yang aman lewat pantauan CCTV." },
-            { n: "03", t: "Peningkatan SDM Generasi Muda", d: "Menyediakan fasilitas belajar interaktif untuk mencetak generasi penerus yang kompeten dan melek teknologi." },
-            { n: "04", t: "Kemandirian Ekonomi & Ketahanan Pangan", d: "Sistem perdagangan sirkular dari warga untuk warga, memadukan pertanian dan peternakan modern dengan pemesanan digital." },
+            { n: "01", t: "Program warga", d: "Kegiatan keagamaan dan sosial warga dicatat dan diumumkan lewat website, supaya jadwalnya tidak hanya beredar dari mulut ke mulut." },
+            { n: "02", t: "Jalan ke masjid terang", d: "Memasang PJU di jalan yang dilalui warga menuju Masjid Al Husain. Tahap 1 sebanyak 20 titik." },
+            { n: "03", t: "Anak-anak belajar", d: "Ruang Belajar dan perpustakaan kampung untuk anak dan pemuda: buku, video pelajaran, dan komputer." },
+            { n: "04", t: "Hasil warga terjual", d: "Hasil kebun dan barang warga dijual di Marketplace Ciburial, diantar kurir kampung atau ekspedisi." },
           ].map((item, i) => (
             <div key={i} style={{ display: "flex", gap: 14, padding: "clamp(12px, 3vw, 16px) clamp(14px, 4vw, 18px)", background: "var(--cr)", borderRadius: 12, border: "1px solid var(--bo)" }}>
               <span className="fnt" style={{ fontSize: 12, fontWeight: 700, color: "var(--go)", minWidth: 22 }}>{item.n}</span>
@@ -84,18 +83,10 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
     {
       title: "Bab III — Visi & Misi", icon: <Lightbulb size={20} strokeWidth={1.5} color="currentColor" />,
       content: (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12 }}>
-          {[
-            { icon: <BookOpen size={20} strokeWidth={1.5} color="currentColor" />, t: "SDM Unggul", d: "Lab & Perpustakaan sebagai inkubator pemuda Ciburial." },
-            { icon: <Leaf size={20} strokeWidth={1.5} color="currentColor" />, t: "Pertanian Warga", d: "Marketplace lokal untuk sayuran organik, peternakan, dan produk daur ulang." },
-            { icon: <BarChart2 size={20} strokeWidth={1.5} color="currentColor" />, t: "Tata Kelola Transparan", d: "Aliran Dana Dukungan yang terbuka secara real-time melalui dasbor digital kampung terintegrasi." },
-          ].map((v, i) => (
-            <div key={i} style={{ padding: "clamp(14px, 4vw, 18px)", background: "var(--cr)", borderRadius: 13, border: "1px solid var(--bo)" }}>
-              <div style={{ fontSize: 26, marginBottom: 10 }}>{v.icon}</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--tp)", marginBottom: 6 }}>{v.t}</div>
-              <div style={{ fontSize: 12, lineHeight: 1.7, color: "var(--ts)" }}>{v.d}</div>
-            </div>
-          ))}
+        <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
+          <p style={{ marginBottom: 12 }}>Anak dan pemuda Ciburial punya tempat belajar di kampung sendiri.</p>
+          <p style={{ marginBottom: 12 }}>Hasil kebun, ternak, dan produk warga bisa dijual langsung lewat Marketplace.</p>
+          <p>Uang program dicatat di buku kas yang bisa dibuka siapa saja di halaman Transparansi.</p>
         </div>
       )
     },

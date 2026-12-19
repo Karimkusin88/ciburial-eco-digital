@@ -584,21 +584,9 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "poinmu dikembalikan ke saldo.": "your points are returned to your balance.",
 
   /* ── app/voting/page.tsx ── */
-  "Satu suara Anda adalah cahaya bagi masa depan kampung. Gunakan hak pilih dengan penuh tanggung jawab.":
-    "Your one vote is a light for the village's future. Use your right to vote with full responsibility.",
-  "Bapak Ketua RW 08": "Head of RW 08",
-  "Teknologi digital hadir bukan untuk mempersulit, tapi mempermudah kita berdemokrasi dari rumah sendiri.":
-    "Digital technology is here not to complicate things, but to make it easier for us to practice democracy from our own homes.",
-  "Warga Digital Ciburial": "Ciburial Digital Residents",
-  "Bersatu kita coblos! Demokrasi yang kuat lahir dari partisipasi aktif seluruh warga, tanpa terkecuali.":
-    "United we vote! Strong democracy is born from the active participation of all residents, without exception.",
-  "Komunitas RW 08 Ciburial": "RW 08 Ciburial Community",
-  "Tap kartu, berikan suara. Sesederhana itu hak pilih Anda dihitung dan dihormati sistem Eco Digital.":
-    "Tap your card, cast your vote. It is that simple for your vote to be counted and respected by the Eco Digital system.",
-  "Tim TI Kampung Ciburial": "Kampung Ciburial IT Team",
-  "Suara Anda hari ini adalah warisan terbaik yang bisa kita titipkan kepada generasi penerus kampung kita.":
-    "Your vote today is the best legacy we can entrust to our village's next generation.",
-  "Pesan KPK Ciburial RW 08": "Message from the Ciburial RW 08 Village Election Commission",
+  "Satu orang, satu suara": "One person, one vote",
+  "Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan tanpa nama pemilih. Hasil per kandidat dibuka sesudah agenda ditutup.":
+    "One person, one vote per agenda. The e-KTP card is used to check voting rights; the choice cast is recorded as a count without the voter's name. Results per candidate open after the agenda closes.",
   "Gagal memuat pilihan. Coba lagi sebentar.": "Failed to load the options. Please try again in a moment.",
   "Belum ada pilihan untuk agenda ini. Hubungi panitia pemilihan.":
     "There are no options for this agenda yet. Please contact the election committee.",
@@ -624,14 +612,9 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Menyimpan...": "Saving...",
   "SAH! Masukkan Suara": "VALID! Cast My Vote",
   "DPT Terverifikasi": "Verified Voter",
-  "motivasi": "motivation",
-  "Pesan Motivasi Pemilihan": "Election Motivation Message",
-  "Himbauan Komisi Pemilihan Kampung (KPK)":
-    "Appeal from the Village Election Commission (KPK)",
-  "Gunakan hak pilih Anda sesuai": "Use your right to vote according to your",
-  "hati nurani": "conscience",
-  "— bukan tekanan pihak manapun. Kartu dipakai untuk memeriksa hak pilih; pilihan yang Anda coblos dicatat sebagai hitungan tanpa nama pemilih.":
-    "— not under pressure from anyone. Your card is used to check your voting right; the choice you cast is recorded as a count without the voter's name.",
+  "Pilih sendiri, jangan karena disuruh orang": "Choose for yourself, not because someone told you to",
+  "Pilih sesuai kemauan sendiri. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan, tanpa nama pemilih.":
+    "Choose as you wish. The e-KTP card is used to check voting rights; the choice cast is recorded as a count, without the voter's name.",
   "Agenda Pemilihan Terbuka": "Open Election Agendas",
   "Tidak ada agenda pemilihan yang aktif saat ini.":
     "There is no active election agenda at the moment.",

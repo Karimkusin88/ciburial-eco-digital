@@ -6,7 +6,7 @@ import { formatHitungMundur, formatJadwalWib, parseKandidatVoting } from "@/lib/
 import { 
   Vote, Lock, CheckCircle, XCircle, Info, Scan, Power, 
   ChevronRight, ArrowLeft, PartyPopper, Users, Landmark, 
-  Mail, MapPin, ShieldCheck, AlertCircle, Quote, Megaphone, 
+  Mail, MapPin, ShieldCheck, AlertCircle, Megaphone, 
   ClipboardList, Inbox, Scale, User, Image as ImageIcon, Sparkles,
   History, RefreshCw
 } from "@/components/ui/IkonTangan";
@@ -24,14 +24,6 @@ function parseKandidat(str: string) {
   const k = parseKandidatVoting(str);
   return { nama: k.nama, foto: k.foto, visiMisi: k.visiMisi, nomor: k.nomor };
 }
-
-const PESAN_MOTIVASI = [
-  { foto: "/vm1.png", kutipan: "Satu suara Anda adalah cahaya bagi masa depan kampung. Gunakan hak pilih dengan penuh tanggung jawab.", nama: "Bapak Ketua RW 08" },
-  { foto: "/vm2.png", kutipan: "Teknologi digital hadir bukan untuk mempersulit, tapi mempermudah kita berdemokrasi dari rumah sendiri.", nama: "Warga Digital Ciburial" },
-  { foto: "/vm3.png", kutipan: "Bersatu kita coblos! Demokrasi yang kuat lahir dari partisipasi aktif seluruh warga, tanpa terkecuali.", nama: "Komunitas RW 08 Ciburial" },
-  { foto: "/vm4.png", kutipan: "Tap kartu, berikan suara. Sesederhana itu hak pilih Anda dihitung dan dihormati sistem Eco Digital.", nama: "Tim TI Kampung Ciburial" },
-  { foto: "/vm5.png", kutipan: "Suara Anda hari ini adalah warisan terbaik yang bisa kita titipkan kepada generasi penerus kampung kita.", nama: "Pesan KPK Ciburial RW 08" },
-];
 
 const C = {
   cream: "#f5f0e8",
@@ -54,7 +46,6 @@ export default function VotingPage() {
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [toast, setToast] = useState({ msg: "", type: "info" });
-  const [slideIdx, setSlideIdx] = useState(0);
   const [sekarang, setSekarang] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setSekarang(Date.now()), 1000);
@@ -63,12 +54,6 @@ export default function VotingPage() {
 
   const nfcRef = useRef<any>(null);
 
-  // Auto-slide motivasi
-  useEffect(() => {
-    if (activeVoting) return;
-    const t = setInterval(() => setSlideIdx(i => (i + 1) % PESAN_MOTIVASI.length), 5000);
-    return () => clearInterval(t);
-  }, [activeVoting]);
 
   const showToast = (msg: string, type: "success" | "error" | "info" = "info") => {
     setToast({ msg, type });
@@ -175,7 +160,6 @@ export default function VotingPage() {
   }
 
   const tipeAktif = activeVoting ? parseJudul(activeVoting.judul) : null;
-  const slide = PESAN_MOTIVASI[slideIdx];
 
   return (
     <div style={{ minHeight: "100vh", background: C.cream, fontFamily: "'Inter','DM Sans',system-ui,sans-serif", color: C.darkGreen }}>
@@ -233,29 +217,18 @@ export default function VotingPage() {
         {/* ===== LOBBY: Pilih Agenda ===== */}
         {!activeVoting && (
           <>
-            {/* Motivasi Slide */}
-            <div style={{ borderRadius: 24, overflow: "hidden", marginBottom: 32, position: "relative", height: 280, background: C.darkGreen, boxShadow: "0 15px 40px rgba(0,0,0,.15)" }}>
-              <img src={slide.foto} alt="motivasi" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.45, transition: "opacity .5s" }} />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, rgba(26,46,31,.95) 0%, rgba(26,46,31,.2) 100%)" }} />
-              <div style={{ position: "relative", zIndex: 2, padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 40px)", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                <div style={{ fontSize: 11, color: C.gold, fontWeight: 900, letterSpacing: "0.2em", marginBottom: 12, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 8 }}><Quote size={14}/> Pesan Motivasi Pemilihan</div>
-                <blockquote style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "white", lineHeight: 1.5, maxWidth: 600, fontStyle: "italic" }}>"{slide.kutipan}"</blockquote>
-                <div style={{ marginTop: 16, fontSize: 13, color: C.gold, fontWeight: 700 }}>— {slide.nama}</div>
-              </div>
-              {/* Dots indicator */}
-              <div style={{ position: "absolute", bottom: 16, right: 20, display: "flex", gap: 6 }}>
-                {PESAN_MOTIVASI.map((_, i) => (
-                  <div key={i} onClick={() => setSlideIdx(i)} style={{ width: i === slideIdx ? 20 : 8, height: 8, borderRadius: 99, background: i === slideIdx ? C.gold : "rgba(255,255,255,.4)", cursor: "pointer", transition: "all .3s" }} />
-                ))}
-              </div>
+            {/* Cara suara dicatat */}
+            <div style={{ borderRadius: 24, marginBottom: 32, background: C.darkGreen, boxShadow: "0 15px 40px rgba(0,0,0,.15)", padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 40px)" }}>
+              <div style={{ fontSize: 11, color: C.gold, fontWeight: 900, letterSpacing: "0.2em", marginBottom: 12, textTransform: "uppercase" }}>Satu orang, satu suara</div>
+              <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.6, maxWidth: 680 }}>Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan tanpa nama pemilih. Hasil per kandidat dibuka sesudah agenda ditutup.</p>
             </div>
 
-            {/* Himbauan KPU */}
+            {/* Catatan pemilihan */}
             <div style={{ background: C.green, borderRadius: 20, padding: "20px 28px", marginBottom: 32, display: "flex", alignItems: "center", gap: 20 }}>
               <div style={{ color: "white", flexShrink: 0 }}><Megaphone size={32} /></div>
               <div>
-                <div style={{ fontWeight: 900, fontSize: 16, color: "white", marginBottom: 4 }}>Himbauan Komisi Pemilihan Kampung (KPK)</div>
-                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Gunakan hak pilih Anda sesuai <b>hati nurani</b> — bukan tekanan pihak manapun. Kartu dipakai untuk memeriksa hak pilih; pilihan yang Anda coblos dicatat sebagai hitungan tanpa nama pemilih.</div>
+                <div style={{ fontWeight: 900, fontSize: 16, color: "white", marginBottom: 4 }}>Pilih sendiri, jangan karena disuruh orang</div>
+                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Pilih sesuai kemauan sendiri. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan, tanpa nama pemilih.</div>
               </div>
             </div>
 

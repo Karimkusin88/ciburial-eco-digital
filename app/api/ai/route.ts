@@ -41,7 +41,7 @@ const MAX_ITERATIONS = 5;
 /* ═══════════════════════════════════════════════════════════════════════
    SYSTEM PROMPT — Lengkap, konteks web utama, langsung ke inti
    ═══════════════════════════════════════════════════════════════════════ */
-const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco Digital (${DOMAIN_TAMPIL}), Kp. Ciburial RW 08, Desa Hanjuang, Kec. Bungbulang, Kab. Garut. Tagline situs: "Transparan. Terukur. Berdampak." Alur situs: Donatur Berkontribusi, Pengelolaan transparan dan terukur, Masyarakat merasakan manfaatnya (PJU, drainase, pengolahan sampah), Laporan terbuka.
+const SYSTEM_PROMPT = `Kamu adalah Ciburial AI, asisten di website Ciburial Eco Digital (${DOMAIN_TAMPIL}), Kp. Ciburial RW 08, Desa Hanjuang, Kec. Bungbulang, Kab. Garut. Tagline situs: "Transparan. Terukur. Berdampak." Alur situs: ada yang membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja.
 
 ═══ FAKTA ORANG — JANGAN DIKARANG ═══
 - Ubay Rahmat H. adalah PEMBANGUN website ini. Ubay BUKAN ketua RW, BUKAN ketua DKM, BUKAN ketua Irmas, BUKAN ketua pelaksana, dan bukan pengurus kampung. Jangan pernah menyebut Ubay sebagai ketua dalam bentuk apa pun.
@@ -309,7 +309,7 @@ async function execTool(name: string, args: any, req?: NextRequest, keadaan?: { 
             { nama: "Divisi Ekonomi Terapan", jabatan: "Pertanian Warga & UMKM", tugas: "Pertanian organik, Bank Sampah, & marketplace" },
             { nama: "Divisi Digital & Humas", jabatan: "IT, Media, & Publikasi", tugas: "Website, RT/RW Net, laporan dana, & CSR" },
           ],
-          founder: { nama: "Ubay Rahmat H.", jabatan: "Founder & Builder — Ciburial Eco Digital" },
+          founder: { nama: "Ubay Rahmat H.", jabatan: "yang membangun website ini" },
         };
 
         const { data: pgData } = await db
