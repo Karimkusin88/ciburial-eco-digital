@@ -155,7 +155,7 @@ export default function TentangTab({ onNavigate, onPaymentSuccess }: TentangTabP
                             fontWeight: 500,
                             color: "#FFFDF8", marginBottom: 0,
                         }}>
-                            {teks(bahasa, "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil kebun, dan mengurus layanan kampung.", "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell garden produce, and manage kampung services.")}
+                            {teks(bahasa, "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil warga, dan mengurus layanan kampung.", "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell residents' goods, and manage kampung services.")}
                         </p>
 
                         <div className="hero-cta-baris mt-8" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

@@ -20,8 +20,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Alur bantuan kampung: ada yang membantu, uangnya dicatat di buku kas, jalan kampung jadi terang, saluran air diperbaiki, sampah ditimbang di bank sampah, catatannya bisa dibuka siapa saja":
     "Kampung support flow: someone helps, the money is recorded in the cash book, the kampung road lights up, the water channel is repaired, waste is weighed at the waste bank, and anyone can open the record",
   "Transparan. Terukur. Berdampak.": "Transparent. Measurable. Impactful.",
-  "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil kebun, dan mengurus layanan kampung.":
-    "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell garden produce, and manage kampung services.",
+  "Website Kampung Ciburial RW 08, Desa Hanjuang, Bungbulang, Garut. Di sini warga mencatat uang kampung, menjual hasil warga, dan mengurus layanan kampung.":
+    "The website of Kampung Ciburial RW 08, Hanjuang Village, Bungbulang, Garut. Here residents record the kampung money, sell residents' goods, and manage kampung services.",
   "Jelajahi": "Explore",
 
   /* ── components/home/TentangBawah.tsx (Smart Hub) ── */
