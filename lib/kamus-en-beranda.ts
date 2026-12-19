@@ -86,9 +86,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
   "Kenapa website ini dibuat": "Why this website was made",
   "Website ini dibuat untuk Kampung Ciburial RW 08. Uang yang masuk dan keluar dicatat di Transparansi, hasil warga dijual di Marketplace, dan layanan kampung — Posyandu, Ronda, Bank Sampah, Ruang Belajar — diurus dari satu tempat.":
     "This website was made for Kampung Ciburial RW 08. Money in and out is recorded in Transparency, residents' goods are sold in the Marketplace, and kampung services — Posyandu, Night Patrol, Waste Bank, Learning Space — are managed from one place.",
-  "Yang mengurus tetap warga sendiri. Ketua pelaksana program dipilih lewat voting warga; nama yang masih kosong di halaman Tentang memang belum terisi.":
-    "Residents themselves run it. The program chair is chosen by resident vote; the names still blank on the About page really are not filled in yet.",
-  "yang membangun website ini": "who built this website",
+  "Yang mengurus tetap warga sendiri.": "Residents themselves run it.",
+  "Builder": "Builder",
 
   /* ── components/home/TransparansiTab.tsx ── */
   "Butuh min. 2 bulan data untuk chart": "At least 2 months of data are needed for the chart",
