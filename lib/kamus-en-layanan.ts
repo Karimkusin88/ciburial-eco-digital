@@ -95,8 +95,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Tentang Kampung Ciburial": "About Us",
   "Yang kami kerjakan": "What we do",
   "di kampung": "in the village",
-  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga RW 08. Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.":
-    "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial together with RW 08 residents. There are activities at the mosque. Children have a place to learn. Residents who sell are helped through the marketplace. Money matters are shown openly in Transparency.",
+  "Ciburial Eco Digital adalah program digital Karang Taruna Ciburial. Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.":
+    "Ciburial Eco Digital is a digital program of Karang Taruna Ciburial. There are activities at the mosque. Children have a place to learn. Residents who sell are helped through the marketplace. Money matters are shown openly in Transparency.",
   "Lihat rencana & anggaran kampung": "See the village plan & budget",
   "Masjid Al Husain pusat ibadah, Balai Warga pusat kegiatan": "Al Husain Mosque for worship, the Village Hall for activities",
   "Masjid Al Husain tempat warga beribadah dan mengaji. Kegiatan warga, kepemudaan, dan urusan sosial berjalan di Balai Warga. Kegiatan dan kabarnya dicatat di website ini.":

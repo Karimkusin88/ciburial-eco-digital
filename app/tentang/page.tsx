@@ -73,7 +73,7 @@ export default function TentangPage() {
             <div className="dl" />
             <h2 className="fnt" style={{ fontSize: "clamp(24px,4vw,48px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.1, letterSpacing: "-.03em", marginBottom: "clamp(12px, 3vw, 20px)" }}>Yang kami kerjakan<br />di kampung</h2>
             <p style={{ fontSize: "clamp(11px, 2.8vw, 14px)", lineHeight: 1.7, color: "var(--warna-tanah)", marginBottom: "clamp(16px, 4vw, 24px)", fontWeight: 500 }}>
-              Ciburial Eco Digital adalah program digital Karang Taruna Ciburial bersama warga RW 08. Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.
+              Ciburial Eco Digital adalah program digital Karang Taruna Ciburial. Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.
             </p>
             <a href="/proposal" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 600, color: "var(--warna-aksi)", textDecoration: "none", padding: "clamp(8px, 2vw, 10px) clamp(12px, 3vw, 16px)", borderRadius: 8, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", transition: "all .3s ease", cursor: "pointer" }}
               onMouseEnter={e => {

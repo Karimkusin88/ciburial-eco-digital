@@ -27,7 +27,7 @@ export default function Footer(_props: FooterProps = {}) {
             <div>
               <div className="fnt" style={{ fontSize: 21, fontWeight: 600, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 2, lineHeight: 1 }}>Ciburial</div>
               <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "var(--warna-tanah)" }}>Eco Digital</div>
-              <div style={{ fontSize: 10, lineHeight: 1.5, color: MUTED_COLOR, marginTop: 8 }}>{teks(bahasa, "Program digital Karang Taruna Ciburial bersama warga RW 08.", "A digital program of Karang Taruna Ciburial with RW 08 residents.")}</div>
+              <div style={{ fontSize: 10, lineHeight: 1.5, color: MUTED_COLOR, marginTop: 8 }}>{teks(bahasa, "Program digital Karang Taruna Ciburial.", "A digital program of Karang Taruna Ciburial.")}</div>
             </div>
           </div>
         </div>
