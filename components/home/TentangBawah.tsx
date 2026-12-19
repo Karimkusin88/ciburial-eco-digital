@@ -13,7 +13,11 @@ import { useBahasa, t as teks } from "@/lib/bahasa";
 
 // Di bawah lipatan: chunk terpisah, tidak ikut JS awal beranda.
 const CommunityDashboard = dynamic(() => import("@/components/home/CommunityDashboard"));
-const SponsorStrip = dynamic(() => import("@/components/home/SponsorStrip"));
+// Panel Didukung oleh disembunyikan dari publik atas arahan Ubay
+// (19 Des 2026) sampai dibuka lagi. Komponen, data, dan admin
+// sponsor tetap utuh; untuk menampilkan lagi, aktifkan impor dan
+// <SponsorStrip /> di bawah.
+// const SponsorStrip = dynamic(() => import("@/components/home/SponsorStrip"));
 const FormDonasiMidtrans = dynamic(() => import("./FormDonasiMidtrans"));
 const FormDonasiPayPal = dynamic(() => import("./FormDonasiPayPal"));
 
@@ -319,8 +323,9 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                 </div>
             </section>
 
-            {/* SPONSOR — panel hijau Didukung oleh, tepat di atas footer */}
-            <SponsorStrip />
+            {/* SPONSOR — panel Didukung oleh disembunyikan sementara
+                dari publik (arahan Ubay 19 Des 2026). Data/admin tetap. */}
+            {/* <SponsorStrip /> */}
 
             {/* DONASI DETAIL POPOVER */}
             {selectedDonationMethod && (
