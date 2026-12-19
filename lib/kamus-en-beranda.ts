@@ -198,8 +198,8 @@ export const KAMUS_BERANDA: Record<string, string> = {
     "Ciburial's children and youth have a place to learn in their own kampung.",
   "Hasil kebun, ternak, dan produk warga bisa dijual langsung lewat Marketplace.":
     "Garden produce, livestock, and residents' products can be sold directly through the Marketplace.",
-  "Uang program dicatat di buku kas yang bisa dibuka siapa saja di halaman Transparansi.":
-    "Program money is recorded in a cash book anyone can open on the Transparency page.",
+  "Uang program dicatat di buku kas Transparansi yang terbuka untuk umum.":
+    "Program money is recorded in the Transparency cash book, which is open to the public.",
   "Bab IV — Program yang Dikerjakan": "Chapter IV — Featured Work Programs (5 Programs)",
   "Balai Warga dan Ruang Belajar": "Ciburial Learning Veranda & Community Hall",
   "Balai Warga dipakai untuk pengajian pemuda, perpustakaan kampung, dan kelas teknologi; Masjid Al Husain tetap pusat ibadah.":

@@ -86,7 +86,7 @@ export default function ProposalTab({ transaksi }: ProposalTabProps) {
         <div style={{ fontSize: 14, lineHeight: 1.9, color: "var(--ts)" }}>
           <p style={{ marginBottom: 12 }}>Anak dan pemuda Ciburial punya tempat belajar di kampung sendiri.</p>
           <p style={{ marginBottom: 12 }}>Hasil kebun, ternak, dan produk warga bisa dijual langsung lewat Marketplace.</p>
-          <p>Uang program dicatat di buku kas yang bisa dibuka siapa saja di halaman Transparansi.</p>
+          <p>Uang program dicatat di buku kas Transparansi yang terbuka untuk umum.</p>
         </div>
       )
     },

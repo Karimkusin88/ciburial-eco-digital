@@ -246,7 +246,7 @@ export default function LiveVotingBroadcast() {
       <div className="papan-status">
         <div className="papan-status-in">
           <strong style={{ color: "var(--warna-utama)" }}>
-            {live ? (isFinal ? "Agenda ditutup — hasil final" : belumMulai ? "Agenda belum dimulai" : active ? "Agenda berjalan — partisipasi saja, hasil dibuka sesudah tutup" : "Belum ada agenda") : "Menghubungkan…"}
+            {live ? (isFinal ? "Agenda ditutup — hasil final" : belumMulai ? "Agenda belum dimulai" : active ? "Agenda berjalan — partisipasi saja, hasil dibuka setelah tutup" : "Belum ada agenda") : "Menghubungkan…"}
           </strong>
           {lastUpdate && <span>Diperbarui {lastUpdate}</span>}
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Clock size={13} /> tiap 5 detik</span>
@@ -348,7 +348,7 @@ export default function LiveVotingBroadcast() {
                       })}
                     </div>
                   )}
-                <p className="papan-ket">Hasil per kandidat dibuka sesudah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.</p>
+                <p className="papan-ket">Hasil per kandidat dibuka setelah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.</p>
               </section>
             )}
 
@@ -540,7 +540,7 @@ export default function LiveVotingBroadcast() {
                             <div className="papan-suara">{(p.jumlah_vote || 0).toLocaleString("id-ID")} suara tercatat</div>
                           </>
                         ) : (
-                          <div className="papan-suara">Hasil dibuka sesudah agenda tutup</div>
+                          <div className="papan-suara">Hasil dibuka setelah agenda tutup</div>
                         )}
                       </div>
                     </article>
@@ -569,7 +569,7 @@ export default function LiveVotingBroadcast() {
                           <div className="papan-suara">{(p.jumlah_vote || 0).toLocaleString("id-ID")} suara</div>
                         </>
                       ) : (
-                        <div className="papan-suara">Hasil dibuka sesudah agenda tutup</div>
+                        <div className="papan-suara">Hasil dibuka setelah agenda tutup</div>
                       )}
                     </article>
                   );
@@ -586,7 +586,7 @@ export default function LiveVotingBroadcast() {
           <div className="papan-ticker-isi">
             {[0, 1].map((dup) => (
               <span key={dup} style={{ display: "contents" }}>
-                <span><Leaf size={15} /> Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC Anda di bilik suara saat agenda berjalan.</span>
+                <span><Leaf size={15} /> Pemilihan Kampung Ciburial — gunakan Kartu Warga NFC kamu di bilik suara saat agenda berjalan.</span>
                 <span><CheckCircle size={15} /> Penanda sudah-memilih dan hitungan pilihan disimpan terpisah; hitungan tidak memuat nama pemilih.</span>
                 <span><Smartphone size={15} /> Belum punya Kartu Warga? Hubungi pengurus RT/RW setempat.</span>
                 <span><Lock size={15} /> Satu orang satu suara per agenda — kartu KK dan kartu anggota kepala keluarga yang sama tidak bisa memilih dua kali.</span>

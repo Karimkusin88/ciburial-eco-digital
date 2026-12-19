@@ -243,7 +243,7 @@ export const KAMUS_MARKETPLACE: Record<string, string> = {
   "Belum ada produk yang dijual": "No products for sale yet",
   "Tidak ada produk yang cocok": "No matching products",
   "Produk warga akan tampil di sini setelah penjual menambahkannya.": "Villagers' products will appear here once sellers add them.",
-  "Coba kata lain, atau hapus saringan kategori.": "Try different words, or clear the category filter.",
+  "Coba kata lain, atau hapus filter kategori.": "Try different words, or clear the category filter.",
   "Tampilkan semua produk": "Show all products",
   "Bayar lewat Midtrans: QRIS, e-wallet, atau transfer bank. Status pesanan dicek di halaman Cek Pesanan.": "Pay via Midtrans: QRIS, e-wallet, or bank transfer. Check your order status on the Check Order page.",
 

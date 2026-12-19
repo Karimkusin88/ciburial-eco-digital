@@ -538,7 +538,7 @@ export default function SellerDashboard() {
                 <h2 className="fnt text-4xl font-light bg-[var(--warna-utama)] bg-clip-text text-transparent mb-2">
                   Katalog Produk
                 </h2>
-                <p className="text-[var(--ts)] text-sm">Kelola daftar produk, harga, dan foto jualan Anda.</p>
+                <p className="text-[var(--ts)] text-sm">Kelola daftar produk, harga, dan foto jualanmu.</p>
               </div>
               <button 
                 onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }}
@@ -590,7 +590,7 @@ export default function SellerDashboard() {
                   </div>
                   <div className="col-span-1 md:col-span-2">
                     <label className="block text-xs font-black text-[var(--fo)] uppercase tracking-wider mb-2">Deskripsi Produk</label>
-                    <textarea value={formProduk.deskripsi} onChange={e => setFormProduk({...formProduk, deskripsi: e.target.value})} placeholder="Ceritakan detail produk Anda di sini..." className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)] min-h-[120px] resize-y" />
+                    <textarea value={formProduk.deskripsi} onChange={e => setFormProduk({...formProduk, deskripsi: e.target.value})} placeholder="Ceritakan detail produkmu di sini..." className="w-full border-2 border-[var(--bo)] rounded-xl p-3.5 outline-none focus:border-[var(--accent)] focus:bg-[var(--gb)]/30 transition-all font-medium text-[var(--tp)] min-h-[120px] resize-y" />
                   </div>
                   
                   {/* MULTI PHOTO UPLOAD */}
@@ -657,7 +657,7 @@ export default function SellerDashboard() {
                     <Package size={32} strokeWidth={1.5} />
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Toko Masih Kosong</h3>
-                  <p className="text-[var(--ts)] mb-6 max-w-sm">Anda belum menambahkan produk apapun. Yuk, mulai isi etalase toko Anda sekarang!</p>
+                  <p className="text-[var(--ts)] mb-6 max-w-sm">Belum ada produk. Mulai isi etalase tokomu.</p>
                   <button onClick={() => { setFormProduk({ id: "", nama: "", deskripsi: "", harga: 0, kategori: "makanan-minuman", fotos: [], stok: "", berat_gram: "" }); setShowFormProduk(true); }} className="btn-heroic py-2.5 px-6 rounded-xl font-bold shadow-lg">Tambah Produk</button>
                 </div>
               )}
@@ -739,7 +739,7 @@ export default function SellerDashboard() {
                     <ShoppingBag size={32} strokeWidth={1.5} />
                   </div>
                   <h3 className="font-bold text-xl text-[var(--tp)] mb-2">Belum Ada Pesanan</h3>
-                  <p className="text-[var(--ts)] max-w-sm">Toko Anda belum menerima pesanan baru. Jangan lupa bagikan link toko Anda ke warga!</p>
+                  <p className="text-[var(--ts)] max-w-sm">Tokomu belum menerima pesanan baru. Jangan lupa bagikan link tokomu ke warga!</p>
                 </div>
               ) : pesanan.filter(ord => filterPesanan === "semua" || ord.status === filterPesanan).length === 0 ? (
                 <div className="py-14 text-center bg-white/50 border-2 border-dashed border-[var(--bo)] rounded-[24px] text-[var(--ts)] font-semibold">
@@ -908,7 +908,7 @@ export default function SellerDashboard() {
                       value={formToko.deskripsi} 
                       onChange={e => setFormToko({...formToko, deskripsi: e.target.value})} 
                       className="w-full p-3.5 rounded-xl border border-[var(--bo)] bg-[var(--cr)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all font-medium min-h-[120px]"
-                      placeholder="Ceritakan tentang toko dan produk yang Anda jual (Slogan, jam buka, dll)"
+                      placeholder="Ceritakan tentang toko dan produk yang kamu jual (Slogan, jam buka, dll)"
                     />
                   </div>
 

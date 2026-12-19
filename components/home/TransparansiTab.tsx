@@ -1687,7 +1687,7 @@ export default function TransparansiTab() {
           >
             {teks(
               bahasa,
-              "Pilih cara yang paling mudah. Setiap dukungan tercatat di buku kas di atas.",
+              "Pilih cara yang paling mudah. Setiap dukungan tercatat di buku kas Transparansi.",
               "Pick whichever way is easiest. Every contribution is recorded in the cash book above.",
             )}
           </p>

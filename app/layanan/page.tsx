@@ -95,7 +95,7 @@ export default function LayananPage() {
           {teks(bahasa, "Layanan untuk warga", "Services for residents")}
         </h1>
         <p style={{ margin: "16px 0 0", maxWidth: 620, fontSize: "clamp(14px,2.6vw,17px)", lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>
-          {teks(bahasa, "Layanannya banyak, jadi kami kelompokkan. Buka saja yang lagi dibutuhkan.", "There are quite a few services, so we have grouped them. Just open the one you need.")}
+          {teks(bahasa, "Layanannya banyak, jadi kami kelompokkan. Buka saja yang dibutuhkan.", "There are quite a few services, so we have grouped them. Just open the one you need.")}
         </p>
 
         <div style={{ display: "grid", gap: "clamp(28px,5vw,44px)", marginTop: "clamp(34px,6vw,56px)" }}>

@@ -154,8 +154,8 @@ export const KAMUS_PENJUAL: Record<string, string> = {
   "Simpan Produk": "Save Product",
   "Cari produk di toko ini": "Search products in this store",
   "Toko Masih Kosong": "Your Store Is Still Empty",
-  "Anda belum menambahkan produk apapun. Yuk, mulai isi etalase toko Anda sekarang!":
-    "You haven't added any products yet. Let's start filling your store shelf now!",
+  "Belum ada produk. Mulai isi etalase tokomu.":
+    "No products yet. Start filling your shop window.",
   "Stok tersedia": "In stock",
   "Stok habis": "Out of stock",
   "gram": "grams",

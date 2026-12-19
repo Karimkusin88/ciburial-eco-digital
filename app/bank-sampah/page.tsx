@@ -318,7 +318,7 @@ export default function BankSampahPage() {
                   <h2 className="fnt">{t(bahasa, "Kira-kira dapat berapa poin?", "How many points might you get?")}</h2>
                   <p className="bs-lead">
                     {t(bahasa,
-                      "Pilih gambar jenisnya, geser beratnya. Tarifnya sama dengan yang dipakai pengelola saat menimbang, dan 1 poin setara Rp500.",
+                      "Pilih jenis sampahnya, geser beratnya. Tarifnya sama dengan yang dipakai pengelola saat menimbang, dan 1 poin setara Rp500.",
                       "Pick a type, slide the weight. The rates match what the manager uses when weighing, and 1 point equals Rp500.")}
                   </p>
                 </div>
@@ -480,7 +480,7 @@ export default function BankSampahPage() {
                 {[
                   { warna: "#DDEBD2", ink: "#3E6B2E", utama: "pilah", kecil: ["botol", "organik"],
                     judul: t(bahasa, "Pilah dari rumah", "Sort it at home"),
-                    isi: t(bahasa, "Pisahkan plastik, kertas, logam, elektronik, dan organik. Yang kotor banget atau basah sebaiknya tidak dibawa.",
+                    isi: t(bahasa, "Pisahkan plastik, kertas, logam, elektronik, dan organik. Yang kotor atau basah sebaiknya tidak dibawa.",
                       "Separate plastic, paper, metal, electronics, and organics. Very dirty or wet items are better left behind.") },
                   { warna: "#F7E7BD", ink: "#806018", utama: "karung", kecil: ["kardus", "kaleng"],
                     judul: t(bahasa, "Bawa ke pengelola", "Bring it to the manager"),
@@ -511,7 +511,7 @@ export default function BankSampahPage() {
                   <h2 className="fnt">{t(bahasa, "Poinmu sudah cukup?", "Got enough points?")}</h2>
                   <p>
                     {t(bahasa,
-                      "Satu poin setara Rp500. Tempel e-KTP untuk melihat saldo dan menukar poin jadi hadiah dari katalog. Hadiah diambil ke pengurus setelah permintaanmu disetujui.",
+                      "Satu poin setara Rp500. Tempel e-KTP untuk melihat saldo dan menukar poin jadi hadiah dari katalog. Hadiah diambil dari pengurus setelah permintaanmu disetujui.",
                       "One point equals Rp500. Tap your e-KTP to see your balance and exchange points for catalogue rewards. Rewards are collected from the manager once your request is approved.")}
                   </p>
                 </div>

@@ -220,15 +220,15 @@ export default function VotingPage() {
             {/* Cara suara dicatat */}
             <div style={{ borderRadius: 24, marginBottom: 32, background: C.darkGreen, boxShadow: "0 15px 40px rgba(0,0,0,.15)", padding: "clamp(24px, 5vw, 36px) clamp(20px, 4vw, 40px)" }}>
               <div style={{ fontSize: 11, color: C.gold, fontWeight: 900, letterSpacing: "0.2em", marginBottom: 12, textTransform: "uppercase" }}>Satu orang, satu suara</div>
-              <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.6, maxWidth: 680 }}>Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan tanpa nama pemilih. Hasil per kandidat dibuka sesudah agenda ditutup.</p>
+              <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "white", lineHeight: 1.6, maxWidth: 680 }}>Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihanmu tercatat tanpa nama. Hasil per kandidat dibuka setelah agenda ditutup.</p>
             </div>
 
             {/* Catatan pemilihan */}
             <div style={{ background: C.green, borderRadius: 20, padding: "20px 28px", marginBottom: 32, display: "flex", alignItems: "center", gap: 20 }}>
               <div style={{ color: "white", flexShrink: 0 }}><Megaphone size={32} /></div>
               <div>
-                <div style={{ fontWeight: 900, fontSize: 16, color: "white", marginBottom: 4 }}>Pilih sendiri, jangan karena disuruh orang</div>
-                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Pilih sesuai kemauan sendiri. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan, tanpa nama pemilih.</div>
+                <div style={{ fontWeight: 900, fontSize: 16, color: "white", marginBottom: 4 }}>Pilih sesuai hati nurani sendiri</div>
+                <div style={{ fontSize: 14, color: "rgba(255,255,255,.8)", lineHeight: 1.6 }}>Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihanmu tercatat tanpa nama.</div>
               </div>
             </div>
 
@@ -328,7 +328,7 @@ export default function VotingPage() {
                   "Satu orang hanya bisa memilih satu kali per agenda",
                   "Penanda sudah-memilih dan hitungan pilihan disimpan terpisah",
                   "Hitungan per pilihan tidak menyimpan nama pemilihnya",
-                  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka sesudah agenda tutup",
+                  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka setelah agenda tutup",
                   "Panitia mengelola agenda lewat panel admin kampung",
                 ].map((s, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
@@ -384,7 +384,7 @@ export default function VotingPage() {
             `}</style>
 
             <div style={{ marginTop: 24, fontSize: 12, color: C.lightGreen, background: C.cream, borderRadius: 12, padding: "12px 16px", fontWeight: 600, lineHeight: 1.6 }}>
-              Identitasmu dipakai untuk memeriksa hak pilih, supaya tidak ada yang memilih dua kali. Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.
+              Identitasmu dipakai untuk memeriksa hak pilih, supaya tidak ada yang memilih dua kali. Pilihanmu tercatat terpisah dari penanda sudah-memilih.
             </div>
           </div>
         )}
@@ -403,7 +403,7 @@ export default function VotingPage() {
             {/* Instruksi Singkat */}
             <div style={{ background: "rgba(184,148,63,.08)", border: `1px solid rgba(184,148,63,.3)`, borderRadius: 14, padding: "16px 22px", marginBottom: 28, color: C.darkGreen }}>
               <span style={{ fontWeight: 800, fontSize: 14 }}>📌 Petunjuk: </span>
-              <span style={{ fontSize: 14, lineHeight: 1.6 }}>Perhatikan setiap pilihan/kandidat. Tekan tombol <b>COBLOS</b> lalu konfirmasi pada tahap terakhir. Pilihanmu <b>tidak bisa diubah</b> sesudah dikonfirmasi.</span>
+              <span style={{ fontSize: 14, lineHeight: 1.6 }}>Perhatikan setiap pilihan/kandidat. Tekan tombol <b>COBLOS</b> lalu konfirmasi pada tahap terakhir. Pilihanmu <b>tidak bisa diubah</b> setelah dikonfirmasi.</span>
             </div>
 
             {aktivPilihan.length === 0 ? (

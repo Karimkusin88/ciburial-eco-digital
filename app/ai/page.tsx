@@ -559,7 +559,7 @@ export default function AIPage() {
               boxShadow: "0 0 12px rgba(178,58,42,0.4)"
             }}/>
             <span style={{ fontSize: 13, color: "#B23A2A", fontWeight: 700 }}>
-              Mendengarkan suara Anda...
+              Mendengarkan suaramu...
             </span>
             <span style={{ fontSize: 12, color: "#9A8C85", marginLeft: "auto", fontWeight: 600 }}>
               Tap mic lagi untuk stop

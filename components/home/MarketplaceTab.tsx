@@ -1704,7 +1704,7 @@ export default function MarketplaceTab({ produk, iklan = [], dataLoad, checkout,
             <p style={{ margin: "0 auto", maxWidth: 420, fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
               {produk.length === 0
                 ? "Produk warga akan tampil di sini setelah penjual menambahkannya."
-                : "Coba kata lain, atau hapus saringan kategori."}
+                : "Coba kata lain, atau hapus filter kategori."}
             </p>
             {produk.length > 0 && (search.trim() || activeKat !== "semua" || stokSaja) && (
               <button type="button" className="mp-chip" style={{ marginTop: 14 }}

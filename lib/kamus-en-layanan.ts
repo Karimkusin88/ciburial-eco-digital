@@ -585,8 +585,8 @@ export const KAMUS_LAYANAN: Record<string, string> = {
 
   /* ── app/voting/page.tsx ── */
   "Satu orang, satu suara": "One person, one vote",
-  "Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan tanpa nama pemilih. Hasil per kandidat dibuka sesudah agenda ditutup.":
-    "One person, one vote per agenda. The e-KTP card is used to check voting rights; the choice cast is recorded as a count without the voter's name. Results per candidate open after the agenda closes.",
+  "Satu orang satu suara per agenda. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihanmu tercatat tanpa nama. Hasil per kandidat dibuka setelah agenda ditutup.":
+    "One person, one vote per agenda. The e-KTP card is used to check voting rights; your choice is recorded without your name. Results per candidate open after the agenda closes.",
   "Gagal memuat pilihan. Coba lagi sebentar.": "Failed to load the options. Please try again in a moment.",
   "Belum ada pilihan untuk agenda ini. Hubungi panitia pemilihan.":
     "There are no options for this agenda yet. Please contact the election committee.",
@@ -605,16 +605,16 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "🎉 Your vote has been recorded. Thank you for voting!",
   "Gagal menyimpan suara. Coba lagi.": "Failed to save your vote. Please try again.",
   "Kunci pilihanmu?": "Lock In Your Choice?",
-  "Pilihan yang disahkan tidak bisa diubah atau dibatalkan oleh siapapun. Pastikan ini adalah keputusan terbaik Anda.":
+  "Pilihan yang disahkan tidak bisa diubah atau dibatalkan oleh siapa pun. Pastikan ini adalah keputusan terbaikmu.":
     "A confirmed choice cannot be changed or cancelled by anyone. Make sure this is your best decision.",
   "PILIHAN ANDA:": "YOUR CHOICE:",
   "Koreksi": "Correct It",
   "Menyimpan...": "Saving...",
   "SAH! Masukkan Suara": "VALID! Cast My Vote",
   "DPT Terverifikasi": "Verified Voter",
-  "Pilih sendiri, jangan karena disuruh orang": "Choose for yourself, not because someone told you to",
-  "Pilih sesuai kemauan sendiri. Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihan yang dicoblos dicatat sebagai hitungan, tanpa nama pemilih.":
-    "Choose as you wish. The e-KTP card is used to check voting rights; the choice cast is recorded as a count, without the voter's name.",
+  "Pilih sesuai hati nurani sendiri": "Vote according to your own conscience",
+  "Kartu e-KTP dipakai untuk memeriksa hak pilih; pilihanmu tercatat tanpa nama.":
+    "The e-KTP card is used to check voting rights; your choice is recorded without your name.",
   "Agenda Pemilihan Terbuka": "Open Election Agendas",
   "Tidak ada agenda pemilihan yang aktif saat ini.":
     "There is no active election agenda at the moment.",
@@ -645,7 +645,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
     "The has-voted marker and the choice counts are stored separately",
   "Hitungan per pilihan tidak menyimpan nama pemilihnya":
     "The count for each choice does not store voters' names",
-  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka sesudah agenda tutup":
+  "Partisipasi tampil saat berjalan; hasil per kandidat dibuka setelah agenda tutup":
     "Turnout is shown while running; per-candidate results open after the agenda closes",
   "Panitia mengelola agenda lewat panel admin kampung":
     "The committee manages agendas through the village admin panel",
@@ -657,7 +657,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "e-KTP NFC Ciburial": "Ciburial NFC e-KTP",
   "NFC Scanner Belum Aktif": "NFC Scanner Not Active Yet",
   "Kembali ke Daftar Agenda": "Back to the Agenda List",
-  "Identitas Anda digunakan untuk pengecekan hak pilih (anti coblos ganda). Pilihan dicatat sebagai hitungan terpisah dari penanda sudah-memilih.":
+  "Identitasmu dipakai untuk memeriksa hak pilih, supaya tidak ada yang memilih dua kali. Pilihanmu tercatat terpisah dari penanda sudah-memilih.":
     "Your identity is used to check your voting right (preventing double voting). Your choice is recorded as a count separate from the has-voted marker.",
   "🧑‍💼 SURAT SUARA PEMILU BERGAMBAR": "🧑‍💼 PICTORIAL ELECTION BALLOT",
   "⚖️ SURAT MUSYAWARAH RW — PILIH SATU OPSI": "⚖️ RW DELIBERATION BALLOT — CHOOSE ONE OPTION",
@@ -678,7 +678,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   /* ── app/voting/live/page.tsx ── */
   "Papan Hasil E-Voting": "E-Voting Results Board",
   "Agenda ditutup — hasil final": "Agenda closed — final results",
-  "Agenda berjalan — partisipasi saja, hasil dibuka sesudah tutup":
+  "Agenda berjalan — partisipasi saja, hasil dibuka setelah tutup":
     "Agenda running — turnout only, results open after closing",
   "Belum ada agenda": "No agenda yet",
   "Menghubungkan…": "Connecting…",
@@ -699,7 +699,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Agenda belum dimulai": "Agenda has not started yet",
   "Partisipasi per RT": "Turnout by RT",
   "Belum ada suara masuk.": "No votes have come in yet.",
-  "Hasil per kandidat dibuka sesudah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.":
+  "Hasil per kandidat dibuka setelah agenda tutup, supaya tidak mempengaruhi pemilih berikutnya.":
     "Per-candidate results open after the agenda closes, so they do not influence later voters.",
   "Pengumuman Hasil Resmi": "Official Results Announcement",
   "Hasil seri E-Voting": "Tied E-Voting result",
@@ -730,7 +730,7 @@ export const KAMUS_LAYANAN: Record<string, string> = {
   "Berita acara diterbitkan": "The official report was published",
   "Berita acara panitia menyusul.": "The committee's official report will follow.",
   "Unduh Berita Acara": "Download Official Report",
-  "Hasil dibuka sesudah agenda tutup": "Results open after the agenda closes",
+  "Hasil dibuka setelah agenda tutup": "Results open after the agenda closes",
   "Dibuka dalam": "Opens in",
   "Tutup dalam": "Closes in",
   "pemilih": "voters",

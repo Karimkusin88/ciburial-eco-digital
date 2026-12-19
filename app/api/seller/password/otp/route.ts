@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       headers: { Authorization: fonnteKey },
       body: new URLSearchParams({
         target: tujuan,
-        message: `*Ciburial Eco Digital*\n\nAtur Password Penjual\nKode OTP Anda adalah: *${otp}*\n\nJangan berikan kode ini kepada siapapun.`,
+        message: `*Ciburial Eco Digital*\n\nAtur Password Penjual\nKode OTP kamu: *${otp}*\n\nJangan berikan kode ini kepada siapa pun.`,
       }),
       signal: AbortSignal.timeout(10000),
     });
