@@ -1,7 +1,7 @@
 /* Ikon art gambar tangan model Kiva, disempurnakan 15 Des 2026.
    Dipakai hero (diagram) dan bagian bawah beranda; file sendiri
    supaya bagian bawah bisa dimuat terpisah dari JS awal. */
-export default function IkonArt({ jenis, ukuran = 30 }: { jenis: string; ukuran?: number }) {
+export default function IkonArt({ jenis, ukuran = 31.5 }: { jenis: string; ukuran?: number }) {
     const g = "#2E7D4F", gt = "#0E4D2E", a = "#C9A961", kr = "#FFF6E3", sg = "#8FD0A8", tr = "#C9A961";
     const garis = { stroke: gt, strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
     const putar: Record<string, number> = { poin: -3, kas: 2.5, hati: -2, suara: -2.5, sehat: 2, ronda: -1.5, zakat: 2, aduan: -3, buku: 1.5, tunas: -2, daur: 2, tukar: -2, masjid: 1 };

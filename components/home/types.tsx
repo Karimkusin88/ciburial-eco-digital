@@ -89,12 +89,12 @@ export const KAT_CFG: Record<string, { label: string; bg: string; color: string 
 };
 
 export const ALOKASI = [
-  { label: "Tiang PJU Stainless", target: 6920000, icon: <Landmark size={18} strokeWidth={1.5} />, color: "#2D5A40", desc: "20 Tiang PJU" },
-  { label: "Lampu PJU Cobra 50Watt", target: 2100000, icon: <Lightbulb size={18} strokeWidth={1.5} />, color: "#4A7C59", desc: "20 pcs Lampu" },
-  { label: "Kabel Twisted SR 2x10mm", target: 2900000, icon: <Lamp size={18} strokeWidth={1.5} />, color: "#B8943F", desc: "Kabel instalasi 500m" },
-  { label: "Semen & Pasir", target: 500000, icon: <Leaf size={18} strokeWidth={1.5} />, color: "#1C3A2B", desc: "Material pondasi" },
-  { label: "Cetakan PJU", target: 385000, icon: <Recycle size={18} strokeWidth={1.5} />, color: "#6B4F3A", desc: "Cetakan cor" },
-  { label: "Cat & Material", target: 150000, icon: <Sprout size={18} strokeWidth={1.5} />, color: "#8A7065", desc: "Cat & pendukung lainnya" },
+  { label: "Tiang PJU Stainless", target: 6920000, icon: <Landmark size={19.5} strokeWidth={1.5} />, color: "#2D5A40", desc: "20 Tiang PJU" },
+  { label: "Lampu PJU Cobra 50Watt", target: 2100000, icon: <Lightbulb size={19.5} strokeWidth={1.5} />, color: "#4A7C59", desc: "20 pcs Lampu" },
+  { label: "Kabel Twisted SR 2x10mm", target: 2900000, icon: <Lamp size={19.5} strokeWidth={1.5} />, color: "#B8943F", desc: "Kabel instalasi 500m" },
+  { label: "Semen & Pasir", target: 500000, icon: <Leaf size={19.5} strokeWidth={1.5} />, color: "#1C3A2B", desc: "Material pondasi" },
+  { label: "Cetakan PJU", target: 385000, icon: <Recycle size={19.5} strokeWidth={1.5} />, color: "#6B4F3A", desc: "Cetakan cor" },
+  { label: "Cat & Material", target: 150000, icon: <Sprout size={19.5} strokeWidth={1.5} />, color: "#8A7065", desc: "Cat & pendukung lainnya" },
 ];
 
 // Data publik (kegiatan, transaksi, testimoni, iklan) hanya dari

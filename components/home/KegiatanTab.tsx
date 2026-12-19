@@ -102,10 +102,10 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-aksi-terang)" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-aksi-terang)" }}>
             {formatTanggal(kegiatan.tanggal, bahasa)}
           </div>
-          <div className="fnt" style={{ fontSize: "clamp(19px,4.5vw,26px)", fontWeight: 400, color: "#FAF7F1", lineHeight: 1.2, marginTop: 3 }}>
+          <div className="fnt" style={{ fontSize: "calc(clamp(19px,4.5vw,26px) + 1.5px)", fontWeight: 400, color: "#FAF7F1", lineHeight: 1.2, marginTop: 3 }}>
             {kegiatan.judul}
           </div>
         </div>
@@ -123,7 +123,7 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
             display: "flex", alignItems: "center", justifyContent: "center",
           }}
         >
-          <X size={21} strokeWidth={2.5} />
+          <X size={22.5} strokeWidth={2.5} />
         </button>
       </div>
 
@@ -182,7 +182,7 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <ChevronLeft size={25} strokeWidth={2.5} />
+              <ChevronLeft size={26.5} strokeWidth={2.5} />
             </button>
             <button
               onClick={next}
@@ -198,7 +198,7 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              <ChevronRight size={25} strokeWidth={2.5} />
+              <ChevronRight size={26.5} strokeWidth={2.5} />
             </button>
           </>
         )}
@@ -212,7 +212,7 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
         {kegiatan.deskripsi && (
           <p style={{
             margin: "0 auto", maxWidth: 680, textAlign: "center",
-            fontSize: 13.5, lineHeight: 1.65, color: "rgba(250,247,241,0.85)",
+            fontSize: 15, lineHeight: 1.65, color: "rgba(250,247,241,0.85)",
             maxHeight: "18vh", overflowY: "auto",
           }}>
             {kegiatan.deskripsi}
@@ -251,7 +251,7 @@ function Lightbox({ kegiatan, fotos, startIdx, bahasa, onClose }: LightboxProps)
           </div>
         )}
         {fotos.length > 1 && (
-          <div style={{ textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 6 }}>
+          <div style={{ textAlign: "center", fontSize: 12.5, color: "rgba(255,255,255,0.5)", marginTop: 6 }}>
             {cur + 1} / {fotos.length}
           </div>
         )}
@@ -280,7 +280,7 @@ function MediaKartu({
   if (fotos.length === 0) {
     return (
       <div style={{ width: "100%", height: "100%", background: "var(--warna-permukaan-lembut)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-lembut)" }}>
-        <ImageIcon size={40} strokeWidth={1.5} />
+        <ImageIcon size={41.5} strokeWidth={1.5} />
       </div>
     );
   }
@@ -321,7 +321,7 @@ function MediaKartu({
         <div style={{
           position: "absolute", top: 12, right: 12, zIndex: 3,
           background: "rgba(10,24,17,0.55)", color: "#FAF7F1",
-          padding: "3px 9px", borderRadius: 99, fontSize: 10.5, fontWeight: 700,
+          padding: "3px 9px", borderRadius: 99, fontSize: 12, fontWeight: 700,
           letterSpacing: ".06em", backdropFilter: "blur(4px)", pointerEvents: "none",
         }}>
           {act + 1} / {fotos.length}
@@ -362,7 +362,7 @@ function KartuGaleri({
         }}
       >
         <div style={{
-          fontSize: unggulan ? 11.5 : 10, fontWeight: 700,
+          fontSize: unggulan ? 13 : 11.5, fontWeight: 700,
           letterSpacing: ".1em", textTransform: "uppercase",
           color: "var(--warna-aksi-terang)",
         }}>
@@ -457,11 +457,11 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 clamp(16px,3vw,28px)" }}>
         {/* Header rata kiri satu sistem */}
         <div style={{ marginBottom: "clamp(22px,4vw,36px)" }}>
-          <h1 className="fnt" style={{ margin: 0, fontSize: "clamp(36px,6vw,56px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.05, letterSpacing: "-.03em" }}>
+          <h1 className="fnt" style={{ margin: 0, fontSize: "calc(clamp(36px,6vw,56px) + 1.5px)", fontWeight: 300, color: "var(--warna-utama)", lineHeight: 1.05, letterSpacing: "-.03em" }}>
             {teks(bahasa, "Galeri", "Gallery")}
           </h1>
           {!dataLoad && terurut.length > 0 && (
-            <div style={{ marginTop: 10, fontSize: 13, color: "var(--warna-teks-lembut)" }}>
+            <div style={{ marginTop: 10, fontSize: 14.5, color: "var(--warna-teks-lembut)" }}>
               {terurut.length} {teks(bahasa, "kegiatan", terurut.length === 1 ? "activity" : "activities")}
               {" · "}{totalFoto} {teks(bahasa, "foto", totalFoto === 1 ? "photo" : "photos")}
               {rentangTahun ? ` · ${rentangTahun}` : ""}
@@ -481,11 +481,11 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
 
         {!dataLoad && terurut.length === 0 && (
           <div style={{ textAlign: "center", padding: "clamp(32px, 6vw, 60px) clamp(12px, 3vw, 16px)", color: "var(--warna-teks-lembut)" }}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={44} strokeWidth={1.5} /></div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><ImageIcon size={45.5} strokeWidth={1.5} /></div>
+            <div style={{ fontSize: 17.5, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>
               {teks(bahasa, "Belum ada foto.", "No photos yet.")}
             </div>
-            <div style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>
+            <div style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>
               {teks(bahasa, "Foto kegiatan kampung akan diarsipkan di sini.", "Kampung activity photos will be archived here.")}
             </div>
           </div>
@@ -504,10 +504,10 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                   borderTop: "1px solid var(--warna-garis)",
                   paddingTop: "clamp(16px,3vw,24px)", marginBottom: 18,
                 }}>
-                  <h2 className="fnt" style={{ margin: 0, fontSize: "clamp(28px,4.5vw,40px)", fontWeight: 300, lineHeight: 1, letterSpacing: "-.02em", color: "var(--warna-utama)" }}>
+                  <h2 className="fnt" style={{ margin: 0, fontSize: "calc(clamp(28px,4.5vw,40px) + 1.5px)", fontWeight: 300, lineHeight: 1, letterSpacing: "-.02em", color: "var(--warna-utama)" }}>
                     {tahun}
                   </h2>
-                  <span style={{ fontSize: 12.5, color: "var(--warna-teks-samar)" }}>
+                  <span style={{ fontSize: 14, color: "var(--warna-teks-samar)" }}>
                     {daftar.length} {teks(bahasa, "kegiatan", daftar.length === 1 ? "activity" : "activities")}
                   </span>
                 </div>
@@ -527,7 +527,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
               display: "flex", flexWrap: "wrap", alignItems: "center",
               justifyContent: "space-between", gap: 14,
             }}>
-              <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--warna-teks-lembut)", maxWidth: 520 }}>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--warna-teks-lembut)", maxWidth: 520 }}>
                 {teks(
                   bahasa,
                   "Punya foto kegiatan kampung? Kirim ke admin, biar arsip Ciburial makin lengkap.",
@@ -541,7 +541,7 @@ export default function KegiatanTab({ kegiatan, dataLoad }: KegiatanTabProps) {
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 8,
                   background: "var(--warna-aksi)", color: "#FFFDF8",
-                  fontSize: 13, fontWeight: 700, letterSpacing: ".02em",
+                  fontSize: 14.5, fontWeight: 700, letterSpacing: ".02em",
                   padding: "11px 20px", borderRadius: 99, textDecoration: "none",
                   boxShadow: "var(--bayangan-kartu)",
                 }}

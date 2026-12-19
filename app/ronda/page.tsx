@@ -12,21 +12,21 @@ import {
 // ─── CARA KERJA ──────────────────────────────────────────────────────────────
 function CaraKerja() {
   const steps = [
-    { i: "01", t: "Petugas terjadwal", d: "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.", icon: <Shield size={16} /> },
-    { i: "02", t: "Tempel e-KTP", d: "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.", icon: <CreditCard size={16} /> },
-    { i: "03", t: "Tercatat", d: "Yang hadir, yang telat, dan yang berhalangan sama-sama tercatat.", icon: <CheckCircle size={16} /> },
-    { i: "04", t: "Laporan kejadian", d: "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.", icon: <Sparkles size={16} /> },
+    { i: "01", t: "Petugas terjadwal", d: "Hanya petugas regu malam ini yang bisa absen. Nama petugas tampil di layar ini.", icon: <Shield size={17.5} /> },
+    { i: "02", t: "Tempel e-KTP", d: "Tempelkan e-KTP pada sensor NFC di HP, absensi dibuka 30 menit sebelum ronda mulai.", icon: <CreditCard size={17.5} /> },
+    { i: "03", t: "Tercatat", d: "Yang hadir, yang telat, dan yang berhalangan sama-sama tercatat.", icon: <CheckCircle size={17.5} /> },
+    { i: "04", t: "Laporan kejadian", d: "Sesudah absen, petugas bisa mencatat kejadian patroli malam itu.", icon: <Sparkles size={17.5} /> },
   ];
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginTop: 24 }}>
       {steps.map(s => (
         <div key={s.i} className="glass-card" style={{ padding: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-            <div style={{ fontSize: 9, fontWeight: 900, color: "var(--warna-aksi)", opacity: 0.6 }}>Langkah {s.i}</div>
+            <div style={{ fontSize: 10.5, fontWeight: 900, color: "var(--warna-aksi)", opacity: 0.6 }}>Langkah {s.i}</div>
             <div style={{ color: "var(--warna-aksi)", opacity: 0.8 }}>{s.icon}</div>
           </div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>{s.t}</div>
-          <div style={{ fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>{s.d}</div>
+          <div style={{ fontSize: 16.5, fontWeight: 700, color: "var(--warna-utama)", marginBottom: 4 }}>{s.t}</div>
+          <div style={{ fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>{s.d}</div>
         </div>
       ))}
     </div>
@@ -251,8 +251,8 @@ export default function RondaKioskPage() {
 
       {/* ── Toast ── */}
       {toast.msg && (
-        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background: toast.ok ? "var(--warna-aksi)" : "var(--warna-bahaya)", color:"#FAF7F1", padding:"12px 26px", borderRadius:100, zIndex:9999, fontSize:13, fontWeight:600, letterSpacing:".02em", animation:"slide-up 0.3s ease", backdropFilter:"blur(24px)", border:`1px solid ${toast.ok ? "rgba(111,175,135,0.3)" : "rgba(255,100,100,0.3)"}`, maxWidth:"90vw", textAlign:"center", boxShadow:"var(--bayangan-angkat)", display:"flex", alignItems:"center", gap:10 }}>
-          {toast.ok ? <CheckCircle size={18} /> : <Info size={18} />}
+        <div style={{ position:"fixed", top:20, left:"50%", transform:"translateX(-50%)", background: toast.ok ? "var(--warna-aksi)" : "var(--warna-bahaya)", color:"#FAF7F1", padding:"12px 26px", borderRadius:100, zIndex:9999, fontSize:14.5, fontWeight:600, letterSpacing:".02em", animation:"slide-up 0.3s ease", backdropFilter:"blur(24px)", border:`1px solid ${toast.ok ? "rgba(111,175,135,0.3)" : "rgba(255,100,100,0.3)"}`, maxWidth:"90vw", textAlign:"center", boxShadow:"var(--bayangan-angkat)", display:"flex", alignItems:"center", gap:10 }}>
+          {toast.ok ? <CheckCircle size={19.5} /> : <Info size={19.5} />}
           {toast.msg}
         </div>
       )}
@@ -264,11 +264,11 @@ export default function RondaKioskPage() {
         {/* Brand */}
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ background: "var(--warna-sukses-latar)", border:"1px solid var(--warna-garis)", width: 48, height: 48, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-aksi)" }}>
-            <Shield size={28} />
+            <Shield size={29.5} />
           </div>
           <div>
-            <div style={{ fontSize:12, fontWeight:600, color:"var(--warna-teks-lembut)" }}>Ciburial Eco Digital</div>
-            <div className="fnt" style={{ fontSize:"clamp(26px,4vw,34px)", fontWeight:500, color:"var(--warna-utama)", lineHeight:1.1, marginTop:2 }}>
+            <div style={{ fontSize:13.5, fontWeight:600, color:"var(--warna-teks-lembut)" }}>Ciburial Eco Digital</div>
+            <div className="fnt" style={{ fontSize:"calc(clamp(26px,4vw,34px) + 1.5px)", fontWeight:500, color:"var(--warna-utama)", lineHeight:1.1, marginTop:2 }}>
               Ronda
             </div>
           </div>
@@ -278,7 +278,7 @@ export default function RondaKioskPage() {
         <div className="ronda-jam" style={{ textAlign:"center", flex:1 }}>
           <div style={{
             fontVariantNumeric:"tabular-nums",
-            fontSize:"clamp(36px,7vw,56px)",
+            fontSize:"calc(clamp(36px,7vw,56px) + 1.5px)",
             fontWeight:600,
             color:"var(--warna-utama)",
             lineHeight:1,
@@ -292,8 +292,8 @@ export default function RondaKioskPage() {
               </span>
             ))}
           </div>
-          <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", fontWeight:500, marginTop:4, letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <Calendar size={14} />
+          <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", fontWeight:500, marginTop:4, letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <Calendar size={15.5} />
             {jam.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
           </div>
         </div>
@@ -302,10 +302,10 @@ export default function RondaKioskPage() {
         <div className="ronda-status" style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
           <div style={{ display:"flex", alignItems:"center", gap:7 }}>
             <div style={{ width:7, height:7, borderRadius:"50%", background:"var(--warna-aksi)", animation:"blink 2.5s infinite" }} />
-            <span style={{ fontSize:12, fontWeight:700, color:"var(--warna-aksi)", letterSpacing:".08em" }}>LIVE</span>
+            <span style={{ fontSize:13.5, fontWeight:700, color:"var(--warna-aksi)", letterSpacing:".08em" }}>LIVE</span>
           </div>
-          <div style={{ fontSize:12.5, color:"var(--warna-teks-lembut)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
-            <Users size={12} /> {hadir.length} hadir
+          <div style={{ fontSize:14, color:"var(--warna-teks-lembut)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
+            <Users size={13.5} /> {hadir.length} hadir
           </div>
         </div>
       </header>
@@ -317,17 +317,17 @@ export default function RondaKioskPage() {
         {activeJadwalData ? (
           <div className="glass-card-green" style={{ padding:"12px 18px", display:"flex", alignItems:"center", gap:12, borderRadius:14 }}>
             <div style={{ flexShrink:0 }}>
-              <Calendar size={18} color="var(--warna-aksi)" />
+              <Calendar size={19.5} color="var(--warna-aksi)" />
             </div>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:12, fontWeight:700, color:"var(--warna-utama-sedang)", marginBottom:2 }}>Jadwal aktif</div>
-              <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-utama)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+              <div style={{ fontSize:13.5, fontWeight:700, color:"var(--warna-utama-sedang)", marginBottom:2 }}>Jadwal aktif</div>
+              <div style={{ fontSize:16, fontWeight:700, color:"var(--warna-utama)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                 {activeJadwalData.regu_nama || activeJadwalData.rt} &nbsp;—&nbsp; {new Date(activeJadwalData.tanggal + "T00:00:00+07:00").toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", timeZone:"Asia/Jakarta" })}
                 &nbsp;·&nbsp; {String(activeJadwalData.jam_mulai).slice(0,5)}–{String(activeJadwalData.jam_selesai).slice(0,5)}
                 {activeJadwalData.fase === "belum" && <span style={{ fontWeight:600, color:"var(--warna-teks-lembut)" }}> · absensi dibuka 30 menit sebelum mulai</span>}
               </div>
               {petugas.length === 0 && (
-                <div style={{ fontSize:12.5, color:"var(--warna-peringatan)", fontWeight:600, marginTop:2 }}>
+                <div style={{ fontSize:14, color:"var(--warna-peringatan)", fontWeight:600, marginTop:2 }}>
                   {tabelPetugasBelumAda
                     ? "Fitur regu petugas belum aktif, hubungi admin."
                     : "Petugas malam ini belum diatur admin. Sesudah regu diisi, hanya petugas terjadwal yang bisa absen."}
@@ -336,14 +336,14 @@ export default function RondaKioskPage() {
             </div>
             {jadwal.length > 1 && (
               <select value={activeJadwal || ""} onChange={e => setActiveJadwal(e.target.value)}
-                style={{ padding:"6px 10px", borderRadius:8, border:"1px solid var(--warna-garis)", fontSize:13, color:"var(--warna-teks)", minHeight:40, outline:"none", fontFamily:"inherit", fontWeight:600, cursor:"pointer", flexShrink:0 }}>
+                style={{ padding:"6px 10px", borderRadius:8, border:"1px solid var(--warna-garis)", fontSize:14.5, color:"var(--warna-teks)", minHeight:40, outline:"none", fontFamily:"inherit", fontWeight:600, cursor:"pointer", flexShrink:0 }}>
                 {jadwal.map(j => <option key={j.id} value={j.id}>{j.rt} · {new Date(j.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short" })}</option>)}
               </select>
             )}
           </div>
         ) : (
-          <div className="glass-card" style={{ padding:"12px 18px", textAlign:"center", fontSize:14, color:"var(--warna-teks-lembut)", borderRadius:14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <Moon size={14} /> Tidak ada jadwal ronda hari ini
+          <div className="glass-card" style={{ padding:"12px 18px", textAlign:"center", fontSize:15.5, color:"var(--warna-teks-lembut)", borderRadius:14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <Moon size={15.5} /> Tidak ada jadwal ronda hari ini
           </div>
         )}
       </div>
@@ -365,7 +365,7 @@ export default function RondaKioskPage() {
           }}>
             <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Ronda" />
             {/* Status label */}
-            <div style={{ fontSize:15, fontWeight:600, color: scanning ? "var(--warna-utama-sedang)" : "var(--warna-teks-lembut)", marginBottom:22, transition:"color 0.4s" }}>
+            <div style={{ fontSize:16.5, fontWeight:600, color: scanning ? "var(--warna-utama-sedang)" : "var(--warna-teks-lembut)", marginBottom:22, transition:"color 0.4s" }}>
               {scanning ? "Tempelkan e-KTP ke belakang HP..." : "Pemindai NFC belum aktif"}
             </div>
 
@@ -376,7 +376,7 @@ export default function RondaKioskPage() {
                 background: scanning ? "var(--warna-bahaya-latar)" : "var(--warna-aksi)",
                 color: scanning ? "var(--warna-bahaya)" : "#FAF7F1",
                 border: "1px solid transparent",
-                fontSize:13, fontWeight:700, letterSpacing:".08em", fontFamily:"inherit",
+                fontSize:14.5, fontWeight:700, letterSpacing:".08em", fontFamily:"inherit",
                 
                 display: "flex",
                 alignItems: "center",
@@ -384,20 +384,20 @@ export default function RondaKioskPage() {
                 gap: 10,
                 margin: "0 auto"
               }}>
-              {scanning ? <><Power size={18} /> Berhenti Memindai</> : <><Scan size={18} /> Aktifkan Pemindai Kartu</>}
+              {scanning ? <><Power size={19.5} /> Berhenti Memindai</> : <><Scan size={19.5} /> Aktifkan Pemindai Kartu</>}
             </button>
 
             {(scanning || lastScan) && (
               <button onClick={selesai} className="ronda-btn"
                 style={{ width:"100%", maxWidth:260, minHeight:44, margin:"12px auto 0", padding:"12px 24px", borderRadius:14,
                   background:"var(--warna-permukaan)", color:"var(--warna-utama)", border:"1px solid var(--warna-garis)",
-                  fontSize:13, fontWeight:700, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
-                <CheckCircle size={16} /> Selesai
+                  fontSize:14.5, fontWeight:700, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                <CheckCircle size={17.5} /> Selesai
               </button>
             )}
             {!scanning && (
-              <div style={{ marginTop:10, fontSize:12.5, color:"var(--warna-teks-samar)", letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Info size={10} /> Chrome Android · NFC harus aktif di pengaturan
+              <div style={{ marginTop:10, fontSize:14, color:"var(--warna-teks-samar)", letterSpacing:".04em", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <Info size={11.5} /> Chrome Android · NFC harus aktif di pengaturan
               </div>
             )}
           </div>
@@ -406,15 +406,15 @@ export default function RondaKioskPage() {
           {lastScan && (
             <div className="glass-card-green" style={{ padding:"18px 20px", display:"flex", alignItems:"center", gap:14, animation:"slide-up 0.35s ease" }}>
               <div style={{ width:44, height:44, borderRadius:"50%", background:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <CheckCircle size={22} color="var(--warna-aksi)" strokeWidth={2.5} />
+                <CheckCircle size={23.5} color="var(--warna-aksi)" strokeWidth={2.5} />
               </div>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontSize:16, fontWeight:700, color:"var(--warna-utama)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{lastScan.nama}</div>
-                <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", fontWeight:600, marginTop:2, display: "flex", alignItems: "center", gap: 4 }}>
-                  <Zap size={10} /> Tercatat hadir · {lastScan.waktu}
+                <div style={{ fontSize:17.5, fontWeight:700, color:"var(--warna-utama)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{lastScan.nama}</div>
+                <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", fontWeight:600, marginTop:2, display: "flex", alignItems: "center", gap: 4 }}>
+                  <Zap size={11.5} /> Tercatat hadir · {lastScan.waktu}
                 </div>
               </div>
-              <div style={{ backgroundColor:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", padding:"6px 12px", borderRadius:100, fontSize:13, fontWeight:700, color:"var(--warna-utama-sedang)", flexShrink:0 }}>
+              <div style={{ backgroundColor:"var(--warna-permukaan)", border:"1px solid var(--warna-garis)", padding:"6px 12px", borderRadius:100, fontSize:14.5, fontWeight:700, color:"var(--warna-utama-sedang)", flexShrink:0 }}>
                 {lastScan.dipause ? "Poin dipause" : lastScan.poin > 0 ? `+${lastScan.poin} poin` : "Poin sudah diterima hari ini"}
               </div>
             </div>
@@ -423,13 +423,13 @@ export default function RondaKioskPage() {
           {/* Laporan kejadian sesudah absen */}
           {lastScan?.absensiId && (
             <div className="glass-card" style={{ padding:"18px 20px", animation:"slide-up 0.35s ease" }}>
-              <div style={{ fontSize:15, fontWeight:700, color:"var(--warna-utama)", marginBottom:4 }}>Laporan kejadian patroli</div>
-              <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", marginBottom:14, lineHeight:1.55 }}>
+              <div style={{ fontSize:16.5, fontWeight:700, color:"var(--warna-utama)", marginBottom:4 }}>Laporan kejadian patroli</div>
+              <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", marginBottom:14, lineHeight:1.55 }}>
                 Ada lampu mati, orang mencurigakan, atau kejadian lain malam ini? Catat di sini, ringkasannya masuk ke ketua regu pagi hari.
               </div>
-              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Jenis kejadian</label>
+              <label style={{ fontSize:13.5, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Jenis kejadian</label>
               <select value={laporan.jenis} onChange={e => setLaporan({ ...laporan, jenis: e.target.value })}
-                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box" }}>
+                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:17.5, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box" }}>
                 <option value="keamanan">Keamanan / orang mencurigakan</option>
                 <option value="lampu_mati">Lampu jalan mati</option>
                 <option value="jalan_rusak">Jalan / drainase rusak</option>
@@ -438,16 +438,16 @@ export default function RondaKioskPage() {
                 <option value="kebersihan">Kebersihan</option>
                 <option value="lainnya">Lainnya</option>
               </select>
-              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Kejadiannya apa</label>
+              <label style={{ fontSize:13.5, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Kejadiannya apa</label>
               <textarea value={laporan.isi} onChange={e => setLaporan({ ...laporan, isi: e.target.value })}
                 placeholder="Contoh: lampu di gang RT 02 mati sejak magrib"
-                style={{ width:"100%", minHeight:76, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box", resize:"vertical" }} />
-              <label style={{ fontSize:12, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Lokasi (boleh kosong)</label>
+                style={{ width:"100%", minHeight:76, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:17.5, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:12, boxSizing:"border-box", resize:"vertical" }} />
+              <label style={{ fontSize:13.5, fontWeight:700, color:"var(--warna-teks-lembut)", display:"block", marginBottom:6 }}>Lokasi (boleh kosong)</label>
               <input value={laporan.lokasi} onChange={e => setLaporan({ ...laporan, lokasi: e.target.value })}
                 placeholder="Contoh: dekat pos ronda"
-                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:16, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:14, boxSizing:"border-box" }} />
+                style={{ width:"100%", minHeight:48, padding:"10px 12px", borderRadius:12, border:"1px solid var(--warna-garis)", fontSize:17.5, fontFamily:"inherit", color:"var(--warna-teks)", marginBottom:14, boxSizing:"border-box" }} />
               <button onClick={kirimLaporanKejadian} disabled={kirimLaporan} className="ronda-btn"
-                style={{ width:"100%", minHeight:48, padding:"12px 24px", borderRadius:14, background:"var(--warna-aksi)", color:"#FAF7F1", border:"1px solid transparent", fontSize:14, fontWeight:700, fontFamily:"inherit", opacity:kirimLaporan?0.6:1 }}>
+                style={{ width:"100%", minHeight:48, padding:"12px 24px", borderRadius:14, background:"var(--warna-aksi)", color:"#FAF7F1", border:"1px solid transparent", fontSize:15.5, fontWeight:700, fontFamily:"inherit", opacity:kirimLaporan?0.6:1 }}>
                 {kirimLaporan ? "Mengirim laporan…" : "Kirim laporan kejadian"}
               </button>
             </div>
@@ -462,10 +462,10 @@ export default function RondaKioskPage() {
           <div className="glass-card" style={{ overflow:"hidden" }}>
             <div style={{ padding:"16px 20px", borderBottom:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
               <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                <Shield size={16} color="var(--warna-utama-lembut)" />
-                <div style={{ fontSize:14, fontWeight:700, color:"var(--warna-utama)" }}>Petugas malam ini</div>
+                <Shield size={17.5} color="var(--warna-utama-lembut)" />
+                <div style={{ fontSize:15.5, fontWeight:700, color:"var(--warna-utama)" }}>Petugas malam ini</div>
               </div>
-              <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-utama-sedang)", background:"var(--warna-sukses-latar)", padding:"4px 12px", borderRadius:100, border:"1px solid var(--warna-garis)" }}>
+              <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-utama-sedang)", background:"var(--warna-sukses-latar)", padding:"4px 12px", borderRadius:100, border:"1px solid var(--warna-garis)" }}>
                 {petugas.filter((p:any) => p.status === "hadir").length}/{petugas.length} hadir
               </div>
             </div>
@@ -475,16 +475,16 @@ export default function RondaKioskPage() {
               return (
                 <div key={i} style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 20px", borderBottom:i<petugas.length-1?"1px solid var(--warna-garis)":"none" }}>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.nama}</div>
+                    <div style={{ fontSize:16, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.nama}</div>
                     {p.status === "tukar" && p.pengganti_nama && (
-                      <div style={{ fontSize:12.5, color:"var(--warna-teks-lembut)" }}>Diganti {p.pengganti_nama}</div>
+                      <div style={{ fontSize:14, color:"var(--warna-teks-lembut)" }}>Diganti {p.pengganti_nama}</div>
                     )}
                   </div>
-                  <span style={{ fontSize:12, fontWeight:700, color:warna, flexShrink:0 }}>{label}</span>
+                  <span style={{ fontSize:13.5, fontWeight:700, color:warna, flexShrink:0 }}>{label}</span>
                 </div>
               );
             })}
-            <div style={{ padding:"10px 20px", borderTop:"1px solid var(--warna-garis)", fontSize:12.5, color:"var(--warna-teks-samar)" }}>
+            <div style={{ padding:"10px 20px", borderTop:"1px solid var(--warna-garis)", fontSize:14, color:"var(--warna-teks-samar)" }}>
               Hanya petugas terjadwal yang bisa absen. Berhalangan? Kabari admin untuk izin, tukar jadwal, atau kontribusi.
             </div>
           </div>
@@ -493,12 +493,12 @@ export default function RondaKioskPage() {
           {/* Header */}
           <div style={{ padding:"16px 20px", borderBottom:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Users size={16} color="var(--warna-utama-lembut)" />
-              <div style={{ fontSize:14, fontWeight:700, color:"var(--warna-utama)" }}>Sudah hadir</div>
+              <Users size={17.5} color="var(--warna-utama-lembut)" />
+              <div style={{ fontSize:15.5, fontWeight:700, color:"var(--warna-utama)" }}>Sudah hadir</div>
             </div>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               {hadir.length > 0 && (
-                <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-utama-sedang)", background:"var(--warna-sukses-latar)", padding:"4px 12px", borderRadius:100, border:"1px solid var(--warna-garis)" }}>
+                <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-utama-sedang)", background:"var(--warna-sukses-latar)", padding:"4px 12px", borderRadius:100, border:"1px solid var(--warna-garis)" }}>
                   {hadir.length} orang
                 </div>
               )}
@@ -509,11 +509,11 @@ export default function RondaKioskPage() {
           <div style={{ flex:1, overflowY:"auto" }}>
             {hadir.length === 0 ? (
               <div style={{ padding:"clamp(36px, 6vw, 56px) clamp(16px, 4vw, 24px)", textAlign:"center" }}>
-                <div style={{ fontSize:40, marginBottom:14, opacity:0.35, color:"var(--warna-utama-lembut)", display: "flex", justifyContent: "center" }}>
-                  <Moon size={40} />
+                <div style={{ fontSize:41.5, marginBottom:14, opacity:0.35, color:"var(--warna-utama-lembut)", display: "flex", justifyContent: "center" }}>
+                  <Moon size={41.5} />
                 </div>
-                <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", fontWeight:500 }}>Belum ada yang absen</div>
-                <div style={{ fontSize:13, color:"var(--warna-teks-samar)", marginTop:6 }}>Tempel e-KTP untuk catat kehadiran</div>
+                <div style={{ fontSize:16, color:"var(--warna-teks-lembut)", fontWeight:500 }}>Belum ada yang absen</div>
+                <div style={{ fontSize:14.5, color:"var(--warna-teks-samar)", marginTop:6 }}>Tempel e-KTP untuk catat kehadiran</div>
               </div>
             ) : (
               hadir.map((a, i) => (
@@ -525,26 +525,26 @@ export default function RondaKioskPage() {
                   transition:"background 0.2s",
                 }}>
                   {/* Rank badge */}
-                  <div style={{ width:34, height:34, borderRadius:"50%", background:"var(--warna-permukaan-lembut)", border:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:12, fontWeight:700, color:"var(--warna-utama-sedang)" }}>
+                  <div style={{ width:34, height:34, borderRadius:"50%", background:"var(--warna-permukaan-lembut)", border:"1px solid var(--warna-garis)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:13.5, fontWeight:700, color:"var(--warna-utama-sedang)" }}>
                     {(i + 1).toString().padStart(2, "0")}
                   </div>
 
                   {/* Name & meta */}
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:15, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.nama}</div>
+                    <div style={{ fontSize:16.5, fontWeight:700, color:"var(--warna-teks)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{a.nama}</div>
                     <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:2 }}>
-                      <span style={{ fontSize:9, fontWeight:700, letterSpacing:".1em", padding:"2px 7px", borderRadius:100, background: a.metode === "nfc" ? "var(--warna-sukses-latar)" : "var(--warna-permukaan-lembut)", color: a.metode === "nfc" ? "var(--warna-sukses)" : "var(--warna-teks-lembut)", border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 4 }}>
-                        {a.metode === "nfc" ? <><CreditCard size={10}/> e-KTP</> : <><Edit2 size={10}/> Manual</>}
+                      <span style={{ fontSize:10.5, fontWeight:700, letterSpacing:".1em", padding:"2px 7px", borderRadius:100, background: a.metode === "nfc" ? "var(--warna-sukses-latar)" : "var(--warna-permukaan-lembut)", color: a.metode === "nfc" ? "var(--warna-sukses)" : "var(--warna-teks-lembut)", border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 4 }}>
+                        {a.metode === "nfc" ? <><CreditCard size={11.5}/> e-KTP</> : <><Edit2 size={11.5}/> Manual</>}
                       </span>
-                      <span style={{ fontSize:12.5, color:"var(--warna-teks-samar)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
-                        <Clock size={10} /> {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })}
+                      <span style={{ fontSize:14, color:"var(--warna-teks-samar)", fontWeight:500, display: "flex", alignItems: "center", gap: 4 }}>
+                        <Clock size={11.5} /> {new Date(a.waktu_tap).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" })}
                       </span>
                     </div>
                   </div>
 
                   {/* Points */}
-                  <div style={{ fontSize:13, fontWeight:700, color:"var(--warna-sukses)", flexShrink:0, display: "flex", alignItems: "center", gap: 4 }}>
-                    <CheckCircle size={14} /> {a.telat ? "Hadir · telat" : "Hadir"}
+                  <div style={{ fontSize:14.5, fontWeight:700, color:"var(--warna-sukses)", flexShrink:0, display: "flex", alignItems: "center", gap: 4 }}>
+                    <CheckCircle size={15.5} /> {a.telat ? "Hadir · telat" : "Hadir"}
                   </div>
                 </div>
               ))
@@ -553,7 +553,7 @@ export default function RondaKioskPage() {
 
           {/* Footer watermark */}
           <div style={{ padding:"12px 20px", borderTop:"1px solid var(--warna-garis)", textAlign:"center", flexShrink:0 }}>
-            <div style={{ fontSize:12, color:"var(--warna-teks-samar)", fontWeight:500 }}>
+            <div style={{ fontSize:13.5, color:"var(--warna-teks-samar)", fontWeight:500 }}>
               Absensi ronda · hanya petugas terjadwal yang bisa absen
             </div>
           </div>

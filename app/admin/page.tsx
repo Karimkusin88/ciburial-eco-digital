@@ -571,10 +571,10 @@ export default function AdminPage() {
 
         {/* ── HARI INI: pilih portal / tugas saya ── */}
         <section aria-label="Hari ini" style={{ marginBottom: 28 }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
+          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--warna-aksi)" }}>
             Hari Ini
           </p>
-          <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "clamp(28px,5vw,42px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
+          <h1 className="fnt" style={{ margin: "6px 0 8px", fontSize: "calc(clamp(28px,5vw,42px) + 1.5px)", lineHeight: 1.1, color: "var(--warna-utama)" }}>
             {utama ? "Pilih portal" : `Tugas ${peran.map((x) => LABEL_PERAN[x]).join(" & ")}`}
           </h1>
           <p style={{ margin: "0 0 18px", maxWidth: 680, lineHeight: 1.6, color: "var(--warna-teks-lembut)" }}>
@@ -587,17 +587,17 @@ export default function AdminPage() {
             if (!isi.length) return null;
             return (
               <div key={portal} style={{ marginBottom: 18 }}>
-                <h2 style={{ margin: "0 0 10px", fontSize: 13, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <h2 style={{ margin: "0 0 10px", fontSize: 14.5, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                   {LABEL_PERAN[portal]}
-                  <a href={scopePortal(portal)} style={{ fontSize: 12, letterSpacing: 0, textTransform: "none", color: "var(--warna-aksi)", fontWeight: 800 }}>
+                  <a href={scopePortal(portal)} style={{ fontSize: 13.5, letterSpacing: 0, textTransform: "none", color: "var(--warna-aksi)", fontWeight: 800 }}>
                     Pasang {NAMA_PWA_PORTAL[portal]} di HP
                   </a>
                 </h2>
                 <nav aria-label={LABEL_PERAN[portal]} className="pintu-modul">
                   {isi.map((m) => (
                     <a key={m.href} href={dalam(m.href)} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "14px 16px", minHeight: 64, borderRadius: 14, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", textDecoration: "none" }}>
-                      <span style={{ fontSize: 15, fontWeight: 800, color: "var(--warna-utama)" }}>{m.label}<BadgeMerah jumlah={badge[m.href] ?? 0} /></span>
-                      <span style={{ fontSize: 12, color: "var(--warna-teks-lembut)" }}>{m.desc}</span>
+                      <span style={{ fontSize: 16.5, fontWeight: 800, color: "var(--warna-utama)" }}>{m.label}<BadgeMerah jumlah={badge[m.href] ?? 0} /></span>
+                      <span style={{ fontSize: 13.5, color: "var(--warna-teks-lembut)" }}>{m.desc}</span>
                     </a>
                   ))}
                 </nav>
@@ -607,7 +607,7 @@ export default function AdminPage() {
           {utama && (
             <div className="admin-kartu" style={{ marginTop: 6 }}>
               <strong style={{ color: "var(--warna-utama)" }}>Operator &amp; audit</strong>
-              <p style={{ margin: "8px 0 0", lineHeight: 1.65, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+              <p style={{ margin: "8px 0 0", lineHeight: 1.65, color: "var(--warna-teks-lembut)", fontSize: 15.5 }}>
                 Akun di ADMIN_EMAILS selalu Admin Utama. Operator ditambah tanpa mengubah kode:
                 buat akun emailnya di Supabase Auth, lalu isi <code>ADMIN_ROLES</code> di Vercel,
                 contoh <code>nama@contoh.id:bendahara</code> atau <code>nama@contoh.id:layanan+konten</code>,
@@ -623,16 +623,16 @@ export default function AdminPage() {
         {utama && (
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:20, marginBottom:40 }}>
           {[
-            { label:"Total Kegiatan", value: kegiatanList.length, unit: "Acara", icon:<Calendar size={18} />, desc: "Agenda kampung aktif" },
-            { label:"Produk Desa",   value: produkList.length, unit: "Item", icon:<ShoppingCart size={18} />, desc: "Karya UMKM lokal" },
-            { label:"Total Masuk",    value: formatRp(totalMasuk), unit: "", icon:<ArrowUpCircle size={18} />, desc: "Pemasukan dana", color: "var(--warna-aksi)" },
-            { label:"Total Keluar",   value: formatRp(totalKeluar), unit: "", icon:<ArrowDownCircle size={18} />, desc: "Alokasi dana", color: "var(--warna-bahaya)" },
-            { label:"Saldo Kas",   value: formatRp(saldo), unit: "", icon:<Wallet size={18} />, desc: "Dari semua transaksi tercatat", color: "var(--warna-utama)" },
+            { label:"Total Kegiatan", value: kegiatanList.length, unit: "Acara", icon:<Calendar size={19.5} />, desc: "Agenda kampung aktif" },
+            { label:"Produk Desa",   value: produkList.length, unit: "Item", icon:<ShoppingCart size={19.5} />, desc: "Karya UMKM lokal" },
+            { label:"Total Masuk",    value: formatRp(totalMasuk), unit: "", icon:<ArrowUpCircle size={19.5} />, desc: "Pemasukan dana", color: "var(--warna-aksi)" },
+            { label:"Total Keluar",   value: formatRp(totalKeluar), unit: "", icon:<ArrowDownCircle size={19.5} />, desc: "Alokasi dana", color: "var(--warna-bahaya)" },
+            { label:"Saldo Kas",   value: formatRp(saldo), unit: "", icon:<Wallet size={19.5} />, desc: "Dari semua transaksi tercatat", color: "var(--warna-utama)" },
           ].map((card, i) => (
             <div key={i} className="stat-box-heroic">
               <div className="stat-label-heroic">{card.label}</div>
               <div className="stat-value-heroic" style={{ color: card.color }}>
-                {card.value}<span style={{ fontSize: 16, marginLeft: 4 }}>{card.unit}</span>
+                {card.value}<span style={{ fontSize: 17.5, marginLeft: 4 }}>{card.unit}</span>
               </div>
               <div className="stat-desc-heroic" style={{display:"flex", alignItems:"center", gap:6, justifyContent:"center"}}>{card.icon} {card.desc}</div>
             </div>
@@ -654,18 +654,18 @@ export default function AdminPage() {
           backdropFilter: "blur(8px)"
         }}>
           {([
-            ["dashboard", <><LayoutDashboard size={16}/> Hari Ini</>],
-            ["pengurus", <><Users size={16}/> Pengurus</>],
-            ["kegiatan", <><Calendar size={16}/> Kegiatan</>],
-            ["produk", <><ShoppingCart size={16}/> Produk</>],
-            ["transaksi", <><Wallet size={16}/> Transaksi</>],
-            ["testimoni", <><MessageSquare size={16}/> Tokoh & Berita</>],
-            ["iklan", <><Video size={16}/> Iklan & Sponsor</>]
+            ["dashboard", <><LayoutDashboard size={17.5}/> Hari Ini</>],
+            ["pengurus", <><Users size={17.5}/> Pengurus</>],
+            ["kegiatan", <><Calendar size={17.5}/> Kegiatan</>],
+            ["produk", <><ShoppingCart size={17.5}/> Produk</>],
+            ["transaksi", <><Wallet size={17.5}/> Transaksi</>],
+            ["testimoni", <><MessageSquare size={17.5}/> Tokoh & Berita</>],
+            ["iklan", <><Video size={17.5}/> Iklan & Sponsor</>]
           ] as const).filter(([key]) => bolehTab(key)).map(([key, label]) => (
             <button key={key} onClick={() => pilihTab(key)} style={{
               padding:"10px 24px", 
               borderRadius:12, 
-              fontSize:12, 
+              fontSize:13.5, 
               fontWeight:800, 
               letterSpacing:".04em",
               border:"none", 
@@ -720,7 +720,7 @@ export default function AdminPage() {
           }
           // Area chart sampah
           function AreaChart() {
-            if (sampahTren.length < 2 || sampahTren.every(d=>d.kg===0)) return <div style={{textAlign:"center",padding:20,color:"var(--warna-teks-samar)",fontSize:11}}>Belum ada setoran pada 6 bulan terakhir.</div>;
+            if (sampahTren.length < 2 || sampahTren.every(d=>d.kg===0)) return <div style={{textAlign:"center",padding:20,color:"var(--warna-teks-samar)",fontSize:12.5}}>Belum ada setoran pada 6 bulan terakhir.</div>;
             const W=260,H=90,P=20;
             const maxKg=Math.max(...sampahTren.map(d=>d.kg))*1.1||1;
             const xStep=(W-P*2)/(sampahTren.length-1);
@@ -743,24 +743,24 @@ export default function AdminPage() {
             );
           }
           const ICON:Record<string,React.ReactNode>={
-            posyandu:<Baby size={20}/>,
-            ronda:<ShieldCheck size={20}/>,
-            bank_sampah:<Recycle size={20}/>,
-            tukar:<Sparkles size={20}/>,
-            kerja_bakti:<Users size={20}/>,
-            masjid:<Landmark size={20}/>,
-            learning_hub:<Book size={20}/>,
-            lapor_fasilitas:<Info size={20}/>
+            posyandu:<Baby size={21.5}/>,
+            ronda:<ShieldCheck size={21.5}/>,
+            bank_sampah:<Recycle size={21.5}/>,
+            tukar:<Sparkles size={21.5}/>,
+            kerja_bakti:<Users size={21.5}/>,
+            masjid:<Landmark size={21.5}/>,
+            learning_hub:<Book size={21.5}/>,
+            lapor_fasilitas:<Info size={21.5}/>
           };
           return (
             <div className="float-heroic-subtle">
               {/* Banner ultah hari ini heroic */}
               {ultahHari.length>0 && (
                 <div className="pulse-glow-heroic" style={{background:"var(--warna-utama-pekat)", borderRadius:16, padding:"clamp(16px, 4vw, 20px) clamp(20px, 5vw, 28px)", marginBottom:32, color:"white", display:"flex", alignItems:"center", gap:20, border: "none" }}>
-                  <div className="float-heroic" style={{background:"rgba(255,255,255,0.2)", width:60, height:60, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center"}}><Sparkles size={32} /></div>
+                  <div className="float-heroic" style={{background:"rgba(255,255,255,0.2)", width:60, height:60, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center"}}><Sparkles size={33.5} /></div>
                   <div>
-                    <div style={{fontWeight:900, fontSize:18, letterSpacing: "-0.02em"}}>Ulang tahun warga hari ini </div>
-                    <div style={{fontSize:15, opacity:0.95, fontWeight: 500}}>Warga berulang tahun: {ultahHari.map((a:any)=>{
+                    <div style={{fontWeight:900, fontSize:19.5, letterSpacing: "-0.02em"}}>Ulang tahun warga hari ini </div>
+                    <div style={{fontSize:16.5, opacity:0.95, fontWeight: 500}}>Warga berulang tahun: {ultahHari.map((a:any)=>{
                       const umur=new Date().getFullYear()-new Date(a.tgl_lahir).getFullYear();
                       return `${a.nama} (${umur} thn)`;
                     }).join(" · ")}</div>
@@ -771,17 +771,17 @@ export default function AdminPage() {
               {/* Stats row dash - mini heroic boxes */}
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:16,marginBottom:32}}>
                 {[
-                  {i:<Home size={24}/>,v:dashData.totalKK||0,l:"TOTAL KK",c:"var(--warna-utama)"},
-                  {i:<Users size={24}/>,v:dashData.totalJiwa||0,l:"TOTAL JIWA",c:"var(--warna-utama)"},
-                  {i:<Recycle size={24}/>,v:`${(dashData.totKg||0).toFixed(0)}`,u:"kg",l:"SAMPAH",c:"var(--warna-aksi)"},
-                  {i:<Coins size={24}/>,v:(dashData.totPoin||0).toLocaleString(),l:"TOTAL POIN",c:"var(--warna-aksi-terang)"},
-                  {i:<Baby size={24}/>,v:dashData.anakPosyandu||0,l:"ANAK POSYANDU",c:"var(--warna-bahaya)"},
-                  {i:<Landmark size={24}/>,v:`${dashData.muzakki||0}/${dashData.mustahiq||0}`,l:"ZAKAT",c:"var(--warna-utama)"},
+                  {i:<Home size={25.5}/>,v:dashData.totalKK||0,l:"TOTAL KK",c:"var(--warna-utama)"},
+                  {i:<Users size={25.5}/>,v:dashData.totalJiwa||0,l:"TOTAL JIWA",c:"var(--warna-utama)"},
+                  {i:<Recycle size={25.5}/>,v:`${(dashData.totKg||0).toFixed(0)}`,u:"kg",l:"SAMPAH",c:"var(--warna-aksi)"},
+                  {i:<Coins size={25.5}/>,v:(dashData.totPoin||0).toLocaleString(),l:"TOTAL POIN",c:"var(--warna-aksi-terang)"},
+                  {i:<Baby size={25.5}/>,v:dashData.anakPosyandu||0,l:"ANAK POSYANDU",c:"var(--warna-bahaya)"},
+                  {i:<Landmark size={25.5}/>,v:`${dashData.muzakki||0}/${dashData.mustahiq||0}`,l:"ZAKAT",c:"var(--warna-utama)"},
                 ].map((s, idx)=>(
                   <div key={idx} className="stat-box-heroic" style={{ padding: "20px", textAlign: "left" }}>
                     <div style={{color: s.c, marginBottom:12}}>{s.i}</div>
-                    <div className="stat-value-heroic" style={{fontSize:24, color: s.c}}>{s.v}<span style={{fontSize:12, marginLeft:2}}>{s.u}</span></div>
-                    <div className="stat-label-heroic" style={{fontSize:10}}>{s.l}</div>
+                    <div className="stat-value-heroic" style={{fontSize:25.5, color: s.c}}>{s.v}<span style={{fontSize:13.5, marginLeft:2}}>{s.u}</span></div>
+                    <div className="stat-label-heroic" style={{fontSize:11.5}}>{s.l}</div>
                   </div>
                 ))}
               </div>
@@ -796,16 +796,16 @@ export default function AdminPage() {
                     <div style={{display:"flex", flexDirection:"column", gap:8}}>
                       <div style={{display:"flex", alignItems:"center", gap:8}}>
                         <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-aksi)"}}/>
-                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>LAKI-LAKI: {dashData.laki||0}</span>
+                        <span style={{fontSize:14.5, fontWeight:700, color:"var(--warna-utama)"}}>LAKI-LAKI: {dashData.laki||0}</span>
                       </div>
                       <div style={{display:"flex", alignItems:"center", gap:8}}>
                         <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-aksen)"}}/>
-                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>PEREMPUAN: {dashData.perempuan||0}</span>
+                        <span style={{fontSize:14.5, fontWeight:700, color:"var(--warna-utama)"}}>PEREMPUAN: {dashData.perempuan||0}</span>
                       </div>
                       {(dashData.belumTercatat||0)>0 && (
                       <div style={{display:"flex", alignItems:"center", gap:8}}>
                         <div style={{width:12, height:12, borderRadius:3, background:"var(--warna-tanah-lembut)"}}/>
-                        <span style={{fontSize:13, fontWeight:700, color:"var(--warna-utama)"}}>BELUM TERCATAT: {dashData.belumTercatat}</span>
+                        <span style={{fontSize:14.5, fontWeight:700, color:"var(--warna-utama)"}}>BELUM TERCATAT: {dashData.belumTercatat}</span>
                       </div>)}
                     </div>
                   </div>
@@ -815,7 +815,7 @@ export default function AdminPage() {
                 <div className="card-heroic" style={{textAlign:"center"}}>
                   <div className="badge-heroic" style={{marginBottom:20}}>IMUNISASI JATUH TEMPO</div>
                   <div style={{display:"flex", justifyContent:"center", marginBottom: 16}}><RadialBar pct={imunPct}/></div>
-                  <div style={{fontSize:12, fontWeight: 700, color:"var(--warna-teks-samar)"}}>{(dashData.imunTotal||0)>0 ? `${dashData.imunSudah||0} dari ${dashData.imunTotal} jadwal yang sudah jatuh tempo` : "Belum ada jadwal imunisasi yang jatuh tempo"}</div>
+                  <div style={{fontSize:13.5, fontWeight: 700, color:"var(--warna-teks-samar)"}}>{(dashData.imunTotal||0)>0 ? `${dashData.imunSudah||0} dari ${dashData.imunTotal} jadwal yang sudah jatuh tempo` : "Belum ada jadwal imunisasi yang jatuh tempo"}</div>
                 </div>
 
                 {/* Area chart sampah */}
@@ -830,7 +830,7 @@ export default function AdminPage() {
               <div className="card-heroic" style={{ marginBottom:24, display:"flex", flexWrap:"wrap", gap:16, alignItems:"center", justifyContent:"space-between" }}>
                 <div>
                   <div className="badge-heroic" style={{marginBottom:8}}>PENGADUAN WARGA</div>
-                  <div style={{ fontSize:14, color:"var(--warna-utama-sedang)", fontWeight:600 }}>
+                  <div style={{ fontSize:15.5, color:"var(--warna-utama-sedang)", fontWeight:600 }}>
                     {dashData.pengaduanMasuk||0} baru masuk · {dashData.pengaduanDiproses||0} sedang diproses · {dashData.pengaduanSelesai||0} selesai
                   </div>
                 </div>
@@ -844,16 +844,16 @@ export default function AdminPage() {
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
                     <div className="badge-heroic">AKTIVITAS POIN TERAKHIR</div>
                   </div>
-                  <div style={{fontSize:11, color:"var(--warna-teks-samar)", marginBottom:16}}>Menampilkan {aktivitas.length} aktivitas terakhir (maksimal 8).</div>
+                  <div style={{fontSize:12.5, color:"var(--warna-teks-samar)", marginBottom:16}}>Menampilkan {aktivitas.length} aktivitas terakhir (maksimal 8).</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                     {aktivitas.length===0?(
-                      <div style={{textAlign:"center",padding:"clamp(24px, 5vw, 40px)",color:"var(--warna-teks-samar)",fontSize:13, fontWeight: 600}}>Belum ada aktivitas poin tercatat.</div>
+                      <div style={{textAlign:"center",padding:"clamp(24px, 5vw, 40px)",color:"var(--warna-teks-samar)",fontSize:14.5, fontWeight: 600}}>Belum ada aktivitas poin tercatat.</div>
                     ):aktivitas.map((a:any,i:number)=>(
                       <div key={a.id} style={{display:"flex",gap:16,paddingBottom:16,borderBottom:i<aktivitas.length-1?"1px solid rgba(46,125,79,0.1)":"none",alignItems:"flex-start"}}>
-                        <div style={{width:40, height:40, borderRadius:10, background:"rgba(46,125,79,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0}}>{ICON[a.sumber]||<Info size={20}/>}</div>
+                        <div style={{width:40, height:40, borderRadius:10, background:"rgba(46,125,79,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:21.5, flexShrink:0}}>{ICON[a.sumber]||<Info size={21.5}/>}</div>
                         <div style={{flex:1}}>
-                          <div style={{fontSize:14, fontWeight:700, color:"var(--warna-utama)", marginBottom:4}}>{a.keterangan}</div>
-                          <div style={{fontSize:11, color:"var(--warna-teks-samar)", fontWeight: 700}}>{a.anggota_kk?.nama || "Warga"} · {formatBertanda(poinBertanda(a.jumlah, a.jenis))} poin</div>
+                          <div style={{fontSize:15.5, fontWeight:700, color:"var(--warna-utama)", marginBottom:4}}>{a.keterangan}</div>
+                          <div style={{fontSize:12.5, color:"var(--warna-teks-samar)", fontWeight: 700}}>{a.anggota_kk?.nama || "Warga"} · {formatBertanda(poinBertanda(a.jumlah, a.jenis))} poin</div>
                         </div>
                       </div>
                     ))}
@@ -868,9 +868,9 @@ export default function AdminPage() {
                       <div className="badge-heroic" style={{marginBottom:20}}>ULANG TAHUN 7 HARI KE DEPAN</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {ultahMinggu.slice(0,4).map((a:any,i:number)=>(
-                          <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:13,paddingBottom:10,borderBottom:i<ultahMinggu.length-1?"1px solid rgba(0,0,0,0.05)":"none"}}>
+                          <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:14.5,paddingBottom:10,borderBottom:i<ultahMinggu.length-1?"1px solid rgba(0,0,0,0.05)":"none"}}>
                             <span style={{fontWeight: 700, color: "var(--warna-utama)"}}>{a.nama}</span>
-                            <span className="badge-heroic" style={{fontSize:10, padding: "4px 10px"}}>{new Date(a.tgl_lahir).getDate()}/{new Date(a.tgl_lahir).getMonth()+1}</span>
+                            <span className="badge-heroic" style={{fontSize:11.5, padding: "4px 10px"}}>{new Date(a.tgl_lahir).getDate()}/{new Date(a.tgl_lahir).getMonth()+1}</span>
                           </div>
                         ))}
                       </div>
@@ -932,7 +932,7 @@ export default function AdminPage() {
                           <button onClick={(e) => {
                             e.preventDefault();
                             setKFiles(kFiles.filter((_, idx) => idx !== i));
-                          }} style={{ position: "absolute", top: 4, right: 4, background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
+                          }} style={{ position: "absolute", top: 4, right: 4, background: "var(--warna-bahaya)", color: "white", borderRadius: "50%", width: 20, height: 20, fontSize: 15.5, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>&times;</button>
                         </div>
                       ))}
                     </div>
@@ -971,11 +971,11 @@ export default function AdminPage() {
                         })()}
                         <div style={{ flex:1, minWidth:0 }}>
                           <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:6 }}>
-                            <span style={{ fontSize:10, fontWeight:800, padding:"3px 10px", borderRadius:99, background:"rgba(46,125,79,0.1)", color:"var(--warna-aksi)" }}>{kat?.label || k.kategori}</span>
-                            <span style={{ fontSize:11, color:"var(--warna-teks-samar)", fontWeight: 700 }}>{new Date(k.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}</span>
+                            <span style={{ fontSize:11.5, fontWeight:800, padding:"3px 10px", borderRadius:99, background:"rgba(46,125,79,0.1)", color:"var(--warna-aksi)" }}>{kat?.label || k.kategori}</span>
+                            <span style={{ fontSize:12.5, color:"var(--warna-teks-samar)", fontWeight: 700 }}>{new Date(k.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}</span>
                           </div>
-                          <div style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)", marginBottom:4 }}>{k.judul}</div>
-                          {k.deskripsi && <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", lineHeight:1.6, opacity: 0.8 }}>{k.deskripsi.substring(0, 100)}...</div>}
+                          <div style={{ fontSize:16.5, fontWeight:800, color:"var(--warna-utama)", marginBottom:4 }}>{k.judul}</div>
+                          {k.deskripsi && <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", lineHeight:1.6, opacity: 0.8 }}>{k.deskripsi.substring(0, 100)}...</div>}
                         </div>
                         <div style={{ display: "flex", gap: 6 }}>
                           <button onClick={() => mulaiUbahKegiatan(k)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
@@ -1013,7 +1013,7 @@ export default function AdminPage() {
                   </div>
                   <div className="form-group-heroic">
                     <label className="form-label-heroic">IKON PRODUK</label>
-                    <input className="form-input-heroic" value={pForm.icon} onChange={e => setPForm({...pForm, icon:e.target.value})} placeholder="Ikon" style={{ fontSize:20 }} />
+                    <input className="form-input-heroic" value={pForm.icon} onChange={e => setPForm({...pForm, icon:e.target.value})} placeholder="Ikon" style={{ fontSize:21.5 }} />
                   </div>
                 </div>
                 <div className="form-group-heroic">
@@ -1034,7 +1034,7 @@ export default function AdminPage() {
                           newFiles[idx] = e.target.files?.[0] || null;
                           setPFiles(newFiles);
                         }} style={{ display:"none" }} />
-                        {pFiles[idx] ? <span style={{ fontSize:16 }}></span> : <span style={{ fontSize:14, color:"rgba(0,0,0,0.2)" }}>+</span>}
+                        {pFiles[idx] ? <span style={{ fontSize:17.5 }}></span> : <span style={{ fontSize:15.5, color:"rgba(0,0,0,0.2)" }}>+</span>}
                       </label>
                     ))}
                   </div>
@@ -1062,14 +1062,14 @@ export default function AdminPage() {
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {produkList.map((p) => (
                     <div key={p.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"center", transition:"all 0.3s" }} className="row-hover-heroic">
-                      <div style={{ width:56, height:56, borderRadius:12, background:"linear-gradient(135deg, rgba(46,125,79,0.1), rgba(111,175,135,0.1))", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28, flexShrink:0 }}>{p.icon}</div>
+                      <div style={{ width:56, height:56, borderRadius:12, background:"linear-gradient(135deg, rgba(46,125,79,0.1), rgba(111,175,135,0.1))", display:"flex", alignItems:"center", justifyContent:"center", fontSize:29.5, flexShrink:0 }}>{p.icon}</div>
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{p.nama}</span>
-                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"var(--warna-aksi)", color:"#FAF7F1" }}>{labelKategoriProduk(p.tag, p.nama)}</span>
+                          <span style={{ fontSize:16.5, fontWeight:800, color:"var(--warna-utama)" }}>{p.nama}</span>
+                          <span style={{ fontSize:10.5, fontWeight:800, padding:"2px 8px", borderRadius:99, background:"var(--warna-aksi)", color:"#FAF7F1" }}>{labelKategoriProduk(p.tag, p.nama)}</span>
                         </div>
-                        <div style={{ fontSize:14, color:"var(--warna-aksi)", fontWeight:800 }}>{formatRp(p.harga)}</div>
-                        {p.deskripsi && <div style={{ fontSize:12, color:"var(--warna-teks-samar)", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}
+                        <div style={{ fontSize:15.5, color:"var(--warna-aksi)", fontWeight:800 }}>{formatRp(p.harga)}</div>
+                        {p.deskripsi && <div style={{ fontSize:13.5, color:"var(--warna-teks-samar)", marginTop:4, fontWeight: 500 }}>{p.deskripsi}</div>}
                       </div>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => mulaiUbahProduk(p)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "rgba(46,125,79,0.08)", border: "1px solid rgba(46,125,79,0.25)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
@@ -1091,7 +1091,7 @@ export default function AdminPage() {
             <div className="card-heroic">
               <div className="badge-heroic" style={{marginBottom:24}}>{editTransaksiId ? "UBAH TRANSAKSI" : "CATAT TRANSAKSI BARU"}</div>
               {!utama && (
-                <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+                <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 15.5 }}>
                   Transaksi lama tidak diubah atau dihapus. Bila ada yang keliru, catat koreksi
                   sebagai transaksi baru berlawanan arah dan tulis alasannya di keterangan.
                 </p>
@@ -1110,7 +1110,7 @@ export default function AdminPage() {
                         tipe: t,
                         kategori: t === "masuk" ? KAT_MASUK[0] : KAT_KELUAR[0],
                       }))} style={{
-                        padding:"12px", borderRadius:10, fontSize:11, fontWeight:800, border:"2px solid transparent", cursor:"pointer", transition:"all 0.3s",
+                        padding:"12px", borderRadius:10, fontSize:12.5, fontWeight:800, border:"2px solid transparent", cursor:"pointer", transition:"all 0.3s",
                         background: tForm.tipe === t ? (t === "masuk" ? "rgba(46,125,79,0.15)" : "rgba(139,32,32,0.1)") : "rgba(0,0,0,0.03)",
                         color: tForm.tipe === t ? (t === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)") : "var(--warna-teks-samar)",
                         borderColor: tForm.tipe === t ? (t === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)") : "transparent",
@@ -1161,12 +1161,12 @@ export default function AdminPage() {
                     Unduh CSV
                   </button>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL MASUK</div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: "var(--warna-aksi)" }}>{formatRp(totalMasuk)}</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL MASUK</div>
+                    <div style={{ fontSize: 15.5, fontWeight: 900, color: "var(--warna-aksi)" }}>{formatRp(totalMasuk)}</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL KELUAR</div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: "var(--warna-bahaya)" }}>{formatRp(totalKeluar)}</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 800, color: "var(--warna-teks-samar)" }}>TOTAL KELUAR</div>
+                    <div style={{ fontSize: 15.5, fontWeight: 900, color: "var(--warna-bahaya)" }}>{formatRp(totalKeluar)}</div>
                   </div>
                 </div>
               </div>
@@ -1184,17 +1184,17 @@ export default function AdminPage() {
                       <tr><td colSpan={6} style={{ padding:"60px", textAlign:"center", color:"var(--warna-teks-samar)", fontWeight: 600 }}>Belum ada data transaksi.</td></tr>
                     ) : transaksiList.map(t => (
                       <tr key={t.id}>
-                        <td style={{ whiteSpace:"nowrap", fontSize: 12, fontWeight: 700 }}>
+                        <td style={{ whiteSpace:"nowrap", fontSize: 13.5, fontWeight: 700 }}>
                           {new Date(t.tanggal).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}
                         </td>
-                        <td style={{ fontSize: 13, fontWeight: 600, color: "var(--warna-utama)" }}>{t.keterangan}</td>
-                        <td><span className="badge-heroic" style={{ padding: "4px 10px", fontSize: 10, border: "none", background: "rgba(0,0,0,0.05)" }}>{t.kategori}</span></td>
+                        <td style={{ fontSize: 14.5, fontWeight: 600, color: "var(--warna-utama)" }}>{t.keterangan}</td>
+                        <td><span className="badge-heroic" style={{ padding: "4px 10px", fontSize: 11.5, border: "none", background: "rgba(0,0,0,0.05)" }}>{t.kategori}</span></td>
                         <td>
-                          <span style={{ fontSize:10, fontWeight:900, color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
+                          <span style={{ fontSize:11.5, fontWeight:900, color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
                             {t.tipe === "masuk" ? "↑ MASUK" : "↓ KELUAR"}
                           </span>
                         </td>
-                        <td style={{ fontSize:13, fontWeight:900, whiteSpace:"nowrap", color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
+                        <td style={{ fontSize:14.5, fontWeight:900, whiteSpace:"nowrap", color: t.tipe === "masuk" ? "var(--warna-aksi)" : "var(--warna-bahaya)" }}>
                           {t.tipe === "masuk" ? "+" : "-"}{formatRp(t.jumlah)}
                         </td>
                         <td>
@@ -1222,8 +1222,8 @@ export default function AdminPage() {
               <div className="badge-heroic" style={{marginBottom:24}}>{editTestimoniId ? "UBAH TESTIMONI / BERITA" : "TAMBAH TESTIMONI / BERITA"}</div>
               <div className="form-heroic">
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <button onClick={() => setTmForm({...tmForm, tipe:"tokoh"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "tokoh" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "transparent" }}>DARI TOKOH</button>
-                  <button onClick={() => setTmForm({...tmForm, tipe:"berita"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "berita" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "berita" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "berita" ? "var(--warna-info)" : "transparent" }}>ARTIKEL BERITA</button>
+                  <button onClick={() => setTmForm({...tmForm, tipe:"tokoh"})} style={{ padding:"12px", fontSize:12.5, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "tokoh" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "tokoh" ? "var(--warna-utama)" : "transparent" }}>DARI TOKOH</button>
+                  <button onClick={() => setTmForm({...tmForm, tipe:"berita"})} style={{ padding:"12px", fontSize:12.5, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: tmForm.tipe === "berita" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: tmForm.tipe === "berita" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: tmForm.tipe === "berita" ? "var(--warna-info)" : "transparent" }}>ARTIKEL BERITA</button>
                 </div>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">NAMA TOKOH / MEDIA *</label>
@@ -1239,8 +1239,8 @@ export default function AdminPage() {
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
                   <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>UPLOAD FOTO / LOGO</label>
-                  <input type="file" accept="image/*" onChange={e => setTmFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {tmFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {tmFile.name}</p>}
+                  <input type="file" accept="image/*" onChange={e => setTmFile(e.target.files?.[0] || null)} style={{ fontSize:13.5, width:"100%" }} />
+                  {tmFile && <p style={{ fontSize:11.5, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {tmFile.name}</p>}
                 </div>
                 <button className="btn-heroic" onClick={addTestimoni} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
                   <span>{loading ? "MENYIMPAN..." : editTestimoniId ? "SIMPAN PERUBAHAN" : "SIMPAN DATA"}</span>
@@ -1265,16 +1265,16 @@ export default function AdminPage() {
                 <div style={{ maxHeight:600, overflowY:"auto" }}>
                   {testimoniList.map((tm) => (
                     <div key={tm.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"flex-start", transition: "all 0.3s" }} className="row-hover-heroic">
-                      {tm.foto ? <img src={tm.foto} alt="" style={{ width:56, height:56, borderRadius:"50%", objectFit:"cover", flexShrink:0, border:"3px solid rgba(46,125,79,0.2)" }} /> : <div style={{ width:56, height:56, borderRadius:"50%", background:"rgba(0,0,0,0.05)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0 }}>FOTO</div>}
+                      {tm.foto ? <img src={tm.foto} alt="" style={{ width:56, height:56, borderRadius:"50%", objectFit:"cover", flexShrink:0, border:"3px solid rgba(46,125,79,0.2)" }} /> : <div style={{ width:56, height:56, borderRadius:"50%", background:"rgba(0,0,0,0.05)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12.5, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0 }}>FOTO</div>}
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{tm.nama}</span>
-                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: tm.tipe === "tokoh" ? "rgba(184,148,63,.1)" : "rgba(45,90,160,.1)", color: tm.tipe === "tokoh" ? "var(--warna-peringatan)" : "var(--warna-info)" }}>
+                          <span style={{ fontSize:16.5, fontWeight:800, color:"var(--warna-utama)" }}>{tm.nama}</span>
+                          <span style={{ fontSize:10.5, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: tm.tipe === "tokoh" ? "rgba(184,148,63,.1)" : "rgba(45,90,160,.1)", color: tm.tipe === "tokoh" ? "var(--warna-peringatan)" : "var(--warna-info)" }}>
                             {tm.tipe}
                           </span>
                         </div>
-                        <div style={{ fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", textTransform:"uppercase", letterSpacing:".04em", marginBottom:8 }}>{tm.jabatan}</div>
-                        <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", fontStyle:"italic", lineHeight:1.6, opacity: 0.8 }}>&quot;{tm.pesan}&quot;</div>
+                        <div style={{ fontSize:12.5, fontWeight:800, color:"var(--warna-teks-samar)", textTransform:"uppercase", letterSpacing:".04em", marginBottom:8 }}>{tm.jabatan}</div>
+                        <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", fontStyle:"italic", lineHeight:1.6, opacity: 0.8 }}>&quot;{tm.pesan}&quot;</div>
                       </div>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => mulaiUbahTestimoni(tm)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
@@ -1294,14 +1294,14 @@ export default function AdminPage() {
             {/* Form tambah */}
             <div className="card-heroic">
               <div className="badge-heroic" style={{marginBottom:24}}>{editIklanId ? "UBAH IKLAN / PROMO" : "TAMBAH IKLAN / PROMO"}</div>
-              <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 14 }}>
+              <p style={{ margin: "0 0 18px", lineHeight: 1.6, color: "var(--warna-teks-lembut)", fontSize: 15.5 }}>
                 Iklan promo diatur di sini. Panel sponsor “Didukung oleh” ada di{" "}
                 <a href="/admin/sponsor" style={{ color: "var(--warna-aksi)", fontWeight: 800 }}>Iklan &amp; Sponsor — Sponsor</a>.
               </p>
               <div className="form-heroic">
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <button onClick={() => setIkForm({...ikForm, tipe:"foto"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "foto" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "foto" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "foto" ? "var(--warna-utama)" : "transparent" }}> FOTO PROMO</button>
-                  <button onClick={() => setIkForm({...ikForm, tipe:"video"})} style={{ padding:"12px", fontSize:11, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "video" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "video" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "video" ? "var(--warna-info)" : "transparent" }}>VIDEO PROMO</button>
+                  <button onClick={() => setIkForm({...ikForm, tipe:"foto"})} style={{ padding:"12px", fontSize:12.5, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "foto" ? "var(--warna-utama)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "foto" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "foto" ? "var(--warna-utama)" : "transparent" }}> FOTO PROMO</button>
+                  <button onClick={() => setIkForm({...ikForm, tipe:"video"})} style={{ padding:"12px", fontSize:12.5, fontWeight:800, borderRadius:10, border:"2px solid", cursor:"pointer", transition: "all 0.3s", background: ikForm.tipe === "video" ? "var(--warna-info)" : "rgba(0,0,0,0.03)", color: ikForm.tipe === "video" ? "#FAF7F1" : "var(--warna-teks-samar)", borderColor: ikForm.tipe === "video" ? "var(--warna-info)" : "transparent" }}>VIDEO PROMO</button>
                 </div>
                 <div className="form-group-heroic">
                   <label className="form-label-heroic">JUDUL IKLAN *</label>
@@ -1317,8 +1317,8 @@ export default function AdminPage() {
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
                   <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>UPLOAD {ikForm.tipe.toUpperCase()} *</label>
-                  <input type="file" accept={ikForm.tipe === "video" ? "video/*" : "image/*"} onChange={e => setIkFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {ikFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {ikFile.name}</p>}
+                  <input type="file" accept={ikForm.tipe === "video" ? "video/*" : "image/*"} onChange={e => setIkFile(e.target.files?.[0] || null)} style={{ fontSize:13.5, width:"100%" }} />
+                  {ikFile && <p style={{ fontSize:11.5, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {ikFile.name}</p>}
                 </div>
                 <button className="btn-heroic" onClick={addIklan} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
                   <span>{loading ? "MENYIMPAN..." : editIklanId ? "SIMPAN PERUBAHAN IKLAN" : "SIMPAN IKLAN"}</span>
@@ -1344,19 +1344,19 @@ export default function AdminPage() {
                   {iklanList.map((ik) => (
                     <div key={ik.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"flex-start", transition: "all 0.3s" }} className="row-hover-heroic">
                       {ik.tipe === "video" ? (
-                        <div style={{ width:80, height:56, background:"var(--warna-pekat)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", color:"#FAF7F1", fontSize:11, fontWeight:800, flexShrink:0 }}>VIDEO</div>
+                        <div style={{ width:80, height:56, background:"var(--warna-pekat)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", color:"#FAF7F1", fontSize:12.5, fontWeight:800, flexShrink:0 }}>VIDEO</div>
                       ) : (
                         <img src={ik.mediaUrl} alt="" style={{ width:80, height:56, borderRadius:10, objectFit:"cover", flexShrink:0, border:"2px solid rgba(0,0,0,0.05)", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }} />
                       )}
                       <div style={{ flex:1 }}>
                         <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                          <span style={{ fontSize:15, fontWeight:800, color:"var(--warna-utama)" }}>{ik.judul}</span>
-                          <span style={{ fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: ik.tipe === "video" ? "rgba(45,90,160,.1)" : "rgba(184,148,63,.1)", color: ik.tipe === "video" ? "var(--warna-info)" : "var(--warna-peringatan)" }}>
+                          <span style={{ fontSize:16.5, fontWeight:800, color:"var(--warna-utama)" }}>{ik.judul}</span>
+                          <span style={{ fontSize:10.5, fontWeight:800, padding:"2px 8px", borderRadius:6, textTransform:"uppercase", background: ik.tipe === "video" ? "rgba(45,90,160,.1)" : "rgba(184,148,63,.1)", color: ik.tipe === "video" ? "var(--warna-info)" : "var(--warna-peringatan)" }}>
                             {ik.tipe}
                           </span>
                         </div>
-                        <div style={{ fontSize:13, color:"var(--warna-teks-lembut)", lineHeight:1.4, opacity: 0.8 }}>{ik.deskripsi}</div>
-                        {ik.linkTujuan && <div style={{ fontSize:11, color:"var(--warna-aksi)", marginTop:6, fontWeight: 700 }}>{ik.linkTujuan.substring(0, 30)}...</div>}
+                        <div style={{ fontSize:14.5, color:"var(--warna-teks-lembut)", lineHeight:1.4, opacity: 0.8 }}>{ik.deskripsi}</div>
+                        {ik.linkTujuan && <div style={{ fontSize:12.5, color:"var(--warna-aksi)", marginTop:6, fontWeight: 700 }}>{ik.linkTujuan.substring(0, 30)}...</div>}
                       </div>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => mulaiUbahIklan(ik)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>
@@ -1400,8 +1400,8 @@ export default function AdminPage() {
                 </div>
                 <div className="gradient-border-heroic" style={{ padding: 20 }}>
                   <label className="form-label-heroic" style={{ marginBottom: 12, display: "block" }}>FOTO PROFIL (OPSIONAL)</label>
-                  <input type="file" accept="image/*" onChange={e => setPgFile(e.target.files?.[0] || null)} style={{ fontSize:12, width:"100%" }} />
-                  {pgFile && <p style={{ fontSize:10, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {pgFile.name}</p>}
+                  <input type="file" accept="image/*" onChange={e => setPgFile(e.target.files?.[0] || null)} style={{ fontSize:13.5, width:"100%" }} />
+                  {pgFile && <p style={{ fontSize:11.5, color:"var(--warna-aksi)", marginTop:8, fontWeight:800 }}>✓ {pgFile.name}</p>}
                 </div>
                 <button className="btn-heroic" onClick={addPengurus} disabled={loading} style={{ marginTop: 8, minHeight: 44 }}>
                   <span>{loading ? "MENYIMPAN..." : editPengurusId ? "SIMPAN PERUBAHAN PENGURUS" : "SIMPAN PENGURUS"}</span>
@@ -1429,18 +1429,18 @@ export default function AdminPage() {
                     const colKat = pg.kategori === 'pelindung' ? 'var(--warna-peringatan)' : pg.kategori === 'pengawas' ? 'var(--warna-aksi)' : pg.kategori === 'eksekutif' ? 'var(--warna-bahaya)' : 'var(--warna-info)';
                     return (
                       <div key={pg.id} style={{ padding:"20px 32px", borderBottom:"1px solid rgba(0,0,0,0.05)", display:"flex", gap:20, alignItems:"center", transition: "all 0.3s" }} className="row-hover-heroic">
-                        <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(0,0,0,0.05)", border:"3px solid rgba(46,125,79,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0, overflow:"hidden" }}>
+                        <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(0,0,0,0.05)", border:"3px solid rgba(46,125,79,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12.5, fontWeight:800, color:"var(--warna-teks-samar)", flexShrink:0, overflow:"hidden" }}>
                           {pg.foto ? <img src={pg.foto} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/> : "FOTO"}
                         </div>
                         <div style={{ flex:1 }}>
                           <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
-                            <span style={{ fontSize:16, fontWeight:800, color:"var(--warna-utama)" }}>{pg.nama}</span>
-                            <span style={{ fontSize:9, fontWeight:800, padding:"3px 10px", borderRadius:99, textTransform:"uppercase", background:bgKat, color:colKat }}>
+                            <span style={{ fontSize:17.5, fontWeight:800, color:"var(--warna-utama)" }}>{pg.nama}</span>
+                            <span style={{ fontSize:10.5, fontWeight:800, padding:"3px 10px", borderRadius:99, textTransform:"uppercase", background:bgKat, color:colKat }}>
                               {pg.kategori}
                             </span>
                           </div>
-                          <div style={{ fontSize:12, fontWeight:800, color:"var(--warna-teks-samar)", letterSpacing: ".02em" }}>{pg.jabatan}</div>
-                          <div style={{ fontSize:10, color:"var(--warna-teks-samar)", fontWeight: 700, marginTop: 4 }}>PRIORITAS TAMPIL: #{pg.urutan}</div>
+                          <div style={{ fontSize:13.5, fontWeight:800, color:"var(--warna-teks-samar)", letterSpacing: ".02em" }}>{pg.jabatan}</div>
+                          <div style={{ fontSize:11.5, color:"var(--warna-teks-samar)", fontWeight: 700, marginTop: 4 }}>PRIORITAS TAMPIL: #{pg.urutan}</div>
                         </div>
                         <div style={{ display: "flex", gap: 6 }}>
                           <button onClick={() => mulaiUbahPengurus(pg)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 8, background: "var(--warna-sukses-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-aksi)", fontWeight: 800, cursor: "pointer" }}>Ubah</button>

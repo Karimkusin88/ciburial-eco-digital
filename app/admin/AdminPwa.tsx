@@ -129,7 +129,7 @@ export function TombolPasangAdmin({ nama = "Admin Ciburial" }: { nama?: string }
         <span
           role="note"
           style={{
-            maxWidth: 340, fontSize: 13, lineHeight: 1.6,
+            maxWidth: 340, fontSize: 14.5, lineHeight: 1.6,
             color: "var(--warna-teks-lembut)",
           }}
         >

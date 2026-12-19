@@ -79,6 +79,7 @@ export function TombolBahasa() {
   });
   return (
     <div
+      className="tombol-bahasa"
       role="group"
       aria-label={t(bahasa, "Pilih bahasa", "Choose language")}
       style={{

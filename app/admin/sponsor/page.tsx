@@ -11,11 +11,11 @@ interface Sponsor {
 
 const IS: React.CSSProperties = {
     width: "100%", padding: "14px 16px", borderRadius: 14, border: "2px solid #E3DCCF",
-    fontSize: 16, background: "white", outline: "none", boxSizing: "border-box",
+    fontSize: 17.5, background: "white", outline: "none", boxSizing: "border-box",
     fontFamily: "inherit", color: "#16211B", fontWeight: 600,
 };
 const LS: React.CSSProperties = {
-    fontSize: 12, fontWeight: 800, color: "#6E7A70", letterSpacing: ".08em",
+    fontSize: 13.5, fontWeight: 800, color: "#6E7A70", letterSpacing: ".08em",
     display: "block", marginBottom: 8, textTransform: "uppercase",
 };
 const KOSONG = { nama: "", perusahaan: "", logo_url: "", tautan: "", urutan: "2", aktif: true };
@@ -65,8 +65,8 @@ export default function AdminSponsorPage() {
 
     return (
         <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px 64px" }}>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: "#173D29", margin: "0 0 6px" }}>Iklan &amp; Sponsor</h1>
-            <p style={{ color: "#5C4A38", fontSize: 14, lineHeight: 1.6, margin: "0 0 20px" }}>
+            <h1 style={{ fontSize: 29.5, fontWeight: 800, color: "#173D29", margin: "0 0 6px" }}>Iklan &amp; Sponsor</h1>
+            <p style={{ color: "#5C4A38", fontSize: 15.5, lineHeight: 1.6, margin: "0 0 20px" }}>
                 Sponsor tampil di panel putih &ldquo;Didukung oleh&rdquo; di atas footer beranda.
                 Iklan promo diatur di <a href="/admin?tab=iklan" style={{ color: "#178A4C", fontWeight: 800 }}>tab Iklan</a>. Logo tampil
                 warna aslinya di tengah, nama perusahaan kecil di bawahnya. Sponsor pertama
@@ -74,7 +74,7 @@ export default function AdminSponsorPage() {
             </p>
 
             {!tabelSiap && (
-                <div style={{ background: "#FFF4E0", border: "1px solid #E8C87A", borderRadius: 14, padding: "14px 16px", fontSize: 14, color: "#6B4E12", marginBottom: 20, lineHeight: 1.6 }}>
+                <div style={{ background: "#FFF4E0", border: "1px solid #E8C87A", borderRadius: 14, padding: "14px 16px", fontSize: 15.5, color: "#6B4E12", marginBottom: 20, lineHeight: 1.6 }}>
                     Penyimpanan sponsor belum siap, jadi sponsor baru belum bisa disimpan.
                     Hubungi Admin Utama. IYS Works tetap tampil di beranda sebagai bawaan.
                 </div>
@@ -85,7 +85,7 @@ export default function AdminSponsorPage() {
                     background: toast.ok ? "#E4F2E6" : "#FAE9E2",
                     border: `1px solid ${toast.ok ? "#BFE6CC" : "#F3D9CC"}`,
                     color: toast.ok ? "#0E4D2E" : "#8A3B22",
-                    borderRadius: 14, padding: "12px 16px", fontSize: 14, fontWeight: 600, marginBottom: 20,
+                    borderRadius: 14, padding: "12px 16px", fontSize: 15.5, fontWeight: 600, marginBottom: 20,
                 }}>{toast.msg}</div>
             )}
 
@@ -102,7 +102,7 @@ export default function AdminSponsorPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, alignItems: "end" }}>
                     <label><span style={LS}>Urutan tampil</span>
                         <input style={IS} value={form.urutan} onChange={(e) => setForm({ ...form, urutan: e.target.value })} inputMode="numeric" /></label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, fontWeight: 700, color: "#173D29", minHeight: 52 }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 16.5, fontWeight: 700, color: "#173D29", minHeight: 52 }}>
                         <input type="checkbox" checked={form.aktif} onChange={(e) => setForm({ ...form, aktif: e.target.checked })} style={{ width: 22, height: 22 }} />
                         Tampil di beranda
                     </label>
@@ -111,17 +111,17 @@ export default function AdminSponsorPage() {
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "#FAF7F1", borderRadius: 14, padding: 16 }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={form.logo_url} alt="Pratinjau logo sponsor" style={{ height: 42, width: "auto", objectFit: "contain" }} />
-                        {form.perusahaan && <span style={{ fontSize: 9.5, fontWeight: 600, color: "#71806F" }}>{form.perusahaan}</span>}
+                        {form.perusahaan && <span style={{ fontSize: 11, fontWeight: 600, color: "#71806F" }}>{form.perusahaan}</span>}
                     </div>
                 )}
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     <button disabled={menyimpan} onClick={() => kirim(editId ? "ubah" : "tambah", editId ? { id: editId } : {})}
-                        style={{ minHeight: 52, padding: "0 26px", borderRadius: 99, border: "none", background: "#178A4C", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>
+                        style={{ minHeight: 52, padding: "0 26px", borderRadius: 99, border: "none", background: "#178A4C", color: "white", fontSize: 16.5, fontWeight: 800, cursor: "pointer" }}>
                         {menyimpan ? "Menyimpan…" : editId ? "Simpan perubahan" : "Tambah sponsor"}
                     </button>
                     {editId && (
                         <button onClick={() => { setEditId(null); setForm(KOSONG); }}
-                            style={{ minHeight: 52, padding: "0 22px", borderRadius: 99, border: "1.5px solid #E3DCCF", background: "white", color: "#173D29", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+                            style={{ minHeight: 52, padding: "0 22px", borderRadius: 99, border: "1.5px solid #E3DCCF", background: "white", color: "#173D29", fontSize: 16.5, fontWeight: 700, cursor: "pointer" }}>
                             Batal ubah
                         </button>
                     )}
@@ -130,7 +130,7 @@ export default function AdminSponsorPage() {
 
             <strong style={{ color: "#173D29", display: "block", marginBottom: 12 }}>Sponsor tercatat ({daftar.length})</strong>
             {daftar.length === 0 ? (
-                <p style={{ color: "#5C4A38", fontSize: 14, lineHeight: 1.6 }}>
+                <p style={{ color: "#5C4A38", fontSize: 15.5, lineHeight: 1.6 }}>
                     Belum ada sponsor tercatat di database. IYS Works tampil sebagai bawaan sampai sponsor pertama disimpan di sini.
                 </p>
             ) : daftar.map((s) => (
@@ -138,11 +138,11 @@ export default function AdminSponsorPage() {
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minWidth: 92 }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={s.logo_url} alt={`Logo ${s.nama}`} style={{ height: 40, width: "auto", objectFit: "contain" }} />
-                        {s.perusahaan && <span style={{ fontSize: 9, fontWeight: 600, color: "#71806F", textAlign: "center" }}>{s.perusahaan}</span>}
+                        {s.perusahaan && <span style={{ fontSize: 10.5, fontWeight: 600, color: "#71806F", textAlign: "center" }}>{s.perusahaan}</span>}
                     </div>
                     <div style={{ flex: 1, minWidth: 160 }}>
                         <div style={{ fontWeight: 800, color: "#173D29" }}>{s.nama}</div>
-                        <div style={{ fontSize: 13, color: "#5C4A38" }}>
+                        <div style={{ fontSize: 14.5, color: "#5C4A38" }}>
                             Urutan {s.urutan} · {s.aktif ? "Tampil" : "Disembunyikan"}{s.tautan ? ` · ${s.tautan}` : ""}
                         </div>
                     </div>

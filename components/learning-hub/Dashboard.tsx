@@ -274,7 +274,7 @@ export function Dashboard({
     const mengirim = sesiMengirim === aktivitas;
     return (
       <div className="lh-session">
-        <div style={{ flex: "1 1 240px", fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+        <div style={{ flex: "1 1 240px", fontSize: 14.5, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
           {teks(bahasa, "Sudah selesai belajar di", "Finished learning in")} {AKTIVITAS_LEARNING[aktivitas]}?{" "}
           {teks(bahasa, "Selesaikan sesinya untuk mencatat", "Complete the session to record")}{" "}
           <strong style={{ color: "var(--warna-teks)" }}>
@@ -301,7 +301,7 @@ export function Dashboard({
             gap: 8,
           }}
         >
-          <CheckCircle size={16} />
+          <CheckCircle size={17.5} />
           {selesai
             ? teks(bahasa, "Sesi selesai", "Session completed")
             : mengirim
@@ -314,7 +314,7 @@ export function Dashboard({
 
   const kosong = (pesan: string) => (
     <div className="lh-empty">
-      <Inbox size={40} style={{ opacity: 0.35 }} />
+      <Inbox size={41.5} style={{ opacity: 0.35 }} />
       <span>{pesan}</span>
     </div>
   );
@@ -381,12 +381,12 @@ export function Dashboard({
             <img src={thumbUrl} alt={`${teks(bahasa, "Thumbnail video", "Video thumbnail")} ${v.judul}`} loading="lazy" />
           ) : (
             <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", color: "var(--warna-utama-sedang)" }}>
-              <PlaySquare size={44} />
+              <PlaySquare size={45.5} />
             </div>
           )}
           <div className="lh-play" aria-hidden="true">
             <span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg width="19.5" height="19.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5.5v13l11-6.5z" />
               </svg>
             </span>
@@ -399,7 +399,7 @@ export function Dashboard({
                 right: 8,
                 background: "var(--warna-pekat)",
                 color: "var(--warna-latar)",
-                fontSize: 11,
+                fontSize: 12.5,
                 fontWeight: 650,
                 padding: "3px 6px",
                 borderRadius: 4,
@@ -418,7 +418,7 @@ export function Dashboard({
   const kotakCari = (placeholder: string) => (
     <div className="lh-search-box">
       <span className="lh-search-ikon" aria-hidden="true">
-        <Search size={18} />
+        <Search size={19.5} />
       </span>
       <input
         type="search"
@@ -642,7 +642,7 @@ export function Dashboard({
         ) : kata ? (
           bukuHasil.length ? (
             <>
-              <p style={{ color: "var(--warna-teks-samar)", fontSize: 14 }}>
+              <p style={{ color: "var(--warna-teks-samar)", fontSize: 15.5 }}>
                 {bukuHasil.length} {teks(bahasa, "buku ditemukan", "books found")}
               </p>
               <div className="lh-book-grid">{bukuHasil.map((b) => kartuBuku(b, true))}</div>
@@ -850,15 +850,15 @@ export function Dashboard({
               rel="noopener noreferrer"
             >
               <span className="lh-doc-ikon" aria-hidden="true">
-                <FileText size={22} />
+                <FileText size={23.5} />
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <strong style={{ display: "block", fontSize: 15 }}>{d.judul}</strong>
-                <span style={{ display: "block", fontSize: 12.5, color: "var(--warna-teks-samar)", marginTop: 2 }}>
+                <strong style={{ display: "block", fontSize: 16.5 }}>{d.judul}</strong>
+                <span style={{ display: "block", fontSize: 14, color: "var(--warna-teks-samar)", marginTop: 2 }}>
                   {d.tipe || "PDF"} · {d.ukuran || "—"}
                 </span>
               </span>
-              <span style={{ color: "var(--warna-aksi)", fontWeight: 750, fontSize: 13 }}>
+              <span style={{ color: "var(--warna-aksi)", fontWeight: 750, fontSize: 14.5 }}>
                 {teks(bahasa, "Unduh", "Download")} →
               </span>
             </a>
@@ -886,7 +886,7 @@ export function Dashboard({
             }}
             aria-hidden="true"
           >
-            <Bot size={27} />
+            <Bot size={28.5} />
           </div>
           <h2>{teks(bahasa, "Bingung mulai dari mana?", "Not sure where to start?")}</h2>
           <p>
@@ -965,10 +965,10 @@ export function Dashboard({
   }
 
   const tabs: Array<{ key: Exclude<Tab, "awal" | "hasil">; label: string; icon: React.ReactNode }> = [
-    { key: "buku", label: teks(bahasa, "Buku", "Books"), icon: <BookOpen size={16} /> },
-    { key: "video", label: teks(bahasa, "Video", "Videos"), icon: <PlaySquare size={16} /> },
-    { key: "surat", label: teks(bahasa, "Surat warga", "Resident letters"), icon: <FileText size={16} /> },
-    { key: "asisten", label: teks(bahasa, "Asisten", "Assistant"), icon: <Bot size={16} /> },
+    { key: "buku", label: teks(bahasa, "Buku", "Books"), icon: <BookOpen size={17.5} /> },
+    { key: "video", label: teks(bahasa, "Video", "Videos"), icon: <PlaySquare size={17.5} /> },
+    { key: "surat", label: teks(bahasa, "Surat warga", "Resident letters"), icon: <FileText size={17.5} /> },
+    { key: "asisten", label: teks(bahasa, "Asisten", "Assistant"), icon: <Bot size={17.5} /> },
   ];
   const indeksTabAktif = tab === "awal" ? 0 : tabs.findIndex((item) => item.key === tab);
 
@@ -1007,8 +1007,8 @@ export function Dashboard({
           {user.tipe === "warga" && (
             <div className="lh-user">
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warna-teks)" }}>{user.nama}</div>
-                <div style={{ fontSize: 11, color: "var(--warna-aksi)", fontWeight: 650 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 700, color: "var(--warna-teks)" }}>{user.nama}</div>
+                <div style={{ fontSize: 12.5, color: "var(--warna-aksi)", fontWeight: 650 }}>
                   {poinUser} {teks(bahasa, "poin", "points")}
                 </div>
               </div>
@@ -1022,7 +1022,7 @@ export function Dashboard({
                   background: "var(--warna-bahaya-latar)",
                   border: "1px solid var(--warna-garis)",
                   color: "var(--warna-bahaya)",
-                  fontSize: 13,
+                  fontSize: 14.5,
                   fontWeight: 700,
                 }}
               >

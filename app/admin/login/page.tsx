@@ -47,22 +47,22 @@ export default function AdminLoginPage() {
 
   const input: React.CSSProperties = {
     width: "100%", minHeight: 48, padding: "13px 14px", borderRadius: 12,
-    border: "1px solid #d8d2c4", fontSize: 16, marginBottom: 12,
+    border: "1px solid #d8d2c4", fontSize: 17.5, marginBottom: 12,
     boxSizing: "border-box", background: "#fff",
   };
   const label: React.CSSProperties = {
-    display: "block", fontSize: 13, fontWeight: 700, color: "#1a2e1f", marginBottom: 6,
+    display: "block", fontSize: 14.5, fontWeight: 700, color: "#1a2e1f", marginBottom: 6,
   };
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
       background: "#f5f0e8", fontFamily: "'Inter','DM Sans',system-ui,sans-serif", padding: 24 }}>
       <form onSubmit={masuk} style={{ width: "100%", maxWidth: 400, background: "#fff", borderRadius: 24,
         padding: "40px 36px", boxShadow: "0 20px 50px rgba(26,46,31,.12)", color: "#1a2e1f" }}>
-        <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".2em", color: "#2d5a40", marginBottom: 12 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 900, letterSpacing: ".2em", color: "#2d5a40", marginBottom: 12 }}>
           PANEL ADMIN CIBURIAL
         </div>
-        <h1 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 900 }}>Masuk Admin</h1>
-        <p style={{ margin: "0 0 24px", fontSize: 14, lineHeight: 1.7, color: "#4a5a4e" }}>
+        <h1 style={{ margin: "0 0 8px", fontSize: 27.5, fontWeight: 900 }}>Masuk Admin</h1>
+        <p style={{ margin: "0 0 24px", fontSize: 15.5, lineHeight: 1.7, color: "#4a5a4e" }}>
           Hanya untuk pengelola resmi Ciburial.
         </p>
         <label style={label} htmlFor="admin-email">Email admin</label>
@@ -73,9 +73,9 @@ export default function AdminLoginPage() {
         <input id="admin-password" style={input} type="password" required autoComplete="current-password"
           placeholder="Kata sandi"
           value={password} onChange={(e) => setPassword(e.target.value)} />
-        {err && <p role="alert" style={{ color: "#8B2020", fontSize: 13, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
+        {err && <p role="alert" style={{ color: "#8B2020", fontSize: 14.5, fontWeight: 700, margin: "4px 0 12px" }}>{err}</p>}
         <button type="submit" disabled={loading} style={{ width: "100%", minHeight: 48, padding: "14px", border: 0,
-          borderRadius: 12, background: "#2d5a40", color: "#fff", fontSize: 15, fontWeight: 800,
+          borderRadius: 12, background: "#2d5a40", color: "#fff", fontSize: 16.5, fontWeight: 800,
           cursor: loading ? "wait" : "pointer" }}>
           {loading ? "Memeriksa…" : "Masuk"}
         </button>

@@ -172,7 +172,7 @@ const ISI: Record<string, React.ReactNode> = {
 };
 
 function buat(nama: string) {
-  function Ikon({ size = 24, className, style, color, strokeWidth: _sw, ...sisa }: IkonCiburialProps) {
+  function Ikon({ size = 25.5, className, style, color, strokeWidth: _sw, ...sisa }: IkonCiburialProps) {
     return (
       <svg
         width={size}

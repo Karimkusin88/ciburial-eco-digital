@@ -151,7 +151,7 @@ export type IkonProps = {
 };
 
 function buat(nama: string) {
-  function Ikon({ size = 24, className, style, color, strokeWidth: _sw, ...sisa }: IkonProps) {
+  function Ikon({ size = 25.5, className, style, color, strokeWidth: _sw, ...sisa }: IkonProps) {
     return (
       <svg
         width={size}

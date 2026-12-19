@@ -37,8 +37,8 @@ const emptyToko = {
   status: "aktif"
 };
 
-const LS = { fontSize: 11, fontWeight: 700 as const, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 };
-const IS = { width: "100%", padding: "9px 12px", borderRadius: 10, border: "1.5px solid rgba(45,90,64,0.2)", fontSize: 13, background: "#fafaf8", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit" };
+const LS = { fontSize: 12.5, fontWeight: 700 as const, color: "#4E5B52", letterSpacing: "0.06em", textTransform: "uppercase" as const, display: "block", marginBottom: 4 };
+const IS = { width: "100%", padding: "9px 12px", borderRadius: 10, border: "1.5px solid rgba(45,90,64,0.2)", fontSize: 14.5, background: "#fafaf8", outline: "none", boxSizing: "border-box" as const, fontFamily: "inherit" };
 
 export default function AdminTokoPage() {
   const [tokoList, setTokoList] = useState<Toko[]>([]);
@@ -208,7 +208,7 @@ export default function AdminTokoPage() {
   return (
     <div className="admin-page heroic-bg" style={{ minHeight: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
       {toast.msg && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2d5a40" : "#B23A2A", color: "white", padding: "10px 20px", borderRadius: 12, zIndex: 999, fontSize: 14, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", maxWidth: "85vw", textAlign: "center" }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: toast.ok ? "#2d5a40" : "#B23A2A", color: "white", padding: "10px 20px", borderRadius: 12, zIndex: 999, fontSize: 15.5, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", maxWidth: "85vw", textAlign: "center" }}>
           {toast.msg}
         </div>
       )}
@@ -216,12 +216,12 @@ export default function AdminTokoPage() {
       <header style={{ background: "#f5f0e8", borderBottom: "1px solid rgba(45,90,64,0.12)", padding: "14px 20px", position: "sticky", top: 0, zIndex: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 15, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 6 }}><Store size={18} /> Kelola Toko & Penjual</div>
-            <div style={{ fontSize: 10, color: "#7a9a7e", textTransform: "uppercase", letterSpacing: "0.08em" }}>{tokoList.length} Toko Terdaftar</div>
+            <div style={{ fontWeight: 800, fontSize: 16.5, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 6 }}><Store size={19.5} /> Kelola Toko & Penjual</div>
+            <div style={{ fontSize: 11.5, color: "#7a9a7e", textTransform: "uppercase", letterSpacing: "0.08em" }}>{tokoList.length} Toko Terdaftar</div>
           </div>
         </div>
-        <button onClick={() => { setFormToko(emptyToko); setEditId(null); setShowForm(!showForm); }} style={{ background: "#2d5a40", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
-          {showForm ? <><X size={16} /> Tutup</> : <><Plus size={16} /> Tambah Toko</>}
+        <button onClick={() => { setFormToko(emptyToko); setEditId(null); setShowForm(!showForm); }} style={{ background: "#2d5a40", color: "white", border: "none", borderRadius: 10, padding: "8px 16px", fontSize: 14.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+          {showForm ? <><X size={17.5} /> Tutup</> : <><Plus size={17.5} /> Tambah Toko</>}
         </button>
       </header>
 
@@ -230,8 +230,8 @@ export default function AdminTokoPage() {
         {/* FORM TOKO */}
         {showForm && (
           <div className="card-heroic" style={{ marginBottom: 20 }}>
-            <h3 style={{ margin: "0 0 16px", color: "#1a2e1f", fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}>
-              {editId ? <><Edit2 size={16} /> Ubah Toko</> : <><Plus size={16} /> Tambah Toko Baru</>}
+            <h3 style={{ margin: "0 0 16px", color: "#1a2e1f", fontSize: 16.5, display: "flex", alignItems: "center", gap: 8 }}>
+              {editId ? <><Edit2 size={17.5} /> Ubah Toko</> : <><Plus size={17.5} /> Tambah Toko Baru</>}
             </h3>
             
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -258,17 +258,17 @@ export default function AdminTokoPage() {
                 <label style={LS}>Kartu NFC penjual (akses dashboard)</label>
                 <div style={{ display: "flex", gap: 8 }}>
                   <input value={formToko.nfc_uid} onChange={e => setFormToko({ ...formToko, nfc_uid: e.target.value, nfc_lepas: false })} placeholder={editId ? "Isi hanya bila mengganti kartu" : "Scan atau ketik ID kartu"} style={{ ...IS, flex: 1, fontFamily: "monospace" }} />
-                  <button onClick={scanning ? stopNFC : startNFC} style={{ background: scanning ? "#B23A2A" : "#2D5A40", color: "white", border: "none", borderRadius: 10, padding: "0 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-                    <CreditCard size={14} /> {scanning ? "Batal Scan" : "Scan NFC"}
+                  <button onClick={scanning ? stopNFC : startNFC} style={{ background: scanning ? "#B23A2A" : "#2D5A40", color: "white", border: "none", borderRadius: 10, padding: "0 16px", fontSize: 13.5, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                    <CreditCard size={15.5} /> {scanning ? "Batal Scan" : "Scan NFC"}
                   </button>
                 </div>
-                {scanning && <div style={{ marginTop: 10 }}><AnimasiTempelKartu scanning={scanning} label="Toko" /><div style={{ fontSize: 11, color: "#2D5A40", textAlign: "center" }}>Tempelkan e-KTP penjual…</div></div>}
-                <p style={{ fontSize: 12, color: "#4E5B52", margin: "6px 0 0", lineHeight: 1.55 }}>
+                {scanning && <div style={{ marginTop: 10 }}><AnimasiTempelKartu scanning={scanning} label="Toko" /><div style={{ fontSize: 12.5, color: "#2D5A40", textAlign: "center" }}>Tempelkan e-KTP penjual…</div></div>}
+                <p style={{ fontSize: 13.5, color: "#4E5B52", margin: "6px 0 0", lineHeight: 1.55 }}>
                   ID kartu tidak disimpan polos dan tidak ditampilkan lagi setelah tersimpan.
                   Kosongkan bila kartu tidak diganti.
                 </p>
                 {editId && (
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#9C3226", marginTop: 8, minHeight: 44 }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14.5, color: "#9C3226", marginTop: 8, minHeight: 44 }}>
                     <input type="checkbox" checked={formToko.nfc_lepas}
                       onChange={e => setFormToko({ ...formToko, nfc_lepas: e.target.checked, nfc_uid: e.target.checked ? "" : formToko.nfc_uid })} />
                     Lepas kartu dari toko ini
@@ -279,9 +279,9 @@ export default function AdminTokoPage() {
 
             <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
               <button onClick={simpanToko} disabled={loading} className="btn-heroic" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Save size={18} /> {loading ? "Menyimpan..." : "Simpan Toko"}
+                <Save size={19.5} /> {loading ? "Menyimpan..." : "Simpan Toko"}
               </button>
-              <button onClick={() => { setShowForm(false); setFormToko(emptyToko); setEditId(null); }} style={{ padding: "10px 20px", background: "transparent", border: "1.5px solid rgba(45,90,64,0.2)", borderRadius: 10, fontSize: 14, color: "#4E5B52", cursor: "pointer" }}>
+              <button onClick={() => { setShowForm(false); setFormToko(emptyToko); setEditId(null); }} style={{ padding: "10px 20px", background: "transparent", border: "1.5px solid rgba(45,90,64,0.2)", borderRadius: 10, fontSize: 15.5, color: "#4E5B52", cursor: "pointer" }}>
                 Batal
               </button>
             </div>
@@ -289,40 +289,40 @@ export default function AdminTokoPage() {
         )}
 
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Cari nama toko atau no WA..."
-          style={{ width: "100%", padding: "11px 16px", borderRadius: 12, border: "1.5px solid rgba(45,90,64,0.2)", fontSize: 14, background: "white", outline: "none", marginBottom: 16, boxSizing: "border-box" }} />
+          style={{ width: "100%", padding: "11px 16px", borderRadius: 12, border: "1.5px solid rgba(45,90,64,0.2)", fontSize: 15.5, background: "white", outline: "none", marginBottom: 16, boxSizing: "border-box" }} />
 
         <div className="card-heroic">
           {filtered.length === 0 ? (
             <div style={{ padding: 40, textAlign: "center", color: "#a8b5a9" }}>{search ? "Toko tidak ditemukan" : "Belum ada toko"}</div>
           ) : filtered.map((toko, i) => (
             <div key={toko.id} style={{ padding: "14px 18px", borderBottom: i < filtered.length - 1 ? "1px solid rgba(45,90,64,0.07)" : "none", display: "flex", alignItems: "center", gap: 12 }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(45,90,64,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, color: "#2d5a40" }}>
-                <Store size={22} />
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(45,90,64,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21.5, flexShrink: 0, color: "#2d5a40" }}>
+                <Store size={23.5} />
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ fontWeight: 700, fontSize: 16.5, color: "#1a2e1f", display: "flex", alignItems: "center", gap: 6 }}>
                   {toko.nama_toko}
                   {toko.status === "aktif" ? 
-                    <span style={{ fontSize: 9, background: "rgba(45,90,64,0.1)", color: "#2d5a40", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>AKTIF</span> : 
-                    <span style={{ fontSize: 9, background: "rgba(220,53,69,0.1)", color: "#B23A2A", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>NONAKTIF</span>
+                    <span style={{ fontSize: 10.5, background: "rgba(45,90,64,0.1)", color: "#2d5a40", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>AKTIF</span> : 
+                    <span style={{ fontSize: 10.5, background: "rgba(220,53,69,0.1)", color: "#B23A2A", borderRadius: 10, padding: "2px 6px", fontWeight: 700 }}>NONAKTIF</span>
                   }
                 </div>
-                <div style={{ fontSize: 12, color: "#7a9a7e", marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  {toko.no_wa && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Smartphone size={12} /> {toko.no_wa}</span>}
+                <div style={{ fontSize: 13.5, color: "#7a9a7e", marginTop: 4, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  {toko.no_wa && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Smartphone size={13.5} /> {toko.no_wa}</span>}
                   {(toko.nfc_uid_hash || toko.nfc_uid) ?
-                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#2d5a40" }}><CreditCard size={12} /> Kartu terdaftar</span> :
-                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#b8943f" }}><AlertCircle size={12} /> Belum ada kartu</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#2d5a40" }}><CreditCard size={13.5} /> Kartu terdaftar</span> :
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#b8943f" }}><AlertCircle size={13.5} /> Belum ada kartu</span>
                   }
                 </div>
-                <div style={{ fontSize: 12, color: "#2d5a40", fontWeight: 600, marginTop: 4 }}>Saldo: Rp {(Number(toko.saldo) || 0).toLocaleString("id-ID")}</div>
+                <div style={{ fontSize: 13.5, color: "#2d5a40", fontWeight: 600, marginTop: 4 }}>Saldo: Rp {(Number(toko.saldo) || 0).toLocaleString("id-ID")}</div>
               </div>
               
               <div style={{ display: "flex", gap: 4 }}>
-                <button onClick={() => editToko(toko)} style={{ background: "rgba(45,90,64,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 13, color: "#2d5a40" }}>
-                  <Edit2 size={16} />
+                <button onClick={() => editToko(toko)} style={{ background: "rgba(45,90,64,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 14.5, color: "#2d5a40" }}>
+                  <Edit2 size={17.5} />
                 </button>
-                <button onClick={() => hapusToko(toko.id)} style={{ background: "rgba(220,53,69,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 13, color: "#B23A2A" }}>
-                  <Trash2 size={16} />
+                <button onClick={() => hapusToko(toko.id)} style={{ background: "rgba(220,53,69,0.08)", border: "none", borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 14.5, color: "#B23A2A" }}>
+                  <Trash2 size={17.5} />
                 </button>
               </div>
             </div>

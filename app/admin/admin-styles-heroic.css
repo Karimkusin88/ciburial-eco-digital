@@ -11,7 +11,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  font-size: 12px;
+  font-size: 13.5px;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -107,7 +107,7 @@
 }
 
 .section-title-heroic {
-  font-size: clamp(32px, 5vw, 56px);
+  font-size: calc(clamp(32px, 5vw, 56px) + 1.5px);
   font-weight: 300;
   letter-spacing: -0.03em;
   background: linear-gradient(135deg, #1C3A2B 0%, #2E7D4F 100%);
@@ -118,7 +118,7 @@
 }
 
 .section-subtitle-heroic {
-  font-size: 16px;
+  font-size: 17.5px;
   color: #5A4A40;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -163,7 +163,7 @@
 }
 
 .stat-value-heroic {
-  font-size: clamp(28px, 4vw, 48px);
+  font-size: calc(clamp(28px, 4vw, 48px) + 1.5px);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #2E7D4F;
@@ -173,7 +173,7 @@
 }
 
 .stat-label-heroic {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -184,7 +184,7 @@
 }
 
 .stat-desc-heroic {
-  font-size: 11px;
+  font-size: 12.5px;
   color: #9A8C85;
   letter-spacing: 0.05em;
   position: relative;
@@ -199,7 +199,7 @@
   padding: 8px 16px;
   border-radius: 99px;
   font-weight: 600;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   color: #1C3A2B;
   transition: all 0.3s ease;
@@ -296,7 +296,7 @@
 .table-heroic th {
   padding: 16px;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #2E7D4F;
@@ -339,7 +339,7 @@
 
 .form-label-heroic {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14.5px;
   letter-spacing: 0.03em;
   color: #1C3A2B;
 }
@@ -349,7 +349,7 @@
   border: 2px solid rgba(47, 143, 78, 0.15);
   border-radius: 8px;
   background: rgba(255, 254, 249, 0.8);
-  font-size: 14px;
+  font-size: 15.5px;
   font-family: inherit;
   transition: all 0.25s ease;
   backdrop-filter: blur(4px);
@@ -395,7 +395,7 @@
 @media (max-width: 768px) {
   .btn-heroic {
     padding: 12px 24px;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .card-heroic {
@@ -403,16 +403,16 @@
   }
 
   .section-title-heroic {
-    font-size: clamp(24px, 4vw, 40px);
+    font-size: calc(clamp(24px, 4vw, 40px) + 1.5px);
   }
 
   .stat-value-heroic {
-    font-size: clamp(20px, 3vw, 32px);
+    font-size: calc(clamp(20px, 3vw, 32px) + 1.5px);
   }
 
   .table-heroic th,
   .table-heroic td {
     padding: 12px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
 }

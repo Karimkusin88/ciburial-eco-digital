@@ -62,7 +62,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {boleh ? children : (
           <main className="admin-page" style={{ maxWidth: 640, margin: "0 auto", padding: "clamp(28px,6vw,56px) 18px 96px" }}>
             <div className="admin-kartu">
-              <h1 style={{ margin: "0 0 10px", fontSize: 26, color: "var(--warna-utama)" }}>
+              <h1 style={{ margin: "0 0 10px", fontSize: 27.5, color: "var(--warna-utama)" }}>
                 Halaman ini bukan tugas Anda
               </h1>
               <p style={{ margin: 0, lineHeight: 1.65, color: "var(--warna-teks-lembut)" }}>

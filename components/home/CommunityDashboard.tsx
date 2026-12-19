@@ -53,9 +53,9 @@ export default function CommunityDashboard() {
 
   // Hanya angka terpenting kampung di strip; sisanya tidak ditampilkan.
   const fakta = [
-    { icon: <Users size={15} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
-    { icon: <Recycle size={15} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
-    { icon: <KasKampung size={16} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
+    { icon: <Users size={16.5} strokeWidth={2} />, teks: `${JIWA_SEMENTARA.toLocaleString("id-ID")} jiwa warga` },
+    { icon: <Recycle size={16.5} strokeWidth={2} />, teks: `${angka(d?.totKg, 1)} kg bank sampah` },
+    { icon: <KasKampung size={17.5} strokeWidth={2} />, teks: `Saldo kas Rp ${angka(d?.saldoKas)}` },
   ];
 
   return (
@@ -80,7 +80,7 @@ export default function CommunityDashboard() {
         </div>
 
         {gagal && (
-          <div style={{ textAlign: "center", marginTop: 12, fontSize: 11, color: "var(--warna-teks-samar)" }}>
+          <div style={{ textAlign: "center", marginTop: 12, fontSize: 12.5, color: "var(--warna-teks-samar)" }}>
             Data kampung belum bisa dimuat — coba muat ulang halaman ini.
           </div>
         )}
@@ -95,16 +95,16 @@ export default function CommunityDashboard() {
         }
         .strip-fakta-item{
           display:inline-flex;align-items:center;justify-content:center;gap:7px;
-          font-size:clamp(12px,2vw,15px);font-weight:600;text-align:center;
+          font-size:calc(clamp(12px,2vw,15px) + 1.5px);font-weight:600;text-align:center;
           color:var(--warna-utama);white-space:nowrap;line-height:1.2;
         }
         @media(max-width:640px){
           .strip-fakta{column-gap:5px}
           .strip-fakta-item{
             gap:4px;text-align:left;letter-spacing:-0.01em;
-            white-space:nowrap;font-size:clamp(8.5px,2.72vw,11px);
+            white-space:nowrap;font-size:calc(clamp(8.5px,2.72vw,11px) + 1.5px);
           }
-          .strip-fakta-item svg{width:13px;height:13px}
+          .strip-fakta-item svg{width:14.5px;height:14.5px}
         }
       `}</style>
     </section>

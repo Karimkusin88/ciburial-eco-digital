@@ -82,7 +82,7 @@ export default function SponsorStrip() {
                     className="fnt"
                     style={{
                         margin: "0 0 clamp(14px,4vw,20px)",
-                        fontSize: "clamp(17px,4.5vw,21px)",
+                        fontSize: "calc(clamp(17px,4.5vw,21px) + 1.5px)",
                         fontWeight: 560,
                         lineHeight: 1.15,
                         letterSpacing: "-.02em",
@@ -120,7 +120,7 @@ export default function SponsorStrip() {
                                 />
                                 {s.perusahaan && (
                                     <span style={{
-                                        fontSize: 11, fontWeight: 600, letterSpacing: ".035em",
+                                        fontSize: 12.5, fontWeight: 600, letterSpacing: ".035em",
                                         color: "var(--warna-teks-lembut)", lineHeight: 1.35,
                                         textAlign: "center",
                                     }}>

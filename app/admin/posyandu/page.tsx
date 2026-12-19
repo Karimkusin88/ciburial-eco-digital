@@ -35,7 +35,7 @@ function fmtTgl(tgl:string):string {
 }
 
 function GrafikBB({data,tgl_lahir}:{data:TK[];tgl_lahir:string}){
-  if(data.length<2)return<div style={{textAlign:"center",padding:"30px",color:"#6E7A70",fontSize:13,background:"#FAF7F1",borderRadius:16}}>Butuh minimal 2 data untuk menggambar grafik kurva pertumbuhan si kecil</div>;
+  if(data.length<2)return<div style={{textAlign:"center",padding:"30px",color:"#6E7A70",fontSize:14.5,background:"#FAF7F1",borderRadius:16}}>Butuh minimal 2 data untuk menggambar grafik kurva pertumbuhan si kecil</div>;
   const sorted=[...data].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
   const maxBB=Math.max(...sorted.map(d=>d.bb_kg))*1.15;
   const minBB=Math.max(0,Math.min(...sorted.map(d=>d.bb_kg))*0.85);
@@ -75,8 +75,8 @@ function GrafikBB({data,tgl_lahir}:{data:TK[];tgl_lahir:string}){
   );
 }
 
-const LS={fontSize:11,fontWeight:800 as const,color:"#6E7A70",letterSpacing:"0.08em",textTransform:"uppercase" as const,display:"block",marginBottom:6};
-const IS={width:"100%",padding:"12px 16px",borderRadius:16,border:"2px solid #E3DCCF",fontSize:16,background:"var(--warna-permukaan)",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit",color:"#4E5B52",fontWeight:600};
+const LS={fontSize:12.5,fontWeight:800 as const,color:"#6E7A70",letterSpacing:"0.08em",textTransform:"uppercase" as const,display:"block",marginBottom:6};
+const IS={width:"100%",padding:"12px 16px",borderRadius:16,border:"2px solid #E3DCCF",fontSize:17.5,background:"var(--warna-permukaan)",outline:"none",boxSizing:"border-box" as const,fontFamily:"inherit",color:"#4E5B52",fontWeight:600};
 
 
 // Ekspor CSV dari data yang sudah termuat di halaman (tanpa query baru).
@@ -459,12 +459,12 @@ export default function AdminPosyanduPage(){
 
   return(
     <div className="admin-page" style={{ minHeight: "100vh", background:"var(--warna-latar)", color:"var(--warna-teks)" }}>
-      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"var(--warna-utama-pekat)":"var(--warna-bahaya)",color:"white",padding:"12px 24px",borderRadius:99,zIndex:999,fontSize:14,fontWeight:700,boxShadow:"0 10px 25px rgba(23,61,41,0.3)",width:"max-content",maxWidth:"calc(100vw - 32px)",textAlign:"center",lineHeight:1.45}}>{toast.msg}</div>}
+      {toast.msg&&<div style={{position:"fixed",top:20,left:"50%",transform:"translateX(-50%)",background:toast.ok?"var(--warna-utama-pekat)":"var(--warna-bahaya)",color:"white",padding:"12px 24px",borderRadius:99,zIndex:999,fontSize:15.5,fontWeight:700,boxShadow:"0 10px 25px rgba(23,61,41,0.3)",width:"max-content",maxWidth:"calc(100vw - 32px)",textAlign:"center",lineHeight:1.45}}>{toast.msg}</div>}
 
       <header style={{background:"var(--warna-utama-pekat)",color:"#FFFDF8",padding:"22px 20px 44px",borderBottomLeftRadius:24,borderBottomRightRadius:24,marginBottom:-28}}>
-        <div style={{fontSize:11,fontWeight:800,letterSpacing:"0.14em",color:"var(--warna-aksi-terang)",marginBottom:6}}>ADMIN KADER · CIBURIAL ECO DIGITAL</div>
-        <h1 style={{margin:"0 0 6px",fontSize:26,fontWeight:800,letterSpacing:"-0.01em"}}>Posyandu</h1>
-        <p style={{margin:0,color:"rgba(255,253,248,0.85)",fontSize:14,maxWidth:480,lineHeight:1.55}}>Timbang, imunisasi, layanan, rujukan, dan laporan bulanan dalam satu tempat.</p>
+        <div style={{fontSize:12.5,fontWeight:800,letterSpacing:"0.14em",color:"var(--warna-aksi-terang)",marginBottom:6}}>ADMIN KADER · CIBURIAL ECO DIGITAL</div>
+        <h1 style={{margin:"0 0 6px",fontSize:27.5,fontWeight:800,letterSpacing:"-0.01em"}}>Posyandu</h1>
+        <p style={{margin:0,color:"rgba(255,253,248,0.85)",fontSize:15.5,maxWidth:480,lineHeight:1.55}}>Timbang, imunisasi, layanan, rujukan, dan laporan bulanan dalam satu tempat.</p>
       </header>
 
       <div style={{maxWidth:1000,margin:"0 auto",padding:"0 16px 40px",position:"relative",zIndex:10}}>
@@ -474,17 +474,17 @@ export default function AdminPosyanduPage(){
             <button key={t} onClick={()=>setTab(t)} className="btn-heroic" style={{}}>
               {{daftar:"Buku Balita",scan:"Pindai Kartu",input:"Timbangan",imunisasi:"Vaksin",layanan:"Layanan & Rujukan",laporan:"Laporan Bulanan"}[t]}
               {t==="scan"&&scanning&&<span style={{width:10,height:10,background:"var(--warna-aksi)",borderRadius:"50%",animation:"pulse 1s infinite"}}/>}
-              {t==="imunisasi"&&imunJatuhTempo.length>0&&<span style={{background:"var(--warna-bahaya)",color:"white",borderRadius:"50%",width:20,height:20,fontSize:11,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800}}>{imunJatuhTempo.length}</span>}
+              {t==="imunisasi"&&imunJatuhTempo.length>0&&<span style={{background:"var(--warna-bahaya)",color:"white",borderRadius:"50%",width:20,height:20,fontSize:12.5,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800}}>{imunJatuhTempo.length}</span>}
             </button>
           ))}
         </div>
 
         {anakAlert.length>0&&(
           <div style={{background:"var(--warna-bahaya-latar)",border:"1px solid #EBC9BC",borderRadius:16,padding:"14px 16px",marginBottom:20,display:"flex",alignItems:"center",gap:16,boxShadow:"0 4px 12px rgba(254,202,202,0.5)"}}>
-            <span style={{fontSize:28}}>🚨</span>
+            <span style={{fontSize:29.5}}>🚨</span>
             <div>
-              <div style={{fontSize:15,color:"#8B2020",fontWeight:800,marginBottom:4}}>Tindakan Medis Diperlukan!</div>
-              <div style={{fontSize:14,color:"#0E4D2E",fontWeight:600}}>{anakAlert.map(a=>{const gz=penilaianAnak(a);return `${a.nama}${gz?.stunting?" (stunting)":""}${duaTAnak(a).duaT?" (2T)":""}`;}).join(", ")} — pertimbangkan rujukan ke bidan/Puskesmas.</div>
+              <div style={{fontSize:16.5,color:"#8B2020",fontWeight:800,marginBottom:4}}>Tindakan Medis Diperlukan!</div>
+              <div style={{fontSize:15.5,color:"#0E4D2E",fontWeight:600}}>{anakAlert.map(a=>{const gz=penilaianAnak(a);return `${a.nama}${gz?.stunting?" (stunting)":""}${duaTAnak(a).duaT?" (2T)":""}`;}).join(", ")} — pertimbangkan rujukan ke bidan/Puskesmas.</div>
             </div>
           </div>
         )}
@@ -493,22 +493,22 @@ export default function AdminPosyanduPage(){
         {tab==="scan"&&(
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24}}>
             <div className="card-heroic">
-              <div style={{width:64,height:64,background:"#E4F2E6",borderRadius:20,display:"flex",alignItems:"center",justifyContent:"center",fontSize:32,margin:"0 auto 20px"}}></div>
-              <h3 style={{margin:"0 0 8px",color:"#16211B",fontSize:22,fontWeight:900}}>Verifikasi Kehadiran Bunda</h3>
-              <p style={{fontSize:14,color:"#4E5B52",margin:"0 0 32px",lineHeight:1.6}}>Sentuhkan e-KTP ke belakang layar untuk absensi kehadiran ibu.</p>
+              <div style={{width:64,height:64,background:"#E4F2E6",borderRadius:20,display:"flex",alignItems:"center",justifyContent:"center",fontSize:33.5,margin:"0 auto 20px"}}></div>
+              <h3 style={{margin:"0 0 8px",color:"#16211B",fontSize:23.5,fontWeight:900}}>Verifikasi Kehadiran Bunda</h3>
+              <p style={{fontSize:15.5,color:"#4E5B52",margin:"0 0 32px",lineHeight:1.6}}>Sentuhkan e-KTP ke belakang layar untuk absensi kehadiran ibu.</p>
               
               <div style={{margin:"0 auto 18px"}}>
                 <AnimasiTempelKartu scanning={scanning} berhasil={!!lastScan} label="Posyandu" />
               </div>
-              <div style={{fontSize:13,fontWeight:600,color:scanning?"var(--warna-aksi)":"var(--warna-teks-samar)",marginBottom:20,textAlign:"center"}}>
+              <div style={{fontSize:14.5,fontWeight:600,color:scanning?"var(--warna-aksi)":"var(--warna-teks-samar)",marginBottom:20,textAlign:"center"}}>
                 {scanning?"Tempelkan e-KTP ke belakang HP…":"Pemindai NFC belum aktif"}
               </div>
               
               {lastScan&&(
                 <div style={{background:"#E7F1E9",border:"2px solid #BFE6CC",borderRadius:20,padding:"16px",marginBottom:20,textAlign:"left"}}>
-                  <div style={{fontWeight:800,fontSize:16,color:"#1C3A2B",marginBottom:4}}>Halo, Ibu {lastScan.nama}!</div>
-                  <div style={{fontSize:13,color:"#1E6B3C",fontWeight:600}}>Data Sekecil: {lastScan.namaAnak}</div>
-                  <div style={{fontSize:15,color:"#2E7D4F",fontWeight:900,marginTop:8}}>{lastScan.poin>0?`+ ${lastScan.poin} Poin Sehat `:"Kehadiran tercatat"}</div>
+                  <div style={{fontWeight:800,fontSize:17.5,color:"#1C3A2B",marginBottom:4}}>Halo, Ibu {lastScan.nama}!</div>
+                  <div style={{fontSize:14.5,color:"#1E6B3C",fontWeight:600}}>Data Sekecil: {lastScan.namaAnak}</div>
+                  <div style={{fontSize:16.5,color:"#2E7D4F",fontWeight:900,marginTop:8}}>{lastScan.poin>0?`+ ${lastScan.poin} Poin Sehat `:"Kehadiran tercatat"}</div>
                   {lastScan.anak.length>0&&<div style={{display:"flex",flexDirection:"column",gap:8,marginTop:14}}>
                     {lastScan.anak.map(a=>(
                       <div key={a.id} style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
@@ -522,7 +522,7 @@ export default function AdminPosyanduPage(){
               )}
               <button 
                 onClick={scanning?stopNFC:startNFC} 
-                style={{width:"100%",background:scanning?"var(--warna-sukses-latar)":"var(--warna-aksi)",color:scanning?"var(--warna-aksi)":"white",border:scanning?"1px solid var(--warna-garis)":"none",borderRadius:16,padding:"16px",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:"var(--bayangan-kartu)"}}
+                style={{width:"100%",background:scanning?"var(--warna-sukses-latar)":"var(--warna-aksi)",color:scanning?"var(--warna-aksi)":"white",border:scanning?"1px solid var(--warna-garis)":"none",borderRadius:16,padding:"16px",fontSize:17.5,fontWeight:800,cursor:"pointer",boxShadow:"var(--bayangan-kartu)"}}
               >
                 {scanning?"Berhenti Memindai":"Aktifkan Pemindai Kartu"}
               </button>
@@ -534,13 +534,13 @@ export default function AdminPosyanduPage(){
         {tab==="daftar"&&(
           <div>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h3 style={{margin:0,fontSize:20,fontWeight:900,color:"#16211B"}}>Buku KIA Balita <span style={{color:"#178A4C"}}>({anakList.length})</span></h3>
+              <h3 style={{margin:0,fontSize:21.5,fontWeight:900,color:"#16211B"}}>Buku KIA Balita <span style={{color:"#178A4C"}}>({anakList.length})</span></h3>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                 <button onClick={()=>unduhCsv("posyandu-ciburial.csv",[["Nama Anak","Tanggal Lahir","Umur","Nama Ibu","Kepala Keluarga","RT","Timbangan Terakhir (kg)","Tanggal Timbang Terakhir","Vaksin Selesai","Total Jadwal Vaksin"],...anakList.map(a=>{const last=tkList.filter(t=>t.anak_id===a.id)[0];const kk=kkList.find(k=>k.id===a.kk_id);return [a.nama,a.tgl_lahir,hitungUmurLabel(a.tgl_lahir),a.nama_ibu,kk?.kepala_keluarga||"",kk?.rt||"",last?last.bb_kg:"",last?last.tanggal:"",imunList.filter(i=>i.anak_id===a.id&&i.status==="sudah").length,imunList.filter(i=>i.anak_id===a.id).length];})])}
-                  style={{background:"white",color:"#0E4D2E",border:"1.5px solid #7FC79B",borderRadius:16,padding:"0 16px",minHeight:44,fontSize:14,fontWeight:800,cursor:"pointer"}}>
+                  style={{background:"white",color:"#0E4D2E",border:"1.5px solid #7FC79B",borderRadius:16,padding:"0 16px",minHeight:44,fontSize:15.5,fontWeight:800,cursor:"pointer"}}>
                   Unduh CSV
                 </button>
-                <button onClick={()=>{setShowFormAnak(!showFormAnak);if(showFormAnak)setEditAnakId(null);}} style={{background:"white",color:"#178A4C",border:"none",borderRadius:16,padding:"12px 20px",minHeight:44,fontSize:14,fontWeight:800,cursor:"pointer",boxShadow:"0 4px 12px rgba(23,61,41,0.15)"}}>
+                <button onClick={()=>{setShowFormAnak(!showFormAnak);if(showFormAnak)setEditAnakId(null);}} style={{background:"white",color:"#178A4C",border:"none",borderRadius:16,padding:"12px 20px",minHeight:44,fontSize:15.5,fontWeight:800,cursor:"pointer",boxShadow:"0 4px 12px rgba(23,61,41,0.15)"}}>
                   {showFormAnak?"✕ Tutup Pendaftaran":"+ Daftarkan Biodata"}
                 </button>
               </div>
@@ -548,12 +548,12 @@ export default function AdminPosyanduPage(){
             
             {balitaBelumTerdaftar.length>0&&(
               <div style={{background:"#F7EEDD",border:"2px solid #F7EEDD",borderRadius:20,padding:"16px 20px",marginBottom:24}}>
-                <div style={{fontSize:15,color:"#66543F",fontWeight:800,marginBottom:4}}>Balita dari Data Warga belum terdaftar Posyandu ({balitaBelumTerdaftar.length})</div>
-                <div style={{fontSize:13,color:"#8A6219",fontWeight:600,marginBottom:12}}>Daftarkan supaya jadwal imunisasinya dibuat otomatis.</div>
+                <div style={{fontSize:16.5,color:"#66543F",fontWeight:800,marginBottom:4}}>Balita dari Data Warga belum terdaftar Posyandu ({balitaBelumTerdaftar.length})</div>
+                <div style={{fontSize:14.5,color:"#8A6219",fontWeight:600,marginBottom:12}}>Daftarkan supaya jadwal imunisasinya dibuat otomatis.</div>
                 <div style={{display:"flex",flexDirection:"column",gap:8}}>
                   {balitaBelumTerdaftar.map((b:any)=>(
                     <div key={b.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,background:"white",borderRadius:12,padding:"10px 14px",flexWrap:"wrap"}}>
-                      <span style={{fontSize:14,fontWeight:700,color:"#16211B"}}>{b.nama} <span style={{color:"#6E7A70",fontWeight:600}}>· {hitungUmurLabel(b.tgl_lahir)} · KK {kkList.find(k=>k.id===b.kk_id)?.kepala_keluarga||"-"}</span></span>
+                      <span style={{fontSize:15.5,fontWeight:700,color:"#16211B"}}>{b.nama} <span style={{color:"#6E7A70",fontWeight:600}}>· {hitungUmurLabel(b.tgl_lahir)} · KK {kkList.find(k=>k.id===b.kk_id)?.kepala_keluarga||"-"}</span></span>
                       <button onClick={()=>daftarkanBalitaWarga(b)} disabled={loading} style={{minHeight:44,padding:"0 16px",borderRadius:10,border:"none",background:"#178A4C",color:"white",fontWeight:800,cursor:loading?"not-allowed":"pointer"}}>+ Daftarkan + Jadwal Vaksin</button>
                     </div>
                   ))}
@@ -563,28 +563,28 @@ export default function AdminPosyanduPage(){
 
             {showFormAnak&&(
               <div style={{background:"white",borderRadius:16,padding:20,boxShadow:"0 4px 16px rgba(23,61,41,0.06)",marginBottom:24,border:"1px solid #E4F2E6"}}>
-                <h4 style={{margin:"0 0 24px",fontSize:18,fontWeight:900,color:"#16211B",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:24}}>🍼</span> {editAnakId?"Ubah Data Sang Buah Hati":"Daftarkan Sang Buah Hati"}</h4>
+                <h4 style={{margin:"0 0 24px",fontSize:19.5,fontWeight:900,color:"#16211B",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:25.5}}>🍼</span> {editAnakId?"Ubah Data Sang Buah Hati":"Daftarkan Sang Buah Hati"}</h4>
                 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:16}}>
                   <div><label style={LS}>Kepala Keluarga *</label><select value={formAnak.kk_id} onChange={e=>setFormAnak({...formAnak,kk_id:e.target.value})} style={IS}><option value="">-- Pilih KK --</option>{kkList.map(k=><option key={k.id} value={k.id}>{k.kepala_keluarga} (RT {k.rt})</option>)}</select></div>
                   <div><label style={LS}>Nama Buah Hati *</label><input value={formAnak.nama} onChange={e=>setFormAnak({...formAnak,nama:e.target.value})} placeholder="Ketik nama lengkap..." style={IS}/></div>
                   <div><label style={LS}>Nama Ibu Panggilan</label><input value={formAnak.nama_ibu} onChange={e=>setFormAnak({...formAnak,nama_ibu:e.target.value})} placeholder="Cth: Ibu Anis" style={IS}/></div>
                   <div><label style={LS}>WhatsApp Bunda</label><input value={formAnak.no_wa_ibu} onChange={e=>setFormAnak({...formAnak,no_wa_ibu:e.target.value})} placeholder="08xxxxxxxxxx" style={IS}/></div>
                   <div><label style={LS}>Tanggal Lahir *</label><input type="date" value={formAnak.tgl_lahir} onChange={e=>setFormAnak({...formAnak,tgl_lahir:e.target.value})} style={IS}/></div>
-                  <div><label style={LS}>Jenis Kelamin</label><div style={{display:"flex",gap:8}}>{[{v:"L",l:"Jagoan"},{v:"P",l:"Putri"}].map(({v,l})=><button key={v} onClick={()=>setFormAnak({...formAnak,jenis_kelamin:v})} style={{flex:1,padding:"10px",borderRadius:12,border:`2px solid ${formAnak.jenis_kelamin===v?"#178A4C":"#E3DCCF"}`,cursor:"pointer",background:formAnak.jenis_kelamin===v?"#E4F2E6":"#FAF7F1",color:formAnak.jenis_kelamin===v?"#178A4C":"#4E5B52",fontSize:13,fontWeight:800}}>{l}</button>)}</div></div>
+                  <div><label style={LS}>Jenis Kelamin</label><div style={{display:"flex",gap:8}}>{[{v:"L",l:"Jagoan"},{v:"P",l:"Putri"}].map(({v,l})=><button key={v} onClick={()=>setFormAnak({...formAnak,jenis_kelamin:v})} style={{flex:1,padding:"10px",borderRadius:12,border:`2px solid ${formAnak.jenis_kelamin===v?"#178A4C":"#E3DCCF"}`,cursor:"pointer",background:formAnak.jenis_kelamin===v?"#E4F2E6":"#FAF7F1",color:formAnak.jenis_kelamin===v?"#178A4C":"#4E5B52",fontSize:14.5,fontWeight:800}}>{l}</button>)}</div></div>
                 </div>
-                <div style={{marginTop:16,padding:"12px 16px",background:"#E7F1E9",borderRadius:12,fontSize:13,color:"#1E6B3C",fontWeight:600,display:"flex",alignItems:"center",gap:10}}>
+                <div style={{marginTop:16,padding:"12px 16px",background:"#E7F1E9",borderRadius:12,fontSize:14.5,color:"#1E6B3C",fontWeight:600,display:"flex",alignItems:"center",gap:10}}>
                   <span>📌</span> Jadwal imunisasi lengkap otomatis dibuat, termasuk PCV, Rotavirus, dan IPV.
                 </div>
                 <div style={{display:"flex",gap:12,marginTop:24}}>
-                  <button onClick={simpanAnak} disabled={loading} style={{flex:1,background:"var(--warna-utama-pekat)",color:"white",border:"none",borderRadius:16,padding:"16px",minHeight:44,fontSize:15,fontWeight:800,cursor:loading?"not-allowed":"pointer",boxShadow:"none"}}>{loading?"Menyiapkan Berkas...":editAnakId?"Simpan Perubahan":"Simpan Data Anak"}</button>
-                  <button onClick={()=>{setShowFormAnak(false);setEditAnakId(null);}} style={{padding:"16px 24px",minHeight:44,background:"white",border:"2px solid #E3DCCF",borderRadius:16,fontSize:15,fontWeight:800,color:"#4E5B52",cursor:"pointer"}}>Batalkan</button>
+                  <button onClick={simpanAnak} disabled={loading} style={{flex:1,background:"var(--warna-utama-pekat)",color:"white",border:"none",borderRadius:16,padding:"16px",minHeight:44,fontSize:16.5,fontWeight:800,cursor:loading?"not-allowed":"pointer",boxShadow:"none"}}>{loading?"Menyiapkan Berkas...":editAnakId?"Simpan Perubahan":"Simpan Data Anak"}</button>
+                  <button onClick={()=>{setShowFormAnak(false);setEditAnakId(null);}} style={{padding:"16px 24px",minHeight:44,background:"white",border:"2px solid #E3DCCF",borderRadius:16,fontSize:16.5,fontWeight:800,color:"#4E5B52",cursor:"pointer"}}>Batalkan</button>
                 </div>
               </div>
             )}
             
             <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:16}}>
               {[`Ditimbang hari ini: ${ringkasHariIni.timbang} anak`,`Vaksin hari ini: ${ringkasHariIni.vaksin}`,`Layanan hari ini: ${ringkasHariIni.layanan}`].map(t=>(
-                <span key={t} style={{background:"#E7F1E9",color:"#1E6B3C",borderRadius:99,padding:"8px 14px",fontSize:13,fontWeight:800}}>{t}</span>
+                <span key={t} style={{background:"#E7F1E9",color:"#1E6B3C",borderRadius:99,padding:"8px 14px",fontSize:14.5,fontWeight:800}}>{t}</span>
               ))}
             </div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(200px,100%),1fr))",gap:12,marginBottom:20}}>
@@ -604,7 +604,7 @@ export default function AdminPosyanduPage(){
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(330px,100%),1fr))",gap:24,alignItems:"start"}}>
               
               <div style={{display:"flex",flexDirection:"column",gap:16}}>
-                {anakTampil.length===0?<div style={{background:"white",borderRadius:16,padding:40,textAlign:"center",color:"#6E7A70",border:"2px dashed #E3DCCF"}}><div style={{fontSize:48,marginBottom:12}}></div>{anakList.length===0?"Belum ada sekecil yang tercatat.":"Tidak ada anak yang cocok dengan pencarian/filter."}</div>
+                {anakTampil.length===0?<div style={{background:"white",borderRadius:16,padding:40,textAlign:"center",color:"#6E7A70",border:"2px dashed #E3DCCF"}}><div style={{fontSize:49.5,marginBottom:12}}></div>{anakList.length===0?"Belum ada sekecil yang tercatat.":"Tidak ada anak yang cocok dengan pencarian/filter."}</div>
                 :anakTampil.map((a)=>{
                   const last=tkList.filter(t=>t.anak_id===a.id)[0];
                   const gz=last?statusGiziWHO(last.bb_kg,a.tgl_lahir,last.tb_cm,a.jenis_kelamin,last.tanggal):null;
@@ -614,15 +614,15 @@ export default function AdminPosyanduPage(){
                   
                   return(
                     <div key={a.id} onClick={()=>setActiveAnak(isActive?null:a)} style={{padding:"20px",borderRadius:20,border:`2px solid ${isActive?"#7FC79B":"white"}`,background:"white",cursor:"pointer",boxShadow:isActive?"0 12px 30px rgba(23,61,41,0.15)":"0 4px 12px rgba(0,0,0,0.03)",display:"flex",alignItems:"flex-start",gap:16,transition:"all 0.2s"}}>
-                      <div style={{width:48,height:48,borderRadius:16,background:a.jenis_kelamin==="L"?"#E7EDF0":"#E4F2E6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,flexShrink:0,boxShadow:a.jenis_kelamin==="L"?"0 4px 12px rgba(45,90,64,0.15)":"0 4px 12px rgba(236,72,153,0.15)"}}>
+                      <div style={{width:48,height:48,borderRadius:16,background:a.jenis_kelamin==="L"?"#E7EDF0":"#E4F2E6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:25.5,flexShrink:0,boxShadow:a.jenis_kelamin==="L"?"0 4px 12px rgba(45,90,64,0.15)":"0 4px 12px rgba(236,72,153,0.15)"}}>
                         {a.jenis_kelamin==="L"?"":""}
                       </div>
                       <div style={{flex:1}}>
-                        <div style={{fontWeight:900,fontSize:16,color:"#16211B",marginBottom:4}}>{a.nama}</div>
-                        <div style={{fontSize:13,color:"#4E5B52",fontWeight:600}}>{hitungUmurLabel(a.tgl_lahir)} • Bunda {a.nama_ibu}</div>
-                        <div style={{fontSize:12,color:"#6E7A70",fontWeight:700,marginTop:8}}>Vaksinasi {sudah}/{total} · RT {kkList.find(k=>k.id===a.kk_id)?.rt||"-"}{a.no_wa_ibu?" · WA ibu ✓":" · WA ibu belum ada"}{lulus(a)?" · Lulus":""}</div>
+                        <div style={{fontWeight:900,fontSize:17.5,color:"#16211B",marginBottom:4}}>{a.nama}</div>
+                        <div style={{fontSize:14.5,color:"#4E5B52",fontWeight:600}}>{hitungUmurLabel(a.tgl_lahir)} • Bunda {a.nama_ibu}</div>
+                        <div style={{fontSize:13.5,color:"#6E7A70",fontWeight:700,marginTop:8}}>Vaksinasi {sudah}/{total} · RT {kkList.find(k=>k.id===a.kk_id)?.rt||"-"}{a.no_wa_ibu?" · WA ibu ✓":" · WA ibu belum ada"}{lulus(a)?" · Lulus":""}</div>
                       </div>
-                      {gz&&<div style={{background:gz.color,color:"white",borderRadius:99,padding:"6px 12px",fontSize:11,fontWeight:800,boxShadow:`0 4px 10px ${gz.color}40`,whiteSpace:"nowrap"}}>{gz.status.toUpperCase()}</div>}
+                      {gz&&<div style={{background:gz.color,color:"white",borderRadius:99,padding:"6px 12px",fontSize:12.5,fontWeight:800,boxShadow:`0 4px 10px ${gz.color}40`,whiteSpace:"nowrap"}}>{gz.status.toUpperCase()}</div>}
                     </div>
                   );
                 })}
@@ -634,21 +634,21 @@ export default function AdminPosyanduPage(){
                     <div style={{position:"absolute",top:0,left:0,bottom:0,width:8,background:"#178A4C"}}/>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                       <div>
-                        <div style={{fontWeight:900,fontSize:24,color:"#16211B",letterSpacing:"-0.02em",marginBottom:6}}>{activeAnak.nama}</div>
-                        <div style={{fontSize:14,color:"#4E5B52",fontWeight:600,display:"flex",gap:12,alignItems:"center"}}>
+                        <div style={{fontWeight:900,fontSize:25.5,color:"#16211B",letterSpacing:"-0.02em",marginBottom:6}}>{activeAnak.nama}</div>
+                        <div style={{fontSize:15.5,color:"#4E5B52",fontWeight:600,display:"flex",gap:12,alignItems:"center"}}>
                           <span style={{background:"#F1ECE1",padding:"4px 10px",borderRadius:8}}>{hitungUmurLabel(activeAnak.tgl_lahir)}</span>
                           <span>Bunda: <b>{activeAnak.nama_ibu}</b></span>
                         </div>
                       </div>
                       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-                        <button onClick={()=>mulaiUbahAnak(activeAnak)} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",minHeight:44,color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>Ubah Data</button>
-                        <button onClick={()=>{setTab("input");setFormTK({...formTK,anak_id:activeAnak.id});}} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>Timbang</button>
-                        <button onClick={()=>setTab("imunisasi")} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:14,fontWeight:800}}>Vaksin</button>
+                        <button onClick={()=>mulaiUbahAnak(activeAnak)} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",minHeight:44,color:"#B23A2A",cursor:"pointer",fontSize:15.5,fontWeight:800}}>Ubah Data</button>
+                        <button onClick={()=>{setTab("input");setFormTK({...formTK,anak_id:activeAnak.id});}} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:15.5,fontWeight:800}}>Timbang</button>
+                        <button onClick={()=>setTab("imunisasi")} style={{background:"#E4F2E6",border:"none",borderRadius:12,padding:"10px 16px",color:"#B23A2A",cursor:"pointer",fontSize:15.5,fontWeight:800}}>Vaksin</button>
                       </div>
                     </div>
                   </div>
                   
-                  <div style={{background:"white",borderRadius:18,padding:"20px 24px",marginBottom:24,border:"1px solid #E3DCCF",fontSize:14,fontWeight:600,color:"#4E5B52",lineHeight:1.9}}>
+                  <div style={{background:"white",borderRadius:18,padding:"20px 24px",marginBottom:24,border:"1px solid #E3DCCF",fontSize:15.5,fontWeight:600,color:"#4E5B52",lineHeight:1.9}}>
                     {(()=>{const berikut=activeImun.filter(i=>i.status==="belum").sort((x,y)=>String(x.tanggal_jadwal).localeCompare(String(y.tanggal_jadwal)))[0];
                       const lay=layananList.filter(l=>l.anak_id===activeAnak.id).slice(0,3);
                       const ruj=rujukanList.filter(r=>r.anak_id===activeAnak.id&&r.status!=="selesai");
@@ -659,24 +659,24 @@ export default function AdminPosyanduPage(){
                       </>);})()}
                   </div>
                   <div style={{background:"white",borderRadius:18,padding:20,boxShadow:"0 10px 25px rgba(0,0,0,0.03)",border:"1px solid #E3DCCF",marginBottom:24}}>
-                    <h4 style={{margin:"0 0 20px",fontSize:15,fontWeight:900,color:"#16211B",textTransform:"uppercase",letterSpacing:"0.1em",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:20}}>📈</span> Riwayat Tumbuh Kembang</h4>
+                    <h4 style={{margin:"0 0 20px",fontSize:16.5,fontWeight:900,color:"#16211B",textTransform:"uppercase",letterSpacing:"0.1em",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:21.5}}>📈</span> Riwayat Tumbuh Kembang</h4>
                     <GrafikBB data={activeTK} tgl_lahir={activeAnak.tgl_lahir}/>
                   </div>
                   
                   <div style={{background:"white",borderRadius:18,border:"1px solid #E3DCCF",overflow:"hidden",boxShadow:"0 10px 25px rgba(0,0,0,0.03)"}}>
                     <div style={{padding:"20px 24px",borderBottom:"1px solid #F1ECE1",background:"#FAF7F1"}}>
-                      <span style={{fontSize:14,fontWeight:800,color:"#4E5B52",textTransform:"uppercase",letterSpacing:"0.05em"}}>Log Pencatatan Buku Gizi</span>
+                      <span style={{fontSize:15.5,fontWeight:800,color:"#4E5B52",textTransform:"uppercase",letterSpacing:"0.05em"}}>Log Pencatatan Buku Gizi</span>
                     </div>
-                    {activeTK.length===0?<div style={{padding:40,textAlign:"center",color:"#6E7A70",fontSize:14,fontWeight:600}}>Buku log masih kosong buntik! 😊</div>
+                    {activeTK.length===0?<div style={{padding:40,textAlign:"center",color:"#6E7A70",fontSize:15.5,fontWeight:600}}>Buku log masih kosong buntik! 😊</div>
                     :activeTK.map((tk,i)=>{
                       const gz=statusGiziWHO(tk.bb_kg,activeAnak.tgl_lahir,tk.tb_cm,activeAnak.jenis_kelamin,tk.tanggal);
                       return(
                         <div key={tk.id} style={{padding:"16px 24px",borderBottom:i<activeTK.length-1?"1px solid #F1ECE1":"none",display:"flex",alignItems:"center",gap:16}}>
                           <div style={{flex:1}}>
-                            <div style={{fontWeight:800,fontSize:15,color:"#16211B",marginBottom:4}}>{fmtTgl(tk.tanggal)}</div>
-                            <div style={{fontSize:14,color:"#4E5B52",fontWeight:600}}>{tk.bb_kg} kg <span style={{color:"#E3DCCF",margin:"0 6px"}}>|</span> {tk.tb_cm||"-"} cm</div>
+                            <div style={{fontWeight:800,fontSize:16.5,color:"#16211B",marginBottom:4}}>{fmtTgl(tk.tanggal)}</div>
+                            <div style={{fontSize:15.5,color:"#4E5B52",fontWeight:600}}>{tk.bb_kg} kg <span style={{color:"#E3DCCF",margin:"0 6px"}}>|</span> {tk.tb_cm||"-"} cm</div>
                           </div>
-                          <div style={{background:gz.color,color:"white",borderRadius:99,padding:"6px 14px",fontSize:12,fontWeight:800}}>{gz.label}</div>
+                          <div style={{background:gz.color,color:"white",borderRadius:99,padding:"6px 14px",fontSize:13.5,fontWeight:800}}>{gz.label}</div>
                           <div style={{display:"flex",gap:6}}>
                             <button onClick={()=>mulaiUbahTK(tk)} style={{minHeight:44,padding:"0 14px",borderRadius:10,border:"1.5px solid #7FC79B",background:"white",color:"#0E4D2E",fontWeight:800,cursor:"pointer"}}>Ubah</button>
                             <button onClick={()=>hapusTK(tk)} style={{minHeight:44,padding:"0 14px",borderRadius:10,border:"1.5px solid #E4F2E6",background:"white",color:"#B23A2A",fontWeight:800,cursor:"pointer"}}>Hapus</button>
@@ -695,13 +695,13 @@ export default function AdminPosyanduPage(){
         {tab==="input"&&(
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:24}}>
             <div style={{background:"white",borderRadius:18,padding:20,boxShadow:"0 4px 16px rgba(23,61,41,0.06)",border:"1px solid #E4F2E6"}}>
-              <h3 style={{margin:"0 0 8px",fontSize:22,fontWeight:900,color:"#16211B",display:"flex",alignItems:"center",gap:12}}>{editTKId?"Ubah Timbangan Balita":"Timbangan Balita"}</h3>
-              <p style={{margin:"0 0 28px",fontSize:14,color:"#4E5B52",lineHeight:1.6,fontWeight:600}}>Pencatatan angka berat badan akurat. Sesudah disimpan, laporan WA pribadi terkirim ke ibu. Poin Posyandu sedang dipause, saldo lama tetap aman.</p>
+              <h3 style={{margin:"0 0 8px",fontSize:23.5,fontWeight:900,color:"#16211B",display:"flex",alignItems:"center",gap:12}}>{editTKId?"Ubah Timbangan Balita":"Timbangan Balita"}</h3>
+              <p style={{margin:"0 0 28px",fontSize:15.5,color:"#4E5B52",lineHeight:1.6,fontWeight:600}}>Pencatatan angka berat badan akurat. Sesudah disimpan, laporan WA pribadi terkirim ke ibu. Poin Posyandu sedang dipause, saldo lama tetap aman.</p>
               {tkList.length>0&&<button onClick={hapusSemuaTK} style={{minHeight:44,padding:"0 16px",marginBottom:20,borderRadius:10,border:"1.5px solid #E4F2E6",background:"white",color:"#B23A2A",fontWeight:800,cursor:"pointer"}}>Hapus Semua Data Timbangan ({tkList.length})</button>}
               
               <div style={{marginBottom:20}}><label style={LS}>Nama Si Kecil *</label><select value={formTK.anak_id} onChange={e=>setFormTK({...formTK,anak_id:e.target.value})} style={IS}><option value="">-- Coba ketik & pilih anak --</option>{anakList.map(a=><option key={a.id} value={a.id}>{a.nama}</option>)}</select></div>
               
-              {formTK.anak_id&&formTK.bb_kg&&(()=>{const anak=anakList.find(a=>a.id===formTK.anak_id);const gz=anak?statusGiziWHO(Number(formTK.bb_kg),anak.tgl_lahir,formTK.tb_cm?Number(formTK.tb_cm):null,anak.jenis_kelamin,formTK.tanggal):null;return gz?<div style={{padding:"12px 16px",background:gz.color+"1A",border:`2px solid ${gz.color}40`,borderRadius:16,marginBottom:20,fontSize:14,color:gz.color,fontWeight:800,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:18}}>🔬</span> Analisa Instan: <span style={{marginLeft:"auto"}}>{gz.label}</span></div>:null;})()}
+              {formTK.anak_id&&formTK.bb_kg&&(()=>{const anak=anakList.find(a=>a.id===formTK.anak_id);const gz=anak?statusGiziWHO(Number(formTK.bb_kg),anak.tgl_lahir,formTK.tb_cm?Number(formTK.tb_cm):null,anak.jenis_kelamin,formTK.tanggal):null;return gz?<div style={{padding:"12px 16px",background:gz.color+"1A",border:`2px solid ${gz.color}40`,borderRadius:16,marginBottom:20,fontSize:15.5,color:gz.color,fontWeight:800,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:19.5}}>🔬</span> Analisa Instan: <span style={{marginLeft:"auto"}}>{gz.label}</span></div>:null;})()}
               
               <div style={{marginBottom:20}}><label style={LS}>Tanggal Kontrol</label><input type="date" value={formTK.tanggal} onChange={e=>setFormTK({...formTK,tanggal:e.target.value})} style={IS}/></div>
               
@@ -712,19 +712,19 @@ export default function AdminPosyanduPage(){
               </div>
               <div style={{marginBottom:24}}><label style={LS}>Pesan / Keluhan Bunda</label><textarea value={formTK.catatan} onChange={e=>setFormTK({...formTK,catatan:e.target.value})} placeholder="Catatan asupan ASI, MPASI, alergi dsb..." rows={3} style={{...IS,resize:"none"}}/></div>
               <button onClick={simpanTK} disabled={loading} className="btn-heroic" style={{ width:"100%",minHeight:44 }}>{loading?"Menyimpan Riwayat...":editTKId?"Simpan Perubahan Timbangan":"Kunci Data Sekecil"}</button>
-              {editTKId&&<button onClick={()=>{setEditTKId(null);setFormTK({...formTK,bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});}} style={{width:"100%",marginTop:10,minHeight:44,background:"white",border:"2px solid #E3DCCF",borderRadius:16,fontSize:15,fontWeight:800,color:"#4E5B52",cursor:"pointer"}}>Batal Ubah</button>}
+              {editTKId&&<button onClick={()=>{setEditTKId(null);setFormTK({...formTK,bb_kg:"",tb_cm:"",lila_cm:"",lk_cm:"",catatan:""});}} style={{width:"100%",marginTop:10,minHeight:44,background:"white",border:"2px solid #E3DCCF",borderRadius:16,fontSize:16.5,fontWeight:800,color:"#4E5B52",cursor:"pointer"}}>Batal Ubah</button>}
             </div>
             
             <div style={{display:"flex",flexDirection:"column",gap:20}}>
               <div style={{background:"#E7F1E9",borderRadius:16,padding:28,border:"2px solid #BFE6CC"}}>
-                <h4 style={{margin:"0 0 16px",fontSize:15,fontWeight:900,color:"#1C3A2B",textTransform:"uppercase",letterSpacing:"0.05em",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:20}}>📏</span> Indikator Standar WHO</h4>
+                <h4 style={{margin:"0 0 16px",fontSize:16.5,fontWeight:900,color:"#1C3A2B",textTransform:"uppercase",letterSpacing:"0.05em",display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:21.5}}>📏</span> Indikator Standar WHO</h4>
                 <div style={{display:"flex",flexDirection:"column",gap:12}}>
                   {[{c:"#2E7D4F",l:"Gizi Baik",d:"BB/TB z-score WHO -2 sampai +1."},{c:"#178A4C",l:"Gizi Kurang / Stunting",d:"BB/TB atau TB/U z-score di bawah -2. Dampingi dan pantau."},{c:"#B42318",l:"Gizi Buruk / Stunting Berat",d:"Z-score di bawah -3. Rujuk ke bidan/Puskesmas."},{c:"#B8943F",l:"Gizi Lebih",d:"BB/TB z-score di atas +2. Konseling pola makan."}].map(g=>(
                     <div key={g.l} style={{display:"flex",gap:12,alignItems:"center",background:"white",padding:"12px 16px",borderRadius:16}}>
                       <div style={{width:14,height:14,borderRadius:"50%",background:g.c,flexShrink:0}}/>
                       <div>
-                        <div style={{fontSize:14,fontWeight:800,color:g.c}}>{g.l}</div>
-                        <div style={{fontSize:12,color:"#4E5B52",fontWeight:600}}>{g.d}</div>
+                        <div style={{fontSize:15.5,fontWeight:800,color:g.c}}>{g.l}</div>
+                        <div style={{fontSize:13.5,color:"#4E5B52",fontWeight:600}}>{g.d}</div>
                       </div>
                     </div>
                   ))}
@@ -739,17 +739,17 @@ export default function AdminPosyanduPage(){
           <div style={{maxWidth:700,margin:"0 auto"}}>
             {imunJatuhTempo.length>0&&(
               <div style={{background:"#E4F2E6",border:"2px solid #E4F2E6",borderRadius:16,padding:"24px",marginBottom:24,boxShadow:"0 8px 20px rgba(239,68,68,0.1)"}}>
-                <div style={{fontWeight:900,fontSize:16,color:"#0E4D2E",marginBottom:16,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:24}}>🚨</span> Imunisasi Terlambat / Segera Jatuh Tempo ({imunJatuhTempo.length})</div>
+                <div style={{fontWeight:900,fontSize:17.5,color:"#0E4D2E",marginBottom:16,display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:25.5}}>🚨</span> Imunisasi Terlambat / Segera Jatuh Tempo ({imunJatuhTempo.length})</div>
                 <div style={{display:"flex",flexDirection:"column",gap:10}}>
                   {imunJatuhTempo.slice(0,10).map(im=>{
                     const anak=anakList.find(a=>a.id===im.anak_id);
                     const hari=Math.round((new Date(im.tanggal_jadwal+"T00:00:00").getTime()-new Date(new Date().toISOString().split("T")[0]+"T00:00:00").getTime())/(1000*60*60*24));
                     return(
                       <div key={im.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 16px",background:"white",borderRadius:12}}>
-                        <span style={{fontSize:15,color:"#16211B",fontWeight:600}}><b>{anak?.nama}</b> <span style={{color:"#E3DCCF",margin:"0 8px"}}>|</span> {im.jenis}</span>
+                        <span style={{fontSize:16.5,color:"#16211B",fontWeight:600}}><b>{anak?.nama}</b> <span style={{color:"#E3DCCF",margin:"0 8px"}}>|</span> {im.jenis}</span>
                         <span style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-                          <span style={{fontSize:14,color:"white",background:hari<0?"#B23A2A":"#B8943F",padding:"4px 12px",borderRadius:99,fontWeight:800}}>{hari<0?`Terlambat ${-hari} hari!`:hari===0?"Hari ini!":hari===1?"Besok!":`${hari} hari lagi`}</span>
-                          <button onClick={()=>updateImunisasi(im)} style={{background:"#E7F1E9",border:"none",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:13,color:"#1E6B3C",fontWeight:800}}>Beri Vaksin</button>
+                          <span style={{fontSize:15.5,color:"white",background:hari<0?"#B23A2A":"#B8943F",padding:"4px 12px",borderRadius:99,fontWeight:800}}>{hari<0?`Terlambat ${-hari} hari!`:hari===0?"Hari ini!":hari===1?"Besok!":`${hari} hari lagi`}</span>
+                          <button onClick={()=>updateImunisasi(im)} style={{background:"#E7F1E9",border:"none",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:14.5,color:"#1E6B3C",fontWeight:800}}>Beri Vaksin</button>
                         </span>
                       </div>
                     );
@@ -760,7 +760,7 @@ export default function AdminPosyanduPage(){
             
             <div style={{marginBottom:16,background:"white",borderRadius:20,padding:20,border:"1px solid #E3DCCF"}}>
               <div style={{fontWeight:900,color:"#16211B",marginBottom:6}}>Jadwal lengkap Kemenkes</div>
-              <p style={{margin:"0 0 14px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Anak lama yang jadwalnya belum punya PCV, Rotavirus, atau IPV bisa dilengkapi sekali klik. Baris yang sudah ada tidak diubah.</p>
+              <p style={{margin:"0 0 14px",fontSize:15.5,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Anak lama yang jadwalnya belum punya PCV, Rotavirus, atau IPV bisa dilengkapi sekali klik. Baris yang sudah ada tidak diubah.</p>
               <button onClick={lengkapiImunisasi} disabled={loading} style={{minHeight:48,padding:"0 20px",borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,cursor:"pointer"}}>Lengkapi Jadwal Semua Anak</button>
             </div>
             <div style={{marginBottom:16}}>
@@ -778,14 +778,14 @@ export default function AdminPosyanduPage(){
             {activeAnak&&(
               <div style={{background:"white",borderRadius:18,border:"1px solid #E3DCCF",overflow:"hidden",boxShadow:"0 10px 30px rgba(0,0,0,0.05)"}}>
                 <div style={{padding:"18px 20px",borderBottom:"1px solid #F1ECE1",background:"#E4F2E6"}}>
-                  <div style={{fontWeight:900,fontSize:20,color:"#0E4D2E",marginBottom:4}}>Kartu Vaksin: {activeAnak.nama}</div>
-                  <div style={{fontSize:13,color:"#B23A2A",fontWeight:700,marginBottom:12}}>Siklus dasar: {activeImun.filter(i=>i.status==="sudah").length}/{activeImun.length} Tahap Selesai</div>
+                  <div style={{fontWeight:900,fontSize:21.5,color:"#0E4D2E",marginBottom:4}}>Kartu Vaksin: {activeAnak.nama}</div>
+                  <div style={{fontSize:14.5,color:"#B23A2A",fontWeight:700,marginBottom:12}}>Siklus dasar: {activeImun.filter(i=>i.status==="sudah").length}/{activeImun.length} Tahap Selesai</div>
                   <div style={{height:10,background:"white",borderRadius:99,overflow:"hidden"}}>
                     <div style={{height:"100%",width:`${activeImun.length>0?(activeImun.filter(i=>i.status==="sudah").length/activeImun.length)*100:0}%`,background:"linear-gradient(90deg, #178A4C, #2E7D4F)",borderRadius:99,transition:"width 1s cubic-bezier(0.4, 0, 0.2, 1)"}}/>
                   </div>
                 </div>
                 
-                {activeImun.length===0?<div style={{padding:40,textAlign:"center",color:"#6E7A70",fontSize:14,fontWeight:600}}>Data vaksin kosong. Harap sinkronisasi sistem pendaftaran.</div>
+                {activeImun.length===0?<div style={{padding:40,textAlign:"center",color:"#6E7A70",fontSize:15.5,fontWeight:600}}>Data vaksin kosong. Harap sinkronisasi sistem pendaftaran.</div>
                 :activeImun.map((im,i)=>{
                   const jadwal=JADWAL_IMUNISASI.find(j=>j.jenis===im.jenis);
                   const lewat=im.status==="belum"&&new Date(im.tanggal_jadwal)<new Date();
@@ -795,21 +795,21 @@ export default function AdminPosyanduPage(){
                   
                   return(
                     <div key={im.id} style={{padding:"16px 20px",borderBottom:i<activeImun.length-1?"1px solid #F1ECE1":"none",display:"flex",alignItems:"center",gap:20,transition:"all 0.2s"}}>
-                      <div style={{fontSize:28,filter:im.status==="sudah"?"none":"grayscale(1) opacity(0.5)"}}>💉</div>
+                      <div style={{fontSize:29.5,filter:im.status==="sudah"?"none":"grayscale(1) opacity(0.5)"}}>💉</div>
                       <div style={{flex:1}}>
-                        <div style={{fontWeight:900,fontSize:16,color:"#16211B",marginBottom:4}}>{jadwal?.label||im.jenis}</div>
-                        <div style={{fontSize:13,color:"#4E5B52",fontWeight:600}}>Tenggat Fase: {fmtTgl(im.tanggal_jadwal)} {im.tanggal_realisasi&&<span style={{color:"#2E7D4F"}}> • Disuntik: {fmtTgl(im.tanggal_realisasi)}</span>}</div>
+                        <div style={{fontWeight:900,fontSize:17.5,color:"#16211B",marginBottom:4}}>{jadwal?.label||im.jenis}</div>
+                        <div style={{fontSize:14.5,color:"#4E5B52",fontWeight:600}}>Tenggat Fase: {fmtTgl(im.tanggal_jadwal)} {im.tanggal_realisasi&&<span style={{color:"#2E7D4F"}}> • Disuntik: {fmtTgl(im.tanggal_realisasi)}</span>}</div>
                       </div>
                       <div style={{display:"flex",alignItems:"center",gap:10}}>
-                        <span style={{background:im.status==="sudah"?sc:sc+"15",color:im.status==="sudah"?"white":sc,borderRadius:8,padding:"6px 14px",fontSize:12,fontWeight:800}}>{SL[im.status as keyof typeof SL]}</span>
+                        <span style={{background:im.status==="sudah"?sc:sc+"15",color:im.status==="sudah"?"white":sc,borderRadius:8,padding:"6px 14px",fontSize:13.5,fontWeight:800}}>{SL[im.status as keyof typeof SL]}</span>
                         {im.status==="belum"&&(
                           <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                            <button onClick={()=>updateImunisasi(im)} style={{background:"#E7F1E9",border:"none",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:13,color:"#1E6B3C",fontWeight:800,boxShadow:"0 4px 10px rgba(16,185,129,0.2)"}}>Beri Vaksin</button>
-                            {lewat&&<button onClick={()=>tandaiTerlewat(im.id)} style={{background:"white",border:"2px solid #E3DCCF",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:13,color:"#6E7A70",fontWeight:800}}>Lewati</button>}
+                            <button onClick={()=>updateImunisasi(im)} style={{background:"#E7F1E9",border:"none",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:14.5,color:"#1E6B3C",fontWeight:800,boxShadow:"0 4px 10px rgba(16,185,129,0.2)"}}>Beri Vaksin</button>
+                            {lewat&&<button onClick={()=>tandaiTerlewat(im.id)} style={{background:"white",border:"2px solid #E3DCCF",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:14.5,color:"#6E7A70",fontWeight:800}}>Lewati</button>}
                           </div>
                         )}
                         {im.status!=="belum"&&(
-                          <button onClick={()=>batalkanImunisasi(im)} style={{background:"white",border:"2px solid #E3DCCF",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:13,color:"#4E5B52",fontWeight:800}}>Batalkan</button>
+                          <button onClick={()=>batalkanImunisasi(im)} style={{background:"white",border:"2px solid #E3DCCF",borderRadius:10,padding:"0 14px",minHeight:44,cursor:"pointer",fontSize:14.5,color:"#4E5B52",fontWeight:800}}>Batalkan</button>
                         )}
                       </div>
                     </div>
@@ -823,14 +823,14 @@ export default function AdminPosyanduPage(){
         {tab==="layanan"&&(
           <div style={{display:"flex",flexDirection:"column",gap:24}}>
             {sqlPosyanduBelumAda&&(
-              <div style={{background:"#F7EEDD",border:"2px solid #E8D9B0",borderRadius:20,padding:"16px 20px",color:"#66543F",fontWeight:700,fontSize:14,lineHeight:1.6}}>
+              <div style={{background:"#F7EEDD",border:"2px solid #E8D9B0",borderRadius:20,padding:"16px 20px",color:"#66543F",fontWeight:700,fontSize:15.5,lineHeight:1.6}}>
                 Penyimpanan layanan/rujukan/catatan WA belum siap. Hubungi Admin Utama, lalu muat ulang halaman ini.
               </div>
             )}
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24,alignItems:"start"}}>
               <div style={{background:"white",borderRadius:18,padding:28,border:"1px solid #E3DCCF"}}>
-                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Catat Layanan</h3>
-                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Vitamin A, obat cacing, PMT, ibu hamil/nifas, KB, perkembangan, konseling.</p>
+                <h3 style={{margin:"0 0 6px",fontSize:21.5,fontWeight:900,color:"#16211B"}}>Catat Layanan</h3>
+                <p style={{margin:"0 0 20px",fontSize:15.5,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Vitamin A, obat cacing, PMT, ibu hamil/nifas, KB, perkembangan, konseling.</p>
                 <div style={{display:"flex",flexDirection:"column",gap:14}}>
                   <div><label style={LS}>Tanggal</label><input type="date" value={formLayanan.tanggal} onChange={e=>setFormLayanan({...formLayanan,tanggal:e.target.value})} style={IS}/></div>
                   <div><label style={LS}>Jenis layanan</label>
@@ -848,13 +848,13 @@ export default function AdminPosyanduPage(){
                       {kkList.map(k=>{const ibu=ibuList.find((i:any)=>i.kk_id===k.id);return<option key={k.id} value={k.id}>{ibu?`Ibu ${ibu.nama}`:`KK ${k.kepala_keluarga} (data ibu belum ada)`} · RT {k.rt}</option>;})}
                     </select></div>
                   <div><label style={LS}>Catatan</label><textarea value={formLayanan.catatan} onChange={e=>setFormLayanan({...formLayanan,catatan:e.target.value})} rows={3} placeholder="Mis. Vitamin A kapsul biru, PMT telur, KB suntik 3 bulan..." style={{...IS,resize:"none"}}/></div>
-                  <button onClick={simpanLayanan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#178A4C",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Layanan</button>
+                  <button onClick={simpanLayanan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#178A4C",color:"white",fontWeight:900,fontSize:16.5,cursor:"pointer"}}>Simpan Layanan</button>
                 </div>
               </div>
 
               <div style={{background:"white",borderRadius:18,padding:28,border:"1px solid #E3DCCF"}}>
-                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Catat Rujukan</h3>
-                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Untuk gizi buruk/kurang, stunting, 2T, atau keluhan lain. Tindak lanjutnya dicatat sampai selesai.</p>
+                <h3 style={{margin:"0 0 6px",fontSize:21.5,fontWeight:900,color:"#16211B"}}>Catat Rujukan</h3>
+                <p style={{margin:"0 0 20px",fontSize:15.5,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Untuk gizi buruk/kurang, stunting, 2T, atau keluhan lain. Tindak lanjutnya dicatat sampai selesai.</p>
                 <div style={{display:"flex",flexDirection:"column",gap:14}}>
                   <div><label style={LS}>Anak</label>
                     <select value={formRujukan.anak_id} onChange={e=>setFormRujukan({...formRujukan,anak_id:e.target.value})} style={IS}>
@@ -865,13 +865,13 @@ export default function AdminPosyanduPage(){
                   <div><label style={LS}>Alasan</label><input value={formRujukan.alasan} onChange={e=>setFormRujukan({...formRujukan,alasan:e.target.value})} placeholder="Mis. BB/TB z -3,2 gizi buruk / 2T" style={IS}/></div>
                   <div><label style={LS}>Tujuan</label><input value={formRujukan.tujuan} onChange={e=>setFormRujukan({...formRujukan,tujuan:e.target.value})} style={IS}/></div>
                   <div><label style={LS}>Catatan</label><textarea value={formRujukan.catatan} onChange={e=>setFormRujukan({...formRujukan,catatan:e.target.value})} rows={2} style={{...IS,resize:"none"}}/></div>
-                  <button onClick={simpanRujukan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#B42318",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Rujukan</button>
+                  <button onClick={simpanRujukan} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#B42318",color:"white",fontWeight:900,fontSize:16.5,cursor:"pointer"}}>Simpan Rujukan</button>
                 </div>
               </div>
 
               <div style={{background:"white",borderRadius:18,padding:28,border:"1px solid #E3DCCF"}}>
-                <h3 style={{margin:"0 0 6px",fontSize:20,fontWeight:900,color:"#16211B"}}>Jadwal Posyandu</h3>
-                <p style={{margin:"0 0 20px",fontSize:14,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Tampil di halaman ibu dan kalender. Ibu balita diingatkan WA H-1 saja dari nomor data warga.</p>
+                <h3 style={{margin:"0 0 6px",fontSize:21.5,fontWeight:900,color:"#16211B"}}>Jadwal Posyandu</h3>
+                <p style={{margin:"0 0 20px",fontSize:15.5,color:"#4E5B52",fontWeight:600,lineHeight:1.6}}>Tampil di halaman ibu dan kalender. Ibu balita diingatkan WA H-1 saja dari nomor data warga.</p>
                 <div style={{display:"flex",flexDirection:"column",gap:14}}>
                   <div><label style={LS}>Tanggal</label><input type="date" value={formJadwal.tanggal} onChange={e=>setFormJadwal({...formJadwal,tanggal:e.target.value})} style={IS}/></div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:12}}>
@@ -879,14 +879,14 @@ export default function AdminPosyanduPage(){
                     <div><label style={LS}>Jam selesai</label><input type="time" value={formJadwal.jam_selesai} onChange={e=>setFormJadwal({...formJadwal,jam_selesai:e.target.value})} style={IS}/></div>
                   </div>
                   <div><label style={LS}>Lokasi</label><input value={formJadwal.lokasi} onChange={e=>setFormJadwal({...formJadwal,lokasi:e.target.value})} style={IS}/></div>
-                  <button onClick={simpanJadwalPosyandu} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,fontSize:15,cursor:"pointer"}}>Simpan Jadwal</button>
-                  <button onClick={kirimPengingatSekarang} disabled={loading} style={{minHeight:48,borderRadius:14,border:"2px solid #2E7D4F",background:"white",color:"#1E6B3C",fontWeight:900,fontSize:15,cursor:"pointer"}}>Kirim Pengingat WA Hari Ini</button>
+                  <button onClick={simpanJadwalPosyandu} disabled={loading} style={{minHeight:48,borderRadius:14,border:"none",background:"#2E7D4F",color:"white",fontWeight:900,fontSize:16.5,cursor:"pointer"}}>Simpan Jadwal</button>
+                  <button onClick={kirimPengingatSekarang} disabled={loading} style={{minHeight:48,borderRadius:14,border:"2px solid #2E7D4F",background:"white",color:"#1E6B3C",fontWeight:900,fontSize:16.5,cursor:"pointer"}}>Kirim Pengingat WA Hari Ini</button>
                 </div>
                 {jadwalList.length>0&&(
                   <div style={{marginTop:20}}>
                     <div style={{fontWeight:900,color:"#16211B",marginBottom:8}}>Jadwal terdekat</div>
                     {jadwalList.slice(0,5).map(j=>(
-                      <div key={j.id} style={{fontSize:14,fontWeight:600,color:"#4E5B52",padding:"8px 0",borderBottom:"1px solid #F1ECE1",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
+                      <div key={j.id} style={{fontSize:15.5,fontWeight:600,color:"#4E5B52",padding:"8px 0",borderBottom:"1px solid #F1ECE1",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
                         <span>{fmtTgl(j.tanggal)}{j.jam_mulai?` · ${String(j.jam_mulai).slice(0,5)} WIB`:""}{j.lokasi?` · ${j.lokasi}`:""}</span>
                         <button onClick={()=>hapusJadwal(j)} style={{minHeight:44,padding:"0 12px",borderRadius:10,border:"1.5px solid #E4F2E6",background:"white",color:"#B23A2A",fontWeight:800,cursor:"pointer"}}>Hapus</button>
                       </div>
@@ -898,21 +898,21 @@ export default function AdminPosyanduPage(){
 
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(320px,100%),1fr))",gap:24,alignItems:"start"}}>
               <div style={{background:"white",borderRadius:18,padding:28,border:"1px solid #E3DCCF"}}>
-                <h3 style={{margin:"0 0 16px",fontSize:19,fontWeight:900,color:"#16211B"}}>Layanan Terakhir</h3>
+                <h3 style={{margin:"0 0 16px",fontSize:20.5,fontWeight:900,color:"#16211B"}}>Layanan Terakhir</h3>
                 {layananList.length===0?<p style={{color:"#6E7A70",fontWeight:600}}>Belum ada layanan tercatat.</p>
                 :layananList.slice(0,20).map(l=>{const anak=anakList.find(a=>a.id===l.anak_id);const kk=kkList.find(k=>k.id===l.kk_id);return(
-                  <div key={l.id} style={{padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontSize:14,fontWeight:600,color:"#4E5B52",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
+                  <div key={l.id} style={{padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontSize:15.5,fontWeight:600,color:"#4E5B52",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
                     <span><b style={{color:"#16211B"}}>{labelLayananPosyandu(l.jenis)}</b> · {fmtTgl(l.tanggal)}{anak?` · ${anak.nama}`:kk?` · Ibu ${ibuList.find((i:any)=>i.kk_id===kk.id)?.nama||kk.kepala_keluarga}`:""}{l.catatan?` — ${l.catatan}`:""}</span>
                     <button onClick={()=>hapusLayanan(l)} style={{minHeight:44,padding:"0 12px",borderRadius:10,border:"1.5px solid #E4F2E6",background:"white",color:"#B23A2A",fontWeight:800,cursor:"pointer",flexShrink:0}}>Hapus</button>
                   </div>);})}
               </div>
               <div style={{background:"white",borderRadius:18,padding:28,border:"1px solid #E3DCCF"}}>
-                <h3 style={{margin:"0 0 16px",fontSize:19,fontWeight:900,color:"#16211B"}}>Rujukan & Tindak Lanjut</h3>
+                <h3 style={{margin:"0 0 16px",fontSize:20.5,fontWeight:900,color:"#16211B"}}>Rujukan & Tindak Lanjut</h3>
                 {rujukanList.length===0?<p style={{color:"#6E7A70",fontWeight:600}}>Belum ada rujukan tercatat.</p>
                 :rujukanList.slice(0,20).map(r=>{const anak=anakList.find(a=>a.id===r.anak_id);return(
                   <div key={r.id} style={{padding:"12px 0",borderBottom:"1px solid #F1ECE1"}}>
                     <div style={{fontWeight:900,color:"#16211B"}}>{anak?.nama||"Anak"} — {r.alasan}</div>
-                    <div style={{fontSize:13,fontWeight:600,color:"#6E7A70",margin:"4px 0 10px"}}>
+                    <div style={{fontSize:14.5,fontWeight:600,color:"#6E7A70",margin:"4px 0 10px"}}>
                       {fmtTgl(r.tanggal)} · {r.tujuan} · status {r.status}{r.tindak_lanjut?` · ${r.tindak_lanjut}`:""}
                     </div>
                     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
@@ -978,7 +978,7 @@ export default function AdminPosyanduPage(){
           return(
             <div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:20}}>
-                <h3 style={{margin:0,fontSize:22,fontWeight:900,color:"#16211B"}}>Laporan Bulanan Kader</h3>
+                <h3 style={{margin:0,fontSize:23.5,fontWeight:900,color:"#16211B"}}>Laporan Bulanan Kader</h3>
                 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
                   <input type="month" value={bulanLaporan} onChange={e=>setBulanLaporan(e.target.value)} style={{...IS,width:"auto"}}/>
                   <button onClick={()=>unduhCsv(`laporan-posyandu-${bulanLaporan}.csv`,[
@@ -994,14 +994,14 @@ export default function AdminPosyanduPage(){
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:14,marginBottom:24}}>
                 {kartu.map(k=>(
                   <div key={k.label} style={{background:"white",borderRadius:20,padding:20,border:"1px solid #E3DCCF"}}>
-                    <div style={{fontSize:28,fontWeight:900,color:"#1C3A2B"}}>{k.nilai}</div>
-                    <div style={{fontSize:13,fontWeight:700,color:"#6E7A70",marginTop:4}}>{k.label}</div>
+                    <div style={{fontSize:29.5,fontWeight:900,color:"#1C3A2B"}}>{k.nilai}</div>
+                    <div style={{fontSize:14.5,fontWeight:700,color:"#6E7A70",marginTop:4}}>{k.label}</div>
                   </div>
                 ))}
               </div>
               <div style={{background:"white",borderRadius:16,padding:24,border:"1px solid #E3DCCF",marginBottom:24}}>
-                <h4 style={{margin:"0 0 6px",fontSize:17,fontWeight:900,color:"#16211B"}}>Belum Ditimbang Bulan Ini ({sasaran.filter(a=>!ditimbang.has(a.id)).length})</h4>
-                <p style={{margin:"0 0 14px",fontSize:13,fontWeight:600,color:"#6E7A70"}}>Daftar tindak lanjut kader: ingatkan ibunya datang Posyandu berikutnya.</p>
+                <h4 style={{margin:"0 0 6px",fontSize:18.5,fontWeight:900,color:"#16211B"}}>Belum Ditimbang Bulan Ini ({sasaran.filter(a=>!ditimbang.has(a.id)).length})</h4>
+                <p style={{margin:"0 0 14px",fontSize:14.5,fontWeight:600,color:"#6E7A70"}}>Daftar tindak lanjut kader: ingatkan ibunya datang Posyandu berikutnya.</p>
                 {sasaran.filter(a=>!ditimbang.has(a.id)).map(a=>(
                   <div key={a.id} style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontWeight:700,color:"#4E5B52"}}>
                     <span>{a.nama} <span style={{color:"#6E7A70",fontWeight:600}}>· Bunda {a.nama_ibu} · RT {kkList.find(k=>k.id===a.kk_id)?.rt||"-"} · {hitungUmurLabel(a.tgl_lahir)}</span></span>
@@ -1011,7 +1011,7 @@ export default function AdminPosyanduPage(){
                 {sasaran.every(a=>ditimbang.has(a.id))&&<p style={{color:"#1E6B3C",fontWeight:700}}>Semua sasaran sudah ditimbang bulan ini. </p>}
               </div>
               <div style={{background:"white",borderRadius:16,padding:24,border:"1px solid #E3DCCF"}}>
-                <h4 style={{margin:"0 0 14px",fontSize:17,fontWeight:900,color:"#16211B"}}>Kehadiran Timbang per RT</h4>
+                <h4 style={{margin:"0 0 14px",fontSize:18.5,fontWeight:900,color:"#16211B"}}>Kehadiran Timbang per RT</h4>
                 {[...perRt.entries()].sort().map(([rt,r])=>(
                   <div key={rt} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid #F1ECE1",fontWeight:700,color:"#4E5B52"}}>
                     <span>RT {rt}</span><span>{r.d}/{r.s} anak · {persen(r.d,r.s)}%</span>

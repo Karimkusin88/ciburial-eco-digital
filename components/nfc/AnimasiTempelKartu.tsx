@@ -79,10 +79,10 @@ export default function AnimasiTempelKartu({
           paddingTop: 16, boxSizing: "border-box",
         }}>
           <div style={{ width: 26, height: 4, borderRadius: 99, background: "var(--warna-garis, #D9E2D5)", marginBottom: 18 }} />
-          <div className="fnt" style={{ fontSize: 13, fontWeight: 560, color: "var(--warna-utama, #2D5A40)", letterSpacing: "-.01em", textAlign: "center", padding: "0 6px" }}>
+          <div className="fnt" style={{ fontSize: 14.5, fontWeight: 560, color: "var(--warna-utama, #2D5A40)", letterSpacing: "-.01em", textAlign: "center", padding: "0 6px" }}>
             {label}
           </div>
-          <div style={{ fontSize: 8.5, fontWeight: 700, letterSpacing: ".14em", color: "var(--warna-utama-lembut, #6FAF87)", marginTop: 3 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".14em", color: "var(--warna-utama-lembut, #6FAF87)", marginTop: 3 }}>
             CIBURIAL
           </div>
           {berhasil ? (
@@ -92,7 +92,7 @@ export default function AnimasiTempelKartu({
               display: "flex", alignItems: "center", justifyContent: "center",
               animation: "ektp-centang .45s ease-out both",
             }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="19.5" height="19.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4.5 12.5 10 18 19.5 6.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
@@ -105,7 +105,7 @@ export default function AnimasiTempelKartu({
             }} />
           )}
           <div style={{
-            marginTop: 14, fontSize: 9, fontWeight: 600,
+            marginTop: 14, fontSize: 10.5, fontWeight: 600,
             color: berhasil ? "var(--warna-aksi, #2E7D4F)" : "var(--warna-teks-samar, #7A8A7E)",
             textAlign: "center", lineHeight: 1.45, padding: "0 10px",
           }}>
@@ -136,14 +136,14 @@ export default function AnimasiTempelKartu({
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
-            <div style={{ fontSize: 6.5, fontWeight: 800, letterSpacing: ".12em", lineHeight: 1.3 }}>
+            <div style={{ fontSize: 8, fontWeight: 800, letterSpacing: ".12em", lineHeight: 1.3 }}>
               KARTU TANDA PENDUDUK
             </div>
-            <div className="fnt" style={{ fontSize: 15, fontWeight: 650, lineHeight: 1.1, marginTop: 2 }}>
+            <div className="fnt" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.1, marginTop: 2 }}>
               e-KTP
             </div>
           </div>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg width="18.5" height="18.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M7 8.5a5 5 0 0 1 0 7M10.5 6a8.5 8.5 0 0 1 0 12M14 3.5a12 12 0 0 1 0 17"
               stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
           </svg>
@@ -154,7 +154,7 @@ export default function AnimasiTempelKartu({
             background: "rgba(255,255,255,.55)", border: "1px solid rgba(23,56,74,.25)",
             display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden",
           }}>
-            <svg width="20" height="24" viewBox="0 0 24 24" fill="rgba(23,56,74,.45)" aria-hidden="true">
+            <svg width="21.5" height="25.5" viewBox="0 0 24 24" fill="rgba(23,56,74,.45)" aria-hidden="true">
               <circle cx="12" cy="8" r="4.2" />
               <path d="M3 24c.8-5 4.4-7.5 9-7.5S20.2 19 21 24Z" />
             </svg>

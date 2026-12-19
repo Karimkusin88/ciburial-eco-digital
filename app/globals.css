@@ -124,13 +124,13 @@ vercel-toolbar,
 .dlc{display:block;margin:0 auto 20px;}
 
 /* HEROIC DESIGN CLASSES */
-.btn-heroic{position:relative;overflow:hidden;padding:14px 32px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;border:none;border-radius:10px;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);background:var(--warna-aksi);color:#FFFDF8;box-shadow:var(--bayangan-kartu)}
+.btn-heroic{position:relative;overflow:hidden;padding:14px 32px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13.5px;border:none;border-radius:10px;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);background:var(--warna-aksi);color:#FFFDF8;box-shadow:var(--bayangan-kartu)}
 .btn-heroic::before{content:'';position:absolute;inset:0;background:var(--warna-aksi-gelap);transform:translateX(-100%);transition:transform .35s cubic-bezier(.22,1,.36,1);z-index:0}
 .btn-heroic:hover{transform:translateY(-2px);box-shadow:var(--bayangan-angkat)}
 .btn-heroic:hover::before{transform:translateX(0)}
 .btn-heroic span{position:relative;z-index:1}
 
-.badge-heroic{display:inline-block;background:var(--warna-sukses-latar);border:1px solid var(--warna-garis);padding:6px 12px;border-radius:99px;font-weight:600;font-size:11px;letter-spacing:.04em;color:var(--warna-utama-sedang);transition:all .25s ease}
+.badge-heroic{display:inline-block;background:var(--warna-sukses-latar);border:1px solid var(--warna-garis);padding:6px 12px;border-radius:99px;font-weight:600;font-size:12.5px;letter-spacing:.04em;color:var(--warna-utama-sedang);transition:all .25s ease}
 .badge-heroic:hover{border-color:var(--warna-utama-lembut)}
 
 /* button slide effect - more dramatic */
@@ -144,7 +144,7 @@ vercel-toolbar,
 .ch:hover{transform:translateY(-3px);box-shadow:var(--bayangan-angkat);}
 
 /* inputs - with focus glow */
-.fi{border:1px solid var(--warna-garis);background:var(--warna-permukaan);transition:border-color .25s,box-shadow .25s,background .25s;outline:none;font-family:var(--font-dm-sans,'DM Sans'),sans-serif;width:100%;border-radius:12px;padding:14px 18px;font-size:14px;backdrop-filter:blur(4px);}
+.fi{border:1px solid var(--warna-garis);background:var(--warna-permukaan);transition:border-color .25s,box-shadow .25s,background .25s;outline:none;font-family:var(--font-dm-sans,'DM Sans'),sans-serif;width:100%;border-radius:12px;padding:14px 18px;font-size:15.5px;backdrop-filter:blur(4px);}
 .fi:focus{border-color:var(--warna-aksi);box-shadow:0 0 0 3px var(--warna-sukses-latar);background:var(--warna-permukaan);}
 
 /* progress - with gradient */
@@ -154,8 +154,8 @@ vercel-toolbar,
 
 /* table - elevated */
 .tbl{width:100%;border-collapse:collapse;}
-.tbl th{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--warna-utama-sedang);padding:14px 16px;text-align:left;border-bottom:1px solid var(--warna-garis);background:var(--warna-permukaan-lembut);}
-.tbl td{font-size:13px;padding:14px 16px;border-bottom:1px solid var(--bo);color:var(--ts);vertical-align:middle;transition:background .25s ease;}
+.tbl th{font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--warna-utama-sedang);padding:14px 16px;text-align:left;border-bottom:1px solid var(--warna-garis);background:var(--warna-permukaan-lembut);}
+.tbl td{font-size:14.5px;padding:14px 16px;border-bottom:1px solid var(--bo);color:var(--ts);vertical-align:middle;transition:background .25s ease;}
 .tbl tr:last-child td{border-bottom:none;}
 .tbl tr:hover td{background:var(--warna-permukaan-lembut);}
 
@@ -186,8 +186,8 @@ vercel-toolbar,
 @keyframes float{0%,100%{transform:translateY(0px)}50%{transform:translateY(30px)}}
 @keyframes float-heroic{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(.5deg)}}
 .hero-content{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 clamp(0,2vw,32px);}
-.hero-title{font-size:clamp(72px,15vw,180px);letter-spacing:-.04em;text-shadow:0 8px 24px rgba(28,58,43,.1);}
-.hero-sub{font-size:clamp(24px,5.5vw,56px);letter-spacing:-.02em;}
+.hero-title{font-size:calc(clamp(72px,15vw,180px) + 1.5px);letter-spacing:-.04em;text-shadow:0 8px 24px rgba(28,58,43,.1);}
+.hero-sub{font-size:calc(clamp(24px,5.5vw,56px) + 1.5px);letter-spacing:-.02em;}
 
 /* skeleton */
 @keyframes sh{0%{background-position:-400px 0}100%{background-position:400px 0}}
@@ -198,10 +198,10 @@ vercel-toolbar,
 .div-card:hover{transform:translateY(-3px);box-shadow:var(--bayangan-angkat);border-color:var(--warna-utama-lembut);}
 
 /* SECTION TITLES - heroic */
-.sec-title{font-size:clamp(40px,6vw,72px);font-weight:300;letter-spacing:-.03em;color:var(--warna-utama);}
+.sec-title{font-size:calc(clamp(40px,6vw,72px) + 1.5px);font-weight:300;letter-spacing:-.03em;color:var(--warna-utama);}
 
 /* FANCY BADGES & TAGS */
-.tag-heroic{background:var(--warna-permukaan-lembut);border:1px solid var(--warna-garis);padding:7px 14px;border-radius:99px;font-weight:600;font-size:12px;letter-spacing:.03em;color:var(--warna-teks-lembut);transition:all .25s ease;}
+.tag-heroic{background:var(--warna-permukaan-lembut);border:1px solid var(--warna-garis);padding:7px 14px;border-radius:99px;font-weight:600;font-size:13.5px;letter-spacing:.03em;color:var(--warna-teks-lembut);transition:all .25s ease;}
 .tag-heroic:hover{border-color:var(--warna-utama-lembut);color:var(--warna-utama-sedang);}
 
 ::-webkit-scrollbar{width:8px;height:8px;}
@@ -224,7 +224,7 @@ vercel-toolbar,
 .drop-item{
   display:flex; align-items:center; gap:10px;
   padding:10px 14px; border-radius:10px;
-  text-decoration:none; font-size:12px; font-weight:600;
+  text-decoration:none; font-size:13.5px; font-weight:600;
   letter-spacing:.05em; color:var(--ts);
   transition:background .15s, color .15s;
   white-space:nowrap;
@@ -234,8 +234,8 @@ vercel-toolbar,
 /* ── HERO RESPONSIVE ── */
 .hero-section{ position:relative; overflow:hidden; }
 .hero-content{ padding:100px 20px 56px; max-width:100%; position:relative; z-index:1; }
-.hero-title{ font-size:clamp(72px,15vw,180px); }
-.hero-sub{   font-size:clamp(24px,5.5vw,56px); }
+.hero-title{ font-size:calc(clamp(72px,15vw,180px) + 1.5px); }
+.hero-sub{   font-size:calc(clamp(24px,5.5vw,56px) + 1.5px); }
 
 @media(max-width:768px){
   .hero-content{ padding:48px 14px 28px !important; }
@@ -250,37 +250,37 @@ vercel-toolbar,
   .sec{ padding:32px 12px !important; }
   
   /* Compact badges & tags */
-  .badge-heroic{ padding:5px 10px !important; font-size:9px !important; }
-  .tag-heroic{ padding:5px 10px !important; font-size:10px !important; }
+  .badge-heroic{ padding:5px 10px !important; font-size:10.5px !important; }
+  .tag-heroic{ padding:5px 10px !important; font-size:11.5px !important; }
   
   /* Compact buttons */
-  .btn-heroic{ padding:10px 20px !important; font-size:10px !important; }
+  .btn-heroic{ padding:10px 20px !important; font-size:11.5px !important; }
   
   /* Compact cards */
   .card-heroic{ padding:16px 14px !important; }
   
   /* Tighter section titles */
-  .sec-title{ font-size:clamp(28px,7vw,40px) !important; }
+  .sec-title{ font-size:calc(clamp(28px,7vw,40px) + 1.5px) !important; }
 }
 
 /* ─── GLOBAL MOBILE FONT FIXES ─── */
 @media(max-width:640px){
   /* Section headers — unified scale (TIDAK berlaku untuk .hero-title) */
-  h2.fnt{ font-size: clamp(22px, 5.5vw, 32px) !important; line-height: 1.15 !important; }
-  h3.fnt{ font-size: clamp(16px, 4vw, 22px) !important; }
+  h2.fnt{ font-size: calc(clamp(22px, 5.5vw, 32px) + 1.5px) !important; line-height: 1.15 !important; }
+  h3.fnt{ font-size: calc(clamp(16px, 4vw, 22px) + 1.5px) !important; }
   
   /* Paragraphs — unified 12px base */
-  p{ font-size: clamp(11px, 3vw, 13px) !important; line-height: 1.6 !important; }
+  p{ font-size: calc(clamp(11px, 3vw, 13px) + 1.5px) !important; line-height: 1.6 !important; }
   
   /* Labels & small text */
-  label, .label{ font-size: 10px !important; }
+  label, .label{ font-size: 11.5px !important; }
   
   /* Buttons — unified 11px */
-  button{ font-size: 11px !important; }
+  button{ font-size: 12.5px !important; }
   
   /* Tab section intro text */
   .pi > div > div > p{
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     max-width: 100% !important;
   }
   
@@ -288,26 +288,26 @@ vercel-toolbar,
   .dl{ width: 32px !important; height: 2px !important; margin-bottom: 14px !important; }
   
   /* Footer override — keep footer at 10px with tight spacing */
-  footer button{ font-size: 10px !important; padding: 0 !important; }
-  footer p{ font-size: 10px !important; }
-  footer h4{ font-size: 10px !important; }
-  footer a{ font-size: 10px !important; }
+  footer button{ font-size: 11.5px !important; padding: 0 !important; }
+  footer p{ font-size: 11.5px !important; }
+  footer h4{ font-size: 11.5px !important; }
+  footer a{ font-size: 11.5px !important; }
   
   /* Hero title — jangan di-override, biarkan clamp() bekerja */
   .hero-section h1.fnt,
-  .hero-title{ font-size: clamp(48px, 13vw, 180px) !important; }
+  .hero-title{ font-size: calc(clamp(48px, 13vw, 180px) + 1.5px) !important; }
   .hero-section h2.fnt,
-  .hero-sub{ font-size: clamp(20px, 5vw, 56px) !important; }
+  .hero-sub{ font-size: calc(clamp(20px, 5vw, 56px) + 1.5px) !important; }
 }
 
 @media(max-width:380px){
-  h2.fnt{ font-size: clamp(20px, 5vw, 26px) !important; }
-  h3.fnt{ font-size: clamp(14px, 3.5vw, 18px) !important; }
-  p{ font-size: clamp(10px, 2.8vw, 12px) !important; }
-  button{ font-size: 10px !important; }
+  h2.fnt{ font-size: calc(clamp(20px, 5vw, 26px) + 1.5px) !important; }
+  h3.fnt{ font-size: calc(clamp(14px, 3.5vw, 18px) + 1.5px) !important; }
+  p{ font-size: calc(clamp(10px, 2.8vw, 12px) + 1.5px) !important; }
+  button{ font-size: 11.5px !important; }
   
   .hero-section h1.fnt,
-  .hero-title{ font-size: clamp(40px, 12vw, 180px) !important; }
+  .hero-title{ font-size: calc(clamp(40px, 12vw, 180px) + 1.5px) !important; }
 }
 
 /* ─── MOBILE MENU CARDS COMPACT ─── */
@@ -318,16 +318,16 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .card-heroic h3{
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   .card-heroic p{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     line-height: 1.3 !important;
   }
   /* Icon size smaller */
   .card-heroic svg{
-    width: 20px !important;
-    height: 20px !important;
+    width: 21.5px !important;
+    height: 21.5px !important;
   }
   /* Icon container smaller */
   .card-heroic > div > div:first-child > div:first-child{
@@ -336,22 +336,22 @@ vercel-toolbar,
     border-radius: 8px !important;
   }
   /* Tag smaller */
-  .card-heroic span[style*="font-size: 7px"]{
-    font-size: 6px !important;
+  .card-heroic span[style*="font-size: 8.5px"]{
+    font-size: 7.5px !important;
     padding: 2px 5px !important;
   }
   /* Arrow text smaller */
   .card-heroic > div:last-child{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   
   /* Section headers more compact */
   .sec h2.fnt{
-    font-size: clamp(20px, 5vw, 28px) !important;
+    font-size: calc(clamp(20px, 5vw, 28px) + 1.5px) !important;
     margin-bottom: 4px !important;
   }
   .sec p{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
   }
   
   /* Grid gap tighter */
@@ -366,18 +366,18 @@ vercel-toolbar,
     padding: 10px 8px !important;
   }
   .card-heroic h3{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
   }
   .card-heroic p{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   .card-heroic > div > div:first-child > div:first-child{
     width: 32px !important;
     height: 32px !important;
   }
   .card-heroic svg{
-    width: 18px !important;
-    height: 18px !important;
+    width: 19.5px !important;
+    height: 19.5px !important;
   }
 }
 
@@ -406,7 +406,7 @@ vercel-toolbar,
     padding: 12px 16px !important;
   }
   main header h1{
-    font-size: 16px !important;
+    font-size: 17.5px !important;
   }
   
   /* Cards & sections */
@@ -417,7 +417,7 @@ vercel-toolbar,
   /* Buttons more compact — exclude footer & fixed nav */
   main > :not(footer):not(.ciburial-bottom-nav) button{
     padding: 10px 16px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   
   /* Grid layouts */
@@ -461,15 +461,15 @@ vercel-toolbar,
     padding: 12px !important;
   }
   .kegiatan-grid .keg-card h3{
-    font-size: 12.5px !important;
+    font-size: 14px !important;
     margin-bottom: 4px !important;
   }
   .kegiatan-grid .keg-card p{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     line-height: 1.45 !important;
   }
   .kegiatan-grid .keg-card span{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     padding: 3px 7px !important;
   }
 }
@@ -490,16 +490,16 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .kpi-grid > div > div:first-child{
-    font-size: 7px !important;
+    font-size: 8.5px !important;
     margin-bottom: 4px !important;
     letter-spacing: 0.03em !important;
   }
   .kpi-grid > div .fnt{
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   .kpi-grid > div svg{
-    width: 14px !important;
-    height: 14px !important;
+    width: 15.5px !important;
+    height: 15.5px !important;
   }
   .chart-grid{
     grid-template-columns: 1fr !important;
@@ -510,7 +510,7 @@ vercel-toolbar,
     border-radius: 12px !important;
   }
   .chart-grid > div > div:first-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     margin-bottom: 12px !important;
   }
   .alokasi-grid{
@@ -522,17 +522,17 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .alokasi-grid > div > div > span:first-child{
-    font-size: 20px !important;
+    font-size: 21.5px !important;
   }
   .alokasi-grid > div > div > div > div:first-child{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     line-height: 1.3 !important;
   }
   .alokasi-grid > div > div > div > div:last-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .alokasi-grid > div > div:last-child span{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
   }
   /* Metode Donasi 3 grid */
   .donasi-grid{
@@ -544,37 +544,37 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .donasi-grid > div > div:first-child{
-    font-size: 18px !important;
+    font-size: 19.5px !important;
     margin-bottom: 6px !important;
   }
   .donasi-grid > div > div:first-child svg{
-    width: 18px !important;
-    height: 18px !important;
+    width: 19.5px !important;
+    height: 19.5px !important;
   }
   .donasi-grid > div h4{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     margin-bottom: 4px !important;
   }
   .donasi-grid > div p{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
     line-height: 1.3 !important;
     margin-bottom: 6px !important;
   }
   .donasi-grid > div > div > div:last-child{
     padding: 6px !important;
-    font-size: 8px !important;
+    font-size: 9.5px !important;
     line-height: 1.2 !important;
   }
   
   /* Progress RAB section */
   .pi > div > div[style*="marginBottom: 32"] h3.fnt,
   .pi > div > div[style*="marginBottom: 32px"] h3.fnt{
-    font-size: 14px !important;
+    font-size: 15.5px !important;
   }
   
   /* Riwayat transaksi table */
-  .tbl th{ font-size: 8px !important; padding: 8px 6px !important; }
-  .tbl td{ font-size: 10px !important; padding: 8px 6px !important; }
+  .tbl th{ font-size: 9.5px !important; padding: 8px 6px !important; }
+  .tbl td{ font-size: 11.5px !important; padding: 8px 6px !important; }
 }
 @media(max-width:380px){
   .kpi-grid{
@@ -584,10 +584,10 @@ vercel-toolbar,
     padding: 8px 6px !important;
   }
   .kpi-grid > div > div:first-child{
-    font-size: 6px !important;
+    font-size: 7.5px !important;
   }
   .kpi-grid > div .fnt{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .alokasi-grid{
     gap: 4px !important;
@@ -596,10 +596,10 @@ vercel-toolbar,
     padding: 6px 5px !important;
   }
   .alokasi-grid > div > div > span:first-child{
-    font-size: 14px !important;
+    font-size: 15.5px !important;
   }
   .alokasi-grid > div > div > div > div:first-child{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
   }
   .donasi-grid{
     gap: 4px !important;
@@ -608,21 +608,21 @@ vercel-toolbar,
     padding: 8px 6px !important;
   }
   .donasi-grid > div > div:first-child svg{
-    width: 16px !important;
-    height: 16px !important;
+    width: 17.5px !important;
+    height: 17.5px !important;
   }
   .donasi-grid > div h4{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
   }
   .donasi-grid > div p{
-    font-size: 7px !important;
+    font-size: 8.5px !important;
   }
   .donasi-grid > div > div > div:last-child{
-    font-size: 7px !important;
+    font-size: 8.5px !important;
   }
   
-  .tbl th{ font-size: 7px !important; padding: 6px 4px !important; }
-  .tbl td{ font-size: 9px !important; padding: 6px 4px !important; }
+  .tbl th{ font-size: 8.5px !important; padding: 6px 4px !important; }
+  .tbl td{ font-size: 10.5px !important; padding: 6px 4px !important; }
 }
 
 /* ─── MARKETPLACE MOBILE ─── */
@@ -638,25 +638,25 @@ vercel-toolbar,
     padding: 7px 7px 8px !important;
   }
   .produk-grid > div h3{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     margin-bottom: 2px !important;
     line-height: 1.2 !important;
   }
   .produk-grid > div p{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     line-height: 1.2 !important;
   }
   .produk-grid > div span{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
   }
   /* Price text */
   .produk-grid > div > div:last-child > div .fnt{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
   }
   /* Tombol Beli — full width di 3 kolom mobile */
   .produk-grid > div .btn-buy-now{
     flex: 1 !important;
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     height: 24px !important;
     border-radius: 4px !important;
   }
@@ -668,16 +668,16 @@ vercel-toolbar,
   /* Kategori filter buttons */
   .pi > div > div[style*="flexWrap"] button{
     padding: 8px 12px !important;
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .pi > div > div[style*="flexWrap"] button svg{
-    width: 14px !important;
-    height: 14px !important;
+    width: 15.5px !important;
+    height: 15.5px !important;
   }
   
   /* Search bar */
   .pi input[type="text"]{
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     padding: 10px 14px !important;
   }
   
@@ -694,20 +694,20 @@ vercel-toolbar,
     padding: 5px 5px !important;
   }
   .produk-grid > div h3{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
   }
   .produk-grid > div p{
-    font-size: 7px !important;
+    font-size: 8.5px !important;
   }
   .produk-grid > div > div:last-child > div .fnt{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   .produk-grid > div button{
     padding: 4px 6px !important;
-    font-size: 7px !important;
+    font-size: 8.5px !important;
   }
   .produk-grid > div > div:last-child > div > div{
-    font-size: 7px !important;
+    font-size: 8.5px !important;
   }
 }
 
@@ -725,15 +725,15 @@ vercel-toolbar,
     min-width: 100% !important;
   }
   .visi-left h2.fnt{
-    font-size: 22px !important;
+    font-size: 23.5px !important;
     margin-bottom: 10px !important;
   }
   .visi-left p{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     margin-bottom: 14px !important;
   }
   .visi-left a{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     padding: 8px 12px !important;
   }
   .visi-cards{
@@ -745,15 +745,15 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .visi-card > span:first-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     min-width: 18px !important;
   }
   .visi-card > div > div:first-child{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     margin-bottom: 3px !important;
   }
   .visi-card > div > div:last-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     line-height: 1.4 !important;
   }
   
@@ -776,11 +776,11 @@ vercel-toolbar,
     border-radius: 10px 10px 14px 14px !important;
   }
   .pengurus-grid > div > div:last-child > div:first-child{
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     margin-bottom: 3px !important;
   }
   .pengurus-grid > div > div:last-child > div:last-child{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   .divisi-grid{
     grid-template-columns: repeat(2, 1fr) !important;
@@ -791,24 +791,24 @@ vercel-toolbar,
     border-radius: 10px !important;
   }
   .divisi-grid > div > div:first-child{
-    font-size: 20px !important;
+    font-size: 21.5px !important;
     margin-bottom: 6px !important;
   }
   .divisi-grid > div > div:nth-child(2){
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   .divisi-grid > div > div:nth-child(3){
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     min-height: auto !important;
     margin-bottom: 6px !important;
   }
   .divisi-grid > div > div:nth-child(4){
-    font-size: 9px !important;
+    font-size: 10.5px !important;
     margin-bottom: 8px !important;
     padding-bottom: 8px !important;
   }
   .divisi-grid > div > div:last-child > div{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
     margin-bottom: 4px !important;
   }
 }
@@ -817,19 +817,19 @@ vercel-toolbar,
     padding: 24px 10px !important;
   }
   .visi-left h2.fnt{
-    font-size: 20px !important;
+    font-size: 21.5px !important;
   }
   .visi-left p{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .visi-card{
     padding: 10px 12px !important;
   }
   .visi-card > div > div:first-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .visi-card > div > div:last-child{
-    font-size: 9px !important;
+    font-size: 10.5px !important;
   }
   
   .pengurus-grid{
@@ -849,10 +849,10 @@ vercel-toolbar,
     padding: 26px 6px 10px !important;
   }
   .pengurus-grid > div > div:last-child > div:first-child{
-    font-size: 10px !important;
+    font-size: 11.5px !important;
   }
   .pengurus-grid > div > div:last-child > div:last-child{
-    font-size: 8px !important;
+    font-size: 9.5px !important;
   }
   .divisi-grid{
     gap: 6px !important;
@@ -897,7 +897,7 @@ footer button.footer-nav-btn{
   min-height: 0 !important;
   height: auto !important;
   line-height: 1.2 !important;
-  font-size: 10px !important;
+  font-size: 11.5px !important;
   display: block !important;
   border: none !important;
 }
@@ -906,7 +906,7 @@ footer button.footer-nav-btn{
   footer button.footer-nav-btn{
     padding: 0 !important;
     line-height: 1.2 !important;
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     min-height: 0 !important;
     height: auto !important;
   }
@@ -957,7 +957,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .chip-status{
   display:inline-flex;align-items:center;gap:6px;
   padding:4px 10px;border-radius:99px;
-  font-size:11px;font-weight:600;letter-spacing:.02em;
+  font-size:12.5px;font-weight:600;letter-spacing:.02em;
   background:var(--warna-permukaan-lembut);color:var(--warna-teks-lembut);
 }
 .chip-sukses{background:var(--warna-sukses-latar);color:var(--warna-sukses);}
@@ -984,16 +984,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .mp-kartu:hover{transform:translateY(-3px);box-shadow:var(--bayangan-angkat);border-color:var(--warna-utama-lembut);}
 .mp-foto{aspect-ratio:1/1;width:100%;object-fit:cover;display:block;background:var(--warna-permukaan-lembut);}
 .mp-isi{display:flex;flex-direction:column;gap:3px;padding:10px;flex:1;}
-.mp-nama{font-size:14px;font-weight:600;line-height:1.35;color:var(--warna-teks);
+.mp-nama{font-size:15.5px;font-weight:600;line-height:1.35;color:var(--warna-teks);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.mp-penjual{font-size:12px;color:var(--warna-teks-samar);}
-.mp-harga{margin-top:auto;padding-top:8px;font-size:16px;font-weight:700;color:var(--warna-utama-sedang);letter-spacing:-.01em;}
-.mp-harga-coret{font-size:12px;font-weight:500;color:var(--warna-teks-samar);text-decoration:line-through;margin-right:6px;}
+.mp-penjual{font-size:13.5px;color:var(--warna-teks-samar);}
+.mp-harga{margin-top:auto;padding-top:8px;font-size:17.5px;font-weight:700;color:var(--warna-utama-sedang);letter-spacing:-.01em;}
+.mp-harga-coret{font-size:13.5px;font-weight:500;color:var(--warna-teks-samar);text-decoration:line-through;margin-right:6px;}
 .mp-aksi{display:flex;gap:8px;padding:0 10px 10px;}
 .mp-tombol-beli{
   flex:1;min-height:44px;border:none;border-radius:10px;cursor:pointer;
   background:var(--warna-aksi);color:#FFFDF8;
-  font-size:13px;font-weight:700;letter-spacing:.02em;
+  font-size:14.5px;font-weight:700;letter-spacing:.02em;
   transition:background .2s ease;
 }
 .mp-tombol-beli:hover{background:var(--warna-aksi-gelap);}
@@ -1012,7 +1012,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   min-height:44px;padding:0 16px;border-radius:99px;cursor:pointer;
   background:var(--warna-permukaan);color:var(--warna-teks-lembut);
   border:1px solid var(--warna-garis);
-  font-size:13px;font-weight:600;white-space:nowrap;
+  font-size:14.5px;font-weight:600;white-space:nowrap;
   transition:all .2s ease;
 }
 .mp-chip:hover{border-color:var(--warna-utama-lembut);color:var(--warna-utama-sedang);}
@@ -1020,14 +1020,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 /* Badge kecil di atas foto (stok/promo) — tenang, bukan pink */
 .mp-badge{
   display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;
-  font-size:11px;font-weight:700;letter-spacing:.03em;
+  font-size:12.5px;font-weight:700;letter-spacing:.03em;
   background:var(--warna-peringatan-latar);color:var(--warna-peringatan);
 }
 .mp-badge-habis{background:var(--warna-bahaya-latar);color:var(--warna-bahaya);}
 .mp-badge-baru{background:var(--warna-sukses-latar);color:var(--warna-sukses);}
 
-.mp-harga{font-size:17px;font-weight:800;color:var(--warna-utama);}
-.mp-nama{font-size:14px;font-weight:650;}
+.mp-harga{font-size:18.5px;font-weight:800;color:var(--warna-utama);}
+.mp-nama{font-size:15.5px;font-weight:650;}
 
 
 /* ════════════════════════════════════════════════════════════
@@ -1063,7 +1063,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
   .hero-kiva-teks p{margin-left:auto !important;margin-right:auto !important;}
 }
 /* Chip kategori berikon ilustrasi (model chip Kiva, gambar sendiri) */
-.chip-art{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(8,61,35,.22);border:1px solid rgba(255,255,255,.65);}
+.chip-art{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:14px;background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(8,61,35,.22);border:1px solid rgba(255,255,255,.65);}
 .chip-art svg{flex-shrink:0;}
 /* Diagram alur geometri Kiva: label titik mata angin simetri
    cermin vertikal, ikon stiker putih, foto bulat di atas label
@@ -1076,7 +1076,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .sirkular-mata{opacity:0;animation:sirkularMata 12s ease-in-out infinite;animation-fill-mode:backwards;}
 .sirkular-simpul{position:absolute;transform:translate(-50%,-50%);width:34%;}
 .sirkular-simpul-isi{display:flex;flex-direction:column;align-items:center;animation:sirkularSorot 12s ease-in-out infinite;animation-fill-mode:backwards;}
-.sirkular-kartu{background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:16px;padding:13px 16px;font-size:15px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 8px 22px rgba(8,61,35,.25);width:100%;}
+.sirkular-kartu{background:#FFFDF8;color:var(--warna-hijau-kiva-gelap);border-radius:16px;padding:13px 16px;font-size:16.5px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 8px 22px rgba(8,61,35,.25);width:100%;}
 .sirkular-ikon{background:#FFFDF8;padding:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 18px rgba(8,61,35,.25);}
 .sirkular-tengah{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);width:24%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid #FFFDF8;box-shadow:0 12px 30px rgba(8,61,35,.32);}
 .sirkular-tengah img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
@@ -1093,10 +1093,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 @keyframes sirkularGantiFoto{0%{opacity:0}1.5%,31%{opacity:1}33.3%,100%{opacity:0}}
 @media (max-width:480px){
   .sirkular{width:min(82vw,540px);}
-  .sirkular-kartu{font-size:11px;padding:8px 8px;border-radius:13px;}
+  .sirkular-kartu{font-size:12.5px;padding:8px 8px;border-radius:13px;}
   .sirkular-bawah{height:56px;}
   .sirkular-ikon{padding:5px;}
-  .sirkular-ikon svg{width:36px;height:36px;}
+  .sirkular-ikon svg{width:37.5px;height:37.5px;}
 }
 @media (prefers-reduced-motion:reduce){
   .sirkular-panah{animation:none;stroke-dashoffset:0;opacity:1;}
@@ -1117,13 +1117,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 @media (max-width:767px){
   .hero-kiva{padding:48px 24px 48px;}
   .hero-kiva-grid{width:100%;gap:0;}
-  .hero-kiva .hero-title{font-size:clamp(40px,11vw,48px) !important;margin-bottom:2px !important;}
-  .hero-kiva .hero-sub{font-size:clamp(22px,6vw,26px) !important;}
+  .hero-kiva .hero-title{font-size:calc(clamp(40px,11vw,48px) + 1.5px) !important;margin-bottom:2px !important;}
+  .hero-kiva .hero-sub{font-size:calc(clamp(22px,6vw,26px) + 1.5px) !important;}
   .hero-kiva .hero-divider{display:none;}
   .hero-kiva-teks{padding:0 !important;}
-  .hero-kiva .hero-tagline{font-size:18px !important;line-height:1.55 !important;}
-  .hero-kiva .hero-desc{font-size:16px !important;line-height:1.625 !important;max-width:20rem !important;}
-  .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:15px !important;}
+  .hero-kiva .hero-tagline{font-size:19.5px !important;line-height:1.55 !important;}
+  .hero-kiva .hero-desc{font-size:17.5px !important;line-height:1.625 !important;max-width:20rem !important;}
+  .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 30px !important;font-size:16.5px !important;}
 }
 /* Isi hero HP digeser jauh ke bawah (arahan Ubay 15 Des 2026
    19:55: masih dinilai tinggi, di layarnya masih ada ruang —
@@ -1154,10 +1154,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    strip data tetap kelihatan utuh di atas bottom nav. */
 @media (max-width:640px) and (max-height:760px){
   .hero-kiva{padding-top:124px !important;padding-bottom:8px !important;}
-  .hero-kiva h1.hero-title{font-size:38px !important;}
-  .hero-kiva h2.hero-sub{font-size:22px !important;}
-  .hero-kiva .hero-tagline{margin-top:4px !important;font-size:16px !important;line-height:1.4 !important;}
-  .hero-kiva .hero-desc{margin-top:8px !important;font-size:14.5px !important;line-height:1.45 !important;}
+  .hero-kiva h1.hero-title{font-size:39.5px !important;}
+  .hero-kiva h2.hero-sub{font-size:23.5px !important;}
+  .hero-kiva .hero-tagline{margin-top:4px !important;font-size:17.5px !important;line-height:1.4 !important;}
+  .hero-kiva .hero-desc{margin-top:8px !important;font-size:16px !important;line-height:1.45 !important;}
   .hero-kiva .hero-cta-baris{margin-top:10px !important;}
   .hero-kiva .hero-cta-btn{min-height:42px !important;padding:10px 26px !important;}
   .hero-kiva-grid>div:last-child{margin-top:10px !important;}
@@ -1171,16 +1171,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    tetap muat utuh di atas bottom nav. */
 @media (max-width:640px) and (max-height:660px){
   .hero-kiva{padding-top:92px !important;padding-bottom:8px !important;}
-  .hero-kiva h1.hero-title{font-size:32px !important;}
-  .hero-kiva h2.hero-sub{font-size:19px !important;}
-  .hero-kiva .hero-tagline{margin-top:2px !important;font-size:15px !important;line-height:1.35 !important;}
-  .hero-kiva .hero-desc{margin-top:3px !important;font-size:13.5px !important;line-height:1.38 !important;}
+  .hero-kiva h1.hero-title{font-size:33.5px !important;}
+  .hero-kiva h2.hero-sub{font-size:20.5px !important;}
+  .hero-kiva .hero-tagline{margin-top:2px !important;font-size:16.5px !important;line-height:1.35 !important;}
+  .hero-kiva .hero-desc{margin-top:3px !important;font-size:15px !important;line-height:1.38 !important;}
   .hero-kiva .hero-cta-baris{margin-top:6px !important;}
   .hero-kiva .hero-cta-btn{min-height:38px !important;padding:8px 22px !important;}
   .hero-kiva-grid>div:last-child{margin-top:2px !important;}
   .hero-kiva .alur-grid{gap:4px 18px;}
   .hero-kiva .alur-grid-kartu{gap:3px;}
-  .hero-kiva .alur-grid-ikon svg{width:16px;height:16px;}
+  .hero-kiva .alur-grid-ikon svg{width:17.5px;height:17.5px;}
   .hero-kiva .alur-grid-label-ganti{min-height:26px;}
 }
 
@@ -1189,7 +1189,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    antar kartu searah jarum jam, kartu manfaat (kanan bawah)
    bergiliran 3 hasil. */
 .alur-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px 18px;max-width:256px;align-items:stretch;margin:0 auto;}
-.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;color:#FFFDF8;border-radius:9px;padding:5px 4px;font-size:10.5px;font-weight:700;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(8,61,35,.45);}
+.alur-grid-kartu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;color:#FFFDF8;border-radius:9px;padding:5px 4px;font-size:12px;font-weight:700;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(8,61,35,.45);}
 .alur-grid-ikon{background:#F7EEDD;padding:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 7px rgba(8,61,35,.18);}
 .alur-grid-foto{position:relative;width:24px;height:24px;border-radius:50%;overflow:hidden;border:1.5px solid #FFFDF8;box-shadow:0 4px 9px rgba(8,61,35,.3);flex-shrink:0;}
 .alur-grid-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;}
@@ -1223,31 +1223,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 .hero-kiva .hero-sub{font-weight:430 !important;}
 .hero-kiva-diagram{align-self:center;}
 .sirkular{width:min(100%,460px);}
-.sirkular-kartu{font-size:13.5px;padding:10px 14px;border-radius:14px;}
+.sirkular-kartu{font-size:15px;padding:10px 14px;border-radius:14px;}
 .sirkular-ikon{padding:6px;}
-.sirkular-ikon svg{width:44px;height:44px;}
+.sirkular-ikon svg{width:45.5px;height:45.5px;}
 .sirkular-bawah{height:58px;}
 @media (max-width:767px){
   .hero-kiva{padding:40px 24px 44px !important;}
   .hero-kiva-grid{gap:0;}
   .hero-kiva-teks{text-align:left;}
   .hero-kiva-teks p{margin-left:0 !important;margin-right:0 !important;}
-  .hero-kiva .hero-title{font-size:42px !important;line-height:1.04 !important;}
-  .hero-kiva .hero-sub{font-size:25px !important;}
-  .hero-kiva .hero-tagline{margin-top:18px !important;font-size:16.5px !important;line-height:1.5 !important;}
-  .hero-kiva .hero-desc{margin-top:10px !important;font-size:15px !important;line-height:1.6 !important;max-width:34ch !important;}
+  .hero-kiva .hero-title{font-size:43.5px !important;line-height:1.04 !important;}
+  .hero-kiva .hero-sub{font-size:26.5px !important;}
+  .hero-kiva .hero-tagline{margin-top:18px !important;font-size:18px !important;line-height:1.5 !important;}
+  .hero-kiva .hero-desc{margin-top:10px !important;font-size:16.5px !important;line-height:1.6 !important;max-width:34ch !important;}
   .hero-kiva .hero-cta-baris{margin-top:24px !important;justify-content:flex-start !important;}
   .hero-kiva .hero-cta-btn{min-height:48px !important;padding:13px 28px !important;}
   .hero-kiva-diagram{margin-top:36px;}
   .sirkular{width:min(86vw,340px);}
-  .sirkular-kartu{font-size:11px;padding:8px 10px;border-radius:12px;}
+  .sirkular-kartu{font-size:12.5px;padding:8px 10px;border-radius:12px;}
   .sirkular-ikon{padding:4px;}
-  .sirkular-ikon svg{width:34px;height:34px;}
+  .sirkular-ikon svg{width:35.5px;height:35.5px;}
   .sirkular-bawah{height:52px;}
 }
 @media (max-width:767px) and (max-height:700px){
   .hero-kiva{padding-top:28px !important;padding-bottom:32px !important;}
-  .hero-kiva .hero-title{font-size:36px !important;}
+  .hero-kiva .hero-title{font-size:37.5px !important;}
   .hero-kiva-diagram{margin-top:24px;}
   .sirkular{width:min(78vw,300px);}
 }
@@ -1266,7 +1266,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 
 /* Tombol Story hero dikecilkan, tidak dihapus (arahan Ubay
    17 Des 2026 11:33): lebih ramping dari Jelajahi di semua ukuran. */
-.hero-kiva .hero-cta-btn.hero-cta-story{min-height:38px !important;padding:8px 18px !important;font-size:13px !important;align-self:center;}
+.hero-kiva .hero-cta-btn.hero-cta-story{min-height:38px !important;padding:8px 18px !important;font-size:14.5px !important;align-self:center;}
 
 /* ════════════════════════════════════════════════════════════
    SKALA FONT MOBILE A — pilihan Ubay 19 Des 2026
@@ -1278,150 +1278,150 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
    label diagram 12,5. Story Founder tidak diubah.
    ════════════════════════════════════════════════════════════ */
 @media (max-width:767px){
-  body{font-size:15px;}
-  main p{font-size:15px !important;line-height:1.65 !important;}
-  main li{font-size:15px;line-height:1.6;}
-  main h1:not(.hero-title):not(.lh-hero-title){font-size:34px !important;line-height:1.12 !important;}
-  main h2:not(.hero-sub){font-size:27px !important;line-height:1.18 !important;}
-  main h3{font-size:16px !important;line-height:1.35 !important;}
-  main h4{font-size:14px !important;line-height:1.4 !important;}
-  main label,main .label{font-size:12px !important;}
-  main button{font-size:14px !important;}
+  body{font-size:16.5px;}
+  main p{font-size:16.5px !important;line-height:1.65 !important;}
+  main li{font-size:16.5px;line-height:1.6;}
+  main h1:not(.hero-title):not(.lh-hero-title){font-size:35.5px !important;line-height:1.12 !important;}
+  main h2:not(.hero-sub){font-size:28.5px !important;line-height:1.18 !important;}
+  main h3{font-size:17.5px !important;line-height:1.35 !important;}
+  main h4{font-size:15.5px !important;line-height:1.4 !important;}
+  main label,main .label{font-size:13.5px !important;}
+  main button{font-size:15.5px !important;}
   main input,main select,main textarea,
   .fi,input[type="text"],input[type="search"],input[type="tel"],
   input[type="email"],input[type="password"],input[type="number"],
-  input[type="date"],select,textarea{font-size:16px !important;}
-  main small{font-size:12.5px !important;}
-  .badge-heroic,.tag-heroic,.chip-status,.mp-badge{font-size:12px !important;padding:6px 11px !important;}
-  .mp-chip,.chip-art{font-size:13px !important;}
-  .btn-heroic{font-size:14px !important;padding:12px 22px !important;}
-  .sec-title{font-size:27px !important;}
-  .sec p,.pi > div > div > p{font-size:15px !important;}
+  input[type="date"],select,textarea{font-size:17.5px !important;}
+  main small{font-size:14px !important;}
+  .badge-heroic,.tag-heroic,.chip-status,.mp-badge{font-size:13.5px !important;padding:6px 11px !important;}
+  .mp-chip,.chip-art{font-size:14.5px !important;}
+  .btn-heroic{font-size:15.5px !important;padding:12px 22px !important;}
+  .sec-title{font-size:28.5px !important;}
+  .sec p,.pi > div > div > p{font-size:16.5px !important;}
 
   /* Kartu umum + layanan */
   .card-heroic{padding:16px 14px !important;}
-  .card-heroic h3{font-size:16px !important;}
-  .card-heroic p{font-size:14px !important;line-height:1.55 !important;}
-  .card-heroic span{font-size:12px !important;}
-  .card-heroic > div:last-child{font-size:13px !important;}
+  .card-heroic h3{font-size:17.5px !important;}
+  .card-heroic p{font-size:15.5px !important;line-height:1.55 !important;}
+  .card-heroic span{font-size:13.5px !important;}
+  .card-heroic > div:last-child{font-size:14.5px !important;}
 
   /* Galeri */
-  .kegiatan-grid .keg-card h3{font-size:16px !important;}
-  .kegiatan-grid .keg-card p{font-size:14px !important;line-height:1.55 !important;}
-  .kegiatan-grid .keg-card span{font-size:12px !important;}
+  .kegiatan-grid .keg-card h3{font-size:17.5px !important;}
+  .kegiatan-grid .keg-card p{font-size:15.5px !important;line-height:1.55 !important;}
+  .kegiatan-grid .keg-card span{font-size:13.5px !important;}
 
   /* Transparansi: KPI, alokasi, metode, tabel */
   .kpi-grid{gap:8px !important;}
   .kpi-grid > div{padding:12px 10px !important;}
-  .kpi-grid > div > div:first-child{font-size:12px !important;letter-spacing:.02em !important;}
-  .kpi-grid > div .fnt{font-size:16px !important;}
-  .chart-grid > div > div:first-child{font-size:13px !important;}
+  .kpi-grid > div > div:first-child{font-size:13.5px !important;letter-spacing:.02em !important;}
+  .kpi-grid > div .fnt{font-size:17.5px !important;}
+  .chart-grid > div > div:first-child{font-size:14.5px !important;}
   .alokasi-grid{gap:8px !important;}
   .alokasi-grid > div{padding:14px 12px !important;}
-  .alokasi-grid > div > div > div > div:first-child{font-size:14px !important;line-height:1.4 !important;}
-  .alokasi-grid > div > div > div > div:last-child{font-size:12.5px !important;}
-  .alokasi-grid > div > div:last-child span{font-size:13px !important;}
+  .alokasi-grid > div > div > div > div:first-child{font-size:15.5px !important;line-height:1.4 !important;}
+  .alokasi-grid > div > div > div > div:last-child{font-size:14px !important;}
+  .alokasi-grid > div > div:last-child span{font-size:14.5px !important;}
   .donasi-grid{grid-template-columns:1fr !important;gap:8px !important;}
   .donasi-grid > div{padding:14px !important;}
-  .donasi-grid > div h4{font-size:16px !important;}
-  .donasi-grid > div p{font-size:14px !important;line-height:1.55 !important;}
-  .donasi-grid > div > div > div:last-child{font-size:13px !important;line-height:1.45 !important;padding:10px !important;}
-  .tbl th{font-size:12px !important;padding:10px 8px !important;}
-  .tbl td{font-size:13.5px !important;padding:10px 8px !important;}
+  .donasi-grid > div h4{font-size:17.5px !important;}
+  .donasi-grid > div p{font-size:15.5px !important;line-height:1.55 !important;}
+  .donasi-grid > div > div > div:last-child{font-size:14.5px !important;line-height:1.45 !important;padding:10px !important;}
+  .tbl th{font-size:13.5px !important;padding:10px 8px !important;}
+  .tbl td{font-size:15px !important;padding:10px 8px !important;}
 
   /* Marketplace */
   .produk-grid{gap:8px !important;}
-  .produk-grid > div h3{font-size:14px !important;line-height:1.35 !important;}
-  .produk-grid > div p{font-size:12.5px !important;line-height:1.45 !important;}
-  .produk-grid > div span{font-size:12px !important;}
-  .produk-grid > div > div:last-child > div .fnt{font-size:15px !important;}
-  .produk-grid > div .btn-buy-now{font-size:13px !important;height:38px !important;}
-  .mp-nama{font-size:16px !important;}
-  .mp-penjual{font-size:12.5px !important;}
-  .mp-harga{font-size:17px !important;}
-  .mp-harga-coret{font-size:12.5px !important;}
-  .mp-tombol-beli{font-size:14px !important;}
-  .pi > div > div[style*="flexWrap"] button{font-size:13px !important;padding:9px 13px !important;}
-  .pi input[type="text"]{font-size:16px !important;padding:12px 14px !important;}
+  .produk-grid > div h3{font-size:15.5px !important;line-height:1.35 !important;}
+  .produk-grid > div p{font-size:14px !important;line-height:1.45 !important;}
+  .produk-grid > div span{font-size:13.5px !important;}
+  .produk-grid > div > div:last-child > div .fnt{font-size:16.5px !important;}
+  .produk-grid > div .btn-buy-now{font-size:14.5px !important;height:38px !important;}
+  .mp-nama{font-size:17.5px !important;}
+  .mp-penjual{font-size:14px !important;}
+  .mp-harga{font-size:18.5px !important;}
+  .mp-harga-coret{font-size:14px !important;}
+  .mp-tombol-beli{font-size:15.5px !important;}
+  .pi > div > div[style*="flexWrap"] button{font-size:14.5px !important;padding:9px 13px !important;}
+  .pi input[type="text"]{font-size:17.5px !important;padding:12px 14px !important;}
 
   /* Tentang */
-  .visi-left h2.fnt{font-size:27px !important;}
-  .visi-left p{font-size:15px !important;line-height:1.65 !important;}
-  .visi-left a{font-size:14px !important;padding:10px 14px !important;}
+  .visi-left h2.fnt{font-size:28.5px !important;}
+  .visi-left p{font-size:16.5px !important;line-height:1.65 !important;}
+  .visi-left a{font-size:15.5px !important;padding:10px 14px !important;}
   .visi-card{padding:14px !important;}
-  .visi-card > span:first-child{font-size:13px !important;}
-  .visi-card > div > div:first-child{font-size:16px !important;}
-  .visi-card > div > div:last-child{font-size:14px !important;line-height:1.55 !important;}
-  .pengurus-grid > div > div:last-child > div:first-child{font-size:14px !important;}
-  .pengurus-grid > div > div:last-child > div:last-child{font-size:12.5px !important;}
+  .visi-card > span:first-child{font-size:14.5px !important;}
+  .visi-card > div > div:first-child{font-size:17.5px !important;}
+  .visi-card > div > div:last-child{font-size:15.5px !important;line-height:1.55 !important;}
+  .pengurus-grid > div > div:last-child > div:first-child{font-size:15.5px !important;}
+  .pengurus-grid > div > div:last-child > div:last-child{font-size:14px !important;}
   .divisi-grid{grid-template-columns:1fr !important;gap:10px !important;}
   .divisi-grid > div{padding:16px 14px !important;}
-  .divisi-grid > div > div:nth-child(2){font-size:16px !important;}
+  .divisi-grid > div > div:nth-child(2){font-size:17.5px !important;}
   .divisi-grid > div > div:nth-child(3),
-  .divisi-grid > div > div:nth-child(4){font-size:14px !important;line-height:1.55 !important;}
-  .divisi-grid > div > div:last-child > div{font-size:12.5px !important;}
+  .divisi-grid > div > div:nth-child(4){font-size:15.5px !important;line-height:1.55 !important;}
+  .divisi-grid > div > div:last-child > div{font-size:14px !important;}
 
   /* Footer + nav bawah */
-  footer p,footer a,footer button,footer .footer-nav-btn{font-size:13px !important;line-height:1.55 !important;}
-  footer h4{font-size:12px !important;}
-  footer > div:last-child p{font-size:12px !important;}
-  .ciburial-bottom-nav span{font-size:11px !important;}
+  footer p,footer a,footer button,footer .footer-nav-btn{font-size:14.5px !important;line-height:1.55 !important;}
+  footer h4{font-size:13.5px !important;}
+  footer > div:last-child p{font-size:13.5px !important;}
+  .ciburial-bottom-nav span{font-size:12.5px !important;}
 
   /* Hero: hanya label diagram */
-  .alur-grid-kartu,.sirkular-kartu{font-size:12.5px !important;}
-  .hero-kiva .hero-desc{font-size:15px !important;}
-  .hero-kiva .hero-cta-btn{font-size:15px !important;}
-  .hero-kiva .hero-cta-btn.hero-cta-story{font-size:13px !important;}
+  .alur-grid-kartu,.sirkular-kartu{font-size:14px !important;}
+  .hero-kiva .hero-desc{font-size:16.5px !important;}
+  .hero-kiva .hero-cta-btn{font-size:16.5px !important;}
+  .hero-kiva .hero-cta-btn.hero-cta-story{font-size:14.5px !important;}
 
   /* Modal, palette, tab, filter umum */
-  [role="dialog"] p{font-size:15px !important;}
-  [role="dialog"] button{font-size:14px !important;}
-  [role="tab"],[role="tablist"] button{font-size:13px !important;}
-  main [class*="chip"],main [class*="filter"],main [class*="tab"]{font-size:13px;}
-  main [class*="meta"],main [class*="caption"],main [class*="subtitle"]{font-size:12.5px;}
+  [role="dialog"] p{font-size:16.5px !important;}
+  [role="dialog"] button{font-size:15.5px !important;}
+  [role="tab"],[role="tablist"] button{font-size:14.5px !important;}
+  main [class*="chip"],main [class*="filter"],main [class*="tab"]{font-size:14.5px;}
+  main [class*="meta"],main [class*="caption"],main [class*="subtitle"]{font-size:14px;}
 
   /* Admin: terbaca, tetap padat untuk kerja */
-  .admin-shell p,.admin-shell li{font-size:14px !important;line-height:1.55 !important;}
-  .admin-shell h1{font-size:28px !important;line-height:1.15 !important;}
-  .admin-shell h2{font-size:22px !important;}
-  .admin-shell h3{font-size:16px !important;}
-  .admin-shell button{font-size:13.5px !important;}
-  .admin-shell label{font-size:12px !important;}
-  .admin-shell input,.admin-shell select,.admin-shell textarea{font-size:16px !important;}
-  .admin-shell .tbl th{font-size:11.5px !important;}
-  .admin-shell .tbl td{font-size:13px !important;}
-  .admin-shell small{font-size:12px !important;}
+  .admin-shell p,.admin-shell li{font-size:15.5px !important;line-height:1.55 !important;}
+  .admin-shell h1{font-size:29.5px !important;line-height:1.15 !important;}
+  .admin-shell h2{font-size:23.5px !important;}
+  .admin-shell h3{font-size:17.5px !important;}
+  .admin-shell button{font-size:15px !important;}
+  .admin-shell label{font-size:13.5px !important;}
+  .admin-shell input,.admin-shell select,.admin-shell textarea{font-size:17.5px !important;}
+  .admin-shell .tbl th{font-size:13px !important;}
+  .admin-shell .tbl td{font-size:14.5px !important;}
+  .admin-shell small{font-size:13.5px !important;}
 }
 @media (max-width:380px){
-  main p{font-size:15px !important;}
-  main h1:not(.hero-title):not(.lh-hero-title){font-size:32px !important;}
-  main h2:not(.hero-sub){font-size:26px !important;}
-  main button{font-size:14px !important;}
-  .card-heroic h3{font-size:16px !important;}
-  .card-heroic p{font-size:14px !important;}
-  .tbl th{font-size:11.5px !important;padding:9px 7px !important;}
-  .tbl td{font-size:13px !important;padding:9px 7px !important;}
-  .produk-grid > div h3{font-size:13.5px !important;}
-  .produk-grid > div p{font-size:12.5px !important;}
-  .visi-left p{font-size:15px !important;}
-  .visi-card > div > div:first-child{font-size:16px !important;}
-  .visi-card > div > div:last-child{font-size:14px !important;}
+  main p{font-size:16.5px !important;}
+  main h1:not(.hero-title):not(.lh-hero-title){font-size:33.5px !important;}
+  main h2:not(.hero-sub){font-size:27.5px !important;}
+  main button{font-size:15.5px !important;}
+  .card-heroic h3{font-size:17.5px !important;}
+  .card-heroic p{font-size:15.5px !important;}
+  .tbl th{font-size:13px !important;padding:9px 7px !important;}
+  .tbl td{font-size:14.5px !important;padding:9px 7px !important;}
+  .produk-grid > div h3{font-size:15px !important;}
+  .produk-grid > div p{font-size:14px !important;}
+  .visi-left p{font-size:16.5px !important;}
+  .visi-card > div > div:first-child{font-size:17.5px !important;}
+  .visi-card > div > div:last-child{font-size:15.5px !important;}
 }
 
 /* Skala A — pencilan hasil ukur render */
 @media (max-width:767px){
-  body button{font-size:14px !important;}
-  header button,nav button{font-size:13px !important;}
-  .ciburial-bottom-nav button{font-size:11px !important;}
-  main h2.fnt:not(.hero-sub),body h2.fnt:not(.hero-sub){font-size:27px !important;}
-  body h3.fnt{font-size:16px !important;}
-  .fokus-kartu{font-size:14px !important;}
-  .strip-fakta-item{font-size:12.5px !important;}
-  .promo-masuk{font-size:12px !important;}
-  footer div{font-size:13px !important;}
-  footer .fnt{font-size:21px !important;}
-  footer > div:first-child > div:first-child > div:first-child > div:nth-child(2){font-size:10.5px !important;}
-  footer > div:first-child > div:first-child > div:first-child > div:nth-child(3){font-size:13px !important;}
+  body button{font-size:15.5px !important;}
+  header button,nav button{font-size:14.5px !important;}
+  .ciburial-bottom-nav button{font-size:12.5px !important;}
+  main h2.fnt:not(.hero-sub),body h2.fnt:not(.hero-sub){font-size:28.5px !important;}
+  body h3.fnt{font-size:17.5px !important;}
+  .fokus-kartu{font-size:15.5px !important;}
+  .strip-fakta-item{font-size:14px !important;}
+  .promo-masuk{font-size:13.5px !important;}
+  footer div{font-size:14.5px !important;}
+  footer .fnt{font-size:22.5px !important;}
+  footer > div:first-child > div:first-child > div:first-child > div:nth-child(2){font-size:12px !important;}
+  footer > div:first-child > div:first-child > div:first-child > div:nth-child(3){font-size:14.5px !important;}
   /* Judul + tombol sebaris boleh membungkus, jangan melebar */
   .pi > div:first-child > div:first-child{flex-wrap:wrap !important;}
   .pi > div:first-child > div:first-child h2{white-space:normal !important;min-width:0 !important;}
@@ -1431,70 +1431,70 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 
 /* Skala A — label/metadata inline lama 8–11,5px di komponen */
 @media (max-width:767px){
-  div[style*="font-size: 8px"],span[style*="font-size: 8px"]{font-size:10.5px !important;}
-  div[style*="font-size: 9px"],span[style*="font-size: 9px"],
   div[style*="font-size: 9.5px"],span[style*="font-size: 9.5px"]{font-size:12px !important;}
-  div[style*="font-size: 10px"],span[style*="font-size: 10px"],
   div[style*="font-size: 10.5px"],span[style*="font-size: 10.5px"],
-  div[style*="font-size: 11px"],span[style*="font-size: 11px"],
-  div[style*="font-size: 11.5px"],span[style*="font-size: 11.5px"]{font-size:12.5px !important;}
-  p[style*="font-size: 10px"],p[style*="font-size: 11px"],
-  p[style*="font-size: 11.5px"],p[style*="font-size: 12px"]{font-size:14px !important;}
-  a[style*="font-size: 10px"],a[style*="font-size: 11px"]{font-size:13px !important;}
-  .admin-shell div[style*="font-size: 10px"],.admin-shell span[style*="font-size: 10px"],
-  .admin-shell div[style*="font-size: 11px"],.admin-shell span[style*="font-size: 11px"]{font-size:12px !important;}
-  .ciburial-bottom-nav span{font-size:11px !important;}
+  div[style*="font-size: 11px"],span[style*="font-size: 11px"]{font-size:13.5px !important;}
+  div[style*="font-size: 11.5px"],span[style*="font-size: 11.5px"],
+  div[style*="font-size: 12px"],span[style*="font-size: 12px"],
+  div[style*="font-size: 12.5px"],span[style*="font-size: 12.5px"],
+  div[style*="font-size: 13px"],span[style*="font-size: 13px"]{font-size:14px !important;}
+  p[style*="font-size: 11.5px"],p[style*="font-size: 12.5px"],
+  p[style*="font-size: 13px"],p[style*="font-size: 13.5px"]{font-size:15.5px !important;}
+  a[style*="font-size: 11.5px"],a[style*="font-size: 12.5px"]{font-size:14.5px !important;}
+  .admin-shell div[style*="font-size: 11.5px"],.admin-shell span[style*="font-size: 11.5px"],
+  .admin-shell div[style*="font-size: 12.5px"],.admin-shell span[style*="font-size: 12.5px"]{font-size:13.5px !important;}
+  .ciburial-bottom-nav span{font-size:12.5px !important;}
 }
 
 /* Skala A — semua route, termasuk yang root-nya bukan <main> */
 @media (max-width:767px){
-  html body p{font-size:15px !important;line-height:1.65 !important;}
-  html body button{font-size:14px !important;}
-  html body label{font-size:12px !important;}
-  html body h1:not(.hero-title):not(.lh-hero-title){font-size:34px !important;line-height:1.12 !important;}
-  html body h2:not(.hero-sub){font-size:27px !important;line-height:1.18 !important;}
-  html body h3{font-size:16px !important;}
-  header button,nav button{font-size:13px !important;}
-  .ciburial-bottom-nav button,.ciburial-bottom-nav span{font-size:11px !important;}
-  footer p{font-size:13px !important;}
-  footer > div:last-child p{font-size:12px !important;}
-  div[style*="font-size:10px"],span[style*="font-size:10px"],
-  div[style*="font-size:10.5px"],span[style*="font-size:10.5px"],
-  div[style*="font-size:11px"],span[style*="font-size:11px"],
-  div[style*="font-size:11.5px"],span[style*="font-size:11.5px"]{font-size:12.5px !important;}
-  div[style*="font-size:9px"],span[style*="font-size:9px"]{font-size:12px !important;}
-  dt,dd{font-size:12.5px !important;}
-  .admin-shell button{font-size:13.5px !important;}
-  .admin-shell h1{font-size:28px !important;}
-  .admin-shell h2{font-size:22px !important;}
+  html body p{font-size:16.5px !important;line-height:1.65 !important;}
+  html body button{font-size:15.5px !important;}
+  html body label{font-size:13.5px !important;}
+  html body h1:not(.hero-title):not(.lh-hero-title){font-size:35.5px !important;line-height:1.12 !important;}
+  html body h2:not(.hero-sub){font-size:28.5px !important;line-height:1.18 !important;}
+  html body h3{font-size:17.5px !important;}
+  header button,nav button{font-size:14.5px !important;}
+  .ciburial-bottom-nav button,.ciburial-bottom-nav span{font-size:12.5px !important;}
+  footer p{font-size:14.5px !important;}
+  footer > div:last-child p{font-size:13.5px !important;}
+  div[style*="font-size:11.5px"],span[style*="font-size:11.5px"],
+  div[style*="font-size:12px"],span[style*="font-size:12px"],
+  div[style*="font-size:12.5px"],span[style*="font-size:12.5px"],
+  div[style*="font-size:13px"],span[style*="font-size:13px"]{font-size:14px !important;}
+  div[style*="font-size:10.5px"],span[style*="font-size:10.5px"]{font-size:13.5px !important;}
+  dt,dd{font-size:14px !important;}
+  .admin-shell button{font-size:15px !important;}
+  .admin-shell h1{font-size:29.5px !important;}
+  .admin-shell h2{font-size:23.5px !important;}
 }
 @media (max-width:380px){
-  html body p{font-size:15px !important;}
-  html body h1:not(.hero-title):not(.lh-hero-title){font-size:32px !important;}
-  html body h2:not(.hero-sub){font-size:26px !important;}
-  html body button{font-size:14px !important;}
+  html body p{font-size:16.5px !important;}
+  html body h1:not(.hero-title):not(.lh-hero-title){font-size:33.5px !important;}
+  html body h2:not(.hero-sub){font-size:27.5px !important;}
+  html body button{font-size:15.5px !important;}
 }
 
 /* Skala A — kunci akhir hasil ukur */
 @media (max-width:767px){
-  html body main button,html body div button,html body section button{font-size:14px !important;}
-  html body header button,html body nav button{font-size:13px !important;}
-  html body .ciburial-bottom-nav button{font-size:11px !important;}
-  html body .admin-shell button{font-size:13.5px !important;}
-  div[style*="font-size:clamp(10px"],span[style*="font-size:clamp(10px"],
-  div[style*="font-size: clamp(10px"],span[style*="font-size: clamp(10px"]{font-size:12.5px !important;}
+  html body main button,html body div button,html body section button{font-size:15.5px !important;}
+  html body header button,html body nav button{font-size:14.5px !important;}
+  html body .ciburial-bottom-nav button{font-size:12.5px !important;}
+  html body .admin-shell button{font-size:15px !important;}
+  div[style*="font-size:calc(clamp(10px"],span[style*="font-size:calc(clamp(10px"],
+  div[style*="font-size: calc(clamp(10px"],span[style*="font-size: calc(clamp(10px"]{font-size:14px !important;}
   .ciburial-bottom-nav li{min-width:0 !important;}
   .ciburial-bottom-nav a,.ciburial-bottom-nav button{min-width:0 !important;}
   .ciburial-bottom-nav span{max-width:100% !important;overflow:hidden !important;text-overflow:ellipsis !important;letter-spacing:0 !important;}
 }
 
 @media (max-width:767px){
-  html body main > :not(footer):not(.ciburial-bottom-nav) button{font-size:14px !important;}
-  html body main > :not(footer):not(.ciburial-bottom-nav) .mp-chip{font-size:13px !important;}
+  html body main > :not(footer):not(.ciburial-bottom-nav) button{font-size:15.5px !important;}
+  html body main > :not(footer):not(.ciburial-bottom-nav) .mp-chip{font-size:14.5px !important;}
   .ciburial-bottom-nav{width:100% !important;max-width:100vw !important;}
   .ciburial-bottom-nav ul{grid-template-columns:repeat(5,minmax(0,1fr)) !important;}
-  [class*="bs-"] span,[class*="tp-"] span{font-size:12.5px !important;}
-  div[style*="font-size:clamp(9px"],div[style*="font-size: clamp(9px"]{font-size:12.5px !important;}
+  [class*="bs-"] span,[class*="tp-"] span{font-size:14px !important;}
+  div[style*="font-size:calc(clamp(9px"],div[style*="font-size: calc(clamp(9px"]{font-size:14px !important;}
 }
 
 @media (max-width:767px){
@@ -1503,41 +1503,76 @@ button:focus-visible, a:focus-visible, input:focus-visible, [role="button"]:focu
 }
 
 @media (max-width:767px){
-  div[style*="font-size:clamp(8px"],div[style*="font-size: clamp(8px"]{font-size:12.5px !important;}
-  span[style*="font-size:11.5px"],span[style*="font-size: 11.5px"]{font-size:12.5px !important;}
-  [class*="tp-"] b{font-size:13px !important;}
+  div[style*="font-size:calc(clamp(8px"],div[style*="font-size: calc(clamp(8px"]{font-size:14px !important;}
+  span[style*="font-size:13px"],span[style*="font-size: 13px"]{font-size:14px !important;}
+  [class*="tp-"] b{font-size:14.5px !important;}
 }
 
 /* Footer tanpa Lokasi — mockup pilihan Ubay 19 Des 2026 */
 .footer-ciburial{background:var(--warna-permukaan);border-top:1px solid var(--warna-garis);color:var(--warna-teks)}
 .footer-ciburial-isi{max-width:1320px;margin:0 auto;padding:40px 32px 34px;display:grid;grid-template-columns:minmax(240px,1.15fr) minmax(240px,.9fr) minmax(340px,1.35fr);gap:48px;align-items:start}
-.footer-ciburial-nama{font-size:34px !important;font-weight:600;color:var(--warna-utama);letter-spacing:-.02em;line-height:1}
-.footer-ciburial-eco{font-size:10.5px !important;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--warna-tanah);margin-top:7px}
-.footer-ciburial-program{font-size:14px !important;line-height:1.55 !important;color:var(--warna-teks-lembut);margin:12px 0 0;max-width:300px}
-.footer-ciburial h4{font-size:12px !important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--warna-utama-sedang);margin:4px 0 14px}
+.footer-ciburial-nama{font-size:35.5px !important;font-weight:600;color:var(--warna-utama);letter-spacing:-.02em;line-height:1}
+.footer-ciburial-eco{font-size:12px !important;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--warna-tanah);margin-top:7px}
+.footer-ciburial-program{font-size:15.5px !important;line-height:1.55 !important;color:var(--warna-teks-lembut);margin:12px 0 0;max-width:300px}
+.footer-ciburial h4{font-size:13.5px !important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--warna-utama-sedang);margin:4px 0 14px}
 .footer-ciburial-kontak-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.footer-ciburial-kontak-grid a{font-size:13.5px !important;line-height:1.45 !important;font-weight:500;color:var(--warna-teks-lembut);text-decoration:none;overflow-wrap:anywhere}
+.footer-ciburial-kontak-grid a{font-size:15px !important;line-height:1.45 !important;font-weight:500;color:var(--warna-teks-lembut);text-decoration:none;overflow-wrap:anywhere}
 .footer-ciburial-kontak-grid a:hover{color:var(--warna-utama)}
 .footer-ciburial-kontak-grid .footer-ciburial-telepon{font-weight:700;color:var(--warna-utama)}
 .footer-ciburial-navigasi-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:13px}
-.footer-ciburial-navigasi-grid a{font-size:14px !important;line-height:1.4 !important;font-weight:500;color:var(--warna-teks);text-decoration:none}
+.footer-ciburial-navigasi-grid a{font-size:15.5px !important;line-height:1.4 !important;font-weight:500;color:var(--warna-teks);text-decoration:none}
 .footer-ciburial-navigasi-grid a:hover{color:var(--warna-utama-sedang)}
 .footer-ciburial-navigasi-grid .footer-ciburial-dukung{font-weight:700;color:var(--warna-utama-sedang)}
 .footer-ciburial-bawah{max-width:1320px;margin:0 auto;border-top:1px solid var(--warna-garis);padding:17px 32px 20px;text-align:center}
-.footer-ciburial-bawah p{font-size:12px !important;font-weight:600;color:var(--warna-teks-samar);letter-spacing:.06em;text-transform:uppercase;margin:0;line-height:1.4 !important}
+.footer-ciburial-bawah p{font-size:13.5px !important;font-weight:600;color:var(--warna-teks-samar);letter-spacing:.06em;text-transform:uppercase;margin:0;line-height:1.4 !important}
 @media (max-width:900px){
   .footer-ciburial-isi{grid-template-columns:1fr 1.2fr;gap:34px 40px}
   .footer-ciburial-brand{grid-column:1/-1}
 }
 @media (max-width:767px){
   .footer-ciburial-isi{display:block;padding:26px 24px 22px}
-  .footer-ciburial-nama{font-size:32px !important}
+  .footer-ciburial-nama{font-size:33.5px !important}
   .footer-ciburial-eco{margin-top:6px}
-  .footer-ciburial-program{font-size:13.5px !important;line-height:1.5 !important;margin-top:10px;max-width:none}
+  .footer-ciburial-program{font-size:15px !important;line-height:1.5 !important;margin-top:10px;max-width:none}
   .footer-ciburial-kontak{border-top:1px solid var(--warna-garis);margin-top:20px;padding-top:18px}
   .footer-ciburial-kontak-grid{grid-template-columns:1fr 1fr;column-gap:20px;row-gap:10px;margin-top:12px}
   .footer-ciburial-navigasi{border-top:1px solid var(--warna-garis);margin-top:20px;padding-top:18px}
   .footer-ciburial-navigasi-grid{column-gap:20px;row-gap:15px;margin-top:13px}
   .footer-ciburial h4{margin:0}
   .footer-ciburial-bawah{padding:16px 24px 20px}
+}
+
+/* Naik font + ikon 1,5px — perintah Ubay 19 Des 2026.
+   Semua deklarasi font/ikon eksplisit sudah dinaikkan di sumber;
+   blok ini menutup font dasar, skala Tailwind, dan mengunci
+   tombol translate ID/EN pada ukuran sebelumnya. */
+body{font-size:17.5px;}
+.text-xs{font-size:13.5px !important;line-height:17.5px !important;}
+.text-sm{font-size:15.5px !important;line-height:21.5px !important;}
+.text-base{font-size:17.5px !important;line-height:25.5px !important;}
+.text-lg{font-size:19.5px !important;line-height:29.5px !important;}
+.text-xl{font-size:21.5px !important;line-height:29.5px !important;}
+.text-2xl{font-size:25.5px !important;line-height:33.5px !important;}
+.text-3xl{font-size:31.5px !important;line-height:37.5px !important;}
+.text-4xl{font-size:37.5px !important;line-height:41.5px !important;}
+@media (min-width:768px){
+  .md\:text-xl{font-size:21.5px !important;line-height:29.5px !important;}
+  .md\:text-2xl{font-size:25.5px !important;line-height:33.5px !important;}
+  .md\:text-3xl{font-size:31.5px !important;line-height:37.5px !important;}
+}
+svg.w-4.h-4{width:17.5px !important;height:17.5px !important;}
+html body .tombol-bahasa button{font-size:9px !important;}
+@media (max-width:767px){
+  body{font-size:16.5px;}
+  html body .tombol-bahasa.tombol-bahasa.tombol-bahasa button{font-size:13px !important;}
+}
+@media (max-width:767px){
+  p.text-xs,p.text-sm,p.text-base,li.text-xs,li.text-sm,li.text-base{font-size:16.5px !important;}
+  h1.text-xs,h1.text-sm,h1.text-base,h1.text-lg,h1.text-xl,h1.text-2xl,h1.text-3xl,h1.text-4xl{font-size:35.5px !important;}
+  h2.text-xs,h2.text-sm,h2.text-base,h2.text-lg,h2.text-xl,h2.text-2xl,h2.text-3xl,h2.text-4xl{font-size:28.5px !important;}
+  h3.text-xs,h3.text-sm,h3.text-base,h3.text-lg,h3.text-xl,h3.text-2xl,h3.text-3xl,h3.text-4xl{font-size:17.5px !important;}
+}
+@media (max-width:380px){
+  h1.text-xs,h1.text-sm,h1.text-base,h1.text-lg,h1.text-xl,h1.text-2xl,h1.text-3xl,h1.text-4xl{font-size:33.5px !important;}
+  h2.text-xs,h2.text-sm,h2.text-base,h2.text-lg,h2.text-xl,h2.text-2xl,h2.text-3xl,h2.text-4xl{font-size:27.5px !important;}
 }

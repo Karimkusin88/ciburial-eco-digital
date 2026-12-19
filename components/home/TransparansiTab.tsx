@@ -277,7 +277,7 @@ function DanaFlowChart({
           gap: 20,
           flexWrap: "wrap",
           marginTop: 4,
-          fontSize: 12,
+          fontSize: 13.5,
           color: WARNA.teksLembut,
         }}
       >
@@ -582,7 +582,7 @@ export default function TransparansiTab() {
   const metodeDukung = [
     {
       id: "qris",
-      icon: <QrCode size={24} strokeWidth={1.5} />,
+      icon: <QrCode size={25.5} strokeWidth={1.5} />,
       title: teks(bahasa, "QRIS & E-Wallet", "QRIS & E-Wallet"),
       detail: teks(
         bahasa,
@@ -592,14 +592,14 @@ export default function TransparansiTab() {
     },
     {
       id: "bank",
-      icon: <Landmark size={22} strokeWidth={1.5} />,
+      icon: <Landmark size={23.5} strokeWidth={1.5} />,
       title: teks(bahasa, "Transfer Bank", "Bank Transfer"),
       detail: `SeaBank: ${SEABANK_REKENING}\na.n Ubay Rahmat H`,
       copyText: SEABANK_REKENING,
     },
     {
       id: "crypto",
-      icon: <Crypto size={22} strokeWidth={1.5} />,
+      icon: <Crypto size={23.5} strokeWidth={1.5} />,
       title: "Crypto (EVM)",
       detail: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb",
       copyText: "0xa1fac4063eaa3988b0cfa7bf61f0dfaa4531b5eb",
@@ -626,7 +626,7 @@ export default function TransparansiTab() {
 
   const judulBagian: React.CSSProperties = {
     margin: 0,
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: 800,
     letterSpacing: ".1em",
     textTransform: "uppercase",
@@ -663,7 +663,7 @@ export default function TransparansiTab() {
             className="fnt"
             style={{
               margin: 0,
-              fontSize: "clamp(36px,6vw,56px)",
+              fontSize: "calc(clamp(36px,6vw,56px) + 1.5px)",
               fontWeight: 300,
               lineHeight: 1.05,
               letterSpacing: "-.025em",
@@ -679,7 +679,7 @@ export default function TransparansiTab() {
               alignItems: "center",
               gap: 8,
               margin: 0,
-              fontSize: 12.5,
+              fontSize: 14,
               padding: "7px 13px",
               borderRadius: 99,
               background: "var(--warna-permukaan)",
@@ -717,7 +717,7 @@ export default function TransparansiTab() {
               marginBottom: 20,
               padding: "14px 16px",
               borderRadius: 14,
-              fontSize: 14,
+              fontSize: 15.5,
               lineHeight: 1.6,
               background:
                 statusData === "gagal"
@@ -752,7 +752,7 @@ export default function TransparansiTab() {
               marginBottom: 20,
               padding: "14px 16px",
               borderRadius: 14,
-              fontSize: 14,
+              fontSize: 15.5,
               lineHeight: 1.6,
               background: "var(--warna-sukses-latar)",
               border: "1px solid rgba(23,138,76,.22)",
@@ -792,7 +792,7 @@ export default function TransparansiTab() {
               className="fnt"
               style={{
                 margin: "10px 0 12px",
-                fontSize: "clamp(42px,8vw,72px)",
+                fontSize: "calc(clamp(42px,8vw,72px) + 1.5px)",
                 fontWeight: 300,
                 lineHeight: 1,
                 letterSpacing: "-.035em",
@@ -808,7 +808,7 @@ export default function TransparansiTab() {
                 flexWrap: "wrap",
                 gap: 10,
                 margin: 0,
-                fontSize: 13,
+                fontSize: 14.5,
               }}
             >
               {[
@@ -876,7 +876,7 @@ export default function TransparansiTab() {
                     gap: 16,
                     padding: "8px 0",
                     borderTop: "1px solid rgba(255,253,248,.18)",
-                    fontSize: 13.5,
+                    fontSize: 15,
                   }}
                 >
                   <dt style={{ flex: 1, minWidth: 0, color: "rgba(255,253,248,.85)" }}>
@@ -919,7 +919,7 @@ export default function TransparansiTab() {
                     }}
                   >
                     {fRp(sumber.nilai)}
-                    <span style={{ display: "block", marginTop: 2, fontSize: 11, fontWeight: 600, color: "rgba(255,253,248,.7)" }}>
+                    <span style={{ display: "block", marginTop: 2, fontSize: 12.5, fontWeight: 600, color: "rgba(255,253,248,.7)" }}>
                       {totalMasuk > 0
                         ? `${((sumber.nilai / totalMasuk) * 100).toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", { maximumFractionDigits: 0 })}%`
                         : "0%"}
@@ -957,9 +957,9 @@ export default function TransparansiTab() {
                 "Phase 1 budget · 20 street lights",
               )}
             </h2>
-            <p style={{ margin: 0, fontSize: 13, color: WARNA.teksLembut }}>
+            <p style={{ margin: 0, fontSize: 14.5, color: WARNA.teksLembut }}>
               {teks(bahasa, "Terkumpul", "Raised")}{" "}
-              <strong style={{ color: WARNA.aksi, fontSize: 16 }}>{fRp(danaRab)}</strong>{" "}
+              <strong style={{ color: WARNA.aksi, fontSize: 17.5 }}>{fRp(danaRab)}</strong>{" "}
               {teks(bahasa, "dari", "of")} {fRp(RAB_TARGET)} ·{" "}
               {persenTarget.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
                 maximumFractionDigits: 1,
@@ -1014,7 +1014,7 @@ export default function TransparansiTab() {
               ) : null;
             })}
           </div>
-          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: WARNA.teksSamar }}>
+          <p style={{ margin: "8px 0 0", fontSize: 13, color: WARNA.teksSamar }}>
             {teks(
               bahasa,
               "Batang berwarna = dana yang sudah terpakai per kebutuhan.",
@@ -1065,7 +1065,7 @@ export default function TransparansiTab() {
                       style={{
                         margin: 0,
                         minWidth: 0,
-                        fontSize: 13.5,
+                        fontSize: 15,
                         fontWeight: 700,
                         lineHeight: 1.35,
                         color: WARNA.utama,
@@ -1085,7 +1085,7 @@ export default function TransparansiTab() {
                       />
                       {labelKategori(item.label, bahasa)}
                     </h4>
-                    <strong style={{ flexShrink: 0, fontSize: 12.5, color: WARNA.sedang }}>
+                    <strong style={{ flexShrink: 0, fontSize: 14, color: WARNA.sedang }}>
                       {persen.toLocaleString(bahasa === "en" ? "en-GB" : "id-ID", {
                         maximumFractionDigits: 0,
                       })}
@@ -1116,7 +1116,7 @@ export default function TransparansiTab() {
                       }}
                     />
                   </div>
-                  <p style={{ margin: 0, fontSize: 12, color: WARNA.teksSamar }}>
+                  <p style={{ margin: 0, fontSize: 13.5, color: WARNA.teksSamar }}>
                     {fRp(terpakai)} {teks(bahasa, "dari", "of")} {fRp(item.target)}
                     {terpakai === 0
                       ? teks(bahasa, " · belum terpakai", " · not spent yet")
@@ -1203,7 +1203,7 @@ export default function TransparansiTab() {
                       background: "transparent",
                       color:
                         filterTipe === nilai ? WARNA.pekat : WARNA.teksLembut,
-                      fontSize: 13,
+                      fontSize: 14.5,
                       fontWeight: filterTipe === nilai ? 800 : 600,
                       cursor: "pointer",
                     }}
@@ -1225,13 +1225,13 @@ export default function TransparansiTab() {
                   borderRadius: 99,
                   background: WARNA.permukaan,
                   color: WARNA.pekat,
-                  fontSize: 12.5,
+                  fontSize: 14,
                   fontWeight: 750,
                   cursor: jumlahTampil ? "pointer" : "not-allowed",
                   opacity: jumlahTampil ? 1 : 0.55,
                 }}
               >
-                <ArrowDownCircle size={16} strokeWidth={1.7} />
+                <ArrowDownCircle size={17.5} strokeWidth={1.7} />
                 {filterPeriode === "semua"
                   ? teks(bahasa, "Unduh CSV", "Download CSV")
                   : teks(bahasa, "Unduh CSV periode ini", "Download CSV for this period")}
@@ -1291,7 +1291,7 @@ export default function TransparansiTab() {
                         filterPeriode === nilai ? WARNA.aksi : "transparent",
                       color:
                         filterPeriode === nilai ? "#FFFDF8" : WARNA.teksLembut,
-                      fontSize: 13,
+                      fontSize: 14.5,
                       fontWeight: filterPeriode === nilai ? 800 : 650,
                       cursor: "pointer",
                       whiteSpace: "nowrap",
@@ -1308,7 +1308,7 @@ export default function TransparansiTab() {
                   gap: 8,
                 }}
               >
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: WARNA.teksSamar }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 13, fontWeight: 700, color: WARNA.teksSamar }}>
                   {teks(bahasa, "Bulan", "Month")}
                   <select
                     aria-label={teks(bahasa, "Pilih bulan", "Choose month")}
@@ -1325,7 +1325,7 @@ export default function TransparansiTab() {
                       border: `1px solid ${filterPeriode === "pilih" ? WARNA.aksi : WARNA.garis}`,
                       background: WARNA.permukaan,
                       color: WARNA.teks,
-                      fontSize: 13.5,
+                      fontSize: 15,
                       fontWeight: 650,
                     }}
                   >
@@ -1336,7 +1336,7 @@ export default function TransparansiTab() {
                     ))}
                   </select>
                 </label>
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: WARNA.teksSamar }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 13, fontWeight: 700, color: WARNA.teksSamar }}>
                   {teks(bahasa, "Tahun", "Year")}
                   <select
                     aria-label={teks(bahasa, "Pilih tahun", "Choose year")}
@@ -1353,7 +1353,7 @@ export default function TransparansiTab() {
                       border: `1px solid ${filterPeriode === "pilih" ? WARNA.aksi : WARNA.garis}`,
                       background: WARNA.permukaan,
                       color: WARNA.teks,
-                      fontSize: 13.5,
+                      fontSize: 15,
                       fontWeight: 650,
                     }}
                   >
@@ -1367,7 +1367,7 @@ export default function TransparansiTab() {
               </div>
             </div>
 
-            <p style={{ margin: "16px 0 10px", fontSize: 13, color: WARNA.teksLembut }}>
+            <p style={{ margin: "16px 0 10px", fontSize: 14.5, color: WARNA.teksLembut }}>
               {teks(bahasa, "Ringkasan", "Summary")} ·{" "}
               <strong style={{ color: WARNA.pekat }}>{labelPeriode}</strong>
             </p>
@@ -1412,13 +1412,13 @@ export default function TransparansiTab() {
                     border: `1px solid ${WARNA.garis}`,
                   }}
                 >
-                  <dt style={{ fontSize: 11.5, lineHeight: 1.35, color: WARNA.teksSamar }}>
+                  <dt style={{ fontSize: 13, lineHeight: 1.35, color: WARNA.teksSamar }}>
                     {item.label}
                   </dt>
                   <dd
                     style={{
                       margin: "5px 0 0",
-                      fontSize: "clamp(14px,2.4vw,17px)",
+                      fontSize: "calc(clamp(14px,2.4vw,17px) + 1.5px)",
                       fontWeight: 800,
                       lineHeight: 1.25,
                       color: item.warna,
@@ -1457,7 +1457,7 @@ export default function TransparansiTab() {
                     className="fnt"
                     style={{
                       margin: 0,
-                      fontSize: 19,
+                      fontSize: 20.5,
                       fontWeight: 500,
                       color: WARNA.utama,
                     }}
@@ -1467,7 +1467,7 @@ export default function TransparansiTab() {
                   <strong
                     style={{
                       flexShrink: 0,
-                      fontSize: 13,
+                      fontSize: 14.5,
                       color:
                         grup.subtotal < 0 ? WARNA.bahaya : WARNA.sedang,
                     }}
@@ -1493,7 +1493,7 @@ export default function TransparansiTab() {
                         dateTime={item.tanggal}
                         style={{
                           paddingTop: 2,
-                          fontSize: 12.5,
+                          fontSize: 14,
                           color: WARNA.teksSamar,
                           whiteSpace: "nowrap",
                         }}
@@ -1504,7 +1504,7 @@ export default function TransparansiTab() {
                         <p
                           style={{
                             margin: 0,
-                            fontSize: 14,
+                            fontSize: 15.5,
                             fontWeight: 600,
                             lineHeight: 1.5,
                             color: WARNA.teks,
@@ -1516,7 +1516,7 @@ export default function TransparansiTab() {
                         <p
                           style={{
                             margin: "4px 0 0",
-                            fontSize: 12,
+                            fontSize: 13.5,
                             color: WARNA.teksSamar,
                           }}
                         >
@@ -1530,7 +1530,7 @@ export default function TransparansiTab() {
                         <strong
                           style={{
                             display: "block",
-                            fontSize: 14,
+                            fontSize: 15.5,
                             color:
                               item.tipe === "masuk"
                                 ? WARNA.aksi
@@ -1543,7 +1543,7 @@ export default function TransparansiTab() {
                           style={{
                             display: "block",
                             marginTop: 4,
-                            fontSize: 11.5,
+                            fontSize: 13,
                             color: WARNA.teksSamar,
                           }}
                         >
@@ -1563,7 +1563,7 @@ export default function TransparansiTab() {
                   padding: "34px 18px",
                   textAlign: "center",
                   color: WARNA.teksSamar,
-                  fontSize: 13.5,
+                  fontSize: 15,
                 }}
               >
                 {statusData === "memuat"
@@ -1600,7 +1600,7 @@ export default function TransparansiTab() {
                 marginTop: 14,
               }}
             >
-              <p style={{ margin: 0, fontSize: 12.5, color: WARNA.teksSamar }}>
+              <p style={{ margin: 0, fontSize: 14, color: WARNA.teksSamar }}>
                 {teks(
                   bahasa,
                   `Menampilkan ${jumlahTerlihat} dari ${jumlahTampil} transaksi`,
@@ -1620,7 +1620,7 @@ export default function TransparansiTab() {
                     border: `1px solid ${WARNA.garis}`,
                     background: WARNA.permukaan,
                     color: WARNA.pekat,
-                    fontSize: 13,
+                    fontSize: 14.5,
                     fontWeight: 800,
                     cursor: "pointer",
                   }}
@@ -1634,7 +1634,7 @@ export default function TransparansiTab() {
           <p
             style={{
               margin: "14px 2px 0",
-              fontSize: 12.5,
+              fontSize: 14,
               lineHeight: 1.65,
               color: WARNA.teksLembut,
             }}
@@ -1669,7 +1669,7 @@ export default function TransparansiTab() {
             className="fnt"
             style={{
               margin: "0 0 6px",
-              fontSize: "clamp(26px,4vw,36px)",
+              fontSize: "calc(clamp(26px,4vw,36px) + 1.5px)",
               fontWeight: 400,
               letterSpacing: "-.02em",
               color: "#FFFDF8",
@@ -1680,7 +1680,7 @@ export default function TransparansiTab() {
           <p
             style={{
               margin: "0 0 20px",
-              fontSize: 13.5,
+              fontSize: 15,
               lineHeight: 1.6,
               color: "rgba(255,253,248,.82)",
             }}
@@ -1730,7 +1730,7 @@ export default function TransparansiTab() {
                 <h3
                   style={{
                     margin: "0 0 5px",
-                    fontSize: 14.5,
+                    fontSize: 16,
                     fontWeight: 750,
                     color: "#FFFDF8",
                   }}
@@ -1740,7 +1740,7 @@ export default function TransparansiTab() {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: 12,
+                    fontSize: 13.5,
                     lineHeight: 1.6,
                     color: "rgba(255,253,248,.82)",
                     whiteSpace: "pre-wrap",
@@ -1770,7 +1770,7 @@ export default function TransparansiTab() {
                         tersalin === metode.id
                           ? "var(--warna-utama-pekat)"
                           : "#FFFDF8",
-                      fontSize: 11,
+                      fontSize: 12.5,
                       fontWeight: 800,
                       letterSpacing: ".04em",
                       cursor: "pointer",
@@ -1778,7 +1778,7 @@ export default function TransparansiTab() {
                     }}
                   >
                     {tersalin === metode.id && (
-                      <CheckCircle size={14} strokeWidth={1.7} />
+                      <CheckCircle size={15.5} strokeWidth={1.7} />
                     )}
                     {tersalin === metode.id
                       ? teks(bahasa, "TERSALIN", "COPIED")
@@ -1796,7 +1796,7 @@ export default function TransparansiTab() {
                       borderRadius: 99,
                       background: "#FFFDF8",
                       color: "var(--warna-utama-pekat)",
-                      fontSize: 11,
+                      fontSize: 12.5,
                       fontWeight: 800,
                       letterSpacing: ".04em",
                       textDecoration: "none",

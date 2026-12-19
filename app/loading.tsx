@@ -19,7 +19,7 @@ export default function Loading() {
           margin: "0 auto 16px",
         }} />
         <p style={{
-          fontSize: 12,
+          fontSize: 13.5,
           fontWeight: 700,
           letterSpacing: ".12em",
           textTransform: "uppercase",

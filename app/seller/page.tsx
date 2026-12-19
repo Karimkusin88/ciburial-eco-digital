@@ -169,27 +169,27 @@ export default function SellerLoginPage() {
     <div className="min-h-screen bg-[var(--warna-latar)] flex flex-col font-sans">
       <header className="p-4 flex items-center gap-4">
         <button onClick={() => router.push("/")} className="w-11 h-11 rounded-full bg-[var(--warna-permukaan)] shadow-sm flex items-center justify-center text-[var(--warna-utama)]">
-          <ArrowLeft size={20} />
+          <ArrowLeft size={21.5} />
         </button>
         <span className="font-bold text-[var(--warna-teks)]">Kembali</span>
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center p-6 max-w-md mx-auto w-full text-center">
         <div className="w-20 h-20 bg-[var(--warna-utama-pekat)] rounded-full flex items-center justify-center text-white mb-6 ">
-          <Store size={36} />
+          <Store size={37.5} />
         </div>
         
         <h1 className="fnt text-3xl font-bold text-[var(--warna-teks)] mb-2">Masuk sebagai penjual</h1>
-        <p className="text-[var(--warna-teks-lembut)] mb-8 text-[15px]">
+        <p className="text-[var(--warna-teks-lembut)] mb-8 text-[16.5px]">
           Untuk penjual warga Ciburial yang sudah didaftarkan admin: tempel e-KTP di belakang HP lalu masukkan kode verifikasi WhatsApp toko, atau masuk dengan nomor WhatsApp terdaftar pakai kode OTP / password.
         </p>
-        <p className="text-[var(--warna-teks-lembut)] -mt-4 mb-8 text-[13px]">
+        <p className="text-[var(--warna-teks-lembut)] -mt-4 mb-8 text-[14.5px]">
           Belum terdaftar atau butuh bantuan marketplace? Email <a href="mailto:marketplace@ciburial.org" className="font-bold text-[var(--warna-utama)]">marketplace@ciburial.org</a>
         </p>
 
         {error && (
           <div className="w-full bg-[var(--warna-bahaya-latar)] border border-[var(--warna-garis)] text-[var(--warna-bahaya)] p-4 rounded-xl mb-6 text-sm flex items-start gap-3 text-left">
-            <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+            <AlertTriangle size={19.5} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -214,20 +214,20 @@ export default function SellerLoginPage() {
           <>
             <button 
               onClick={scanning ? stopNFC : startNFC}
-              className={`w-full py-4 rounded-2xl font-bold text-[16px] flex items-center justify-center gap-3 transition-all ${
+              className={`w-full py-4 rounded-2xl font-bold text-[17.5px] flex items-center justify-center gap-3 transition-all ${
                 scanning 
                   ? "bg-[var(--warna-bahaya-latar)] text-[var(--warna-bahaya)] border-2 border-[var(--warna-bahaya)]"
                   : "btn-heroic"
               }`}
             >
-              <CreditCard size={20} className={scanning ? "animate-pulse" : ""} />
+              <CreditCard size={21.5} className={scanning ? "animate-pulse" : ""} />
               {scanning ? "Batal" : "Tempel e-KTP"}
             </button>
 
             <div className="mt-6"><AnimasiTempelKartu scanning={scanning} label="Penjual" /><p className="text-[var(--warna-utama)] font-semibold mt-2">{scanning ? "Tempelkan e-KTP di belakang HP, tahan sampai terbaca…" : "Aktifkan pemindai lalu tempelkan e-KTP"}</p></div>
             {nfcTantangan && (
               <div className="w-full bg-[var(--warna-permukaan)] p-6 rounded-2xl shadow-sm border border-[var(--warna-garis)] text-left mt-6">
-                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Kode verifikasi dari WhatsApp toko{nfcWaAkhir ? ` (…${nfcWaAkhir})` : ""}</label>
+                <label className="block text-[13.5px] font-bold text-[var(--warna-utama)] mb-2">Kode verifikasi dari WhatsApp toko{nfcWaAkhir ? ` (…${nfcWaAkhir})` : ""}</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -235,12 +235,12 @@ export default function SellerLoginPage() {
                   maxLength={6}
                   value={nfcOtp}
                   onChange={e => setNfcOtp(e.target.value.replace(/\D/g, ""))}
-                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[20px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[21.5px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
                 />
                 <button
                   onClick={handleVerifyNfcOtp}
                   disabled={loginLoading || nfcOtp.length < 6}
-                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[16.5px] disabled:opacity-50"
                 >
                   {loginLoading ? "Memeriksa…" : "Periksa kode & masuk"}
                 </button>
@@ -267,16 +267,16 @@ export default function SellerLoginPage() {
             </div>
             {waMode === "password" ? (
               <div>
-                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp terdaftar</label>
+                <label className="block text-[13.5px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp terdaftar</label>
                 <input
                   type="tel"
                   autoComplete="username"
                   placeholder="Contoh: 08123456789"
                   value={loginForm.no_wa}
                   onChange={e => setLoginForm({...loginForm, no_wa: e.target.value})}
-                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[15px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[16.5px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
                 />
-                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Password penjual</label>
+                <label className="block text-[13.5px] font-bold text-[var(--warna-utama)] mb-2">Password penjual</label>
                 <input
                   type="password"
                   autoComplete="current-password"
@@ -284,16 +284,16 @@ export default function SellerLoginPage() {
                   value={loginForm.password}
                   onChange={e => setLoginForm({...loginForm, password: e.target.value})}
                   onKeyDown={e => { if (e.key === "Enter") handleLoginPassword(); }}
-                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[15px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-6"
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[16.5px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-6"
                 />
                 <button
                   onClick={handleLoginPassword}
                   disabled={loginLoading || !loginForm.no_wa || !loginForm.password}
-                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[16.5px] disabled:opacity-50"
                 >
                   {loginLoading ? "Memeriksa…" : "Masuk"}
                 </button>
-                <p className="text-[12px] text-center text-[var(--warna-teks-lembut)] mt-4">
+                <p className="text-[13.5px] text-center text-[var(--warna-teks-lembut)] mt-4">
                   Belum punya password atau lupa?{" "}
                   <span onClick={() => { setWaMode("otp"); setLoginStep("phone"); setError(""); }} className="text-[var(--warna-aksi)] font-bold cursor-pointer inline-flex items-center min-h-[44px]">Masuk pakai kode OTP</span>
                   , lalu atur password di dashboard.
@@ -301,41 +301,41 @@ export default function SellerLoginPage() {
               </div>
             ) : loginStep === "phone" ? (
               <div>
-                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp</label>
+                <label className="block text-[13.5px] font-bold text-[var(--warna-utama)] mb-2">Nomor WhatsApp</label>
                 <input 
                   type="tel" 
                   placeholder="Contoh: 08123456789" 
                   value={loginForm.no_wa}
                   onChange={e => setLoginForm({...loginForm, no_wa: e.target.value})}
-                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[15px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-6"
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[16.5px] outline-none transition-all focus:border-[var(--warna-aksi)] mb-6"
                 />
                 <button 
                   onClick={handleSendOtp}
                   disabled={loginLoading || !loginForm.no_wa}
-                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[16.5px] disabled:opacity-50"
                 >
                   {loginLoading ? "Memeriksa nomor…" : "Kirim kode masuk"}
                 </button>
               </div>
             ) : (
               <div>
-                <label className="block text-[12px] font-bold text-[var(--warna-utama)] mb-2">Kode masuk dari WhatsApp</label>
+                <label className="block text-[13.5px] font-bold text-[var(--warna-utama)] mb-2">Kode masuk dari WhatsApp</label>
                 <input 
                   type="text" 
                   placeholder="6 angka" 
                   maxLength={6}
                   value={loginForm.otp}
                   onChange={e => setLoginForm({...loginForm, otp: e.target.value.replace(/\D/g, "")})}
-                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[20px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
+                  className="w-full p-4 rounded-xl border-2 border-[var(--warna-garis)] text-[21.5px] text-center tracking-[0.5em] font-bold outline-none transition-all focus:border-[var(--warna-aksi)] mb-4"
                 />
-                <p className="text-[12px] text-center text-[var(--warna-teks-lembut)] mb-6">
+                <p className="text-[13.5px] text-center text-[var(--warna-teks-lembut)] mb-6">
                   Kode dikirim ke WhatsApp {loginForm.no_wa} <br/>
                   <span onClick={() => setLoginStep("phone")} className="text-[var(--warna-aksi)] font-bold cursor-pointer inline-flex items-center min-h-[44px] mt-1">Ganti Nomor</span>
                 </p>
                 <button 
                   onClick={handleVerifyOtp}
                   disabled={loginLoading || loginForm.otp.length < 6}
-                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[15px] disabled:opacity-50"
+                  className="w-full btn-heroic py-4 rounded-xl font-bold text-[16.5px] disabled:opacity-50"
                 >
                   {loginLoading ? "Memeriksa…" : "Periksa kode & masuk"}
                 </button>

@@ -18,9 +18,9 @@ export default function HidupKampung({
   const saldo = transaksi.reduce((s, t) => s + (t.tipe === "masuk" ? t.jumlah : -t.jumlah), 0);
 
   const angka = [
-    { icon: <Users size={20} strokeWidth={1.6} />, nilai: jiwa === null ? "…" : jiwa.toLocaleString("id-ID"), label: "jiwa" },
-    { icon: <Recycle size={20} strokeWidth={1.6} />, nilai: sampahKg === null ? "…" : `${sampahKg.toLocaleString("id-ID")} kg`, label: "bank sampah" },
-    { icon: <Wallet size={20} strokeWidth={1.6} />, nilai: transaksi.length ? fRp(saldo) : "—", label: "saldo kas" },
+    { icon: <Users size={21.5} strokeWidth={1.6} />, nilai: jiwa === null ? "…" : jiwa.toLocaleString("id-ID"), label: "jiwa" },
+    { icon: <Recycle size={21.5} strokeWidth={1.6} />, nilai: sampahKg === null ? "…" : `${sampahKg.toLocaleString("id-ID")} kg`, label: "bank sampah" },
+    { icon: <Wallet size={21.5} strokeWidth={1.6} />, nilai: transaksi.length ? fRp(saldo) : "—", label: "saldo kas" },
   ];
 
   return (
