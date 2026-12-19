@@ -20,7 +20,7 @@ const KELOMPOK: { judul: string; judulEn: string; isi: Layanan[] }[] = [
     judulEn: "Health and family",
     isi: [
       { judul: "Posyandu", judulEn: "Posyandu", desc: "Grafik anak, jadwal, imunisasi", descEn: "Child charts, schedule, immunization", href: "/posyandu", ikon: "sehat" },
-      { judul: "Ruang Belajar", judulEn: "Learning Space", desc: "Buku, video, dokumen warga", descEn: "Books, videos, resident documents", href: "/learning-hub", ikon: "buku" },
+      { judul: "Ruang Belajar", judulEn: "Learning Space", desc: "Buku, video, contoh surat warga", descEn: "Books, videos, sample resident letters", href: "/learning-hub", ikon: "buku" },
     ],
   },
   {

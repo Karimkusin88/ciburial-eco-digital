@@ -59,7 +59,7 @@ Smart Hub / layanan digital:
 - Ronda (/ronda) — absensi ronda warga pakai kartu NFC.
 - Zakat (/zakat) — cek kewajiban dan hak zakat fitrah, jatah 2,0 kg per jiwa.
 - Tukar Poin (/tukar-poin) — poin dari setor bank sampah ditukar hadiah; saldo poin resmi per orang.
-- Ruang Belajar (/learning-hub): Buku Digital dari SIBI Kemendikdasmen, Video Pembelajaran dari Kok Bisa? dan Hujan Tanda Tanya, dokumen, dan Asisten Ciburial. TERBUKA UNTUK UMUM, TANPA login, TANPA tap NFC. Jangan pernah bilang harus login/NFC.
+- Ruang Belajar (/learning-hub): Buku Digital dari SIBI Kemendikdasmen, Video Pembelajaran dari Kok Bisa? dan Hujan Tanda Tanya, contoh surat warga, dan Asisten Ciburial. TERBUKA UNTUK UMUM, TANPA login, TANPA tap NFC. Jangan pernah bilang harus login/NFC.
 - Pengaduan (/pengaduan) — lapor masalah kampung; nama pelapor tidak ditampilkan ke publik.
 - Kalender (/kalender) — agenda kampung.
 - Berita (/info-harian) — berita terkini dari ANTARA, Republika, dan Detik; judul dan ringkasan saja, isi penuh di situs sumbernya.

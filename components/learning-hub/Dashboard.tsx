@@ -1,62 +1,193 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { urlAman } from "@/lib/url-aman";
+import { useBahasa, t as teks, type Bahasa } from "@/lib/bahasa";
 import {
-  Smartphone, PlaySquare, FileText, Bot,
-  Search, Bookmark, CheckCircle,
-  ArrowLeft, Inbox, ChevronRight
+  BookOpen, PlaySquare, FileText, Bot, Search, CheckCircle, Inbox,
 } from "@/components/ui/IkonTangan";
 import { supabase, isSupabaseReady } from "@/lib/supabase";
 import { TEMPLAT_SURAT } from "./templatSurat";
-import { AKTIVITAS_LEARNING, PLAFON_POIN_LEARNING_HARIAN, POIN_LEARNING_PER_SESI, type AktivitasLearning } from "@/lib/ecoReward";
+import {
+  AKTIVITAS_LEARNING,
+  PLAFON_POIN_LEARNING_HARIAN,
+  POIN_LEARNING_PER_SESI,
+  type AktivitasLearning,
+} from "@/lib/ecoReward";
 
-interface User { id: string; nama: string; kk_id: string; saldo_poin: number; nfc_id?: string; tipe: "warga" | "external" }
+interface User {
+  id: string;
+  nama: string;
+  kk_id: string;
+  saldo_poin: number;
+  nfc_id?: string;
+  tipe: "warga" | "external";
+}
 
-// Warna ikon: token DESAIN-CIBURIAL.md saja, bukan hex liar per menu.
-const FEATURES = [
-  { key: "ebook", icon: <Smartphone size={24} />, title: "Buku Digital", desc: "Buku SIBI Kemendikdasmen, gratis", color: "var(--warna-info)" },
-  { key: "video", icon: <PlaySquare size={24} />, title: "Video Pembelajaran", desc: "Kok Bisa? dan Hujan Tanda Tanya", color: "var(--warna-utama-sedang)" },
-  { key: "dokumen", icon: <FileText size={24} />, title: "Dokumen & PDF", desc: "Panduan teknis, aturan, dan proposal desa", color: "var(--warna-bahaya)" },
-  { key: "ai", icon: <Bot size={24} />, title: "Asisten Ciburial", desc: "Tanya soal kampung dan layanan Ciburial", color: "var(--warna-aksi)" },
-];
+interface Buku {
+  id: string;
+  judul: string;
+  penulis?: string;
+  kategori?: string;
+  jenis_buku?: string;
+  file_url?: string;
+  foto_sampul?: string | null;
+  sumber?: string;
+}
 
+interface Video {
+  id: string;
+  judul: string;
+  url: string;
+  kategori?: string;
+  sumber?: string;
+  durasi?: string;
+}
 
-export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout: () => void; showToast: (m: string, ok?: boolean) => void }) {
-  const [activeTab, setActiveTab] = useState<string | null>(null);
-  const [books, setBooks] = useState<any[]>([]);
-  const [videos, setVideos] = useState<any[]>([]);
-  const [docs, setDocs] = useState<any[]>([]);
+interface Dokumen {
+  id: string;
+  judul: string;
+  url: string;
+  tipe?: string;
+  ukuran?: string;
+}
+
+type Tab = "awal" | "buku" | "video" | "surat" | "asisten" | "hasil";
+
+const RAK = ["Buku Anak", "SD/MI", "SMP/MTs", "SMA/SMK", "Bacaan Umum"];
+const KANAL = ["Kok Bisa?", "Hujan Tanda Tanya"];
+
+function namaRak(bahasa: Bahasa, rak: string) {
+  if (rak === "Buku Anak") return teks(bahasa, rak, "Children's Books");
+  if (rak === "Bacaan Umum") return teks(bahasa, rak, "General Reading");
+  return rak;
+}
+
+function getYtId(url: string) {
+  if (!url) return null;
+  const match = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+  return match && match[2].length === 11 ? match[2] : null;
+}
+
+export function Dashboard({
+  user,
+  onLogout,
+  showToast,
+}: {
+  user: User;
+  onLogout: () => void;
+  showToast: (m: string, ok?: boolean) => void;
+}) {
+  const [bahasa] = useBahasa();
+  const [tab, setTab] = useState<Tab>("awal");
+  const [books, setBooks] = useState<Buku[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [docs, setDocs] = useState<Dokumen[]>([]);
+  const [memuat, setMemuat] = useState(true);
+  const [gagalMuat, setGagalMuat] = useState(false);
   const [poinUser, setPoinUser] = useState(user.saldo_poin || 0);
   const [searchQuery, setSearchQuery] = useState("");
-  const [rakTerbuka, setRakTerbuka] = useState<Set<string>>(new Set());
+  const [rakAktif, setRakAktif] = useState("Semua");
+  const [kanalAktif, setKanalAktif] = useState("Semua");
+  const [jumlahRak, setJumlahRak] = useState<Record<string, number>>({});
   const [suratTerbuka, setSuratTerbuka] = useState<string | null>(null);
-  // Aktivitas yang sesinya sudah diselesaikan pada kunjungan ini
-  // (server tetap penentu akhir: sekali per aktivitas per hari WIB).
   const [sesiSelesai, setSesiSelesai] = useState<Set<string>>(new Set());
   const [sesiMengirim, setSesiMengirim] = useState<string | null>(null);
 
   useEffect(() => {
-    // Buku Digital dan Video Pembelajaran dari sumber bahasa Indonesia
-    // otomatis saja (SIBI Kemendikdasmen + Kok Bisa?/Hujan Tanda Tanya).
+    let batal = false;
     fetch("/api/learning-hub/konten")
-      .then(r => r.json())
-      .then(d => {
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (batal) return;
         if (Array.isArray(d.ebook)) setBooks(d.ebook);
         if (Array.isArray(d.video)) setVideos(d.video);
+        setGagalMuat(false);
       })
-      .catch(() => {});
-    if (!isSupabaseReady()) return;
-    supabase.from("dokumen_hub").select("*").order("created_at", { ascending: false })
-      .then(({ data }) => { if (data) setDocs(data); });
+      .catch(() => {
+        if (!batal) setGagalMuat(true);
+      })
+      .finally(() => {
+        if (!batal) setMemuat(false);
+      });
+
+    if (isSupabaseReady()) {
+      supabase
+        .from("dokumen_hub")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .then(({ data }) => {
+          if (!batal && data) setDocs(data as Dokumen[]);
+        });
+    }
+    return () => {
+      batal = true;
+    };
   }, []);
 
-  // Poin hanya dari sesi yang diselesaikan secara eksplisit lewat
-  // tombol "Selesaikan sesi" di tiap layanan — membuka menu tidak
-  // memberi poin. Server menegakkan allowlist aktivitas, sekali per
-  // aktivitas per hari WIB, dan plafon poin harian.
+  const eBooks = useMemo(
+    () => books.filter((b) => !b.jenis_buku || b.jenis_buku === "ebook"),
+    [books],
+  );
+  const bukuAnak = useMemo(
+    () => eBooks.filter((b) => b.kategori === "Buku Anak"),
+    [eBooks],
+  );
+  const sampulKipas = useMemo(() => {
+    const pilihan = ["Gelembung Gupita", "Pulang", "Istana Rapuh Bawah Laut"]
+      .map((judul) => eBooks.find((b) => b.judul === judul && b.foto_sampul))
+      .filter(Boolean) as Buku[];
+    if (pilihan.length === 3) return pilihan;
+    return [...pilihan, ...bukuAnak.filter((b) => b.foto_sampul && !pilihan.includes(b))].slice(0, 3);
+  }, [bukuAnak, eBooks]);
+
+  const kata = searchQuery.trim().toLowerCase();
+  const bukuHasil = useMemo(
+    () =>
+      eBooks.filter((b) =>
+        `${b.judul} ${b.penulis || ""} ${b.kategori || ""} ${b.sumber || ""}`
+          .toLowerCase()
+          .includes(kata),
+      ),
+    [eBooks, kata],
+  );
+  const videoHasil = useMemo(
+    () =>
+      videos.filter((v) =>
+        `${v.judul} ${v.kategori || ""} ${v.sumber || ""}`.toLowerCase().includes(kata),
+      ),
+    [videos, kata],
+  );
+
+  function pindahTab(berikut: Tab) {
+    setTab(berikut);
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
+  function cariGlobal(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!searchQuery.trim()) return;
+    pindahTab("hasil");
+  }
+
+  function bukaRak(rak: string) {
+    setRakAktif(rak);
+    setSearchQuery("");
+    pindahTab("buku");
+  }
+
   async function selesaikanSesi(aktivitas: AktivitasLearning) {
     if (user.tipe !== "warga" || !user.nfc_id) {
-      showToast("Poin sesi hanya untuk warga berkartu. Masuk dengan Kartu Warga untuk mengumpulkan poin.", false);
+      showToast(
+        teks(
+          bahasa,
+          "Poin sesi hanya untuk warga berkartu. Masuk dengan e-KTP untuk mengumpulkan poin.",
+          "Session points are only for residents with a card. Sign in with an e-KTP to collect points.",
+        ),
+        false,
+      );
       return;
     }
     if (sesiMengirim) return;
@@ -69,248 +200,606 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        showToast(data.error || "Sesi belum tercatat. Coba lagi sebentar.", false);
+        showToast(
+          data.error ||
+            teks(bahasa, "Sesi belum tercatat. Coba lagi sebentar.", "The session has not been recorded yet. Please try again in a moment."),
+          false,
+        );
         return;
       }
-      setSesiSelesai(prev => new Set(prev).add(aktivitas));
+      setSesiSelesai((prev) => new Set(prev).add(aktivitas));
       if (data.poin > 0) {
-        setPoinUser(prev => (typeof data.saldo_poin === "number" ? data.saldo_poin : prev + data.poin));
+        setPoinUser((prev) => (typeof data.saldo_poin === "number" ? data.saldo_poin : prev + data.poin));
       }
-      showToast(data.pesan || (data.poin > 0 ? `+${data.poin} poin.` : "Sesi tercatat."));
+      showToast(
+        data.pesan ||
+          (data.poin > 0
+            ? `+${data.poin} ${teks(bahasa, "poin", "points")}.`
+            : teks(bahasa, "Sesi tercatat.", "Session recorded.")),
+      );
     } catch {
-      showToast("Gagal menghubungi server. Sesi belum tercatat, coba lagi.", false);
+      showToast(
+        teks(
+          bahasa,
+          "Gagal menghubungi server. Sesi belum tercatat, coba lagi.",
+          "Failed to reach the server. The session has not been recorded yet, please try again.",
+        ),
+        false,
+      );
     } finally {
       setSesiMengirim(null);
     }
   }
 
   const tombolSelesai = (aktivitas: AktivitasLearning) => {
-    if (user.tipe !== "warga") return null; // publik tanpa login: tanpa poin/sesi
+    if (user.tipe !== "warga") return null;
     const selesai = sesiSelesai.has(aktivitas);
     const mengirim = sesiMengirim === aktivitas;
     return (
-      <div style={{ marginTop: 28, padding: "18px 20px", borderRadius: 16, background: "var(--warna-sukses-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
-        <div style={{ flex: "1 1 240px", fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.6 }}>
-          Sudah selesai belajar di {AKTIVITAS_LEARNING[aktivitas]}? Selesaikan sesinya untuk mencatat{" "}
-          <strong style={{ color: "var(--warna-teks)" }}>+{POIN_LEARNING_PER_SESI} poin</strong> ke saldo kamu.
-          Sekali per aktivitas per hari, maksimal {PLAFON_POIN_LEARNING_HARIAN} poin Ruang Belajar per hari.
+      <div className="lh-session">
+        <div style={{ flex: "1 1 240px", fontSize: 13, color: "var(--warna-teks-lembut)", lineHeight: 1.6 }}>
+          {teks(bahasa, "Sudah selesai belajar di", "Finished learning in")} {AKTIVITAS_LEARNING[aktivitas]}?{" "}
+          {teks(bahasa, "Selesaikan sesinya untuk mencatat", "Complete the session to record")}{" "}
+          <strong style={{ color: "var(--warna-teks)" }}>
+            +{POIN_LEARNING_PER_SESI} {teks(bahasa, "poin", "points")}
+          </strong>{" "}
+          {teks(bahasa, "ke saldo kamu.", "to your balance.")}{" "}
+          {teks(
+            bahasa,
+            `Sekali per aktivitas per hari, maksimal ${PLAFON_POIN_LEARNING_HARIAN} poin Ruang Belajar per hari.`,
+            `Once per activity per day, up to ${PLAFON_POIN_LEARNING_HARIAN} Learning Space points per day.`,
+          )}
         </div>
         <button
-          className="lh-btn"
+          type="button"
+          className="lh-btn lh-primary-btn"
           disabled={selesai || mengirim}
           onClick={() => selesaikanSesi(aktivitas)}
           style={{
-            padding: "12px 22px", borderRadius: 12, border: "none", minHeight: 44,
-            background: selesai ? "var(--warna-sukses-latar)" : "var(--warna-aksi)",
-            color: selesai ? "var(--warna-sukses)" : "var(--warna-latar)",
-            fontSize: 14, fontWeight: 700,
+            background: selesai ? "var(--warna-permukaan)" : undefined,
+            color: selesai ? "var(--warna-sukses)" : undefined,
             cursor: selesai || mengirim ? "default" : "pointer",
-            display: "flex", alignItems: "center", gap: 8,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
           }}
         >
           <CheckCircle size={16} />
-          {selesai ? "Sesi selesai" : mengirim ? "Mencatat…" : "Selesaikan sesi"}
+          {selesai
+            ? teks(bahasa, "Sesi selesai", "Session completed")
+            : mengirim
+              ? teks(bahasa, "Mencatat…", "Recording…")
+              : teks(bahasa, "Selesaikan sesi", "Complete session")}
         </button>
       </div>
     );
   };
 
-  const backBtn = <button className="lh-btn" onClick={() => setActiveTab(null)} style={{ padding: "10px 18px", borderRadius: 99, minHeight: 44, background: "var(--warna-permukaan-lembut)", color: "var(--warna-teks-lembut)", fontSize: 12, fontWeight: 600, marginBottom: 20, border: "1px solid var(--warna-garis)", display: "flex", alignItems: "center", gap: 6 }}><ArrowLeft size={14}/> Kembali ke Menu</button>;
-  const empty = (t: string) => <div style={{ textAlign: "center", padding: "56px 20px", color: "var(--warna-teks-samar)", fontSize: 14, opacity: .6, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}><Inbox size={40} style={{ opacity: .3 }}/>{t}</div>;
-  const secTitle = (t: string, icon?: React.ReactNode) => <h3 className="fnt" style={{ fontSize: "clamp(26px,4vw,32px)", fontWeight: 500, color: "var(--warna-utama)", marginBottom: 18, display: "flex", alignItems: "center", gap: 10 }}>{icon} {t}</h3>;
-  const searchBar = (
-    <div className="lh-search"><div style={{ position: "relative" }}>
-      <input 
-        type="text" 
-        placeholder="Cari judul, penulis, atau kategori..." 
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        style={{ width: "100%", padding: "14px 20px 14px 44px", borderRadius: 14, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", fontSize: 15, outline: "none", color: "var(--warna-teks)", boxShadow: "var(--bayangan-kartu)", WebkitAppearance: "none" }}
-      />
-      <Search size={18} style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "var(--warna-aksi)" }} />
-    </div></div>
+  const kosong = (pesan: string) => (
+    <div className="lh-empty">
+      <Inbox size={40} style={{ opacity: 0.35 }} />
+      <span>{pesan}</span>
+    </div>
   );
 
-  function getYtId(url: string) {
-    if (!url) return null;
-    const match = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
-    return (match && match[2].length === 11) ? match[2] : null;
-  }
+  const skeletonBuku = (jumlah = 6) => (
+    <div className="lh-shelf" aria-label={teks(bahasa, "Memuat buku", "Loading books")}>
+      {Array.from({ length: jumlah }).map((_, i) => (
+        <div key={i} aria-hidden="true">
+          <div className="lh-skeleton lh-skeleton-cover" />
+          <div className="lh-skeleton lh-skeleton-line" />
+          <div className="lh-skeleton lh-skeleton-line pendek" />
+        </div>
+      ))}
+    </div>
+  );
 
-  function renderContent() {
-    if (!activeTab) return (
-      <div className="lh-grid-features" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(280px,100%),1fr))", gap: 16 }}>
-        {FEATURES.map((f, i) => (
-          <button key={f.key} className="lh-feature" onClick={() => { if (f.key === "ai") { window.open("/ai", "_blank"); return; } setActiveTab(f.key); }}
-            style={{ animationDelay: `${i * 60}ms`, animation: "fadeInUp .5s ease both" }}>
-            <div className="lh-feature-ikon" style={{ width: 52, height: 52, borderRadius: 16, background: "var(--warna-permukaan-lembut)", border: "1.5px solid var(--warna-garis)", color: f.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, transition: "transform .3s" }}>{f.icon}</div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--warna-teks)", marginBottom: 4 }}>{f.title}</div>
-              <div style={{ fontSize: 13, color: "var(--warna-teks-samar)", lineHeight: 1.5 }}>{f.desc}</div>
-            </div>
-            <div className="lh-feature-buka" style={{ marginTop: "auto", paddingTop: 8, fontSize: 12, fontWeight: 700, color: f.color, display: "flex", alignItems: "center", gap: 4 }}>Buka <span>→</span></div>
-          </button>
-        ))}
-      </div>
+  const kartuBuku = (b: Buku, tampilKategori = false) => {
+    const href = urlAman(b.file_url || "") || "#";
+    const meta = [b.penulis, tampilKategori && b.kategori ? namaRak(bahasa, b.kategori) : ""]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <a
+        key={b.id}
+        className="lh-book"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${teks(bahasa, "Baca", "Read")} ${b.judul}`}
+      >
+        {b.foto_sampul ? (
+          <img
+            className="lh-book-cover"
+            src={b.foto_sampul}
+            alt={`${teks(bahasa, "Sampul buku", "Book cover")} ${b.judul}`}
+            loading="lazy"
+          />
+        ) : (
+          <div className="lh-book-cover-kosong" aria-hidden="true">
+            <small>{b.kategori ? namaRak(bahasa, b.kategori) : teks(bahasa, "Buku Digital", "Digital Book")}</small>
+            <strong>{b.judul}</strong>
+          </div>
+        )}
+        <h3>{b.judul}</h3>
+        {meta && <span>{meta}</span>}
+      </a>
     );
+  };
 
-    if (activeTab === "ebook") {
-      const eBooks = books.filter(b => b.jenis_buku === "ebook");
-      const filtered = eBooks.filter(b => (b.judul + " " + (b.penulis||"") + " " + (b.kategori||"")).toLowerCase().includes(searchQuery.toLowerCase()));
+  const kartuVideo = (v: Video) => {
+    const ytId = getYtId(v.url);
+    const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
+    return (
+      <a
+        key={v.id}
+        className="lh-video"
+        href={urlAman(v.url) || "#"}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${teks(bahasa, "Tonton", "Watch")} ${v.judul}`}
+      >
+        <div className="lh-thumb">
+          {thumbUrl ? (
+            <img src={thumbUrl} alt={`${teks(bahasa, "Thumbnail video", "Video thumbnail")} ${v.judul}`} loading="lazy" />
+          ) : (
+            <div style={{ aspectRatio: "16/9", display: "grid", placeItems: "center", color: "var(--warna-utama-sedang)" }}>
+              <PlaySquare size={44} />
+            </div>
+          )}
+          <div className="lh-play" aria-hidden="true">
+            <span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+          </div>
+          {v.durasi && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: 8,
+                right: 8,
+                background: "var(--warna-pekat)",
+                color: "var(--warna-latar)",
+                fontSize: 11,
+                fontWeight: 650,
+                padding: "3px 6px",
+                borderRadius: 4,
+              }}
+            >
+              {v.durasi}
+            </div>
+          )}
+        </div>
+        <h3>{v.judul}</h3>
+        <span>{v.kategori || v.sumber || teks(bahasa, "Video Pembelajaran", "Learning Video")}</span>
+      </a>
+    );
+  };
 
-      const renderKartu = (b: any) => (
-            <article key={b.id} className="lh-card" style={{ display: "flex", flexDirection: "column", padding: 8, borderRadius: 14, height: "100%" }}>
-              <div style={{ position: "relative", width: "100%", aspectRatio: "3/4", borderRadius: 10, overflow: "hidden", marginBottom: 8, background: "var(--warna-utama-pekat)", border: "1px solid var(--warna-garis)" }}>
-                {b.foto_sampul ? (
-                  <img src={b.foto_sampul} alt={`Sampul buku ${b.judul}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
-                ) : (
-                  <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", padding: "16px 14px", color: "#FFFDF8" }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--warna-aksen-terang)", marginBottom: "auto" }}>{b.kategori || "Buku Digital"}</div>
-                    <div className="fnt" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</div>
-                  </div>
-                )}
-              </div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--warna-utama-sedang)", marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.kategori || "Umum"}</div>
-              <h4 style={{ fontSize: 12.5, fontWeight: 700, color: "var(--warna-teks)", lineHeight: 1.35, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{b.judul}</h4>
-              <div style={{ fontSize: 10.5, color: "var(--warna-teks-samar)", lineHeight: 1.4, marginBottom: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.penulis || "—"}{b.sumber ? ` · ${b.sumber}` : ""}</div>
-              {b.file_url && (
-                <a href={urlAman(b.file_url) || "#"} target="_blank" rel="noopener noreferrer" style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 36, background: "var(--warna-aksi)", color: "#FFFDF8", padding: "8px 10px", borderRadius: 99, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>
-                  Baca
-                </a>
+  const kotakCari = (placeholder: string) => (
+    <div className="lh-search-box">
+      <span className="lh-search-ikon" aria-hidden="true">
+        <Search size={18} />
+      </span>
+      <input
+        type="search"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+      />
+    </div>
+  );
+
+  function renderAwal() {
+    const jumlahBuku = eBooks.length || 300;
+    const jumlahVideo = videos.length || 30;
+    return (
+      <>
+        <section className="lh-hero">
+          <div>
+            <div className="lh-eyebrow">
+              {teks(bahasa, "Terbuka untuk umum · tanpa login", "Open to everyone · no login")}
+            </div>
+            <h1>
+              {bahasa === "en" ? (
+                <>
+                  What would you
+                  <br />
+                  <em>like to read today?</em>
+                </>
+              ) : (
+                <>
+                  Mau baca apa
+                  <br />
+                  <em>hari ini?</em>
+                </>
               )}
-            </article>
-      );
-      const renderGrid = (list: any[]) => (
-        <div className="lh-book-grid">{list.map(renderKartu)}</div>
-      );
-
-      return (
-        <div>
-          {backBtn}
-          <div style={{marginBottom: 16}}>
-            {secTitle("Rak Buku Digital", <Smartphone size={24} />)}
-            {searchBar}
-            {filtered.length === 0 ? empty("Buku tidak ditemukan") : searchQuery ? renderGrid(filtered) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-                {Array.from(new Set(filtered.map(b => b.kategori || "Umum"))).map(kat => {
-                  const isiRak = filtered.filter(b => (b.kategori || "Umum") === kat);
-                  const terbuka = rakTerbuka.has(kat as string);
-                  return (
-                  <div key={kat as string}>
-                    <div className="lh-rak-judul">
-                      <Bookmark size={16} color="var(--warna-aksi)" /> {kat}
-                      <button
-                        className="lh-btn"
-                        onClick={() => setRakTerbuka(prev => {
-                          const berikut = new Set(prev);
-                          if (berikut.has(kat as string)) berikut.delete(kat as string);
-                          else berikut.add(kat as string);
-                          return berikut;
-                        })}
-                        style={{ marginLeft: "auto", padding: "6px 14px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 12.5, fontWeight: 700 }}
-                      >
-                        {terbuka ? "Sembunyikan" : `Tampilkan semua (${isiRak.length})`}
-                      </button>
-                    </div>
-                    {terbuka ? renderGrid(isiRak) : (
-                      <div className="lh-rak-geser">
-                        {isiRak.map(b => (
-                          <div key={b.id} className="lh-rak-sel">{renderKartu(b)}</div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  );
-                })}
+            </h1>
+            <p>
+              {teks(
+                bahasa,
+                `${jumlahBuku} buku SIBI Kemendikdasmen, ${jumlahVideo} video Kok Bisa? dan Hujan Tanda Tanya, plus contoh surat buat warga. Tinggal pilih, langsung buka.`,
+                `${jumlahBuku} SIBI books from the Ministry of Education, ${jumlahVideo} videos from Kok Bisa? and Hujan Tanda Tanya, plus sample letters for residents. Just choose and open.`,
+              )}
+            </p>
+            <form className="lh-search-hero" onSubmit={cariGlobal}>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={teks(bahasa, "Cari judul buku atau video…", "Search book or video titles…")}
+                aria-label={teks(bahasa, "Cari judul buku atau video", "Search book or video titles")}
+              />
+              <button type="submit">{teks(bahasa, "Cari", "Search")}</button>
+            </form>
+            <div className="lh-chips" aria-label={teks(bahasa, "Rak buku", "Book shelves")}>
+              {RAK.map((rak) => (
+                <button key={rak} type="button" className="lh-chip" onClick={() => bukaRak(rak)}>
+                  {namaRak(bahasa, rak)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lh-fan" aria-hidden={sampulKipas.length === 0}>
+            {memuat ? (
+              <div className="lh-fan-kosong">{teks(bahasa, "Mengambil sampul buku…", "Loading book covers…")}</div>
+            ) : sampulKipas.length ? (
+              sampulKipas.map((b) => (
+                <img key={b.id} src={b.foto_sampul || ""} alt="" loading="eager" />
+              ))
+            ) : (
+              <div className="lh-fan-kosong">
+                {teks(
+                  bahasa,
+                  "Sampul buku belum bisa dimuat. Contoh surat tetap bisa dibuka.",
+                  "Book covers could not be loaded yet. The sample letters are still available.",
+                )}
               </div>
             )}
           </div>
-          {tombolSelesai("ebook")}
-        </div>
-      );
-    }
+        </section>
 
-    if (activeTab === "video") return (
-      <div>
-        {backBtn}
-        {secTitle("Video Pembelajaran", <PlaySquare size={24} />)}
-        {videos.length === 0 ? empty("Video belum tersedia") : (
-          <div className="lh-video-grid">
-            {videos.map(v => {
-              const ytId = getYtId(v.url);
-              const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
-              return (
-                <a key={v.id} href={urlAman(v.url) || "#"} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ display: "flex", flexDirection: "column", textDecoration: "none", overflow: "hidden", padding: 0 }}>
-                  <div style={{ width: "100%", aspectRatio: "16/9", background: "var(--warna-permukaan-lembut)", position: "relative" }}>
-                    {thumbUrl ? (
-                      <img src={thumbUrl} alt={`Thumbnail video ${v.judul}`} style={{width: "100%", height: "100%", objectFit: "cover"}} loading="lazy" />
-                    ) : (
-                      <div style={{width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-utama-sedang)"}}><PlaySquare size={40} /></div>
-                    )}
-                    {v.durasi && (
-                      <div style={{ position: "absolute", bottom: 8, right: 8, background: "var(--warna-pekat)", color: "var(--warna-latar)", fontSize: 11, fontWeight: 600, padding: "3px 6px", borderRadius: 4 }}>
-                        {v.durasi}
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ padding: 10 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--warna-teks)", marginBottom: 4, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{v.judul}</div>
-                    <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ color: "var(--warna-teks-lembut)", fontWeight: 600, fontSize: 11 }}>{v.kategori || "Umum"}</span>
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
+        <section className="lh-section" aria-labelledby="rak-anak">
+          <div className="lh-sec-head">
+            <h2 id="rak-anak">{teks(bahasa, "Rak anak", "Children's shelf")}</h2>
+            <p>
+              {teks(
+                bahasa,
+                "Cerita bergambar buat dibaca sendiri atau bareng orang tua",
+                "Picture stories to read alone or with parents",
+              )}
+            </p>
+            <button type="button" className="lh-sec-link" onClick={() => bukaRak("Buku Anak")}>
+              {teks(bahasa, `Lihat ${bukuAnak.length || 60} buku`, `See ${bukuAnak.length || 60} books`)} →
+            </button>
           </div>
+          {memuat ? (
+            skeletonBuku()
+          ) : bukuAnak.length ? (
+            <>
+              <div className="lh-shelf">{bukuAnak.slice(0, 12).map((b) => kartuBuku(b, true))}</div>
+              <div className="lh-plank" aria-hidden="true" />
+            </>
+          ) : (
+            kosong(
+              gagalMuat
+                ? teks(bahasa, "Buku belum bisa dimuat. Coba muat ulang halaman sebentar lagi.", "Books could not be loaded yet. Please reload the page in a moment.")
+                : teks(bahasa, "Rak anak belum tersedia.", "The children's shelf is not available yet."),
+            )
+          )}
+        </section>
+
+        <div className="lh-cols">
+          <section className="lh-section" aria-labelledby="nonton-sebentar">
+            <div className="lh-sec-head">
+              <h2 id="nonton-sebentar">{teks(bahasa, "Nonton sebentar", "Watch for a while")}</h2>
+              <button type="button" className="lh-sec-link" onClick={() => pindahTab("video")}>
+                {jumlahVideo} {teks(bahasa, "video", "videos")} →
+              </button>
+            </div>
+            {memuat ? (
+              <div className="lh-vids" aria-label={teks(bahasa, "Memuat video", "Loading videos")}>
+                {[0, 1].map((i) => (
+                  <div key={i} aria-hidden="true">
+                    <div className="lh-skeleton lh-skeleton-video" />
+                    <div className="lh-skeleton lh-skeleton-line" />
+                    <div className="lh-skeleton lh-skeleton-line pendek" />
+                  </div>
+                ))}
+              </div>
+            ) : videos.length ? (
+              <div className="lh-vids">{videos.slice(0, 2).map(kartuVideo)}</div>
+            ) : (
+              kosong(teks(bahasa, "Video belum tersedia.", "Videos are not available yet."))
+            )}
+          </section>
+
+          <section className="lh-section" aria-labelledby="surat-warga">
+            <div className="lh-sec-head">
+              <h2 id="surat-warga">{teks(bahasa, "Surat warga", "Resident letters")}</h2>
+              <button type="button" className="lh-sec-link" onClick={() => pindahTab("surat")}>
+                {TEMPLAT_SURAT.length} {teks(bahasa, "contoh", "samples")} →
+              </button>
+            </div>
+            <div className="lh-surat-list">
+              {TEMPLAT_SURAT.filter((t) => ["domisili", "pengantar-rt-rw", "keterangan-usaha", "proposal-kegiatan"].includes(t.id)).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className="lh-surat-baris"
+                  onClick={() => {
+                    setSuratTerbuka(t.id);
+                    pindahTab("surat");
+                  }}
+                >
+                  <span>{t.judul}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="lh-note">
+          <div>
+            <b>{teks(bahasa, "Bingung mulai dari mana?", "Not sure where to start?")}</b>
+            <p>
+              {teks(
+                bahasa,
+                "Tanya Asisten Ciburial. Sebut umur anak atau topiknya, nanti diarahkan ke buku dan video yang pas.",
+                "Ask the Ciburial Assistant. Mention a child's age or a topic, and it will point you to suitable books and videos.",
+              )}
+            </p>
+          </div>
+          <a href={bahasa === "en" ? "/ai?lang=en" : "/ai"}>
+            {teks(bahasa, "Tanya asisten", "Ask the assistant")}
+          </a>
+        </div>
+      </>
+    );
+  }
+
+  function renderBuku() {
+    const rakTampil = rakAktif === "Semua" ? RAK : [rakAktif];
+    return (
+      <div className="lh-view">
+        <div className="lh-view-head">
+          <div>
+            <h1 className="lh-page-title">{teks(bahasa, "Buku", "Books")}</h1>
+            <p>
+              {teks(
+                bahasa,
+                "Buku SIBI Kemendikdasmen, gratis dan terbuka untuk umum. Ketuk sampulnya untuk membaca.",
+                "Free SIBI books from the Ministry of Education, open to everyone. Tap a cover to read.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="lh-toolbar">
+          {kotakCari(teks(bahasa, "Cari judul, jenjang, atau rak…", "Search by title, level, or shelf…"))}
+          <div className="lh-filter-chips" aria-label={teks(bahasa, "Pilih rak", "Choose a shelf")}>
+            {["Semua", ...RAK].map((rak) => (
+              <button
+                key={rak}
+                type="button"
+                className={`lh-chip gelap ${rakAktif === rak ? "aktif" : ""}`}
+                onClick={() => setRakAktif(rak)}
+                aria-pressed={rakAktif === rak}
+              >
+                {rak === "Semua" ? teks(bahasa, "Semua rak", "All shelves") : namaRak(bahasa, rak)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {memuat ? (
+          <div className="lh-book-grid" aria-label={teks(bahasa, "Memuat buku", "Loading books")}>
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} aria-hidden="true">
+                <div className="lh-skeleton lh-skeleton-cover" />
+                <div className="lh-skeleton lh-skeleton-line" />
+                <div className="lh-skeleton lh-skeleton-line pendek" />
+              </div>
+            ))}
+          </div>
+        ) : kata ? (
+          bukuHasil.length ? (
+            <>
+              <p style={{ color: "var(--warna-teks-samar)", fontSize: 14 }}>
+                {bukuHasil.length} {teks(bahasa, "buku ditemukan", "books found")}
+              </p>
+              <div className="lh-book-grid">{bukuHasil.map((b) => kartuBuku(b, true))}</div>
+            </>
+          ) : (
+            kosong(teks(bahasa, "Buku tidak ditemukan. Coba kata lain.", "No books found. Try another word."))
+          )
+        ) : (
+          rakTampil.map((rak) => {
+            const isi = eBooks.filter((b) => b.kategori === rak);
+            if (!isi.length) return null;
+            const batas = jumlahRak[rak] || 12;
+            const tampil = isi.slice(0, batas);
+            return (
+              <section key={rak} className="lh-rak-blok" aria-label={namaRak(bahasa, rak)}>
+                <div className="lh-rak-head">
+                  <h3>{namaRak(bahasa, rak)}</h3>
+                  <span>
+                    {isi.length} {teks(bahasa, "buku", "books")}
+                  </span>
+                  {batas < isi.length && (
+                    <button
+                      type="button"
+                      className="lh-sec-link"
+                      onClick={() => setJumlahRak((prev) => ({ ...prev, [rak]: isi.length }))}
+                    >
+                      {teks(bahasa, `Lihat semua (${isi.length})`, `See all (${isi.length})`)} →
+                    </button>
+                  )}
+                </div>
+                {batas <= 12 ? (
+                  <>
+                    <div className="lh-shelf">{tampil.map((b) => kartuBuku(b))}</div>
+                    <div className="lh-plank" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    <div className="lh-book-grid">{tampil.map((b) => kartuBuku(b))}</div>
+                    <div className="lh-more">
+                      <button
+                        type="button"
+                        onClick={() => setJumlahRak((prev) => ({ ...prev, [rak]: 12 }))}
+                      >
+                        {teks(bahasa, "Tampilkan lebih sedikit", "Show fewer")}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </section>
+            );
+          })
+        )}
+        {!memuat && !eBooks.length &&
+          kosong(
+            gagalMuat
+              ? teks(bahasa, "Buku belum bisa dimuat. Coba muat ulang halaman sebentar lagi.", "Books could not be loaded yet. Please reload the page in a moment.")
+              : teks(bahasa, "Buku belum tersedia.", "Books are not available yet."),
+          )}
+        {tombolSelesai("ebook")}
+      </div>
+    );
+  }
+
+  function renderVideo() {
+    const tampil = videos.filter(
+      (v) =>
+        (kanalAktif === "Semua" || v.kategori === kanalAktif) &&
+        `${v.judul} ${v.kategori || ""}`.toLowerCase().includes(kata),
+    );
+    return (
+      <div className="lh-view">
+        <div className="lh-view-head">
+          <div>
+            <h1 className="lh-page-title">{teks(bahasa, "Video", "Videos")}</h1>
+            <p>
+              {teks(
+                bahasa,
+                "Video Kok Bisa? dan Hujan Tanda Tanya. Ketuk thumbnail-nya untuk menonton.",
+                "Videos from Kok Bisa? and Hujan Tanda Tanya. Tap a thumbnail to watch.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="lh-toolbar">
+          {kotakCari(teks(bahasa, "Cari judul video atau kanal…", "Search video titles or channels…"))}
+          <div className="lh-filter-chips" aria-label={teks(bahasa, "Pilih kanal", "Choose a channel")}>
+            {["Semua", ...KANAL].map((kanal) => (
+              <button
+                key={kanal}
+                type="button"
+                className={`lh-chip gelap ${kanalAktif === kanal ? "aktif" : ""}`}
+                onClick={() => setKanalAktif(kanal)}
+                aria-pressed={kanalAktif === kanal}
+              >
+                {kanal === "Semua" ? teks(bahasa, "Semua kanal", "All channels") : kanal}
+              </button>
+            ))}
+          </div>
+        </div>
+        {memuat ? (
+          <div className="lh-video-grid" aria-label={teks(bahasa, "Memuat video", "Loading videos")}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} aria-hidden="true">
+                <div className="lh-skeleton lh-skeleton-video" />
+                <div className="lh-skeleton lh-skeleton-line" />
+                <div className="lh-skeleton lh-skeleton-line pendek" />
+              </div>
+            ))}
+          </div>
+        ) : tampil.length ? (
+          <div className="lh-video-grid">{tampil.map(kartuVideo)}</div>
+        ) : (
+          kosong(
+            videos.length
+              ? teks(bahasa, "Video tidak ditemukan. Coba kata atau kanal lain.", "No videos found. Try another word or channel.")
+              : teks(bahasa, "Video belum tersedia.", "Videos are not available yet."),
+          )
         )}
         {tombolSelesai("video")}
       </div>
     );
+  }
 
-    if (activeTab === "dokumen") return (
-      <div>
-        {backBtn}
-        {secTitle("Dokumen & PDF", <FileText size={24} />)}
-        <p style={{ fontSize: 14, color: "var(--warna-teks-lembut)", lineHeight: 1.7, marginBottom: 18, maxWidth: "60ch" }}>
-          Contoh surat resmi untuk warga. Bagian dalam kurung siku [ ... ] diganti dengan data sendiri,
-          lalu dicetak dan ditandatangani pengurus RT/RW atau desa.
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {TEMPLAT_SURAT.map(t => {
+  function renderSurat() {
+    return (
+      <div className="lh-view">
+        <div className="lh-view-head">
+          <div>
+            <h1 className="lh-page-title">{teks(bahasa, "Surat warga", "Resident letters")}</h1>
+            <p>
+              {teks(
+                bahasa,
+                "Contoh surat resmi untuk warga. Bagian dalam kurung siku [ ... ] diganti dengan data sendiri, lalu dicetak dan ditandatangani pengurus RT/RW atau desa.",
+                "Sample official letters for residents, written in Indonesian. Replace the parts in square brackets [ ... ] with your own details, then print and have them signed by the RT/RW or village managers.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div>
+          {TEMPLAT_SURAT.map((t) => {
             const terbuka = suratTerbuka === t.id;
             return (
-              <div key={t.id} className="lh-card" style={{ padding: 18 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{t.judul}</div>
-                    <div style={{ fontSize: 12.5, color: "var(--warna-teks-samar)", marginTop: 2, lineHeight: 1.5 }}>{t.guna}</div>
-                  </div>
-                  <button className="lh-btn" onClick={() => setSuratTerbuka(terbuka ? null : t.id)}
-                    style={{ padding: "8px 16px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 12.5, fontWeight: 700, flexShrink: 0 }}>
-                    {terbuka ? "Tutup" : "Baca"}
-                  </button>
-                </div>
+              <div key={t.id}>
+                <button
+                  type="button"
+                  className="lh-surat-baris"
+                  onClick={() => setSuratTerbuka(terbuka ? null : t.id)}
+                  aria-expanded={terbuka}
+                >
+                  <span>{t.judul}</span>
+                  <span aria-hidden="true">{terbuka ? "↑" : "→"}</span>
+                </button>
                 {terbuka && (
-                  <div style={{ marginTop: 16 }}>
-                    <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13.5, lineHeight: 1.7, color: "var(--warna-teks)", background: "#FFFDF8", border: "1px solid var(--warna-garis)", borderRadius: 12, padding: "20px 18px", margin: 0 }}>{t.isi}</pre>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
-                      <button className="lh-btn" onClick={async () => {
-                        try { await navigator.clipboard.writeText(t.isi); showToast("Teks surat disalin."); }
-                        catch { showToast("Gagal menyalin. Salin manual dari teks di atas.", false); }
-                      }} style={{ padding: "10px 20px", borderRadius: 99, border: "none", background: "var(--warna-aksi)", color: "#FFFDF8", fontSize: 13, fontWeight: 700 }}>
-                        Salin teks
+                  <div className="lh-surat-detail">
+                    <p className="lh-surat-guna">{t.guna}</p>
+                    <pre className="lh-surat-isi">{t.isi}</pre>
+                    <div className="lh-surat-aksi">
+                      <button
+                        type="button"
+                        className="lh-btn lh-primary-btn"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(t.isi);
+                            showToast(teks(bahasa, "Teks surat disalin.", "Letter text copied."));
+                          } catch {
+                            showToast(
+                              teks(
+                                bahasa,
+                                "Gagal menyalin. Salin manual dari teks di atas.",
+                                "Failed to copy. Please copy manually from the text above.",
+                              ),
+                              false,
+                            );
+                          }
+                        }}
+                      >
+                        {teks(bahasa, "Salin teks", "Copy text")}
                       </button>
-                      <button className="lh-btn" onClick={() => {
-                        const blob = new Blob([t.isi], { type: "text/plain;charset=utf-8" });
-                        const a = document.createElement("a");
-                        a.href = URL.createObjectURL(blob);
-                        a.download = t.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
-                        a.click();
-                        URL.revokeObjectURL(a.href);
-                      }} style={{ padding: "10px 20px", borderRadius: 99, border: "1.5px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-utama)", fontSize: 13, fontWeight: 700 }}>
-                        Unduh
+                      <button
+                        type="button"
+                        className="lh-btn lh-outline-btn"
+                        onClick={() => {
+                          const blob = new Blob([t.isi], { type: "text/plain;charset=utf-8" });
+                          const a = document.createElement("a");
+                          a.href = URL.createObjectURL(blob);
+                          a.download = t.judul.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
+                          a.click();
+                          URL.revokeObjectURL(a.href);
+                        }}
+                      >
+                        {teks(bahasa, "Unduh", "Download")}
                       </button>
                     </div>
                   </div>
@@ -318,58 +807,225 @@ export function Dashboard({ user, onLogout, showToast }: { user: User; onLogout:
               </div>
             );
           })}
-          {docs.map(d => (
-            <a key={d.id} href={urlAman(d.url) || "#"} target="_blank" rel="noopener noreferrer" className="lh-card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 16, textDecoration: "none" }}>
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--warna-bahaya-latar)", border: "1.5px solid var(--warna-garis)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--warna-bahaya)", flexShrink: 0 }}><FileText size={24} /></div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--warna-teks)" }}>{d.judul}</div>
-                <div style={{ fontSize: 12, color: "var(--warna-teks-samar)", marginTop: 2 }}>{d.tipe || "PDF"} · {d.ukuran || "—"}</div>
-              </div>
-              <span style={{ fontSize: 12, color: "var(--warna-bahaya)", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>Unduh <ChevronRight size={14}/></span>
+          {docs.map((d) => (
+            <a
+              key={d.id}
+              className="lh-doc-link"
+              href={urlAman(d.url) || "#"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="lh-doc-ikon" aria-hidden="true">
+                <FileText size={22} />
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ display: "block", fontSize: 15 }}>{d.judul}</strong>
+                <span style={{ display: "block", fontSize: 12.5, color: "var(--warna-teks-samar)", marginTop: 2 }}>
+                  {d.tipe || "PDF"} · {d.ukuran || "—"}
+                </span>
+              </span>
+              <span style={{ color: "var(--warna-aksi)", fontWeight: 750, fontSize: 13 }}>
+                {teks(bahasa, "Unduh", "Download")} →
+              </span>
             </a>
           ))}
         </div>
         {tombolSelesai("dokumen")}
       </div>
     );
-
-    return null;
   }
+
+  function renderAsisten() {
+    return (
+      <div className="lh-view">
+        <div className="lh-assistant">
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 16,
+              background: "var(--warna-permukaan)",
+              color: "var(--warna-aksi)",
+              display: "grid",
+              placeItems: "center",
+              marginBottom: 18,
+            }}
+            aria-hidden="true"
+          >
+            <Bot size={27} />
+          </div>
+          <h2>{teks(bahasa, "Bingung mulai dari mana?", "Not sure where to start?")}</h2>
+          <p>
+            {teks(
+              bahasa,
+              "Tanya Asisten Ciburial. Sebut umur anak atau topiknya, nanti diarahkan ke buku dan video yang pas. Bisa juga tanya soal kampung dan layanan Ciburial.",
+              "Ask the Ciburial Assistant. Mention a child's age or a topic, and it will point you to suitable books and videos. You can also ask about the village and Ciburial services.",
+            )}
+          </p>
+          <a
+            className="lh-primary-btn"
+            href={bahasa === "en" ? "/ai?lang=en" : "/ai"}
+            style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+          >
+            {teks(bahasa, "Tanya asisten", "Ask the assistant")}
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  function renderHasil() {
+    return (
+      <div className="lh-view">
+        <div className="lh-view-head">
+          <div>
+            <h1 className="lh-page-title">{teks(bahasa, "Hasil pencarian", "Search results")}</h1>
+            <p>
+              {teks(
+                bahasa,
+                `Untuk “${searchQuery.trim()}”: ${bukuHasil.length} buku dan ${videoHasil.length} video.`,
+                `For “${searchQuery.trim()}”: ${bukuHasil.length} books and ${videoHasil.length} videos.`,
+              )}
+            </p>
+          </div>
+        </div>
+        <form
+          className="lh-toolbar"
+          onSubmit={(e) => e.preventDefault()}
+          role="search"
+        >
+          {kotakCari(teks(bahasa, "Cari judul buku atau video…", "Search book or video titles…"))}
+        </form>
+        {memuat ? (
+          skeletonBuku()
+        ) : !bukuHasil.length && !videoHasil.length ? (
+          kosong(teks(bahasa, "Tidak ada buku atau video yang cocok. Coba kata lain.", "No matching books or videos. Try another word."))
+        ) : (
+          <>
+            {bukuHasil.length > 0 && (
+              <section className="lh-section" style={{ paddingTop: 18 }}>
+                <div className="lh-sec-head">
+                  <h2>{teks(bahasa, "Buku", "Books")}</h2>
+                  <p>
+                    {bukuHasil.length} {teks(bahasa, "hasil", "results")}
+                  </p>
+                </div>
+                <div className="lh-book-grid">{bukuHasil.map((b) => kartuBuku(b, true))}</div>
+              </section>
+            )}
+            {videoHasil.length > 0 && (
+              <section className="lh-section">
+                <div className="lh-sec-head">
+                  <h2>{teks(bahasa, "Video", "Videos")}</h2>
+                  <p>
+                    {videoHasil.length} {teks(bahasa, "hasil", "results")}
+                  </p>
+                </div>
+                <div className="lh-video-grid">{videoHasil.map(kartuVideo)}</div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const tabs: Array<{ key: Exclude<Tab, "awal" | "hasil">; label: string; icon: React.ReactNode }> = [
+    { key: "buku", label: teks(bahasa, "Buku", "Books"), icon: <BookOpen size={16} /> },
+    { key: "video", label: teks(bahasa, "Video", "Videos"), icon: <PlaySquare size={16} /> },
+    { key: "surat", label: teks(bahasa, "Surat warga", "Resident letters"), icon: <FileText size={16} /> },
+    { key: "asisten", label: teks(bahasa, "Asisten", "Assistant"), icon: <Bot size={16} /> },
+  ];
 
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
-      {/* Dashboard Header */}
-      <header style={{ background: "color-mix(in srgb, var(--warna-latar) 94%, transparent)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--warna-garis)", padding: "14px clamp(16px, 4vw, 24px)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 10 }}>
-        <div style={{ width: "100%", maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-        <div>
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--warna-teks-lembut)" }}>Ciburial Eco Digital</div>
-          <div className="fnt" style={{ fontSize: 26, fontWeight: 500, color: "var(--warna-utama)", lineHeight: 1.15 }}>
-            Ruang Belajar
-          </div>
-        </div>
-        {user.tipe === "warga" && (<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div className="hidden sm:block" style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warna-teks)" }}>{user.nama}</div>
-            <div style={{ fontSize: 11, color: "var(--warna-aksi)", fontWeight: 600 }}>
-              {user.tipe === "warga" ? `${poinUser} poin` : "Pengguna Umum"}
+      <header className="lh-top">
+        <div className="lh-wrap lh-top-isi">
+          <button
+            type="button"
+            onClick={() => pindahTab("awal")}
+            aria-label={teks(bahasa, "Kembali ke awal Ruang Belajar", "Back to the Learning Space home")}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              border: 0,
+              background: "transparent",
+              padding: 0,
+              cursor: "pointer",
+              font: "inherit",
+              textAlign: "left",
+              minHeight: 44,
+            }}
+          >
+            <img className="lh-logo" src="/logo-ciburial.svg" alt="" />
+            <span className="lh-brand">
+              <span className="lh-brand-judul" style={{ display: "block" }}>
+                {teks(bahasa, "Ruang Belajar", "Learning Space")}
+              </span>
+              <span className="lh-brand-sub" style={{ display: "block" }}>
+                Karang Taruna Ciburial
+              </span>
+            </span>
+          </button>
+
+          {user.tipe === "warga" && (
+            <div className="lh-user">
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warna-teks)" }}>{user.nama}</div>
+                <div style={{ fontSize: 11, color: "var(--warna-aksi)", fontWeight: 650 }}>
+                  {poinUser} {teks(bahasa, "poin", "points")}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="lh-btn"
+                style={{
+                  padding: "9px 16px",
+                  borderRadius: 99,
+                  background: "var(--warna-bahaya-latar)",
+                  border: "1px solid var(--warna-garis)",
+                  color: "var(--warna-bahaya)",
+                  fontSize: 13,
+                  fontWeight: 700,
+                }}
+              >
+                {teks(bahasa, "Keluar", "Sign out")}
+              </button>
             </div>
-          </div>
-          <button onClick={onLogout} className="lh-btn" style={{ padding: "9px 16px", borderRadius: 99, background: "var(--warna-bahaya-latar)", border: "1px solid var(--warna-garis)", color: "var(--warna-bahaya)", fontSize: 13, fontWeight: 700 }}>Keluar</button>
-        </div>)}
+          )}
+
+          <nav className="lh-tabs" aria-label={teks(bahasa, "Bagian Ruang Belajar", "Learning Space sections")}>
+            {tabs.map((item) => {
+              const aktif = tab === item.key || (tab === "awal" && item.key === "buku");
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`lh-tab ${aktif ? "aktif" : ""}`}
+                  onClick={() => pindahTab(item.key)}
+                  aria-pressed={tab === item.key}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                    {item.icon}
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      <div className="lh-isi">
-        {!activeTab && (
-          <div style={{ marginBottom: 28, animation: "fadeInUp .5s ease both" }}>
-            <h2 className="fnt" style={{ fontSize: "clamp(28px,4.5vw,40px)", fontWeight: 500, color: "var(--warna-utama)", letterSpacing: "-.02em", marginBottom: 6 }}>
-              {user.tipe === "warga" ? <>Wilujeng sumping, <span style={{ fontWeight: 600 }}>{user.nama}</span></> : "Wilujeng sumping di Ruang Belajar"}
-            </h2>
-            <p style={{ fontSize: 15.5, color: "var(--warna-teks-lembut)", lineHeight: 1.7, maxWidth: "56ch" }}>Mangga, pilih yang mau dibaca atau ditonton. Ruang Belajar terbuka untuk umum — tidak perlu login, tidak perlu menempel kartu.</p>
-          </div>
-        )}
-        {renderContent()}
-      </div>
+      <main className="lh-wrap lh-main">
+        {tab === "awal" && renderAwal()}
+        {tab === "buku" && renderBuku()}
+        {tab === "video" && renderVideo()}
+        {tab === "surat" && renderSurat()}
+        {tab === "asisten" && renderAsisten()}
+        {tab === "hasil" && renderHasil()}
+      </main>
     </div>
   );
 }

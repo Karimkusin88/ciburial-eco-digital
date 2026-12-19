@@ -54,7 +54,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                 { title: "Posyandu", titleEn: "Posyandu", desc: "Gizi dan kesehatan balita", descEn: "Toddler nutrition and health", icon: "sehat", link: "/posyandu" },
                                 { title: "Ronda", titleEn: "Night Patrol", desc: "Jadwal dan kehadiran regu", descEn: "Roster and attendance", icon: "ronda", link: "/ronda" },
                                 { title: "Bank Sampah", titleEn: "Waste Bank", desc: "Setoran dan poin warga", descEn: "Deposits and resident points", icon: "daur", link: "/bank-sampah" },
-                                { title: "Ruang Belajar", titleEn: "Learning Space", desc: "Buku, video, dokumen", descEn: "Books, videos, documents", icon: "buku", link: "/learning-hub" },
+                                { title: "Ruang Belajar", titleEn: "Learning Space", desc: "Buku, video, contoh surat", descEn: "Books, videos, sample letters", icon: "buku", link: "/learning-hub" },
                             ].map((item, i) => (
                                 <a
                                     key={item.link}

@@ -1,5 +1,4 @@
 "use client";
-import SelipanInfo from "@/components/SelipanInfo";
 import { useState, useCallback } from "react";
 import { KioskStyles } from "@/components/learning-hub/KioskStyles";
 import { Dashboard } from "@/components/learning-hub/Dashboard";
@@ -29,9 +28,6 @@ export default function LearningHubPage() {
         }}>{toast.msg}</div>
       )}
       <Dashboard user={TAMU} onLogout={() => {}} showToast={showToast} />
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 clamp(16px, 4vw, 20px) 48px" }}>
-        <SelipanInfo topik="ruang-belajar" judul="Berita terkait" />
-      </div>
     </div>
   );
 }
