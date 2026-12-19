@@ -150,6 +150,31 @@ function headersDenganToken(
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  // URL tab lama -> halaman bersih. Parameter lain (termasuk
+  // lang=en) dipertahankan; domain lama langsung ke domain resmi
+  // agar tidak terjadi redirect berantai.
+  if (pathname === "/") {
+    const tab = req.nextUrl.searchParams.get("tab");
+    const tujuanTab: Record<string, string> = {
+      tentang: "/",
+      kegiatan: "/galeri",
+      proposal: "/proposal",
+      transparansi: "/transparansi",
+      marketplace: "/marketplace",
+    };
+    if (tab && tujuanTab[tab]) {
+      const tujuan = new URL(tujuanTab[tab], req.url);
+      if (["www.ciburial.my.id", "ciburial.my.id"].includes(req.nextUrl.hostname)) {
+        tujuan.protocol = "https:";
+        tujuan.hostname = "www.ciburial.org";
+        tujuan.port = "";
+      }
+      req.nextUrl.searchParams.forEach((nilai, kunci) => {
+        if (kunci !== "tab") tujuan.searchParams.append(kunci, nilai);
+      });
+      return NextResponse.redirect(tujuan, 308);
+    }
+  }
   // CSRF lapis kedua: mutasi /api dari browser wajib same-origin.
   // Webhook server-ke-server (Midtrans/PayPal) tidak mengirim Origin,
   // jadi hanya Origin yang ADA dan beda host yang ditolak.
@@ -268,4 +293,4 @@ export async function middleware(req: NextRequest) {
   return lewat();
 }
 
-export const config = { matcher: ["/admin/:path*", "/api/:path*"] };
+export const config = { matcher: ["/", "/admin/:path*", "/api/:path*"] };

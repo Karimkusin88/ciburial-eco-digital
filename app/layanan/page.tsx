@@ -69,8 +69,8 @@ export default function LayananPage() {
           <nav className="layanan-nav-desktop" aria-label={teks(bahasa, "Navigasi utama", "Main navigation")} style={{ display: "none", alignItems: "center", gap: 4 }}>
             <Link href="/tentang" style={gayaMenu(false)}>Ciburial</Link>
             <Link href="/layanan" aria-current="page" style={gayaMenu(true)}>{teks(bahasa, "Layanan", "Services")}</Link>
-            <Link href="/?tab=marketplace" style={gayaMenu(false)}>Marketplace</Link>
-            <Link href="/?tab=transparansi" style={gayaMenu(false)}>{teks(bahasa, "Transparansi", "Transparency")}</Link>
+            <Link href="/marketplace" style={gayaMenu(false)}>Marketplace</Link>
+            <Link href="/transparansi" style={gayaMenu(false)}>{teks(bahasa, "Transparansi", "Transparency")}</Link>
             <Link href="/#dukung-ciburial" style={{ ...gayaMenu(false), marginLeft: 6, padding: "9px 16px", background: "var(--warna-utama-pekat)", color: "#FAF7F1" }}>
               {teks(bahasa, "Dukung Ciburial", "Support Ciburial")}
             </Link>
@@ -78,7 +78,7 @@ export default function LayananPage() {
           <button
             type="button"
             onClick={bukaPalet}
-            aria-label={teks(bahasa, "Buka pencarian dan menu tambahan", "Open search and more menu")}
+            aria-label={teks(bahasa, "Buka pencarian", "Open search")}
             style={{ width: 34, height: 34, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 99, border: "1px solid var(--warna-garis)", background: "var(--warna-permukaan)", color: "var(--warna-teks-lembut)", cursor: "pointer", flexShrink: 0 }}
           >
             <Search size={15} strokeWidth={1.7} />

@@ -161,7 +161,7 @@ export default function PublicTokoPage() {
                 <div
                   key={p.id}
                   className="bg-white border border-[#E3DCCF] rounded-xl overflow-hidden cursor-pointer hover:border-[#9C8B76] hover:shadow-sm transition-all"
-                  onClick={() => router.push(`/?tab=marketplace`)}
+                  onClick={() => router.push(`/marketplace`)}
                 >
                   {/* Foto */}
                   <div className="aspect-square bg-[#FAF7F1] overflow-hidden relative">

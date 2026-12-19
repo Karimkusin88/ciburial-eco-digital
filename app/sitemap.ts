@@ -3,7 +3,7 @@ import { MetadataRoute } from "next";
 import { SITUS } from "@/lib/domain";
 
 const BASE = SITUS;
-const TERAKHIR = new Date("2026-12-18T00:00:00+07:00");
+const TERAKHIR = new Date("2026-12-19T00:00:00+07:00");
 
 function entri(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]): MetadataRoute.Sitemap[number] {
   const url = `${BASE}${path}`;
@@ -22,10 +22,10 @@ function entri(path: string, priority: number, changeFrequency: MetadataRoute.Si
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     entri("/", 1, "daily"),
-    entri("/?tab=transparansi", 0.95, "daily"),
-    entri("/?tab=marketplace", 0.9, "daily"),
-    entri("/?tab=kegiatan", 0.9, "weekly"),
-    entri("/?tab=proposal", 0.85, "weekly"),
+    entri("/transparansi", 0.95, "daily"),
+    entri("/marketplace", 0.9, "daily"),
+    entri("/galeri", 0.9, "weekly"),
+    entri("/proposal", 0.85, "weekly"),
     entri("/tentang", 0.9, "weekly"),
     entri("/layanan", 0.9, "weekly"),
     entri("/bank-sampah", 0.8, "weekly"),

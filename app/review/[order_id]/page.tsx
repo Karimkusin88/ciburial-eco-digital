@@ -95,7 +95,7 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
 
       <header className="bg-[var(--cr)] border-b border-[rgba(45,90,64,0.12)] px-5 py-4 sticky top-0 z-10">
         <div className="max-w-[700px] mx-auto flex items-center gap-3">
-          <Link href="/?tab=marketplace" className="text-[#4E5B52] hover:text-[var(--fo)] transition-colors">
+          <Link href="/marketplace" className="text-[#4E5B52] hover:text-[var(--fo)] transition-colors">
             <ArrowLeft size={20} />
           </Link>
           <h1 className="font-extrabold text-[18px] text-[var(--tp)] m-0">Beri Ulasan Produk</h1>
@@ -136,7 +136,7 @@ export default function ReviewPage({ params }: { params: Promise<{ order_id: str
             <CheckCircle size={40} className="mx-auto mb-3 text-[var(--fo)]" />
             <h2 className="text-lg font-bold text-[#1C3A2B] mb-2">Terima kasih!</h2>
             <p className="text-sm text-[#4E5B52] mb-4">Ulasanmu sudah tersimpan.</p>
-            <Link href="/?tab=marketplace" className="btn-heroic inline-block px-6 py-2 rounded-lg text-white font-bold no-underline text-sm">
+            <Link href="/marketplace" className="btn-heroic inline-block px-6 py-2 rounded-lg text-white font-bold no-underline text-sm">
               Kembali ke Marketplace
             </Link>
           </div>

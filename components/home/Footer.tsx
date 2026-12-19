@@ -1,10 +1,9 @@
 "use client";
-import { TabType } from "./types";
-import { Newspaper, Info, Bot } from "@/components/ui/IkonTangan";
+import { BookOpen, FileText, Image as ImageIcon, Newspaper, Info, Bot } from "@/components/ui/IkonTangan";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 interface FooterProps {
-  onNavigate: (t: TabType) => void;
+  onNavigate?: (t: never) => void;
 }
 
 // Token ukuran biar konsisten di semua kolom
@@ -15,7 +14,7 @@ const HOVER_COLOR = "var(--warna-utama)";
 const ICON_SIZE = 13;
 const SOCIAL_SIZE = 16;
 
-export default function Footer({ onNavigate }: FooterProps) {
+export default function Footer(_props: FooterProps = {}) {
   const [bahasa] = useBahasa();
   return (
     <footer style={{ background: "var(--warna-permukaan)", borderTop: "1px solid var(--warna-garis)" }}>
@@ -47,83 +46,37 @@ export default function Footer({ onNavigate }: FooterProps) {
           <h4 style={{ fontSize: HEADING_SIZE, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--warna-utama-sedang)", marginBottom: 10, margin: "0 0 10px 0" }}>{teks(bahasa, "Navigasi", "Navigation")}</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {[
-              { href: "/tentang", id: "Ciburial", en: "Ciburial" },
-              { href: "/layanan", id: "Layanan", en: "Services" },
+              { href: "/tentang", id: "Tentang Ciburial", en: "About Ciburial", icon: <Info size={ICON_SIZE} strokeWidth={1.5} /> },
+              { href: "/galeri", id: "Galeri", en: "Gallery", icon: <ImageIcon size={ICON_SIZE} strokeWidth={1.5} /> },
+              { href: "/proposal", id: "Proposal", en: "Proposal", icon: <FileText size={ICON_SIZE} strokeWidth={1.5} /> },
+              { href: "/info-harian", id: "Info", en: "Info", icon: <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> },
+              { href: "/learning-hub", id: "Ruang Belajar", en: "Learning Space", icon: <BookOpen size={ICON_SIZE} strokeWidth={1.5} /> },
+              { href: "/layanan", id: "Layanan", en: "Services", icon: null },
+              { href: "/marketplace", id: "Marketplace", en: "Marketplace", icon: null },
+              { href: "/transparansi", id: "Transparansi", en: "Transparency", icon: null },
+              { href: "/ai", id: "Ciburial AI", en: "Ciburial AI", icon: <Bot size={ICON_SIZE} strokeWidth={1.5} /> },
             ].map((item) => (
               <a key={item.href} href={item.href}
-                style={{ fontSize: BODY_SIZE, fontWeight: 600, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
+                style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 600, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
                 onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
                 onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
               >
-                {teks(bahasa, item.id, item.en)}
-              </a>
-            ))}
-            {[
-              { tab: "marketplace" as TabType, id: "Marketplace", en: "Marketplace" },
-              { tab: "transparansi" as TabType, id: "Transparansi", en: "Transparency" },
-            ].map((item) => (
-              <a
-                key={item.tab}
-                href={`/?tab=${item.tab}`}
-                onClick={e => { e.preventDefault(); onNavigate(item.tab); }}
-                className="footer-nav-btn"
-                style={{ fontSize: BODY_SIZE, fontWeight: 600, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-              >
-                {teks(bahasa, item.id, item.en)}
+                {item.icon} {teks(bahasa, item.id, item.en)}
               </a>
             ))}
             <a
-              href="#dukung-ciburial"
+              href="/#dukung-ciburial"
               onClick={e => {
-                e.preventDefault();
-                onNavigate("tentang");
-                window.setTimeout(() => document.getElementById("dukung-ciburial")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+                if (window.location.pathname === "/") {
+                  e.preventDefault();
+                  document.getElementById("dukung-ciburial")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
               }}
               style={{ fontSize: BODY_SIZE, fontWeight: 700, color: "var(--warna-utama-sedang)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
               onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi)")}
               onMouseLeave={e => (e.currentTarget.style.color = "var(--warna-utama-sedang)")}
             >
               {teks(bahasa, "Dukung Ciburial", "Support Ciburial")}
-            </a>
-
-            <div style={{ marginTop: 10, marginBottom: 2, fontSize: 8, fontWeight: 800, letterSpacing: ".13em", textTransform: "uppercase", color: "var(--warna-teks-samar)" }}>
-              {teks(bahasa, "Menu tambahan", "More")}
-            </div>
-            {[
-              { tab: "kegiatan" as TabType, id: "Galeri", en: "Gallery" },
-              { tab: "proposal" as TabType, id: "Proposal", en: "Proposal" },
-            ].map((item) => (
-              <a
-                key={item.tab}
-                href={`/?tab=${item.tab}`}
-                onClick={e => { e.preventDefault(); onNavigate(item.tab); }}
-                className="footer-nav-btn"
-                style={{ fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-                onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-                onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-              >
-                {teks(bahasa, item.id, item.en)}
-              </a>
-            ))}
-            <a href="/tentang" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-              onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-              onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-            >
-              <Info size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Tentang", "About")}
-            </a>
-            <a href="/info-harian" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: MUTED_COLOR, textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-              onMouseEnter={e => (e.currentTarget.style.color = HOVER_COLOR)}
-              onMouseLeave={e => (e.currentTarget.style.color = MUTED_COLOR)}
-            >
-              <Newspaper size={ICON_SIZE} strokeWidth={1.5} /> {teks(bahasa, "Info", "Info")}
-            </a>
-            <a href="/ai" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: BODY_SIZE, fontWeight: 500, color: "var(--warna-utama-sedang)", textDecoration: "none", transition: "color .2s", lineHeight: 1.2 }}
-              onMouseEnter={e => (e.currentTarget.style.color = "var(--warna-aksi)")}
-              onMouseLeave={e => (e.currentTarget.style.color = "var(--warna-utama-sedang)")}
-            >
-              <Bot size={ICON_SIZE} strokeWidth={1.5} /> Ciburial AI
             </a>
           </div>
         </div>

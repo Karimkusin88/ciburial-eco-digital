@@ -9,6 +9,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: '#FAF6EC',
     theme_color: '#178A4C',
+    shortcuts: [
+      { name: 'Layanan', url: '/layanan' },
+      { name: 'Marketplace', url: '/marketplace' },
+      { name: 'Transparansi', url: '/transparansi' },
+      { name: 'Galeri', url: '/galeri' },
+    ],
     icons: [
       {
         src: '/icon-ciburial-192.png',

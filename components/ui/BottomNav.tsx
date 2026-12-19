@@ -1,30 +1,25 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Home, ShoppingBag, LayoutGrid, Wallet } from "@/components/ui/IkonTangan";
 import { useBahasa, t as teks } from "@/lib/bahasa";
 
 /**
  * Navigasi bawah (HP saja), fokus empat pintu:
  * Beranda, Layanan, Marketplace, Transparansi, Menu.
- * Menu membuka palet tambahan (Galeri, Proposal, Tentang,
- * Info, AI, pencarian). Warna lewat token --warna-*.
+ * Menu membuka pencarian semua halaman Ciburial. Warna lewat token --warna-*.
  */
 interface Item {
   key: string;
   label: string;
   href?: string;
   icon: React.ReactNode;
-  matchTab?: string;
   special?: boolean;
 }
 
 export default function BottomNav() {
   // Semua hooks dipanggil dulu, baru early-return (aturan hooks).
   const pathname = usePathname();
-  const search = useSearchParams();
-  const router = useRouter();
-  const activeTab = search?.get("tab");
   const [bahasa] = useBahasa();
 
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/seller")) return null;
@@ -39,16 +34,15 @@ export default function BottomNav() {
   const items: Item[] = [
     { key: "home", label: teks(bahasa, "Beranda", "Home"), href: "/", icon: <Home size={20} strokeWidth={1.7} /> },
     { key: "layanan", label: teks(bahasa, "Layanan", "Services"), href: "/layanan", icon: <LayoutGrid size={21} strokeWidth={1.7} />, special: true },
-    { key: "market", label: "Marketplace", href: "/?tab=marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} />, matchTab: "marketplace" },
-    { key: "transparansi", label: teks(bahasa, "Transparansi", "Transparency"), href: "/?tab=transparansi", icon: <Wallet size={20} strokeWidth={1.7} />, matchTab: "transparansi" },
+    { key: "market", label: "Marketplace", href: "/marketplace", icon: <ShoppingBag size={20} strokeWidth={1.7} /> },
+    { key: "transparansi", label: teks(bahasa, "Transparansi", "Transparency"), href: "/transparansi", icon: <Wallet size={20} strokeWidth={1.7} /> },
     { key: "menu", label: teks(bahasa, "Menu", "Menu"), icon: ikonMenu },
   ];
 
   const isActive = (it: Item) => {
-    if (it.matchTab) return pathname === "/" && activeTab === it.matchTab;
-    if (it.key === "home") return pathname === "/" && !activeTab;
-    if (it.key === "layanan") return pathname === "/layanan";
-    return false;
+    if (!it.href) return false;
+    if (it.href === "/") return pathname === "/";
+    return pathname === it.href || pathname?.startsWith(`${it.href}/`);
   };
 
   const onClick = (e: React.MouseEvent, it: Item) => {
@@ -56,12 +50,6 @@ export default function BottomNav() {
       e.preventDefault();
       window.dispatchEvent(new Event("ciburial:open-palette"));
       return;
-    }
-    // Beranda: paksa navigasi bersih dari parameter tab
-    if (it.key === "home" && pathname === "/" && activeTab) {
-      e.preventDefault();
-      router.push("/");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -143,7 +131,7 @@ export default function BottomNav() {
                   <button
                     type="button"
                     onClick={(e) => onClick(e, it)}
-                    aria-label={teks(bahasa, "Buka menu tambahan", "Open more menu")}
+                    aria-label={teks(bahasa, "Buka menu", "Open menu")}
                     style={itemStyle(active, it.special)}
                   >
                     {isi}

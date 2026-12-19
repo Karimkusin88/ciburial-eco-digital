@@ -1418,7 +1418,7 @@ export default function TransparansiTab() {
                   </button>
                 ) : (
                   <a
-                    href="/?tab=tentang"
+                    href="/tentang"
                     style={{
                       display: "inline-flex",
                       alignItems: "center",

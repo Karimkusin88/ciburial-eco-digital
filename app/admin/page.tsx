@@ -82,7 +82,7 @@ Kategori   : ${t.kategori}
 Jumlah     : ${formatRp(t.jumlah)}
 
 Cek transparansi lengkap:
-https://www.ciburial.org/?tab=transparansi
+https://www.ciburial.org/transparansi
 
 Hormat,
 Sistem Ciburial Eco Digital`);

@@ -75,7 +75,7 @@ export default function TentangPage() {
             <p style={{ fontSize: "clamp(11px, 2.8vw, 14px)", lineHeight: 1.7, color: "var(--warna-tanah)", marginBottom: "clamp(16px, 4vw, 24px)", fontWeight: 500 }}>
               Di masjid ada kegiatan. Anak-anak punya tempat belajar. Warga yang jualan dibantu lewat marketplace. Urusan uangnya dibuka di Transparansi.
             </p>
-            <a href="/?tab=proposal" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 600, color: "var(--warna-aksi)", textDecoration: "none", padding: "clamp(8px, 2vw, 10px) clamp(12px, 3vw, 16px)", borderRadius: 8, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", transition: "all .3s ease", cursor: "pointer" }}
+            <a href="/proposal" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: "clamp(11px, 2.8vw, 13px)", fontWeight: 600, color: "var(--warna-aksi)", textDecoration: "none", padding: "clamp(8px, 2vw, 10px) clamp(12px, 3vw, 16px)", borderRadius: 8, background: "var(--warna-permukaan)", border: "1px solid var(--warna-garis)", transition: "all .3s ease", cursor: "pointer" }}
               onMouseEnter={e => {
                 (e.currentTarget as HTMLElement).style.background = "var(--warna-permukaan-lembut)";
                 (e.currentTarget as HTMLElement).style.transform = "translateX(4px)";

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ambilTabelPublik, dataPublikSiap } from "@/lib/data-publik";
 import { useBahasa, t as teks } from "@/lib/bahasa";
@@ -42,8 +42,8 @@ async function ambilTokoPublik(): Promise<TokoPublik[] | null> {
   return tabel.data ?? [];
 }
 
-export default function Home() {
-  const [tab, setTab] = useState<TabType>("tentang");
+export default function Home({ initialTab = "tentang" }: { initialTab?: TabType }) {
+  const [tab, setTab] = useState<TabType>(initialTab);
   const [checkout, setCheckout] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Tanpa data contoh: mulai kosong, isi hanya dari database. Keadaan
@@ -54,7 +54,7 @@ export default function Home() {
   const [iklan, setIklan] = useState<Iklan[]>([]);
   const [dataLoad, setDataLoad] = useState(true);
   const [dataGagal, setDataGagal] = useState(false);
-  const searchParams = useSearchParams();
+  const router = useRouter();
   const [bahasa] = useBahasa();
 
   // Undangan/reset Supabase Auth mendarat di beranda dengan token di hash;
@@ -136,19 +136,17 @@ export default function Home() {
     })();
   }, [tab]);
 
-  useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam && ["tentang", "kegiatan", "proposal", "transparansi", "marketplace"].includes(tabParam)) {
-      setTab(tabParam as TabType);
-    } else if (!tabParam) {
-      // Reset to default tab when no tab param (e.g., navigating to "/" from "/?tab=marketplace")
-      setTab("tentang");
-    }
-  }, [searchParams]);
-
-  const go = (t: TabType) => { 
-    setTab(t); 
-    setCheckout(false); 
+  const go = (t: TabType) => {
+    setCheckout(false);
+    const tujuan: Record<TabType, string> = {
+      tentang: "/",
+      kegiatan: "/galeri",
+      proposal: "/proposal",
+      transparansi: "/transparansi",
+      marketplace: "/marketplace",
+    };
+    const lang = new URLSearchParams(window.location.search).get("lang");
+    router.push(lang === "en" ? `${tujuan[t]}?lang=en` : tujuan[t]);
   };
 
   // Pencatatan resmi transaksi dilakukan webhook Midtrans di server

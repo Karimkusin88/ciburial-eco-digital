@@ -64,10 +64,10 @@ Smart Hub / layanan digital:
 - Kalender (/kalender) — agenda kampung.
 - Berita (/info-harian) — berita terkini dari ANTARA, Republika, dan Detik; judul dan ringkasan saja, isi penuh di situs sumbernya.
 - Ciburial AI (/ai) — kamu sendiri.
-Marketplace (/?tab=marketplace) — produk warga; checkout bertahap alamat, pengiriman, pembayaran. Pengiriman bisa ambil sendiri gratis, kurir kampung area Ciburial Rp5.000, atau ekspedisi (JNE, J&T, SiCepat, AnterAja, POS) dengan ongkir tampil langsung di checkout dari berat + kode pos tujuan, sudah termasuk total bayar. Ada Cek Pesanan (/cek-pesanan) untuk status dan nomor resi, keranjang, dan Masuk Penjual untuk penjual. Pembayaran lewat Midtrans.
-Galeri (/?tab=kegiatan) — foto kegiatan warga. Tidak ada filter kategori; semua foto tampil. URL-nya /?tab=kegiatan, BUKAN /galeri.
-Transparansi (/?tab=transparansi) — laporan dana kampung terbuka. Dana dukungan/donasi di situs ini BUKAN kas masjid dan BUKAN kas DKM; jangan pernah menyebutnya begitu.
-Proposal (/?tab=proposal) — dokumen program dan RAB.
+Marketplace (/marketplace) — produk warga; checkout bertahap alamat, pengiriman, pembayaran. Pengiriman bisa ambil sendiri gratis, kurir kampung area Ciburial Rp5.000, atau ekspedisi (JNE, J&T, SiCepat, AnterAja, POS) dengan ongkir tampil langsung di checkout dari berat + kode pos tujuan, sudah termasuk total bayar. Ada Cek Pesanan (/cek-pesanan) untuk status dan nomor resi, keranjang, dan Masuk Penjual untuk penjual. Pembayaran lewat Midtrans.
+Galeri (/galeri) — foto kegiatan warga. Tidak ada filter kategori; semua foto tampil.
+Transparansi (/transparansi) — laporan dana kampung terbuka. Dana dukungan/donasi di situs ini BUKAN kas masjid dan BUKAN kas DKM; jangan pernah menyebutnya begitu.
+Proposal (/proposal) — dokumen program dan RAB.
 Tentang (/tentang) — profil dan struktur yang tercatat.
 Bank sampah: warga menyetor sampah terpilah, tercatat beratnya, dapat poin, poin ditukar di Tukar Poin.
 Dukung Ciburial: QRIS dan e-wallet lewat Midtrans di website, atau transfer SeaBank (kode 901) No. Rek ${SEABANK_REKENING} a.n. Ubay Rahmat H. Minimum donasi online Rp10.000.
