@@ -71,8 +71,8 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
   };
 
   return (
-    <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", minHeight: "52px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "transparent" }}>
-      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+    <nav className={scrolled ? "ng" : ""} style={{ position: "sticky", top: 0, width: "100%", minHeight: "60px", zIndex: 50, transition: "all 0.3s ease-in-out", background: "transparent" }}>
+      <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 clamp(12px, 4vw, 28px)", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <button onClick={() => go("tentang")} aria-label={teks(bahasa, "Beranda Ciburial", "Ciburial home")} style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 8, padding: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-ciburial.svg" alt="" width={26} height={26} aria-hidden="true" style={{ display: "block", flexShrink: 0 }} />
@@ -196,7 +196,7 @@ export default function Navbar({ tab, checkout, scrolled, onNavigate }: NavbarPr
         </div>
       </div>
 
-      <div className={`mob nav-mobile-menu md:hidden ${mobOpen ? "op" : ""}`} style={{ position: "absolute", top: 52, left: 0, right: 0, visibility: mobOpen ? "visible" : "hidden", background: "var(--cw)", borderTop: "1px solid var(--warna-garis)", padding: "6px clamp(12px, 4vw, 20px) 14px", maxHeight: "76vh", overflowY: "auto" }}>
+      <div className={`mob nav-mobile-menu md:hidden ${mobOpen ? "op" : ""}`} style={{ position: "absolute", top: 60, left: 0, right: 0, visibility: mobOpen ? "visible" : "hidden", background: "var(--cw)", borderTop: "1px solid var(--warna-garis)", padding: "6px clamp(12px, 4vw, 20px) 14px", maxHeight: "76vh", overflowY: "auto" }}>
         <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--warna-teks-samar)", padding: "8px 0 2px" }}>Ciburial</div>
         <a href="/tentang" style={mobileItem}><Info size={16} strokeWidth={1.5} />{teks(bahasa, "Tentang", "About")}</a>
         <a href="/galeri" style={mobileItem}><ImageIcon size={16} strokeWidth={1.5} />{teks(bahasa, "Galeri", "Gallery")}</a>
