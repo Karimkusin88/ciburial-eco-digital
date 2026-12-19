@@ -354,23 +354,22 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
             {/* STORY MODAL */}
             {showStory && (
                 <div style={{ position: "fixed", inset: 0, zIndex: 9999, overflowY: "auto", background: "rgba(28,58,43,.7)", backdropFilter: "blur(12px)", padding: "clamp(12px, 3vw, 32px) clamp(10px, 3vw, 20px)", animation: "storyFadeIn .3s ease", display: "block" }}>
-                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(160deg,#0A2115 0%,#06140D 52%,#030B06 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", overflow: "hidden", border: "1px solid rgba(127,199,155,.28)", boxShadow: "0 24px 64px rgba(0,0,0,.42)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
-                        <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
-                            <div style={{ position: "absolute", top: -8, left: -8, display: "grid", gridTemplateColumns: "repeat(24, 13px)", gap: 4, opacity: 0.9 }}>
+                    <div style={{ margin: "0 auto", flexShrink: 0, background: "linear-gradient(135deg,rgba(255,254,249,1) 0%,rgba(232,245,238,1) 100%)", borderRadius: "clamp(16px, 4vw, 24px)", maxWidth: 560, width: "100%", border: "1px solid rgba(23,138,76,.2)", boxShadow: "0 24px 64px rgba(28,58,43,.3)", position: "relative", animation: "storySlideUp .4s cubic-bezier(.22,1,.36,1)" }}>
+                        <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "clamp(128px, 30vw, 160px)", overflow: "hidden", borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0", background: "linear-gradient(135deg,#1C3A2B 0%,#178A4C 100%)", pointerEvents: "none" }}>
+                            <div style={{ position: "absolute", top: -8, left: -8, display: "grid", gridTemplateColumns: "repeat(24, 13px)", gap: 4, opacity: 0.82 }}>
                                 {Array.from({ length: 1056 }, (_, i) => {
                                     const seed = (i * 37 + Math.floor(i / 24) * 17) % 100;
-                                    const colors = ["rgba(20,83,45,.34)", "rgba(22,101,52,.46)", "rgba(34,197,94,.34)", "rgba(74,222,128,.42)", "rgba(187,247,208,.5)"];
+                                    const colors = ["rgba(255,255,255,.08)", "rgba(127,199,155,.22)", "rgba(127,199,155,.38)", "rgba(183,230,201,.5)", "rgba(255,253,248,.54)"];
                                     const filled = seed > 52;
-                                    return <span key={i} style={{ width: 13, height: 13, boxSizing: "border-box", borderRadius: 2, border: filled ? "1px solid transparent" : "1px solid rgba(127,199,155,.16)", background: filled ? colors[seed % colors.length] : "transparent" }} />;
+                                    return <span key={i} style={{ width: 13, height: 13, boxSizing: "border-box", borderRadius: 2, border: filled ? "1px solid transparent" : "1px solid rgba(255,253,248,.2)", background: filled ? colors[seed % colors.length] : "transparent" }} />;
                                 })}
                             </div>
-                            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(3,11,6,.08) 0%,rgba(3,11,6,.34) 34%,rgba(3,11,6,.68) 72%,rgba(3,11,6,.82) 100%)" }} />
                         </div>
 
                         {/* Header / Cover */}
                         <div style={{ height: "clamp(128px, 30vw, 160px)", position: "relative", zIndex: 1, borderRadius: "clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0 0" }}>
                             <div style={{ position: "absolute", zIndex: 2, top: "clamp(12px, 3vw, 20px)", right: "clamp(12px, 3vw, 20px)" }}>
-                                <button onClick={() => setShowStory(false)} style={{ width: "clamp(28px, 7vw, 36px)", height: "clamp(28px, 7vw, 36px)", borderRadius: "50%", background: "rgba(255,255,255,.2)", border: "none", color: "white", fontSize: "clamp(14px, 3.5vw, 18px)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,.4)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,.2)"}>X</button>
+                                <button aria-label="Tutup Story" onClick={() => setShowStory(false)} style={{ minWidth: 52, minHeight: 44, padding: "0 10px", borderRadius: 6, background: "rgba(3,11,6,.42)", border: "1px solid rgba(243,239,227,.72)", color: "#F3EFE3", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: 15, fontWeight: 700, letterSpacing: ".04em", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)", transition: "background .2s, color .2s, border-color .2s" }} onMouseEnter={e => { e.currentTarget.style.background = "rgba(34,197,94,.28)"; e.currentTarget.style.color = "#D9F99D"; e.currentTarget.style.borderColor = "rgba(127,199,155,.9)"; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(3,11,6,.42)"; e.currentTarget.style.color = "#F3EFE3"; e.currentTarget.style.borderColor = "rgba(243,239,227,.72)"; }}>[ x ]</button>
                             </div>
                             <div style={{ position: "absolute", zIndex: 2, bottom: "clamp(-24px, -6vw, -40px)", left: "clamp(20px, 5vw, 40px)", width: "clamp(50px, 14vw, 80px)", height: "clamp(50px, 14vw, 80px)", borderRadius: "clamp(12px, 3vw, 20px)", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "clamp(30px, 8vw, 50px)", overflow: "hidden", border: "3px solid rgba(255,253,248,.92)", boxShadow: "0 8px 24px rgba(0,0,0,.34)" }}>
                                 <Image src="/founder.png" alt="Ubay Rahmat H." fill sizes="(max-width: 768px) 14vw, 80px" style={{ objectFit: "cover", objectPosition: "top" }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.parentElement!.innerHTML = '<div style="width:100%;height:100%;background:#7FC79B;display:flex;align-items:center;justify-content:center;color:white;font-size:40px;"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>'; }} />
@@ -381,15 +380,15 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                         <div style={{ position: "relative", zIndex: 1, padding: "clamp(42px, 10vw, 52px) clamp(22px, 6vw, 42px) clamp(30px, 7vw, 40px)" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "clamp(10px, 3vw, 16px)" }}>
                                 <div>
-                                    <div style={{ fontSize: "clamp(18px, 4.8vw, 21px)", fontWeight: 800, color: "#FFFDF8" }}>Ubay Rahmat H.</div>
-                                    <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#7FC79B", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
-                                    <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(11px, 3.1vw, 13px)", fontWeight: 600, color: "rgba(243,239,227,.74)", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
+                                    <div style={{ fontSize: "clamp(18px, 4.8vw, 21px)", fontWeight: 800, color: "#17251D" }}>Ubay Rahmat H.</div>
+                                    <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(14px, 3.9vw, 16px)", fontWeight: 700, color: "#178A4C", letterSpacing: "-.02em", marginTop: 5 }}>&gt; Founder &amp; Builder</div>
+                                    <a href="mailto:ubayrahmat@iys.works" style={{ display: "inline-block", marginTop: 6, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: "clamp(11px, 3.1vw, 13px)", fontWeight: 600, color: "#5C7263", letterSpacing: "-.02em", textDecoration: "none" }}>ubayrahmat@iys.works</a>
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: "clamp(22px, 5.5vw, 30px)", color: "#F3EFE3" }}>
+                            <div style={{ marginTop: "clamp(22px, 5.5vw, 30px)", color: "#33463A" }}>
                                 <p className="fnt story-philosophy" style={{ margin: 0, fontWeight: 500 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
-                                <p className="story-closing" style={{ margin: "clamp(22px, 5.5vw, 30px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#D9F99D" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
+                                <p className="story-closing" style={{ margin: "clamp(22px, 5.5vw, 30px) 0 0", paddingRight: 54, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontWeight: 700, letterSpacing: "-.035em", color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.<span className="story-cursor" aria-hidden="true" /></p>
                             </div>
                         </div>
                     </div>
@@ -401,7 +400,7 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
  @keyframes storySlideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
  .story-philosophy { font-size: clamp(21px, 5.7vw, 26px) !important; line-height: 1.58 !important; }
  .story-closing { font-size: clamp(18px, 5vw, 25px) !important; line-height: 1.45 !important; }
- .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #4ADE80; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
+ .story-cursor { display: inline-block; width: .58em; height: 1em; margin-left: .14em; vertical-align: -.12em; background: #178A4C; animation: storyCursorBlink 1.1s steps(1, end) infinite; }
  @keyframes storyCursorBlink { 0%, 45% { opacity: 1; } 46%, 100% { opacity: 0; } }
  @media (prefers-reduced-motion: reduce) {
    .story-cursor { animation: none; }
