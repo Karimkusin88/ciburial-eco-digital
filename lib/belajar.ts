@@ -121,27 +121,107 @@ function dekodeXml(s: string): string {
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
 }
 
+async function ambilVideoRss(kanal: (typeof KANAL)[number]): Promise<VideoOtomatis[]> {
+  const res = await fetch(
+    `https://www.youtube.com/feeds/videos.xml?channel_id=${kanal.id}`,
+    { next: { revalidate: 21600 }, signal: AbortSignal.timeout(15000) },
+  );
+  if (!res.ok) throw new Error(`RSS YouTube HTTP ${res.status}`);
+  const xml = await res.text();
+  return xml.split("<entry>").slice(1, 16).map((e) => {
+    const videoId = e.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] ?? "";
+    const judul = dekodeXml(e.match(/<title>([^<]+)<\/title>/)?.[1] ?? "");
+    return {
+      id: `yt-${videoId}`,
+      judul,
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+      kategori: kanal.nama,
+      sumber: kanal.nama,
+    };
+  }).filter((v) => v.judul && v.id.length > 3);
+}
+
+/*
+ * Cadangan saat RSS YouTube menolak/gangguan (terjadi 19 Des 2026:
+ * kedua kanal membalas 503 sehingga API video kosong). Judul dan ID
+ * dibaca dari ytInitialData halaman /videos kanal resmi yang sama,
+ * jadi tidak ada video karangan. Parser menelusuri lockupViewModel
+ * (format baru) dan videoRenderer (format lama).
+ */
+async function ambilVideoHalamanKanal(
+  kanal: (typeof KANAL)[number],
+): Promise<VideoOtomatis[]> {
+  const res = await fetch(`https://www.youtube.com/channel/${kanal.id}/videos`, {
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
+      "Accept-Language": "id-ID,id;q=0.9",
+    },
+    next: { revalidate: 21600 },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`Halaman kanal YouTube HTTP ${res.status}`);
+  const html = await res.text();
+  const cocok = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
+  if (!cocok) throw new Error("ytInitialData tidak ditemukan");
+  const data: unknown = JSON.parse(cocok[1]);
+  const terlihat = new Set<string>();
+  const hasil: VideoOtomatis[] = [];
+
+  const tambah = (videoId: unknown, judul: unknown) => {
+    if (typeof videoId !== "string" || typeof judul !== "string") return;
+    const bersih = judul.trim();
+    if (!/^[\w-]{6,}$/.test(videoId) || !bersih || terlihat.has(videoId)) return;
+    terlihat.add(videoId);
+    hasil.push({
+      id: `yt-${videoId}`,
+      judul: bersih,
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+      kategori: kanal.nama,
+      sumber: kanal.nama,
+    });
+  };
+
+  const telusuri = (nilai: unknown): void => {
+    if (hasil.length >= 15) return;
+    if (Array.isArray(nilai)) {
+      for (const item of nilai) telusuri(item);
+      return;
+    }
+    if (!nilai || typeof nilai !== "object") return;
+    const obj = nilai as Record<string, any>;
+    const lockup = obj.lockupViewModel;
+    if (lockup) {
+      tambah(
+        lockup.contentId,
+        lockup.metadata?.lockupMetadataViewModel?.title?.content,
+      );
+    }
+    const renderer = obj.videoRenderer;
+    if (renderer) {
+      const judul = Array.isArray(renderer.title?.runs)
+        ? renderer.title.runs.map((r: any) => r?.text ?? "").join("")
+        : renderer.title?.simpleText;
+      tambah(renderer.videoId, judul);
+    }
+    for (const item of Object.values(obj)) telusuri(item);
+  };
+
+  telusuri(data);
+  if (!hasil.length) throw new Error("Tidak ada video terbaca dari halaman kanal");
+  return hasil.slice(0, 15);
+}
+
 export async function ambilVideoOtomatis(): Promise<VideoOtomatis[]> {
   const hasil = await Promise.allSettled(
     KANAL.map(async (kanal) => {
-      const res = await fetch(
-        `https://www.youtube.com/feeds/videos.xml?channel_id=${kanal.id}`,
-        { next: { revalidate: 21600 }, signal: AbortSignal.timeout(15000) },
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const xml = await res.text();
-      const entri = xml.split("<entry>").slice(1, 16);
-      return entri.map((e) => {
-        const videoId = e.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] ?? "";
-        const judul = dekodeXml(e.match(/<title>([^<]+)<\/title>/)?.[1] ?? "");
-        return {
-          id: `yt-${videoId}`,
-          judul,
-          url: `https://www.youtube.com/watch?v=${videoId}`,
-          kategori: kanal.nama,
-          sumber: kanal.nama,
-        };
-      }).filter((v) => v.judul && v.id.length > 3);
+      try {
+        const rss = await ambilVideoRss(kanal);
+        if (rss.length >= 15) return rss;
+        throw new Error("RSS YouTube belum lengkap");
+      } catch {
+        return ambilVideoHalamanKanal(kanal);
+      }
     }),
   );
   const semua: VideoOtomatis[] = [];

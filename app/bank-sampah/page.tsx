@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBahasa, t, TombolBahasa } from "@/lib/bahasa";
 import { RUPIAH_PER_POIN, fmtRupiah, poinKeRupiah } from "@/lib/poin";
-import { KarungSetoran, KartuEktp, KoinSimpul, TimbanganKampung } from "@/components/ui/IkonCiburial";
+import { KarungSetoran, KartuEktp, TimbanganKampung } from "@/components/ui/IkonCiburial";
 
 interface Jenis { nama: string; kategori: string; poinPerKg: number }
 interface Ringkasan {
@@ -35,7 +35,7 @@ const IKON: Record<string, React.ReactNode> = {
 };
 
 function Ikon({ nama, className = "bs-ikon" }: { nama: string; className?: string }) {
-  if (nama === "poin") return <KoinSimpul className={className} size={28} />;
+  if (nama === "poin") return <span className="bs-titik-emas" aria-hidden="true" />;
   if (nama === "karung") return <KarungSetoran className={className} size={34} />;
   if (nama === "timbangan") return <TimbanganKampung className={className} size={30} />;
   if (nama === "ektp") return <KartuEktp className={className} size={30} />;
@@ -324,15 +324,13 @@ export default function BankSampahPage() {
                 </div>
                 <div className="bs-orna" aria-hidden="true">
                   <span style={{ background: "#DCEEE8", color: "#17616A" }}><Ikon nama="botol" /></span>
-                  <span style={{ background: "#F7E7BD", color: "#806018" }}><Ikon nama="poin" /></span>
+                  <span style={{ background: "#F7E7BD", color: "#806018" }}><Ikon nama="karung" /></span>
                   <span style={{ background: "#DDEBD2", color: "#3E6B2E" }}><Ikon nama="timbangan" /></span>
                 </div>
               </div>
               <div className="bs-hitung">
                 <div className="bs-hitung-grid">
                   <div className="bs-pilih-visual">
-                    <span className="bs-koin-kecil bs-satu" aria-hidden="true">P</span>
-                    <span className="bs-koin-kecil bs-dua" aria-hidden="true">P</span>
                     <div className="bs-pilih-ikon"
                       style={{ color: visualJenis(terpilih.nama).ink, background: visualJenis(terpilih.nama).warna }}>
                       <Ikon nama={visualJenis(terpilih.nama).ikon} />
@@ -366,8 +364,10 @@ export default function BankSampahPage() {
                       <span>0,5 kg</span><span>5 kg</span><span>10 kg</span><span>20 kg</span>
                     </div>
                     <div className="bs-hasil">
-                      <div key={koinLedak} className={`bs-koin-besar${koinLedak ? " bs-ledak" : ""}`}>
-                        <Ikon nama="poin" />
+                      <div key={koinLedak} className={`bs-koin-besar${koinLedak ? " bs-ledak" : ""}`} aria-hidden="true">
+                        <span className="bs-koin-kilau" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/logo-ciburial.svg" alt="" />
                       </div>
                       <div>
                         <div className="bs-poin fnt">
@@ -473,7 +473,7 @@ export default function BankSampahPage() {
                 <div className="bs-orna" aria-hidden="true">
                   <span style={{ background: "#DDEBD2", color: "#3E6B2E" }}><Ikon nama="pilah" /></span>
                   <span style={{ background: "#F7E7BD", color: "#806018" }}><Ikon nama="karung" /></span>
-                  <span style={{ background: "#DCEEE8", color: "#17616A" }}><Ikon nama="poin" /></span>
+                  <span style={{ background: "#DCEEE8", color: "#17616A" }}><Ikon nama="daun" /></span>
                 </div>
               </div>
               <div className="bs-langkah">
@@ -486,7 +486,7 @@ export default function BankSampahPage() {
                     judul: t(bahasa, "Bawa ke pengelola", "Bring it to the manager"),
                     isi: t(bahasa, "Serahkan ke pengelola bank sampah. Jadwal dan tempatnya tanyakan ke pengurus Karang Taruna.",
                       "Hand it over to the waste-bank manager. Ask the Karang Taruna team about the schedule and place.") },
-                  { warna: "#DCEEE8", ink: "#17616A", utama: "timbangan", kecil: ["poin", "ektp"],
+                  { warna: "#DCEEE8", ink: "#17616A", utama: "timbangan", kecil: ["daun", "ektp"],
                     judul: t(bahasa, "Ditimbang, poin masuk", "Weighed, points credited"),
                     isi: t(bahasa, "Beratnya dicatat atas namamu. Poin masuk ke saldo dan bisa dicek dengan e-KTP.",
                       "The weight is recorded under your name. Points go into your balance, checkable with your e-KTP.") },
@@ -519,7 +519,8 @@ export default function BankSampahPage() {
                   <div className="bs-chip-ktp" />
                   <b>{t(bahasa, "Saldo poin", "Point balance")}</b>
                   <span>{t(bahasa, "1 poin setara Rp500 · cek pakai e-KTP", "1 point equals Rp500 · check with e-KTP")}</span>
-                  <Ikon nama="poin" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="bs-logo-saldo" src="/logo-ciburial.svg" alt="" />
                 </div>
                 <a href="/tukar-poin">
                   {t(bahasa, "Tukar poin jadi hadiah", "Exchange points for rewards")} <Ikon nama="panah" />
@@ -606,12 +607,12 @@ input[type=range].bs-akar{accent-color:var(--warna-hijau-kiva)}
 .bs-pilih-visual:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#C8A75E 1.2px,transparent 1.7px);background-size:17px 17px;opacity:.18}
 .bs-pilih-ikon{position:relative;width:104px;height:104px;border-radius:36% 64% 58% 42%/48% 40% 60% 52%;background:#FFFDF8;color:var(--warna-utama-sedang);display:grid;place-items:center;font-size:68px;box-shadow:0 14px 28px rgba(65,82,38,.15);animation:bs-melayang 4.5s ease-in-out infinite;transition:color .25s,transform .25s}
 .bs-pilih-visual b{position:relative;margin-top:15px;color:var(--warna-utama);font-size:18px}.bs-pilih-visual span{position:relative;color:var(--warna-teks-samar);font-size:13px;font-weight:700;margin-top:3px}
-.bs-koin-kecil{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--warna-aksen-terang);color:#755313;display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:inset 0 0 0 3px #F7D98B;animation:bs-melayang 3.4s ease-in-out infinite}.bs-koin-kecil.bs-satu{left:17px;top:22px}.bs-koin-kecil.bs-dua{right:18px;bottom:28px;animation-delay:-1.6s}
+.bs-titik-emas{width:9px;height:9px;border-radius:50%;background:var(--warna-aksen-terang);display:inline-block;flex:0 0 auto}
 .bs-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.bs-chip{min-height:46px;padding:6px 13px 6px 8px;border-radius:99px;border:1.5px solid var(--warna-garis);background:var(--warna-latar);font:inherit;font-size:13.5px;font-weight:750;color:var(--warna-teks-lembut);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:transform .2s,background .2s,color .2s,border-color .2s}.bs-chip .bs-ikon{font-size:23px}.bs-chip:hover{transform:translateY(-2px)}.bs-chip.bs-aktif{background:var(--warna-hijau-kiva);border-color:var(--warna-hijau-kiva);color:#FFFDF8;box-shadow:0 8px 18px rgba(23,138,76,.22)}
 .bs-slider-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:4px}.bs-slider-head label{font-weight:800;color:var(--warna-utama)}.bs-berat{background:#EAF3E1;color:var(--warna-utama-sedang);border-radius:99px;padding:7px 12px;font-weight:850;white-space:nowrap}
 .bs-skala-berat{display:flex;justify-content:space-between;color:var(--warna-teks-samar);font-size:12px;font-weight:700;margin-top:-5px}
 .bs-hasil{position:relative;display:flex;align-items:center;gap:17px;margin-top:19px;padding:18px;border-radius:20px;background:linear-gradient(110deg,#173D29,#1F6B43);color:#FFFDF8;overflow:hidden}.bs-hasil:after{content:"";position:absolute;right:-24px;bottom:-48px;width:150px;height:150px;border-radius:50%;border:24px solid rgba(228,185,92,.18)}
-.bs-koin-besar{position:relative;z-index:1;width:64px;height:64px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE8A3,#E4B95C 62%,#C08A2D);color:#6E4D0E;display:grid;place-items:center;font-size:37px;box-shadow:inset 0 0 0 5px rgba(255,248,214,.65),0 10px 22px rgba(0,0,0,.2)}
+.bs-koin-besar{position:relative;z-index:1;width:96px;height:96px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFE9A8,#E4B95C 55%,#C9973A);border:6px solid #F6DC9A;box-shadow:0 16px 32px rgba(122,84,20,.28),inset 0 0 0 3px #B9822E;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:bs-koin-melayang 5s ease-in-out infinite}.bs-koin-besar img{width:60px;height:60px;position:relative;z-index:1}.bs-koin-kilau{position:absolute;top:-20%;bottom:-20%;left:-45%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:bs-kilau 1.25s ease .45s 1 both;z-index:2;pointer-events:none}@keyframes bs-koin-melayang{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}@keyframes bs-kilau{to{left:115%}}
 .bs-koin-besar.bs-ledak{animation:bs-ledak .45s cubic-bezier(.2,1.6,.4,1)}@keyframes bs-ledak{40%{transform:scale(1.16) rotate(9deg)}}
 .bs-hasil .bs-poin{position:relative;z-index:1;font-size:clamp(38px,6vw,56px);font-weight:600;line-height:1}.bs-hasil .bs-ket{position:relative;z-index:1;color:#DCEFE1;font-size:14px;line-height:1.55}
 
@@ -641,7 +642,7 @@ input[type=range].bs-akar{accent-color:var(--warna-hijau-kiva)}
 .bs-tutup{position:relative;overflow:hidden;background:linear-gradient(118deg,rgba(23,61,41,.97),rgba(16,40,28,.97)),url('/tekstur-terrazzo.jpg');background-size:auto,520px;border-radius:28px;color:#FFFDF8;padding:clamp(24px,4vw,38px);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
 .bs-tutup .bs-main h2{color:#FFFDF8;margin-bottom:7px}.bs-tutup p{margin:0;color:#DCEFE1;line-height:1.65;max-width:590px}
 .bs-ektp{position:relative;width:210px;height:132px;border-radius:18px;background:linear-gradient(135deg,#FFF3D6,#DCEEE8);color:var(--warna-utama);padding:16px;transform:rotate(3deg);box-shadow:0 18px 34px rgba(0,0,0,.25);transition:transform .35s}.bs-tutup:hover .bs-ektp{transform:rotate(0) translateY(-4px)}
-.bs-ektp .bs-chip-ktp{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#E4B95C,#C08A2D);margin-bottom:18px}.bs-ektp b{display:block;font-size:15px}.bs-ektp span{font-size:12px;color:var(--warna-teks-lembut)}.bs-ektp .bs-ikon{position:absolute;right:14px;bottom:13px;font-size:42px;color:var(--warna-utama-sedang)}
+.bs-ektp .bs-chip-ktp{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#E4B95C,#C08A2D);margin-bottom:18px}.bs-ektp b{display:block;font-size:15px}.bs-ektp span{font-size:12px;color:var(--warna-teks-lembut)}.bs-logo-saldo{position:absolute;right:14px;bottom:13px;width:42px;height:42px}
 .bs-tutup a{grid-column:1/-1;justify-self:start;min-height:52px;display:inline-flex;align-items:center;gap:9px;padding:0 25px;border-radius:99px;background:var(--warna-aksen-terang);color:#10281C;font-weight:900;text-decoration:none;transition:transform .25s}.bs-tutup a:hover{transform:translateY(-2px)}
 .bs-catatan{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--warna-teks-samar);line-height:1.6;margin-top:15px}.bs-catatan .bs-ikon{font-size:19px;flex:0 0 auto;color:var(--warna-utama-sedang);margin-top:1px}
 
@@ -658,9 +659,9 @@ input[type=range].bs-akar{accent-color:var(--warna-hijau-kiva)}
  .bs-papan{padding:16px;border-radius:24px}.bs-timbang-scene{grid-template-columns:78px 1fr 78px;min-height:158px;gap:2px}.bs-karung-wrap .bs-ikon{font-size:68px}.bs-skala{width:138px;height:138px}.bs-kg strong{font-size:29px}.bs-jarum{height:50px}.tumpukan{grid-template-columns:repeat(2,36px);gap:6px}.bs-ubin{width:36px;height:36px;font-size:22px;border-radius:12px}.bs-ubin:nth-child(n+5){display:none}
  .bs-papan-bawah div{padding:9px 4px}.bs-papan-bawah b{font-size:15px}.bs-papan-bawah span{font-size:10.5px}
  .bs-judul-row{align-items:start}.bs-orna{display:none}.bs-main section{margin-bottom:42px}
- .bs-hitung{padding:16px;border-radius:24px}.bs-hitung-grid{grid-template-columns:1fr;gap:16px}.bs-pilih-visual{min-height:154px;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto;column-gap:16px;text-align:left;justify-content:start;padding:16px}.bs-pilih-ikon{width:88px;height:88px;font-size:58px;grid-row:1/3}.bs-pilih-visual b{grid-column:2;align-self:end;margin:0;font-size:19px}.bs-pilih-visual>span:last-child{grid-column:2;align-self:start;margin:2px 0 12px}.bs-koin-kecil.bs-satu{left:auto;right:16px;top:14px}.bs-koin-kecil.bs-dua{display:none}
+ .bs-hitung{padding:16px;border-radius:24px}.bs-hitung-grid{grid-template-columns:1fr;gap:16px}.bs-pilih-visual{min-height:154px;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto;column-gap:16px;text-align:left;justify-content:start;padding:16px}.bs-pilih-ikon{width:88px;height:88px;font-size:58px;grid-row:1/3}.bs-pilih-visual b{grid-column:2;align-self:end;margin:0;font-size:19px}.bs-pilih-visual>span:last-child{grid-column:2;align-self:start;margin:2px 0 12px}
  .bs-chips{gap:7px}.bs-chip{min-height:44px;padding:5px 11px 5px 7px;font-size:13px}.bs-chip .bs-ikon{font-size:21px}
- .bs-hasil{gap:13px;padding:16px}.bs-koin-besar{width:54px;height:54px;font-size:31px}.bs-hasil .bs-poin{font-size:40px}
+ .bs-hasil{gap:13px;padding:16px}.bs-koin-besar{width:78px;height:78px;border-width:5px}.bs-koin-besar img{width:49px;height:49px}.bs-hasil .bs-poin{font-size:40px}
  .bs-jenis-grid{gap:10px}.bs-kartu{min-height:158px;padding:14px;border-radius:19px}.bs-kartu .bs-wadah{width:50px;height:50px;font-size:33px;margin-bottom:11px}.bs-kartu h3{font-size:15px}.bs-kartu .bs-tarif b{font-size:22px}
  .bs-mosaik{gap:4px}.bs-mosaik-wrap{padding:20px;border-radius:24px}
  .bs-langkah article{grid-template-columns:112px 1fr;gap:14px;padding:14px;border-radius:21px}.bs-langkah .bs-no{left:22px;top:22px;right:auto;width:30px;height:30px}.bs-adegan{height:118px;border-radius:16px}.bs-adegan .bs-utama-ikon{font-size:58px}.bs-adegan .bs-kecil{width:31px;height:31px;font-size:20px}.bs-adegan .bs-kecil.bs-bs-a{left:8px;top:8px}.bs-adegan .bs-kecil.bs-b{right:8px;bottom:8px}.bs-langkah h3{font-size:16.5px}.bs-langkah p{font-size:13.5px;line-height:1.55}
