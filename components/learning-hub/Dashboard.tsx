@@ -162,6 +162,7 @@ export function Dashboard({
   );
 
   function pindahTab(berikut: Tab) {
+    if (berikut !== "hasil") setSearchQuery("");
     setTab(berikut);
     window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
