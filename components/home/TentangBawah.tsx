@@ -385,6 +385,11 @@ export default function TentangBawah({ onNavigate, onPaymentSuccess, showStory, 
                                     <span className="fnt" style={{ fontSize: "clamp(20px, 6vw, 32px)", color: "rgba(184,148,63,.4)", fontStyle: "italic", fontWeight: 200, letterSpacing: "-.02em" }}>Ciburial</span>
                                 </div>
                             </div>
+
+                            <div style={{ marginTop: "clamp(16px, 4vw, 24px)", fontSize: "clamp(12px, 3.2vw, 15px)", lineHeight: 1.75, color: "#405348" }}>
+                                <p style={{ margin: 0 }}>Saya percaya karya yang baik lahir dari keberanian memulai dan ketekunan menyelesaikannya. Tidak menunggu sempurna, tidak menunggu perintah. Dibangun dengan sabar, diuji tanpa kompromi, diperbaiki sampai layak dipakai.</p>
+                                <p className="fnt" style={{ margin: "clamp(12px, 3vw, 18px) 0 0", fontSize: "clamp(17px, 4.8vw, 24px)", lineHeight: 1.35, fontWeight: 650, color: "#173D29" }}>Maka terlahirlah Ciburial Eco Digital.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
